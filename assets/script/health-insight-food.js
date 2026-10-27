@@ -3,15 +3,15 @@
 // per-ingredient total, and phrases it for a nutrient-gap read. This mode leans
 // entirely on the model's own food-composition knowledge for vitamins/minerals
 // — the same trust level item.kcalPer100gFallback already extends it in
-// calorie-estimator.js — rather than the Nutrition table's own (partial,
-// opt-in-per-ingredient) Micronutrients column; micronutrient-insight.js's
+// health-physique-estimator.js — rather than the Nutrition table's own (partial,
+// opt-in-per-ingredient) Micronutrients column; health-insight-micronutrient.js's
 // mode is the one built on real, measured totals from that column instead.
-// insight-panel.js drives it; the shared profile block and the report
-// renderer come from insight.js.
+// health-insight.js drives it; the shared profile block and the report
+// renderer come from health-insight-wellness.js.
 
 // Sums each Calculate-derived breakdown item across every Calories; Protein
 // entry in the window, grouped by lowercase-trimmed ingredient name. Exact
-// match (not the trailing-s fold nutrition.js's findNutritionEntry uses) —
+// match (not the trailing-s fold health-nutrition.js's findNutritionEntry uses) —
 // that fold exists to prevent duplicate *catalog* rows; here "egg"/"eggs"
 // showing as two summary lines is a harmless cosmetic difference, not a
 // data-quality problem, so the simpler/more predictable exact match wins.
@@ -20,7 +20,7 @@
 function aggregateFoodIntake(from, to, breakdowns = null) {
   const byName = new Map();
 
-  (breakdowns ? breakdowns.map((breakdown) => ({ breakdown })) : physiqueAsWellnessEntries()
+  (breakdowns ? breakdowns.map((breakdown) => ({ breakdown })) : physiqueAsHealthEntries()
     .filter((e) => e.category === 'Calories; Protein' && e.date >= from && e.date <= to))
     .forEach((e) => {
       (e.breakdown || []).forEach((item) => {
@@ -34,7 +34,7 @@ function aggregateFoodIntake(from, to, breakdowns = null) {
         agg.protein += item.protein || 0;
         // The Breakdown's own Fiber/Fat/Carbohydrate/TEF (Calculate's USDA figures), summed
         // where an item carries them: the stand-in for a food with no Nutrition row, or a
-        // macro its row lacks (estimateMacrosForFoodRow, micronutrient-insight.js).
+        // macro its row lacks (estimateMacrosForFoodRow, health-insight-micronutrient.js).
         ['fiber', 'fat', 'carbohydrate', 'tef'].forEach((macro) => {
           const value = Number(item[macro]);
           if (item[macro] !== undefined && item[macro] !== null && Number.isFinite(value)) {
@@ -47,7 +47,7 @@ function aggregateFoodIntake(from, to, breakdowns = null) {
       });
     });
 
-  // Highest-calorie ingredient first — matches calorie-estimator.js's own
+  // Highest-calorie ingredient first — matches health-physique-estimator.js's own
   // breakdown table ordering (sortedMacros).
   return [...byName.values()]
     .map((agg) => {
@@ -70,7 +70,7 @@ function aggregateFoodIntake(from, to, breakdowns = null) {
         protein: Math.round(agg.protein * 10) / 10,
         amountLabel: formatAggregatedAmount(grams, count),
         // Raw totals (post count->grams conversion above), not just the
-        // display string — micronutrient-insight.js scales each ingredient's
+        // display string — health-insight-micronutrient.js scales each ingredient's
         // Nutrition-table micronutrient panel by these against its own
         // reference Amount, which needs the numbers, not "350g, ×2" text.
         grams,
@@ -119,7 +119,7 @@ function formatFoodGroupSummary(group) {
 // table's own per-unit weight for that ingredient (e.g. "58g (1x)" -> 58g
 // each), so the summary reads in one consistent unit instead of a bare,
 // hard-to-picture count — the count-branch Amount format ("×N") never
-// carries a real weight itself (see calorie-estimator.js), only the
+// carries a real weight itself (see health-physique-estimator.js), only the
 // Nutrition row does. Returns null (leaving the count as-is for
 // display) if there's no matching row or its Amount has no gram figure —
 // e.g. an ingredient banked via a fresh USDA/AI miss that hasn't been
@@ -135,9 +135,9 @@ function convertCountToGrams(name, count) {
 
 // A Calculate breakdown item's amount is always exactly "×N" (a count-branch
 // match, e.g. "×2") or "Ng" (a grams-branch match/USDA estimate, e.g.
-// "40.5g") — see calorie-estimator.js's amount assignments. NOT the same
+// "40.5g") — see health-physique-estimator.js's amount assignments. NOT the same
 // shape as the freeform Nutrition table Amount field (e.g.
-// "1scoop (31g)") that nutrition.js's parseGramsFromAmount/
+// "1scoop (31g)") that health-nutrition.js's parseGramsFromAmount/
 // parseCountFromAmount are built for — reusing those here would silently
 // fail on every "×N" count string (no leading digit for parseCountFromAmount
 // to match), so this parses the breakdown's own exact format instead.
@@ -172,7 +172,7 @@ function renderFoodInsightPreview(rows, from, to) {
   // hides from someone glancing over at the charts. Rendered one line per fact
   // by the panel's shared renderer, so the profile block reads the same here as
   // it does inside the Wellness/Activity prompt previews.
-  renderInsightLines(document.getElementById('insight-food-profile'), formatProfileLines(gatherProfileSnapshot(), getSetting('BODY_MASS_TARGET_KG', BODY_MASS_TARGET_KG_DEFAULT)));
+  renderInsightLines(document.getElementById('insight-food-profile'), formatProfileLines(gatherProfileSnapshot(), getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT)));
 
   const tbody = document.getElementById('insight-food-body');
   tbody.innerHTML = '';
@@ -232,7 +232,7 @@ function renderFoodInsightPreview(rows, from, to) {
 
   // Same "how many days actually have Calculate-derived data" divisor the
   // Micronutrients mode's own per-day figures use (countMicronutrientLoggedDays,
-  // micronutrient-insight.js) — the picked range's calendar span would understate
+  // health-insight-micronutrient.js) — the picked range's calendar span would understate
   // the daily average on a partially-logged window.
   const daysLogged = countMicronutrientLoggedDays(from, to);
   const perDay = (total) => (total !== undefined && daysLogged > 0) ? total / daysLogged : null;
@@ -267,28 +267,28 @@ function renderFoodInsightPreview(rows, from, to) {
 
   // What this same body would be aiming for, so the Avg/day row directly above has
   // something to compare itself against without leaving the table. Calories and Protein
-  // reuse the exact targets the tiles/charts already compute (getCalorieTargetKcal,
-  // getProteinTargetBandG/getFiberTargetBandG) — the Formula playground's own figures,
+  // reuse the exact desired figures the tiles/charts already compute (getCalorieDesiredKcal,
+  // getProteinDesiredBandG/getFiberDesiredBandG) — the Formula Tune's own figures,
   // not a second copy of the arithmetic. Fat/Carbohydrate have no personalized formula
   // in the app yet, so they fall back to the FDA Daily Value reference the Micronutrients
-  // mode already uses for the same two nutrients. TEF has no target at all — it's a
+  // mode already uses for the same two nutrients. TEF has no desired figure at all — it's a
   // measured byproduct of what you ate, not something to aim for.
-  const wellnessEntries = physiqueAsWellnessEntries();
-  const calorieTarget = getCalorieTarget(wellnessEntries);
-  const proteinBand = getProteinTargetBandG(wellnessEntries);
-  const fiberBand = getFiberTargetBandG(wellnessEntries);
-  const dailyTargets = nutrientDailyTargets();
+  const healthEntries = physiqueAsHealthEntries();
+  const calorieDesired = getCalorieDesired(healthEntries);
+  const proteinBand = getProteinDesiredBandG(healthEntries);
+  const fiberBand = getFiberDesiredBandG(healthEntries);
+  const dailyDesired = nutrientDailyDesired();
 
   const idealRow = document.createElement('tr');
   idealRow.className = 'insight-food-ideal-row';
   idealRow.append(
-    makeCell('Ideal/day', `${calorieTarget.full} calorie target, current protein/fiber bands and Fat/Carbohydrate FDA Daily Values — from Tune and Settings, not this range's data`),
+    makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein/fiber bands and Fat/Carbohydrate FDA Daily Values — from Tune and Settings, not this range's data`),
     makeCell(''),
-    makeCell(String(Math.round(calorieTarget.kcal))),
-    makeCell(formatProteinTargetBand(proteinBand)),
-    makeCell(formatProteinTargetBand(fiberBand)),
-    makeCell(String(dailyTargets['Total lipid (fat)']?.amount ?? '—')),
-    makeCell(String(dailyTargets['Carbohydrate, by difference']?.amount ?? '—')),
+    makeCell(String(Math.round(calorieDesired.kcal))),
+    makeCell(formatProteinDesiredBand(proteinBand)),
+    makeCell(formatProteinDesiredBand(fiberBand)),
+    makeCell(String(dailyDesired['Total lipid (fat)']?.amount ?? '—')),
+    makeCell(String(dailyDesired['Carbohydrate, by difference']?.amount ?? '—')),
     makeCell('—'),
   );
   tbody.appendChild(idealRow);
@@ -298,14 +298,14 @@ function renderFoodInsightPreview(rows, from, to) {
 // inlines the question in its prompt, so it needs something to inline.
 const FOOD_INSIGHT_DEFAULT_QUESTION = 'What vitamins or minerals might be missing from this diet?';
 
-// Who's eating it (the shared profile block from insight.js) + the plain-text
+// Who's eating it (the shared profile block from health-insight-wellness.js) + the plain-text
 // ingredient list + the user's question (or the default). Still no day-by-day
 // breakdown — that's what the Wellness mode is for. The profile leads, because
 // nutrient adequacy is a per-body judgement: iron and calcium needs differ by
 // sex and age, and "is this enough food" can't be read off an ingredient list
 // without knowing the body it's feeding.
 function formatFoodInsightPrompt(rows, from, to, question) {
-  const profile = formatProfileLines(gatherProfileSnapshot(), getSetting('BODY_MASS_TARGET_KG', BODY_MASS_TARGET_KG_DEFAULT)).join('\n');
+  const profile = formatProfileLines(gatherProfileSnapshot(), getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT)).join('\n');
   const header = `Aggregated ingredients logged from ${from} to ${to}, grouped by the Group each ingredient is filed under in the user's own ingredient catalog. Each group line gives that group's ingredient count and totals, followed by its ingredients (name (total amount): total calories, total protein, estimated TEF where measured):`;
   const groups = groupFoodIntakeByGroup(rows);
   const body = groups.length

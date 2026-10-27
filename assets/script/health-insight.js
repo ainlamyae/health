@@ -24,7 +24,7 @@ const INSIGHT_MODES = {
     formatPrompt: (data) => formatInsightPrompt(data),
     renderPreview: (data) => renderInsightPreviewLines(formatInsightPrompt(data)),
     appendQuestion: true,
-    // Fat/fiber (insight.js's gatherInsightMetrics) are pulled the same way
+    // Fat/fiber (health-insight-wellness.js's gatherInsightMetrics) are pulled the same way
     // Micronutrients mode pulls its numbers — via aggregateMicronutrientIntake,
     // which needs the Nutrition table loaded.
     needsNutrition: true,
@@ -87,7 +87,7 @@ const INSIGHT_MODES = {
     hint: '',
     questionPlaceholder: 'e.g. Which source should I prioritize next?',
     previewId: 'insight-preview-text',
-    // computeProteinRotationRows is protein-rotation.js's — same rows the
+    // computeProteinRotationRows is health-chart-protein-rotation.js's — same rows the
     // Protein Source Rotation chart plots, so this mode can't quote a
     // different figure for the same ingredient.
     gather: (from, to) => computeProteinRotationRows(from, to),
@@ -158,10 +158,10 @@ function initInsightPanel() {
   getInsightDateRange = () => healthRangeDates(insightRangeSlug);
   const pick = (slug) => {
     insightRangeSlug = slug;
-    renderRangeButtons('insight-range', WELLNESS_RANGES, insightRangeSlug, pick);
+    renderRangeButtons('insight-range', HEALTH_RANGES, insightRangeSlug, pick);
     if (insightLoaded) loadInsightMode(insightLoaded.mode);
   };
-  renderRangeButtons('insight-range', WELLNESS_RANGES, insightRangeSlug, pick);
+  renderRangeButtons('insight-range', HEALTH_RANGES, insightRangeSlug, pick);
 
   document.getElementById('insight-mode-actions').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-insight-mode]');

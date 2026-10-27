@@ -1,12 +1,12 @@
 // The Activity Plan panel's tables (Leg/Push/Pull strength days, plus the
 // NEAT table below them) each tick off what was actually done, then hand a
 // computed duration + workout lines straight to the Physique "Log a Physique"
-// modal (physique.js) — this module never writes to the sheet itself, it
+// modal (health-physique.js) — this module never writes to the sheet itself, it
 // only pre-fills that modal's fields and lets the user review/edit before
 // saving, same as any other manual entry.
 
 // Duration comes from the note lines this module writes, priced by
-// activeSecondsForNoteLine (activity-estimator.js) — including the per-rep
+// activeSecondsForNoteLine (health-activity-estimator.js) — including the per-rep
 // tempo, which is a Settings value (WORKOUT_REP_SEC) rather than a constant here.
 
 // Every plan row, keyed by its exercise name — the same key the Activities
@@ -31,7 +31,7 @@ const REPS_SEPARATOR_PATTERN = /\s*[x×]\s*/;
 // A "Sets x Reps" cell as one total-rep figure: "3 x 10" -> 30. Returns null if
 // the cell isn't two numbers around an x, which leaves the caller writing the
 // cell's own text rather than a figure derived from a cell it didn't understand —
-// activity-estimator.js still parses that older two-number form, so an
+// health-activity-estimator.js still parses that older two-number form, so an
 // unrecognized cell degrades to the previous behavior instead of a wrong number.
 function totalRepsFromSetsCell(text) {
   const parts = text.trim().split(REPS_SEPARATOR_PATTERN).map(Number);
@@ -41,14 +41,14 @@ function totalRepsFromSetsCell(text) {
 
 // A ticked row's quantity as the note writes it: a hold row's TOTAL held
 // seconds, a strength row's TOTAL REPS ("30x"), a step count, or flat minutes.
-// Never the "3 x 10" the cell displays — activity-estimator.js parses these
+// Never the "3 x 10" the cell displays — health-activity-estimator.js parses these
 // lines back on Recalculate against a `<number><unit>` pattern, so a space
 // before the unit would silently drop the exercise from the recalculated total,
 // and the product saves the reader multiplying to compare one line to another.
 //
 // The reps figure is read off the DISPLAYED "Sets x Reps" cell. Both that cell
 // and the checkbox's own attributes are now built from one Activities-sheet
-// cell (activities.js), so they can't disagree the way they did while the plan
+// cell (health-activity-catalogue.js), so they can't disagree the way they did while the plan
 // was hand-written markup — 24 of 34 rows had, and since the duration math
 // reads the ATTRIBUTES while this reads the TEXT, Log Workout and a later
 // Recalculate differed by up to ~15% on the same exercise.
@@ -60,11 +60,11 @@ function workoutNoteQuantityForBox(box) {
   if (box.dataset.hold !== undefined) return `${Number(box.dataset.sets) * Number(box.dataset.hold)}sec`;
   // By class, not a fixed index — the column's position among Muscle
   // Group/Weight/Rest shifts with that table's own columnVisibility
-  // (activities.js), so an index would drift as those come and go.
+  // (health-activity-catalogue.js), so an index would drift as those come and go.
   const cell = box.closest('tr').querySelector('.workout-quantity-cell').textContent;
   const totalReps = totalRepsFromSetsCell(cell);
   // An unrecognized cell writes its own text with the separator normalized to a
-  // bare x — still a format activity-estimator.js reads back.
+  // bare x — still a format health-activity-estimator.js reads back.
   return totalReps !== null ? `${totalReps}x` : cell.trim().replace(REPS_SEPARATOR_PATTERN, 'x');
 }
 
@@ -93,7 +93,7 @@ function todaysLoggedWorkoutText() {
 // since the last save are new work. That's what lets a gym session be logged
 // gradually: tick what's done, save, tick more, save again into the same row.
 // Shared by logWorkout (every ticked plan row) and the Add Activity modal's
-// own Log button (activities.js, one row at a time — there's no tick to read
+// own Log button (health-activity-catalogue.js, one row at a time — there's no tick to read
 // there) — appends note lines to today's Workout text, opens the Physique
 // form in edit mode, and pre-runs Calculate so the form shows a real
 // duration/burn pair instead of making the user click it themselves.
@@ -182,7 +182,7 @@ function loggedWorkoutQuantities() {
 // "did I do this today?", the same green a logged Nutrition row gets, and like
 // it with no tick or hover note (today's log itself is on the Physique page): the tick box is only for picking
 // what to log next (logWorkout skips anything already logged). Called after
-// every Physique refresh (physique.js), so a save re-marks the rows it just
+// every Physique refresh (health-physique.js), so a save re-marks the rows it just
 // wrote and the marks clear by themselves at the date rollover.
 function renderWorkoutPlanProgress() {
   const logged = loggedWorkoutQuantities();

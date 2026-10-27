@@ -1,5 +1,5 @@
 // Nutrition: a personal, editable ingredient database Physique's
-// 🧮 Calculate button (calorie-estimator.js) checks before falling back to
+// 🧮 Calculate button (health-physique-estimator.js) checks before falling back to
 // the AI/USDA estimate — once an ingredient's real calories/protein (from
 // the specific brand/product actually bought) is recorded here, it's reused
 // instead of being re-guessed every time.
@@ -107,7 +107,7 @@ function gramsFirstAmount(amount) {
 }
 
 let allNutritionEntries = [];
-// Same purpose as physique.js's physiqueDataLoaded: lets a click that races the
+// Same purpose as health-physique.js's physiqueDataLoaded: lets a click that races the
 // initial fetch say "still loading" instead of treating the empty array as the
 // real answer (an untracked ingredient and an unloaded table look identical).
 let nutritionDataLoaded = false;
@@ -129,7 +129,7 @@ let selectedNutritionRows = new Set();
 // those rows rather than listing them twice.
 let nutritionFormPanelExtras = {};
 // One-shot hook for a caller that needs to know once the form's Save actually
-// lands — currently just calorie-estimator.js's ✏️ button, which uses it to
+// lands — currently just health-physique-estimator.js's ✏️ button, which uses it to
 // fold the corrected numbers back into today's already-drawn Consumption
 // breakdown/total instead of leaving them only in the newly-banked Nutrition
 // row. Set by openNutritionForm's second argument, fired (with the saved
@@ -239,7 +239,7 @@ async function refreshNutrition(forceRefresh = false) {
       // Amount–Carbohydrates locked (nutritionLockedNames).
       verified: String(cell(row, 'legacyVerified') || '').trim() === '1',
       // Blank means "not tracked" by Protein Source Rotation; a number is the % of
-      // your protein target this ingredient should cover.
+      // your desired protein this ingredient should cover.
       proteinPercent: numberOrNull(cell(row, 'proteinPercent')),
       // JSON: the six top values, then the micronutrients, each with its lock tick.
       micronutrients: (cell(row, 'micronutrients') || '').trim(),
@@ -348,7 +348,7 @@ function computedNutritionMacros(n) {
 // (columns F-I) when you've saved one, otherwise the 🧬 Micronutrients
 // estimate above (Fiber/Fat/Carb) or the Atwater/TEF-share formula (TEF) —
 // same fallback order Physique's per-ingredient breakdown uses
-// (resolveIngredientMacros, micronutrient-insight.js), so typing a real
+// (resolveIngredientMacros, health-insight-micronutrient.js), so typing a real
 // number here is what overrides the estimate everywhere it's used. TEF uses
 // this row's own typed Protein (never the panel's Protein figure — Protein
 // here is the value you typed and Calculate scales from, so it's what
@@ -576,7 +576,7 @@ function renderNutritionList() {
       nutritionMacroCell(macros.fat, macros.typed.fat),
       nutritionMacroCell(macros.carb, macros.typed.carb),
       nutritionMacroCell(macros.tef, macros.typed.tef, 'Typed by you.', 'Estimated: Protein (typed) plus Carb/Fat (typed or from 🧬 Micronutrients) at the Atwater/TEF-share rates set in Settings.'),
-      makeCell(n.proteinPercent !== null ? `${n.proteinPercent}%` : '—', 'Tracked by the Protein Source Rotation chart when set — the % of your protein target this ingredient should cover'),
+      makeCell(n.proteinPercent !== null ? `${n.proteinPercent}%` : '—', 'Tracked by the Protein Source Rotation chart when set — the % of your desired protein this ingredient should cover'),
       // usesCell(n),
     );
 
@@ -633,7 +633,7 @@ function nutritionLogUnit(amount) {
 
 // Appends the ticked catalogue ingredients to Consumption as bare "g name"
 // (or, for a per-each row, "x name") lines and opens the Physique form on
-// them — same shape as logWorkout in strength-plan.js, but without its
+// them — same shape as logWorkout in health-activity.js, but without its
 // auto-Calculate step: a set/rep count is already known when a workout row
 // is ticked, while a serving size here isn't, so the line is left for the
 // user to type an amount at its front before running Calculate themselves.
@@ -678,7 +678,7 @@ function openNutritionForm(entry, onSaved = null) {
   nutritionFormEntry = entry || null;
 
   // entry.row is what actually decides Add vs Edit above — a synthetic
-  // entry with no row (calorie-estimator.js's ✏️ button, prefilling a
+  // entry with no row (health-physique-estimator.js's ✏️ button, prefilling a
   // not-yet-banked estimate) still adds a new row on Save, so the title
   // should say so too rather than calling it an edit of something that
   // doesn't exist on the sheet yet.
@@ -727,7 +727,7 @@ function updateNutritionFormLogButtonLabel() {
 // Consumption — the same bare "g name" (or "x name" for a per-each row) line
 // logSelectedNutrition appends off a ticked table row, just off the form's own
 // Name/Amount fields and without requiring the row to be saved to the
-// catalogue first (same shape as logActivityFromForm in activities.js).
+// catalogue first (same shape as logActivityFromForm in health-activity-catalogue.js).
 function logNutritionFromForm() {
   const name = document.getElementById('nutrition-name').value.trim();
   const amount = document.getElementById('nutrition-amount').value.trim();
@@ -1000,11 +1000,11 @@ function estimateNutritionFormTef() {
 // --- Scan: a photographed Nutrition Facts label fills the form ----------------
 
 // The names a label line may map to: the top rows, then the USDA panel names the
-// micronutrient rows use (nutrient-targets.js), plus label lines with no target.
+// micronutrient rows use (health-nutrient-desired.js), plus label lines with no desired figure.
 function nutritionLabelNames() {
   const top = NUTRITION_TOP_ROWS.filter((r) => r.panel).map((r) => ({ name: r.name, unit: r.unit }));
   const skip = new Set([...NUTRITION_TOP_PANEL_KEYS, 'Protein', 'Water']);
-  const micros = Object.entries(NUTRIENT_DAILY_TARGETS_DEFAULT)
+  const micros = Object.entries(NUTRIENT_DAILY_DESIRED_DEFAULT)
     .filter(([name]) => !skip.has(name))
     .map(([name, t]) => ({ name, unit: t.unit }));
   const extras = ['Fatty acids, total trans', 'Fatty acids, total monounsaturated', 'Fatty acids, total polyunsaturated',
@@ -1039,7 +1039,7 @@ function labelLineAmount(line, unit) {
     return amount * MASS_UNIT_GRAMS[from] / MASS_UNIT_GRAMS[unit];
   }
   const percent = Number.parseFloat(line.percentDV);
-  const dv = CANADA_DAILY_VALUES[line.name] || NUTRIENT_DAILY_TARGETS_DEFAULT[line.name];
+  const dv = CANADA_DAILY_VALUES[line.name] || NUTRIENT_DAILY_DESIRED_DEFAULT[line.name];
   if (!Number.isFinite(percent) || !dv || !MASS_UNIT_GRAMS[dv.unit]) return null;
   return (percent / 100) * dv.amount * MASS_UNIT_GRAMS[dv.unit] / MASS_UNIT_GRAMS[unit];
 }
@@ -1300,7 +1300,7 @@ async function submitNutritionForm(event) {
 // --- Update: propagate an edited ingredient into Physique ---------------
 //
 // Ordinary Calculate reuses a day's already-saved Breakdown by exact noteLine
-// text match (estimateConsumptionIncrementally, physique-breakdown.js), so it
+// text match (estimateConsumptionIncrementally, health-physique-breakdown.js), so it
 // never re-checks an unchanged line against the Nutrition table — a renamed
 // or re-priced ingredient otherwise leaves every past day quietly wrong until
 // someone notices. This button is the one path that reaches back and fixes
@@ -1323,7 +1323,7 @@ function nutritionNamesMatch(a, b) {
 // Rebuilds one Consumption line under the ingredient's new name, keeping
 // whatever quantity/unit it already had — the same "<quantity><unit> <name>"
 // shape Tidy and Calculate both write (combineAndSortConsumptionText,
-// physique-breakdown.js), so a line this touches reads exactly like one
+// health-physique-breakdown.js), so a line this touches reads exactly like one
 // either of them would have produced. Null when the line's quantity can't be
 // parsed at all — the rare hand-typed line with no leading amount, left
 // exactly as typed rather than mangled, same as Tidy leaves it.
@@ -1337,7 +1337,7 @@ function renamedConsumptionLine(line, newName) {
 // Reprices one Breakdown item against the just-saved entry it resolved to,
 // off the item's OWN already-resolved amount ("150g" / "×3" — never a fresh
 // re-extraction of the Consumption text) using the same grams/count scaling
-// calorie-estimator.js's table-hit branch runs. Renames the item (and patches
+// health-physique-estimator.js's table-hit branch runs. Renames the item (and patches
 // its noteLine so a later Calculate's reuse-by-noteLine still recognizes it)
 // even when neither figure could be rescaled — a plain rename still has to
 // reach the item for it to keep resolving to this row next time. Returns the
@@ -1490,7 +1490,7 @@ async function deleteNutritionEntry(entry) {
 
 // Consolidates duplicates/near-duplicates (e.g. "Chicken Breast" logged
 // once by the app's own fallback and again by hand with slightly different
-// text) into one row — target is whichever selected row is lowest, blanks
+// text) into one row — the kept one is whichever selected row is lowest, blanks
 // on it are filled in from the others, nothing is summed (unlike the
 // Physique's numeric-reading rollup, these are catalog entries, not
 // measurements).
@@ -1498,9 +1498,9 @@ async function mergeSelectedNutritionEntries() {
   const selected = allNutritionEntries.filter((n) => selectedNutritionRows.has(n.row)).sort((a, b) => a.row - b.row);
   if (selected.length < 2) return;
 
-  const target = selected[0];
+  const kept = selected[0];
   const others = selected.slice(1);
-  const merged = { ...target };
+  const merged = { ...kept };
   if (!merged.group) merged.group = (others.find((o) => o.group) || {}).group || '';
   if (!merged.amount) merged.amount = (others.find((o) => o.amount) || {}).amount || '';
   if (merged.calories === null) merged.calories = (others.find((o) => o.calories !== null) || {}).calories ?? null;
@@ -1512,14 +1512,14 @@ async function mergeSelectedNutritionEntries() {
   if (merged.tef === null) merged.tef = (others.find((o) => o.tef !== null) || {}).tef ?? null;
 
   await confirmAndDelete(
-    `Merge ${selected.length} ingredients into "${target.name}"? ` +
-    `${others.map((o) => o.name).join(', ')} will be combined into "${target.name}" and their rows deleted. ` +
-    `Fields already filled on "${target.name}" are kept as-is; blanks are filled in from the others. This cannot be undone.`,
+    `Merge ${selected.length} ingredients into "${kept.name}"? ` +
+    `${others.map((o) => o.name).join(', ')} will be combined into "${kept.name}" and their rows deleted. ` +
+    `Fields already filled on "${kept.name}" are kept as-is; blanks are filled in from the others. This cannot be undone.`,
     async () => {
       if (!nutritionSheetId) nutritionSheetId = await fetchNutritionSheetId();
       if (merged.fiber !== null || merged.fat !== null || merged.carb !== null || merged.tef !== null) await ensureNutritionColumns();
 
-      await writeNutritionRow(target.row, { ...merged, cells: target.cells });
+      await writeNutritionRow(kept.row, { ...merged, cells: kept.cells });
 
       const deleteRequests = others
         .map((o) => o.row)
@@ -1721,7 +1721,7 @@ async function pullMicronutrientsForSelected() {
 // Calculate" caveat every other breakdown-derived figure in this app has.
 // Same match computeNutritionUsageCounts runs across every day, narrowed to
 // today's saved breakdown — what tints a Nutrition row .nutrition-row-logged
-// the same way strength-plan.js tints a ticked exercise, so a glance at the
+// the same way health-activity.js tints a ticked exercise, so a glance at the
 // table says which ingredients today's Consumption already resolved to.
 // Reads the SAVED breakdown, not the raw Consumption text: a line typed but
 // not yet Calculated (including one this panel's own Log button just added)
@@ -1762,19 +1762,19 @@ function foldTrailingS(s) {
   return s.length > 1 && s.endsWith('s') ? s.slice(0, -1) : s;
 }
 
-// Used by calorie-estimator.js: exact, case-insensitive name match first —
+// Used by health-physique-estimator.js: exact, case-insensitive name match first —
 // the "search + manual edit + merge" tools above are the intended way to
 // reconcile near-duplicate names the AI happens to phrase differently. Falls
 // back to matching with a trailing "s" folded off both sides, so a note
 // typed as "2 eggs" still hits an existing "egg" row (or vice versa) instead
 // of banking a same-food duplicate under the pluralized name.
 function findNutritionEntry(name) {
-  const target = String(name || '').trim().toLowerCase();
-  if (!target) return null;
-  const exact = allNutritionEntries.find((n) => n.name.toLowerCase() === target);
+  const query = String(name || '').trim().toLowerCase();
+  if (!query) return null;
+  const exact = allNutritionEntries.find((n) => n.name.toLowerCase() === query);
   if (exact) return exact;
-  const targetFolded = foldTrailingS(target);
-  return allNutritionEntries.find((n) => foldTrailingS(n.name.toLowerCase()) === targetFolded) || null;
+  const nameFolded = foldTrailingS(query);
+  return allNutritionEntries.find((n) => foldTrailingS(n.name.toLowerCase()) === nameFolded) || null;
 }
 
 // Appends a fallback-computed ingredient so it's a trusted lookup hit next
@@ -1782,7 +1782,7 @@ function findNutritionEntry(name) {
 // add several ingredients in one go, so the caller refreshes once at the end.
 // Group (column A) is left blank: the app has no basis for guessing
 // one, and a blank is honest about that where a wrong label wouldn't be.
-// Fiber/Fat/Carb are optional — only a hand-typed anchor (calorie-estimator.js)
+// Fiber/Fat/Carb are optional — only a hand-typed anchor (health-physique-estimator.js)
 // or an edited row (✏️ on a Calculate breakdown) ever supplies them, so most
 // callers still bank the same five-cell row as before and the sheet's grid
 // only needs widening (ensureNutritionColumns) when one of the three is set.

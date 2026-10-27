@@ -1,8 +1,8 @@
 // The exercise catalogue: one row per movement, read from the 'Activity'
 // sheet tab. Single source for what used to live in five places at once — the
 // Activity Plan's static tables, the Instruction modal's name list, the MET
-// table (activity-estimator.js), the muscle-group map (activity-insight.js)
-// and the gif/jpg animation list (strength-plan.js).
+// table (health-activity-estimator.js), the muscle-group map (health-insight-activity.js)
+// and the gif/jpg animation list (health-activity.js).
 //
 // Columns: Category · Group · Name · Unit · "Sets x Reps, Rest" · Image ·
 // MET · Muscle Group · Load (the sheet's Weight column). Name is the join key everything else matches
@@ -11,8 +11,8 @@
 const ACTIVITIES_RANGE = `'${CONFIG.SHEETS.ACTIVITIES}'!A2:J`;
 
 // Compendium 02054 general value, for a name the sheet doesn't price.
-// Distinct from wellness-math.js's ACTIVITY_MET_FALLBACK, which is the assumed
-// intensity for the daily activity TARGET rather than any one exercise.
+// Distinct from health-math.js's ACTIVITY_MET_FALLBACK, which is the assumed
+// intensity for the daily desired activity rather than any one exercise.
 const EXERCISE_MET_FALLBACK = 3.5;
 
 let allActivities = [];
@@ -24,7 +24,7 @@ let editingActivityRow = null;
 // The entry being edited, kept alongside editingActivityRow so Update knows the
 // OLD name to sweep Physique for after Save rewrites the row (null in Add/
 // Duplicate mode — there's nothing already logged under this row to propagate
-// from). Mirrors nutrition.js's nutritionFormEntry.
+// from). Mirrors health-nutrition.js's nutritionFormEntry.
 let editingActivityEntry = null;
 
 async function fetchActivitiesSheetId() {
@@ -110,11 +110,11 @@ async function initActivities(forceRefresh = false) {
         muscleGroup: String(row[7] || '').trim(),
         weight: String(row[8] || '').trim(),
         // Desired sessions/week for this row's Group — read by the Activity
-        // Rotation chart (activity-rotation.js). Shared by every row in a
+        // Rotation chart (health-chart-activity-rotation.js). Shared by every row in a
         // Group (Leg Day's five exercises all carry the same figure), so a
         // Group counts as tracked once ANY of its rows sets it; see
         // trackedActivityGroups for how the duplicates are reconciled.
-        weeklyTarget: (row[9] !== undefined && row[9] !== '') ? Number(row[9]) : null,
+        weeklyDesired: (row[9] !== undefined && row[9] !== '') ? Number(row[9]) : null,
       };
     })
     .filter((a) => a.name);
@@ -140,8 +140,8 @@ function activityCategory(name) {
   return activityByName(name)?.category || 'Other';
 }
 
-// Named for the exercise, not the day: wellness-math.js's activityMet() is the
-// target-intensity MET and takes no argument.
+// Named for the exercise, not the day: health-math.js's activityMet() is the
+// desired-intensity MET and takes no argument.
 function exerciseMet(name) {
   const met = activityByName(name)?.met;
   return (met !== null && met !== undefined && Number.isFinite(met)) ? met : EXERCISE_MET_FALLBACK;
@@ -164,7 +164,7 @@ function activityMuscleGroups() {
 
 // --- Activity Plan table ------------------------------------------------
 //
-// One table in the shape strength-plan.js reads: each row's checkbox carries the
+// One table in the shape health-activity.js reads: each row's checkbox carries the
 // quantity attributes, from the same cell it displays.
 
 function groupInOrder(items, key) {
@@ -204,7 +204,7 @@ function makeActivityCheckbox(activity) {
 // "Rhomboids, Trapezius, Latissimus Dorsi" (Seated Row's actual value) is
 // long enough to widen the Muscle Group column past what any other cell
 // needs. Truncated for display only — the full text is in the title
-// attribute, same convention truncateSettingValue (settings-panel.js) uses
+// attribute, same convention truncateSettingValue (other-settings.js) uses
 // for an overlong Settings value.
 const ACTIVITY_MUSCLE_GROUP_DISPLAY_MAX = 16;
 
@@ -227,7 +227,7 @@ function makeActivityTable(rows, columnVisibility) {
   const table = document.createElement('table');
   table.className = 'table-compact workout-table-strength';
 
-  // strength-plan.js finds a row's name by workout-name-cell and its quantity by
+  // health-activity.js finds a row's name by workout-name-cell and its quantity by
   // workout-quantity-cell. Mobile rules key off the classes, not positions.
   const headers = [
     { label: '', className: 'workout-check-col' },
@@ -303,10 +303,10 @@ function makeActivityTable(rows, columnVisibility) {
 }
 
 // Sort activities by rotation completion: least done (biggest gap) first.
-// Groups with no Weekly Target (untracked) fall to the end in sheet order.
+// Groups with no Weekly Desired (untracked) fall to the end in sheet order.
 // Shared by the plan tables and the Instructions modal.
 function sortActivitiesByRotation(activities) {
-  const rotationRows = computeActivityRotationRows(wellnessDateRange());
+  const rotationRows = computeActivityRotationRows(healthDateRange());
   const groupRank = new Map(rotationRows.map((r, i) => [r.name, i]));
   return [...activities].sort((a, b) => {
     const ra = groupRank.has(a.group) ? groupRank.get(a.group) : Infinity;
@@ -322,7 +322,7 @@ function renderActivityPlanTables() {
   if (!allActivities.length) {
     const empty = document.createElement('p');
     empty.className = 'hint';
-    empty.textContent = `No activities yet — click "Add Activity" above, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Target).`;
+    empty.textContent = `No activities yet — click "Add Activity" above, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired).`;
     container.appendChild(empty);
     return;
   }
@@ -350,7 +350,7 @@ function renderActivityPlanTables() {
 //
 // The catalogue was read-only in the UI until now: changing an exercise meant
 // opening the sheet. Same shape as Nutrition's ingredient form
-// (nutrition.js), which is the other user-owned catalogue the app reads.
+// (health-nutrition.js), which is the other user-owned catalogue the app reads.
 
 function openActivityForm(activity, duplicate = false) {
   editingActivityRow = (activity && !duplicate) ? activity.row : null;
@@ -376,7 +376,7 @@ function openActivityForm(activity, duplicate = false) {
   setActivityField('image', activity?.image);
   setActivityField('muscle-group', activity?.muscleGroup);
   setActivityField('weight', activity?.weight);
-  setActivityField('weekly-target', activity?.weeklyTarget);
+  setActivityField('weekly-desired', activity?.weeklyDesired);
   renderActivityImagePreview();
 
   renderActivityDatalist('activity-category-options', 'category');
@@ -389,7 +389,7 @@ function openActivityForm(activity, duplicate = false) {
 }
 
 // Always 📝; the hover says whether today's workout already has lines, as
-// logWorkout's own button does (strength-plan.js).
+// logWorkout's own button does (health-activity.js).
 function updateActivityLogButtonLabel() {
   const btn = document.getElementById('activity-log-btn');
   const hasToday = loggedWorkoutQuantities().size > 0;
@@ -401,7 +401,7 @@ function updateActivityLogButtonLabel() {
 
 // The quantity half of a workout note line ("30x", "6000step") for whatever's
 // currently typed in the form — same cases workoutNoteQuantityForBox
-// (strength-plan.js) reads off a ticked plan row, just off the form's own
+// (health-activity.js) reads off a ticked plan row, just off the form's own
 // Unit/Sets x Reps fields instead of a checkbox's dataset.
 function workoutNoteQuantityForForm(unit, amount) {
   const { sets, reps, hold, steps, minutes } = parseActivityAmount(amount, unit);
@@ -489,7 +489,7 @@ function closeActivityForm() {
 // Reads and validates every field of the Add/Edit Activity form, shared by
 // Save (submitActivityForm) and Update (updateActivityAndPropagate) so the two
 // can't drift on what counts as a valid activity. Shows its own field error and
-// returns { ok: false } on the first problem found. Mirrors nutrition.js's
+// returns { ok: false } on the first problem found. Mirrors health-nutrition.js's
 // readNutritionFormFields.
 function readActivityFormFields() {
   const name = activityFieldValue('name');
@@ -518,10 +518,10 @@ function readActivityFormFields() {
     return { ok: false };
   }
 
-  const weeklyTargetRaw = activityFieldValue('weekly-target');
-  const weeklyTarget = weeklyTargetRaw ? evaluateNumberExpression(weeklyTargetRaw) : null;
-  if (weeklyTargetRaw && weeklyTarget === null) {
-    showFieldError('activity-form-error', 'Weekly Target must be a number (e.g. 7), or blank to leave this Group out of Activity Rotation.');
+  const weeklyDesiredRaw = activityFieldValue('weekly-desired');
+  const weeklyDesired = weeklyDesiredRaw ? evaluateNumberExpression(weeklyDesiredRaw) : null;
+  if (weeklyDesiredRaw && weeklyDesired === null) {
+    showFieldError('activity-form-error', 'Weekly Desired must be a number (e.g. 7), or blank to leave this Group out of Activity Rotation.');
     return { ok: false };
   }
 
@@ -542,7 +542,7 @@ function readActivityFormFields() {
     met !== null ? met : '',
     activityFieldValue('muscle-group'),
     activityFieldValue('weight'),
-    weeklyTarget !== null ? weeklyTarget : '',
+    weeklyDesired !== null ? weeklyDesired : '',
   ];
 
   return { ok: true, name, met, values };
@@ -568,7 +568,7 @@ async function submitActivityForm(event) {
     const editingRow = editingActivityRow;
     await saveActivityFormFields(fields.values);
     await initActivities(true);
-    // A new exercise saved from a day's Workout table (✏️, physique-breakdown.js)
+    // A new exercise saved from a day's Workout table (✏️, health-physique-breakdown.js)
     // reprices that day from the sheet now, and drops the AI guess it was filled from.
     forgetActivityGuess(fields.name);
     if (!document.getElementById('physique-modal').hidden) runPhysiqueWorkoutCalc(false);
@@ -595,7 +595,7 @@ async function submitActivityForm(event) {
 // entirely locally (no Groq/USDA call): find every Workout line still under the
 // activity's OLD name, rename it to the new name, and reprice that whole day's
 // Duration and Calories Out at the new MET — the same combine + highest-burn-
-// first pass bulk Calculate runs (recalculatePhysiqueDay, physique.js).
+// first pass bulk Calculate runs (recalculatePhysiqueDay, health-physique.js).
 
 // Rebuilds one Workout note line under the activity's new name, keeping
 // whatever quantity/unit it already had — the same "<quantity> <name>" shape
@@ -778,7 +778,7 @@ function renderInstructionList() {
   document.getElementById('instruction-groups-card').hidden = guideGroupSlug !== null;
   // Empty on the tiles view; hidden so its top margin adds no gap between the cards.
   body.hidden = guideGroupSlug === null;
-  // The Activity Rotation copy (activity-rotation.js) rides along with the
+  // The Activity Rotation copy (health-chart-activity-rotation.js) rides along with the
   // tiles — a group's own page has no room for it beside the activity list.
   document.getElementById('instruction-rotation-card').hidden = guideGroupSlug !== null;
 

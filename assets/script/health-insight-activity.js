@@ -4,11 +4,11 @@
 // this mode's own contribution — the Wellness mode's activity section only
 // reports totals by description (NEAT/Cardio/Strength Training). Everything else
 // is borrowed: aggregateWindow/previousDateRange/formatActivityBreakdownLines/
-// formatProfileLines from insight.js,
-// parseWorkoutNoteLines from activity-estimator.js. insight-panel.js drives it.
+// formatProfileLines from health-insight-wellness.js,
+// parseWorkoutNoteLines from health-activity-estimator.js. health-insight.js drives it.
 
 // Muscle groups and the exercise -> group mapping now come from the Activities
-// sheet tab (activities.js). The reported groups are whatever that sheet
+// sheet tab (health-activity-catalogue.js). The reported groups are whatever that sheet
 // actually names, in the order it names them, so filling in a blank cell with a
 // group that didn't exist before starts reporting without a code change.
 
@@ -25,7 +25,7 @@
 // is a current-vs-previous-period comparison.
 function sumStrengthRepsInWindow(fromIso, toIso) {
   let total = 0;
-  physiqueAsWellnessEntries()
+  physiqueAsHealthEntries()
     .filter((e) => isActivityCategory(e.category) && e.date >= fromIso && e.date <= toIso && e.notes.trim())
     .forEach((e) => {
       parseWorkoutNoteLines(e.notes).forEach((line) => {
@@ -48,7 +48,7 @@ function computeMuscleGroupRows(fromIso, toIso) {
     repsInRange: 0, sessionDatesInRange: new Set(), lastTrainedDate: null, exerciseReps: new Map(),
   }]));
 
-  physiqueAsWellnessEntries()
+  physiqueAsHealthEntries()
     .filter((e) => isActivityCategory(e.category) && e.notes.trim())
     .forEach((e) => {
       parseWorkoutNoteLines(e.notes)
@@ -100,9 +100,9 @@ function computeMuscleGroupRows(fromIso, toIso) {
 // so that filter can tell them apart by content.
 function computeActivitySessionDays(fromIso, toIso) {
   const byDate = new Map();
-  const bodyMassKg = latestBodyMassKg(physiqueAsWellnessEntries());
+  const bodyMassKg = latestBodyMassKg(physiqueAsHealthEntries());
 
-  physiqueAsWellnessEntries()
+  physiqueAsHealthEntries()
     .filter((e) => isActivityCategory(e.category) && e.amount !== null && e.date >= fromIso && e.date <= toIso)
     .forEach((e) => {
       if (!byDate.has(e.date)) byDate.set(e.date, { date: e.date, sessions: [], mins: 0, kcal: 0 });
@@ -124,7 +124,7 @@ function computeActivitySessionDays(fromIso, toIso) {
   return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-// Reuses insight.js's own aggregateWindow/previousDateRange — the exact same
+// Reuses health-insight-wellness.js's own aggregateWindow/previousDateRange — the exact same
 // current-vs-previous-period computation the Wellness mode already runs, just for
 // this mode's own selected range — plus the muscle-group/volume metrics above.
 function gatherActivityInsightMetrics(fromIso, toIso) {
@@ -137,11 +137,11 @@ function gatherActivityInsightMetrics(fromIso, toIso) {
   return {
     lookbackDays,
     // Same age/sex/height/body-mass/BMI block the Wellness and Food modes send
-    // (insight.js) — training volume, rest needs and what counts as a heavy session
+    // (health-insight-wellness.js) — training volume, rest needs and what counts as a heavy session
     // all depend on the body doing the lifting, so the coach shouldn't be
     // reasoning about this log without knowing whose it is.
     profile: gatherProfileSnapshot(),
-    bodyMassTargetKg: getSetting('BODY_MASS_TARGET_KG', BODY_MASS_TARGET_KG_DEFAULT),
+    bodyMassHealthyKg: getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT),
     activityDaysLogged: current.activityDaysLogged,
     prevActivityDaysLogged: previous.activityDaysLogged,
     avgActivityMins: current.avgActivityMins,
@@ -223,7 +223,7 @@ function formatMuscleGroupLines(rows) {
 
 function formatActivityInsightPrompt(m) {
   const lines = [
-    ...formatProfileLines(m.profile, m.bodyMassTargetKg),
+    ...formatProfileLines(m.profile, m.bodyMassHealthyKg),
     '',
     `Total resistance-training reps, all muscle groups: ${m.totalRepsInRange} — previous period: ${m.prevTotalRepsInRange}`,
     ...formatActivityBreakdownLines(m),
@@ -256,7 +256,7 @@ Write a short plain-text report with exactly these four sections, each starting 
 Overview: one or two sentences on the overall picture — consistency and volume trend vs. the previous period.
 Going well: what's on track — muscle groups being trained regularly, volume holding or increasing.
 Needs attention: which muscle group(s) are most neglected (longest gap or lowest volume), any volume decline vs. the previous period, and any group resting on too few exercises.
-Suggestions: 2-4 concrete, specific next steps, each on its own line (e.g. a line starting "1. ", then a new line starting "2. ", and so on) — prioritize the most neglected muscle group(s) for the next session, name actual exercises from their own breakdown, and give any target as total reps rather than sets by reps or as minutes.
+Suggestions: 2-4 concrete, specific next steps, each on its own line (e.g. a line starting "1. ", then a new line starting "2. ", and so on) — prioritize the most neglected muscle group(s) for the next session, name actual exercises from their own breakdown, and give any desired amount as total reps rather than sets by reps or as minutes.
 
 If an additional question from the user is included after the data, also answer it directly in a fifth section, "Answer: text".
 

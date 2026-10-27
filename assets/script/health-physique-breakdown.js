@@ -11,13 +11,13 @@ function parsePhysiqueBreakdown(raw) {
   }
 }
 
-// Draws the shared breakdown table (calorie-estimator.js) under the Breakdown
+// Draws the shared breakdown table (health-physique-estimator.js) under the Breakdown
 // field, or hides it when there's nothing parseable to show. renderCalcBreakdown
 // itself merges same-name rows and sorts highest calories first for display,
 // so an entry saved before that existed (or hand-edited out of order) still
 // shows correctly without touching the stored JSON's own order. Each row's
 // Carbohydrate/Fat/TEF cells come along for free once estimateTefBreakdown
-// (micronutrient-insight.js) has annotated the breakdown array passed in —
+// (health-insight-micronutrient.js) has annotated the breakdown array passed in —
 // this function itself just draws whatever's already on the rows.
 function renderPhysiqueBreakdown(breakdown, calories, protein) {
   if (breakdown.length) {
@@ -32,7 +32,7 @@ function renderPhysiqueBreakdown(breakdown, calories, protein) {
 // calculatePhysiqueDay (above) runs once a fresh Calculate has its own
 // figures, but this is for when something else changes a row's numbers
 // afterwards without a full re-Calculate (currently just the ✏️ button on a
-// breakdown row, calorie-estimator.js's applyEditedRowToBreakdown), so what
+// breakdown row, health-physique-estimator.js's applyEditedRowToBreakdown), so what
 // Save eventually writes matches what the table now shows rather than the
 // stale figures the original Calculate produced.
 function syncPhysiqueTotalsFromBreakdown(breakdown, calories, protein) {
@@ -54,7 +54,7 @@ function syncPhysiqueTotalsFromBreakdown(breakdown, calories, protein) {
 //
 // Nothing here is stored. Unlike Breakdown there's no JSON column behind it:
 // the whole table is local arithmetic over the Workout text
-// (activity-estimator.js), so it can be rebuilt on demand and never has to be
+// (health-activity-estimator.js), so it can be rebuilt on demand and never has to be
 // kept in step with a saved copy of itself.
 function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg) {
   const tbody = document.getElementById('physique-activity-breakdown-body');
@@ -85,18 +85,18 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg)
   );
   tbody.appendChild(totalRow);
 
-  // ACTIVITY_TARGET_MIN's minutes/kcal at today's body mass — same pinned-vs-flat
-  // rule the Physical Activity tile/chart use (getActivityTargetMin/Kcal, wellness-math.js),
+  // ACTIVITY_DESIRED_MIN's minutes/kcal at today's body mass — same pinned-vs-flat
+  // rule the Physical Activity tile/chart use (getActivityDesiredMin/Kcal, health-math.js),
   // so this row can't drift from what "hitting the workout goal" means elsewhere.
   // Only today's own form: every other day is read after the fact, so "still left
   // to reach today's goal" doesn't apply to it the way it does to the one day
   // actually being logged.
   if (physiqueField('date').value === isoFromDate(new Date())) {
-    const desireMin = Math.round(getActivityTargetMin(bodyMassKg));
-    const desireKcal = Math.round(getActivityTargetKcal(bodyMassKg));
-    const targetRow = document.createElement('tr');
-    targetRow.className = 'calc-breakdown-target';
-    targetRow.append(
+    const desireMin = Math.round(getActivityDesiredMin(bodyMassKg));
+    const desireKcal = Math.round(getActivityDesiredKcal(bodyMassKg));
+    const desiredRow = document.createElement('tr');
+    desiredRow.className = 'calc-breakdown-desired';
+    desiredRow.append(
       makeCell('Desire', 'Workout duration/burn goal — from Tune and Settings, not today\'s Workout'),
       makeCell(''),
       makeCell(''),
@@ -104,7 +104,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg)
       makeCell(String(desireKcal)),
       makeCell(''),
     );
-    tbody.appendChild(targetRow);
+    tbody.appendChild(desiredRow);
 
     // Remaining — Desire minus Total, the duration/burn still left to hit the goal. Left
     // unclamped, so once the Total overshoots the Desire it reads as a negative surplus
@@ -125,7 +125,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg)
   document.getElementById('physique-activity-breakdown').hidden = document.getElementById('physique-is-pattern').checked;
 }
 
-// The Workout table's last column, as Consumption's (calorie-estimator.js's
+// The Workout table's last column, as Consumption's (health-physique-estimator.js's
 // sourceCell): ✅ for an exercise on the Activity sheet; AI for one the AI
 // priced (guessUnknownActivities), then 💾 to save it to the sheet as-is and ✏️
 // to fix it first; Default for one priced at EXERCISE_MET_FALLBACK, which
@@ -191,7 +191,7 @@ function makeSaveActivityGuessButton(guess) {
 
 // Opens the Add Activity form the Activity Plan's own Add uses, filled with the
 // guess, under the activity's own address; its Save reprices the day
-// (submitActivityForm, activities.js).
+// (submitActivityForm, health-activity-catalogue.js).
 function makeEditActivityGuessButton(guess) {
   return makeRowActionButton({
     emoji: '✏️',
@@ -242,7 +242,7 @@ function hidePhysiqueActivityBreakdown() {
 // Re-estimates only the Consumption lines that actually changed.
 //
 // Every breakdown item records the standardized line it produced (noteLine,
-// calorie-estimator.js), and Calculate writes those same lines back into
+// health-physique-estimator.js), and Calculate writes those same lines back into
 // Consumption — so on a second run, any line still matching one of them is
 // already solved and its numbers are reused verbatim. Only the leftovers go to
 // Groq/USDA, which is what makes editing one ingredient in a ten-line day cost
@@ -298,7 +298,7 @@ async function estimateConsumptionIncrementally(consumption, savedBreakdownRaw) 
 // Prices the Workout field, writing both the hidden Activity Duration and
 // Calories Out fields (columns N and O on Save) and the table they're read from,
 // so the two can't disagree. Warnings are returned rather than shown — 🧮
-// Calculate merges them with the food side's, Log a Workout (strength-plan.js)
+// Calculate merges them with the food side's, Log a Workout (health-activity.js)
 // shows them on their own, and opening the form
 // (refreshPhysiqueActivityBreakdown) drops them.
 //
@@ -395,7 +395,7 @@ function runPhysiqueWorkoutCalc(reorderWorkoutField) {
       // in the same token shape parsing expects (workoutNoteQuantityForLine),
       // so a later Calculate reads this box back exactly as it would the
       // original.
-      // Names title-cased, as Consumption's are (titleCaseIngredientName, nutrition.js).
+      // Names title-cased, as Consumption's are (titleCaseIngredientName, health-nutrition.js).
       physiqueField('workout').value = sortedPerLine.map((line) => `${line.quantity} ${titleCaseIngredientName(line.name)}`).join('\n');
       if (combinedCount > 0) messages.push(`🔗 ${combinedCount} workout lines combined.`);
     }
@@ -421,7 +421,7 @@ function runPhysiqueWorkoutCalc(reorderWorkoutField) {
 const PHYSIQUE_MASS_UNIT_TO_GRAMS = { g: 1, kg: 1000, mg: 0.001, oz: 28.3495, lb: 453.592 };
 
 // Best-effort calorie figure for one Consumption line, straight off the
-// Nutrition table — the same two lookup paths calorie-estimator.js's
+// Nutrition table — the same two lookup paths health-physique-estimator.js's
 // Calculate uses for an exact table hit (by weight or by unit count), minus
 // its USDA/AI fallback for a miss. Returns null (not 0) when there's nothing
 // local to go on, so a genuinely unknown ingredient doesn't masquerade as a
@@ -473,7 +473,7 @@ function combineAndSortConsumptionText(text) {
   const rebuilt = [...groups.values()].map((g) => {
     if (g.quantity === null) return g.raw;
     const unitText = g.unit ? (UNIT_CANONICAL[g.unit] || g.unit) : '';
-    // Capitalized here too (titleCaseIngredientName, nutrition.js) — Tidy
+    // Capitalized here too (titleCaseIngredientName, health-nutrition.js) — Tidy
     // folds what used to be a separate Capitalize Names button into this
     // same rebuild, so one click combines, sorts, AND fixes casing.
     return `${Math.round(g.quantity * 100) / 100}${unitText} ${titleCaseIngredientName(g.name)}`.trim();
@@ -493,10 +493,10 @@ function combineAndSortConsumptionText(text) {
 
 // Ingredient-name suggestions for the Consumption textarea, scoped to
 // whichever line the caret is on — a <datalist> (tx-payee-options in
-// transactions.js) only ever suggests a whole <input>'s value, and Consumption
+// finance-transaction.js) only ever suggests a whole <input>'s value, and Consumption
 // is a multi-line textarea where each line is its own "1x apple"-style entry,
 // so this is a hand-rolled dropdown instead. Source list is the Nutrition
-// catalogue (allNutritionEntries, nutrition.js) — the same names Log/Add
+// catalogue (allNutritionEntries, health-nutrition.js) — the same names Log/Add
 // ingredient and Calculate itself resolve Consumption lines against.
 let consumptionSuggestionMatches = [];
 let consumptionSuggestionIndex = -1;
@@ -659,7 +659,7 @@ function applyConsumptionSuggestion(name) {
 
 // Exercise-name suggestions for the Workout textarea: the same per-line dropdown
 // as Consumption's (beside the caret's line on a phone), offering the Activity
-// sheet's names (allActivities, activities.js) — the names a workout line is
+// sheet's names (allActivities, health-activity-catalogue.js) — the names a workout line is
 // priced against. Matches what's typed after the line's amount ("36x ", "3x10 ",
 // "30min ", "10000step ", "45sec "), and accepting keeps that amount.
 const WORKOUT_LINE_AMOUNT_PATTERN = /^\s*\d+(?:[x×]\d+)?(?:[x×]|min|step|sec)?\s+/i;
@@ -776,7 +776,7 @@ function applyWorkoutSuggestion(name) {
 // The form's own 🧬 action — same view the table row's button opens
 // (openPhysiqueMicronutrients), reachable without closing back out to the
 // row. Only meaningful for a day already on the sheet: aggregateMicronutrientIntake
-// reads the SAVED Physique rows (physiqueAsWellnessEntries), not whatever's
+// reads the SAVED Physique rows (physiqueAsHealthEntries), not whatever's
 // currently typed in this form, so a still-unsaved Log/Duplicate has nothing
 // yet to look up.
 function openPhysiqueMicronutrientsFromForm() {

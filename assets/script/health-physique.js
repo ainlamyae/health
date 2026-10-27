@@ -1,6 +1,6 @@
 ﻿﻿// One row per day: sleep window, body mass, what was eaten and what was
 // burned. The tab every chart, today-tile, Insight mode and Activity Plan tick
-// reads, via the physiqueAsWellnessEntries() adapter below.
+// reads, via the physiqueAsHealthEntries() adapter below.
 
 // Read with its header row: columns are found by name (PHYSIQUE_COLUMNS), so
 // reordering them on the sheet can't make the app write into the wrong cell.
@@ -45,7 +45,7 @@ let allPhysiqueEntries = [];
 // the initial fetch tell "still loading" apart from "genuinely nothing
 // logged", same job the other modules' own loaded flags do.
 let physiqueDataLoaded = false;
-// Memoized physiqueAsWellnessEntries() result, dropped on every refresh.
+// Memoized physiqueAsHealthEntries() result, dropped on every refresh.
 let physiqueEntriesCache = null;
 let physiqueListenersAttached = false;
 let pSort = { key: 'date', dir: -1 };
@@ -97,7 +97,7 @@ function sleepDurationHours(bedMin, wakeMin) {
   return Math.round((diff / 60) * 10) / 10;
 }
 
-// Mirrors updateTimesheetLiveDuration's live read-out, just off Bedtime/Wake-up
+// Mirrors updateWorkTimeLiveDuration's live read-out, just off Bedtime/Wake-up
 // Time instead of Start/End — same wraparound sleepDurationHours already gives
 // the Sleep chart, read back live as the two clock fields are typed.
 function updatePhysiqueSleepDuration() {
@@ -108,7 +108,7 @@ function updatePhysiqueSleepDuration() {
 }
 
 // Same dailyEnergyBalanceKcal the Status card's own energy-balance tile runs
-// (wellness-charts.js setStatusEnergyTile), just off the form's own typed
+// (health-chart.js setStatusEnergyTile), just off the form's own typed
 // fields rather than a saved entry — so what's about to be saved already
 // shows what a short night is costing (or adding to) this day's balance.
 // Falls back to '—' whenever a piece it needs (profile, body mass, calories
@@ -175,44 +175,44 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
     document.getElementById(`physique-bmr-${id}`).textContent = privacyMode ? maskDigits(text) : text;
   });
 
-  // Desire — the plan-level target each figure is read against, the same ones the
-  // Status card's own rows pair with (wellness-charts.js setStatusEnergyTile): the
-  // Body Mass target, its BMI, the weekly fat-loss rate as a daily mass/calorie
-  // figure, the calorie target, and the Activity/Deprivation/Balance targets that
+  // Desire — the plan-level figure each one is read against, the same ones the
+  // Status card's own rows pair with (health-chart.js setStatusEnergyTile): the
+  // healthy body mass, its BMI, the weekly fat-loss rate as a daily mass/calorie
+  // figure, the desired calories, and the desired Activity/Deprivation/Balance that
   // follow from it. A plan figure, not a per-day one — it doesn't move as
-  // Calories In/Out are typed, only Body Mass (the Activity target's own input).
+  // Calories In/Out are typed, only Body Mass (the desired Activity's own input).
   const setDesire = (id, value) => {
-    const target = document.getElementById(id);
+    const cell = document.getElementById(id);
     const text = value !== null && value !== undefined ? `${value}` : '—';
-    target.textContent = privacyMode ? maskDigits(text) : text;
+    cell.textContent = privacyMode ? maskDigits(text) : text;
   };
   const heightCm = getSetting('HEIGHT_CM', null);
-  const healthyMassKg = getSetting('BODY_MASS_TARGET_KG', BODY_MASS_TARGET_KG_DEFAULT);
-  const wellnessEntries = physiqueAsWellnessEntries();
-  const planMassKg = planBodyMassKg(wellnessEntries);
-  const calTarget = getCalorieTarget(wellnessEntries);
-  const digTarget = Math.round(calTarget.kcal * (1 - tefDivisor()));
-  const actTargetKcal = day.bodyMass !== null ? Math.round(getActivityTargetKcal(day.bodyMass)) : null;
+  const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  const healthEntries = physiqueAsHealthEntries();
+  const planMassKg = planBodyMassKg(healthEntries);
+  const calDesired = getCalorieDesired(healthEntries);
+  const digDesired = Math.round(calDesired.kcal * (1 - tefDivisor()));
+  const actDesiredKcal = day.bodyMass !== null ? Math.round(getActivityDesiredKcal(day.bodyMass)) : null;
   const weeklyFatLossKg = weeklyFatLossKgAt(planMassKg);
   const desiredKgPerDay = weeklyFatLossKg !== null ? Math.round((-weeklyFatLossKg / 7) * 1000) / 1000 : null;
   const desiredGPerDay = weeklyFatLossKg !== null ? Math.round((-weeklyFatLossKg / 7) * 1000) : null;
 
-  // The target ± glycogen swing, as the Progress meter shows it.
+  // The healthy mass ± glycogen swing, as the Progress meter shows it.
   const swingKg = glycogenSwingKg(day.bodyMass, heightCm, getSettingString('SEX', null));
   setDesire('physique-mass-reading-desire', swingKg === null ? healthyMassKg : `${healthyMassKg} ± ${Math.round(swingKg * 10) / 10}`);
   setDesire('physique-mass-mean-desire', healthyMassKg);
   setDesire('physique-mass-delta-desire', desiredKgPerDay);
   setDesire('physique-mass-bmi-desire', heightCm !== null ? computeBmi(healthyMassKg, heightCm) : null);
-  setDesire('physique-tei-desire', calTarget.kcal);
-  setDesire('physique-tef-desire', -digTarget);
-  setDesire('physique-aee-desire', actTargetKcal !== null ? -actTargetKcal : null);
+  setDesire('physique-tei-desire', calDesired.kcal);
+  setDesire('physique-tef-desire', -digDesired);
+  setDesire('physique-aee-desire', actDesiredKcal !== null ? -actDesiredKcal : null);
   setDesire('physique-sleep-deprivation-desire', 0);
-  setDesire('physique-balance-desire', targetBalanceKcal(planMassKg));
+  setDesire('physique-balance-desire', desiredBalanceKcal(planMassKg));
   setDesire('physique-mass-delta-prime-desire', desiredGPerDay);
 }
 
-// The two activity categories physiqueAsWellnessEntries emits and every
-// activity consumer (wellness-charts.js, activity-insight.js) filters on.
+// The two activity categories physiqueAsHealthEntries emits and every
+// activity consumer (health-chart.js, health-insight-activity.js) filters on.
 function isActivityCategory(category) {
   return category === 'Activity' || category === 'Activity; Calories';
 }
@@ -307,15 +307,15 @@ async function refreshPhysique(forceRefresh = false) {
       sleep: numberCell(cell(row, 'sleep')),
       deprivation: numberCell(cell(row, 'deprivation')),
       bmr: parsePhysiqueBmr(cell(row, 'bmr')),
-      consumption: cell(row, 'consumption') || '',
-      breakdown: cell(row, 'breakdown') || '',
+      consumption: String(cell(row, 'consumption') || ''),
+      breakdown: String(cell(row, 'breakdown') || ''),
       caloriesIn: numberCell(cell(row, 'caloriesIn')),
       proteinIn: numberCell(cell(row, 'proteinIn')),
       fiber: numberCell(cell(row, 'fiber')),
       fat: numberCell(cell(row, 'fat')),
       carbohydrate: numberCell(cell(row, 'carbohydrate')),
       tef: numberCell(cell(row, 'tef')),
-      workout: cell(row, 'workout') || '',
+      workout: String(cell(row, 'workout') || ''),
       duration: numberCell(cell(row, 'duration')),
       caloriesOut: numberCell(cell(row, 'caloriesOut')),
     }))
@@ -332,19 +332,19 @@ async function refreshPhysique(forceRefresh = false) {
   physiqueDataLoaded = true;
 
   renderPhysiqueList();
-  renderWellnessCharts(physiqueAsWellnessEntries());
+  renderHealthCharts(physiqueAsHealthEntries());
   // Ticks the Activity Plan rows already in today's Workout cell
-  // (strength-plan.js) — here rather than in the plan's own init so a save
+  // (health-activity.js) — here rather than in the plan's own init so a save
   // re-marks the row it just wrote.
   renderWorkoutPlanProgress();
-  // Same reason, for Nutrition's own tint/label pair (nutrition.js):
+  // Same reason, for Nutrition's own tint/label pair (health-nutrition.js):
   // .nutrition-row-logged on any row already in today's Consumption
   // breakdown, and the Log buttons' hover. A full re-render rather than just
   // the label, since the tint itself reads todaysPhysiqueDay() too — but
   // only once Nutrition has data of its own to draw; before that,
   // initNutrition's own first render already picks up whatever Physique
   // state landed by then (see nutritionDataLoaded's own load-order comment,
-  // nutrition.js), and re-rendering an empty table here would show the
+  // health-nutrition.js), and re-rendering an empty table here would show the
   // "no ingredients yet" empty state rather than just doing nothing.
   if (nutritionDataLoaded) {
     // Today's logged days just changed, so the memoized Uses counts are stale —
@@ -653,7 +653,7 @@ function physiqueEnergyBalance(day, sleepHours, bmrFigures, { sleepOptional = fa
       day.caloriesOut ?? 0,
       tef,
       sleepHours,
-      getSetting('SLEEP_TARGET_HOURS', SLEEP_TARGET_HOURS_DEFAULT),
+      getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT),
     ),
   };
 }
@@ -814,10 +814,10 @@ async function convertPhysiqueBreakdownAmountsToGrams() {
 // Settings that change a stored BMR or Deprivation.
 const PHYSIQUE_BMR_SETTING_KEYS = ['HEIGHT_CM', 'BIRTH_DATE', 'SEX', BMR_FORMULA_KEY, BMR_BASIS_KEY,
   ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_CAP_KEY, BMR_CALIBRATION_PERIOD_COUNT_KEY,
-  BMR_CALIBRATION_PERIOD_DAYS_KEY, 'SLEEP_TARGET_HOURS', TEF_PERCENT_KEY];
+  BMR_CALIBRATION_PERIOD_DAYS_KEY, 'SLEEP_DESIRED_HOURS', TEF_PERCENT_KEY];
 
 // Rewrites every day's BMR and Deprivation, in one request, when a saved setting
-// they depend on changed (saveSettingValues / submitSettingForm, settings-panel.js).
+// they depend on changed (saveSettingValues / submitSettingForm, other-settings.js).
 // `force` skips the changed-keys check (Calibrate's Update). Resolves to the
 // number of days rewritten, or null when the write failed.
 async function recomputeStoredPhysiqueBmr(changedKeys, { force = false } = {}) {
@@ -855,7 +855,7 @@ async function recomputeStoredPhysiqueBmr(changedKeys, { force = false } = {}) {
   return ok ? physiqueDatedAscending().length : null;
 }
 
-// Unlike the timesheet reminder (weekdays only, scoped to one employer),
+// Unlike the work-time reminder (weekdays only, scoped to one employer),
 // there's no day this doesn't apply to — everyone eats every day — so this
 // is just "does today have a Physique row yet".
 function checkHealthReminder() {
@@ -866,13 +866,13 @@ function checkHealthReminder() {
 
 // --- Physique as chart input --------------------------------------------
 //
-// wellness-charts.js, insight.js and protein-rotation.js all consume a per-EVENT row
+// health-chart.js, health-insight-wellness.js and health-chart-protein-rotation.js all consume a per-EVENT row
 // shape ({date, category, amount, amount2, unit, notes, breakdown,
 // sleepBedMin/WakeMin, tefKcal}). Rather than rewrite six charts plus the
 // projection and energy-balance math, each Physique day is expanded back into
 // up to four such rows — so every consumer works unchanged off a per-day tab.
 //
-// Memoized because aggregateWindow (insight.js) reads it repeatedly per run.
+// Memoized because aggregateWindow (health-insight-wellness.js) reads it repeatedly per run.
 
 // A day's activity split across the categories its Workout lines belong to
 // (Strength / Cardio / NEAT, per the Activities sheet), so the Physical
@@ -913,7 +913,7 @@ function physiqueActivityByCategory(p) {
   return shares;
 }
 
-function physiqueAsWellnessEntries() {
+function physiqueAsHealthEntries() {
   if (physiqueEntriesCache) return physiqueEntriesCache;
 
   const entries = [];
@@ -945,7 +945,7 @@ function physiqueAsWellnessEntries() {
         amount: p.caloriesIn, amount2: p.proteinIn, unit: 'kcal', unit2: 'g',
         notes: p.consumption, breakdown: parsePhysiqueBreakdown(p.breakdown),
         // This day's own measured TEF (column L), or null when it hasn't been
-        // calculated — wellness-math.js falls back to the flat TEF_PERCENT_OF_INTAKE
+        // calculated — health-math.js falls back to the flat TEF_PERCENT_OF_INTAKE
         // estimate on null rather than treating it as a measured zero.
         tefKcal: p.tef,
         // This day's own persisted Fiber (column I) — hand-typed or last
@@ -963,7 +963,7 @@ function physiqueAsWellnessEntries() {
     // two stacked segments rather than one merged label.
     //
     // The Workout text rides on the FIRST of them only: it describes the whole
-    // day, and activity-insight.js re-parses it for rep volume and muscle
+    // day, and health-insight-activity.js re-parses it for rep volume and muscle
     // groups — repeating it per category would count every rep twice.
     if (p.workout.trim() || p.duration !== null || p.caloriesOut !== null) {
       physiqueActivityByCategory(p).forEach(({ category, minutes, calories }, i) => {
@@ -988,14 +988,14 @@ function todaysPhysiqueDay() {
   return allPhysiqueEntries.find((p) => p.date === today) ?? null;
 }
 
-// Confetti when today's saved body mass is closer to the target than the last earlier reading.
+// Confetti when today's saved body mass is closer to the healthy mass than the last earlier reading.
 function celebrateBodyMassProgress(date, bodyMass) {
   const today = isoFromDate(new Date());
   if (date !== today || !bodyMass) return;
   const previous = physiqueDatedAscending().filter((p) => p.date < today && p.bodyMass !== null).at(-1)?.bodyMass;
   if (previous == null) return;
-  const target = getSetting('BODY_MASS_TARGET_KG', BODY_MASS_TARGET_KG_DEFAULT);
-  if (Math.abs(bodyMass - target) < Math.abs(previous - target)) celebrateWithConfetti();
+  const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  if (Math.abs(bodyMass - healthyKg) < Math.abs(previous - healthyKg)) celebrateWithConfetti();
 }
 
 // Which days came across incomplete. console only — a chart gap is otherwise
@@ -1050,7 +1050,7 @@ function getFilteredPhysiqueEntries() {
 
 // Day-level Fiber/Fat/Carbohydrate totals from an already-parsed breakdown
 // array — the same fiber/fat/carbohydrate estimateTefBreakdown annotates each
-// item with (micronutrient-insight.js). Used by Calculate/bulk-recalculate to
+// item with (health-insight-micronutrient.js). Used by Calculate/bulk-recalculate to
 // fill columns I/J/K alongside TEF (column L); unlike TEF's own persisted
 // figure this is never read back off the sheet — it's always recomputed from
 // the freshest breakdown at hand. Each field stays null when nothing in the
@@ -1123,7 +1123,7 @@ function renderPhysiqueList() {
     // week), not Monday: that's what puts it between this week's Monday
     // (the row just above, oldest day of the more recent week) and the older
     // week's Sunday, instead of slicing a week in half. T00:00:00 keeps the
-    // parse in the local timezone, same reasoning as timesheet.js's
+    // parse in the local timezone, same reasoning as track-work-time.js's
     // dateFromIso.
     const isWeekBoundary = p.date && new Date(`${p.date}T00:00:00`).getDay() === 0;
     // Same line, on the first actual day after the pattern rows: patterns
@@ -1247,7 +1247,7 @@ function updatePhysiqueBulkActionsUI() {
 
 // The 🧬 row action: this day's own real, measured nutrient totals — the same
 // USDA-sourced numbers and FDA Daily Value comparison the Health Insight
-// panel's Micronutrients mode computes for a picked range (micronutrient-insight.js),
+// panel's Micronutrients mode computes for a picked range (health-insight-micronutrient.js),
 // just narrowed to this one day by aggregating over [p.date, p.date]. Total and
 // per-day average always end up equal for a single day, so the table collapses
 // Health Insight's four columns down to three: Nutrient, Amount, Ideal / day.

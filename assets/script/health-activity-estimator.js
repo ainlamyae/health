@@ -1,20 +1,20 @@
 ﻿// Duration + calorie-burn estimation behind Physique's 🧮 Calculate, for the
 // Workout side — the Activity counterpart to
-// calorie-estimator.js. Understands the Activity Plan's standardized workout
-// note (see strength-plan.js's logWorkout): one line per ticked row —
+// health-physique-estimator.js. Understands the Activity Plan's standardized workout
+// note (see health-activity.js's logWorkout): one line per ticked row —
 // "Nx  Exercise Name" (total reps) for a strength row, "Nsec  Exercise Name" for an
 // isometric hold (Plank), "Nmin  Activity Name" for a fixed-duration row
-// (Swim), or "Nstep  Activity Name" for a step-count row (Walk). Wired up by physique.js, and called
-// directly by strength-plan.js's logWorkout() right after it fills the
+// (Swim), or "Nstep  Activity Name" for a step-count row (Walk). Wired up by health-physique.js, and called
+// directly by health-activity.js's logWorkout() right after it fills the
 // Workout field in.
 
 // MET values and the default for an unlisted name now live on the Activities
-// sheet tab (activities.js) — activityMet() reads them, so adding an exercise
+// sheet tab (health-activity-catalogue.js) — activityMet() reads them, so adding an exercise
 // there prices it without a code change.
 
 // How long each note-line unit actually takes. Only the two units that need
 // converting are tunable — seconds per rep here, steps per minute via
-// WORKOUT_STEPS_PER_MIN (toActivityMinutes, wellness-charts.js). A "135sec" hold and a
+// WORKOUT_STEPS_PER_MIN (toActivityMinutes, health-chart.js). A "135sec" hold and a
 // "30min" swim already carry their own time, so there's nothing to set on those.
 //
 // Seconds per rep is a lifting tempo, and 3 s is a brisk one — a machine rep
@@ -90,7 +90,7 @@ function parseWorkoutNoteLines(notes) {
 // A parsed line's active seconds, net of rest — the one place the plan's
 // duration math lives, read by both Log Workout's prefill and Calculate so the
 // two can't drift apart on the same exercises. Steps convert via the same
-// steps↔minutes ratio the Activity chart uses (toActivityMinutes, wellness-charts.js),
+// steps↔minutes ratio the Activity chart uses (toActivityMinutes, health-chart.js),
 // which reads WORKOUT_STEPS_PER_MIN.
 function activeSecondsForNoteLine(line) {
   if (line.type === 'reps') return line.reps * workoutRepSec();
@@ -184,7 +184,7 @@ function estimateWorkoutActivity(notes, bodyMassKg) {
   let calories = 0;
   const unmatchedNames = [];
   // Per line as well as the totals: this is what the Physique form's activity
-  // table shows (physique.js's renderPhysiqueActivityBreakdown), and it's the
+  // table shows (health-physique.js's renderPhysiqueActivityBreakdown), and it's the
   // grain a day mixing categories has to be read at — a mixed day apportioned
   // across its categories rather than labelled with whichever one won.
   const perLine = [];

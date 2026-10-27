@@ -15,15 +15,15 @@
 // newest (weekRecencyWeight) — so a long window can draw on months of data without letting
 // six-week-old numbers outvote last week's.
 //
-// Applied as an OFFSET from what the equation says (latestStoredCalibration, wellness-math.js:
+// Applied as an OFFSET from what the equation says (latestStoredCalibration, health-math.js:
 // the latest Physique day's stored BMR_cal minus its equation BMR), not a raw replacement BMR — applyBmrBasis/maintenanceAffineCoefficients
 // add that offset to whatever the equation says at any body mass, so the app keeps the
 // equation's own slope (how BMR moves as you gain/lose) and just shifts the whole line to
 // match what was actually measured, per the "keep slope, shift level" design.
 
 const BMR_CALIBRATION_WINDOW_DAYS = 7;
-const BMR_CALIBRATION_PERIOD_DAYS_DEFAULT = 10;
-const BMR_CALIBRATION_PERIOD_COUNT_DEFAULT = 3;
+const BMR_CALIBRATION_PERIOD_DAYS_DEFAULT = 7;
+const BMR_CALIBRATION_PERIOD_COUNT_DEFAULT = 4;
 
 // One ISO date, `days` away from `dateIso` — UTC arithmetic throughout (parseIsoDateUTC),
 // never a local Date object, so this can't drift a day off depending on the machine's
@@ -92,9 +92,9 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
   const windowStart = isoDatePlusDays(windowEnd, -(windowDays - 1));
   const byDate = new Map(allPhysiqueEntries.filter((p) => p.date).map((p) => [p.date, p]));
 
-  const wellnessEntries = physiqueAsWellnessEntries();
+  const healthEntries = physiqueAsHealthEntries();
   // Smoothed over this window's own period length, so each period's m̄ spans one period.
-  const massAsOf = (dateIso) => smoothedBodyMassKg(wellnessEntries.filter((e) => e.date <= dateIso), chunkDays);
+  const massAsOf = (dateIso) => smoothedBodyMassKg(healthEntries.filter((e) => e.date <= dateIso), chunkDays);
 
   // Read early (not just at the validation check below) so TEF/SD — informational columns in
   // the day table, not part of the arithmetic below — can still be shown per day even in a
@@ -105,7 +105,7 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
   const formulaEarly = bmrFormula();
   const haveProfile = heightCmEarly !== null && (sexEarly === 'male' || sexEarly === 'female')
     && (ageEarly !== null || !bmrNeedsAge(formulaEarly));
-  const sleepTarget = getSetting('SLEEP_TARGET_HOURS', SLEEP_TARGET_HOURS_DEFAULT);
+  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
   const tefPct = tefPercent();
   const divisor = tefDivisor(tefPct);
 
@@ -133,7 +133,7 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
       if (maintenanceForDay !== null) {
         const activity = p.caloriesOut ?? 0;
         const sleepHours = p.sleep ?? physiqueSleepHours(p);
-        const balance = dailyEnergyBalanceKcal(p.caloriesIn, maintenanceForDay, activity, tef, sleepHours, sleepTarget);
+        const balance = dailyEnergyBalanceKcal(p.caloriesIn, maintenanceForDay, activity, tef, sleepHours, sleepDesired);
         deficit = Math.round(balance.balance);
         if (sleepHours !== null) sd = Math.round(balance.deprivationKcal);
       }
@@ -228,7 +228,7 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
     return { ok: false, reason: 'No single period has both a D figure and a measurable ΔM to compare.', days, weeks, eligibleCount, chunkDays };
   }
 
-  const bodyMassNowKg = planBodyMassKg(wellnessEntries);
+  const bodyMassNowKg = planBodyMassKg(healthEntries);
   const equationBmrNow = bmrKcal(bodyMassNowKg, heightCm, age, sex, formula);
   const bmrCal = equationBmrNow + offsetKcal;
 
