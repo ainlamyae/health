@@ -24,8 +24,11 @@ This model is provided for educational and informational purposes only and is no
 - `content/8 Glossary.tex` — acronyms, symbols and variables, subscripts and indices.
 - `content/9 References.bib` — the model's bibliography.
 - `content/10 Appendix Interactive Calculation Sheet.html` — the interactive calculator UI; opens on the same defaults as the ledger app's Health → Tune page and solves LBM (Boer or U.S. Navy), BMR (Mifflin-St Jeor, Katch-McArdle or their average), AEE, TEI, the protein/fiber/fat/carbohydrate bands and the body-mass trajectory. The two appendix sheets below read their "Desire" targets from its live outputs.
-- `content/11 Appendix Activity Energy Expenditure Calculation Sheet.html` — a checkbox list of exercises whose per-row Calories scale from body mass, MET and duration; a **Total** row sums the ticked activities and a **Desire** row shows Appendix 10's target AEE.
+- `content/11 Appendix Activity Energy Expenditure Calculation Sheet.html` — a **Gym** button (to `gym/`), then a checkbox list of exercises whose per-row Calories scale from body mass, MET and duration; a **Total** row sums the ticked activities and a **Desire** row shows Appendix 10's target AEE.
 - `content/12 Appendix Intake Calorie Calculation Sheet.html` — a checkbox list of foods (copied from the personal Nutrition table) whose Calories, Protein, Dietary Fiber, Fat, Carb and TEF scale from a typed gram Amount; a **Total** row sums the ticked foods, **Desire Min**/**Desire Max** rows show Appendix 10's macro bands and calorie/TEF targets, and a 🧬 button opens each food's scaled micronutrient panel in a popup.
+- `gym/index.html` — the Gym page, a copy of the ledger app's Health → Activity → Workouts, read only: one tile per workout group (Leg Day, Push Day, Pull Day, Dumbbell Day, Bodyweight Day, Cardio, NEAT); each opens the group's own page (`gym/?group=leg-day`) with every exercise's name, load · sets x reps · rest and movement guide, three cards a row (two on a phone).
+- `assets/gym.js` — the Gym pages' data (copied from the ledger's Activity tab) and rendering; `assets/gym.css` — their styling.
+- `assets/images/activities/` — the exercises' movement guides (GIF/JPG), copied from the ledger app.
 - `assets/script.js` — page logic; fills each `\begin{figure}` in the system-diagram fragment with its SVG file, in order.
 - `assets/style.css` — page styling.
 - `assets/qr-metabolic-model.svg` — QR code linking to the live site.

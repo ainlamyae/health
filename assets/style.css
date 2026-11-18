@@ -717,6 +717,11 @@ ul.limits li b {
     background: var(--accent-hover);
 }
 
+/* A link styled as a button (Appendix 11's Gym) never underlines. */
+a.btn:hover {
+    text-decoration: none;
+}
+
 .hint {
     color: var(--ink-faint);
     font-size: .85rem;

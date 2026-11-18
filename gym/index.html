@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym — Metabolic Model</title>
+<meta name="description" content="The gym plan behind the Metabolic Model's activity appendix: each workout group's exercises with load, sets x reps, rest and a movement guide.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/gym.css">
+</head>
+<body class="gym-page">
+
+<main>
+  <section>
+    <div class="wrap">
+      <nav class="gym-crumb" id="gym-crumb" aria-label="Breadcrumb"></nav>
+      <h1 class="gym-title" id="gym-title">Gym</h1>
+
+      <!-- One tile per group; each opens the group's own page (?group=<slug>). -->
+      <div class="gym-tiles-card" id="gym-tiles-card">
+        <div class="gym-tiles" id="gym-tiles"></div>
+      </div>
+
+      <!-- A group's activities: name, load · sets x reps · rest, movement guide. -->
+      <ul class="gym-activities" id="gym-activities" hidden></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+        &copy; <span id="footer-year"></span> All rights reserved.
+        <span class="footer-divider">•</span>
+        Designed &amp; Developed by
+        <a href="https://ainlamyae.github.io" target="_blank" rel="noopener">ALI</a>
+    </p>
+  </div>
+</footer>
+
+<script src="../assets/gym.js"></script>
+</body>
+</html>
