@@ -1,4 +1,4 @@
-# Metabolic Model
+# Health
 
 An interactive, first-principles model of the metabolic math behind weight management — basal metabolic rate (BMR), activity energy expenditure (AEE), the thermic effect of food, sleep-deprivation effects, macro targets, and body-mass trajectory — served as a static site with a live calculation sheet.
 
@@ -31,6 +31,6 @@ This model is provided for educational and informational purposes only and is no
 - `assets/images/activities/` — the exercises' movement guides (GIF/JPG), copied from the ledger app.
 - `assets/script.js` — page logic; fills each `\begin{figure}` in the system-diagram fragment with its SVG file, in order.
 - `assets/style.css` — page styling.
-- `assets/qr-metabolic-model.svg` — QR code linking to the live site.
+- `assets/qr-health.svg` — QR code linking to the live site.
 - `favicon.svg` — site icon.
 - `LICENSE` — copyright notice and terms of use.

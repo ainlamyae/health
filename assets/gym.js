@@ -95,7 +95,7 @@ function renderGym() {
 
   // Breadcrumb: every step a link but the page itself.
   crumb.innerHTML = '';
-  const steps = [['Metabolic Model', '../'], ['Gym', group ? './' : null]];
+  const steps = [['Health', '../'], ['Gym', group ? './' : null]];
   if (group) steps.push([group.name, null]);
   steps.forEach(([label, href], i) => {
     if (i) crumb.append(gymElement('span', 'gym-crumb-sep', '/'));
@@ -111,7 +111,7 @@ function renderGym() {
   });
 
   title.textContent = group ? group.name : 'Gym';
-  document.title = group ? `${group.name} — Gym — Metabolic Model` : 'Gym — Metabolic Model';
+  document.title = group ? `${group.name} — Gym — Health` : 'Gym — Health';
 
   // The tiles on Gym's own page; a group's activities alone on its page.
   tiles.hidden = !!group;
