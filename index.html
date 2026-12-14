@@ -2,54 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.nal.usda.gov; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<base href="./">
 <title>Health</title>
-<meta name="description" content="Interactive first-principles model of the metabolic math behind weight management — BMR (Mifflin-St Jeor, Katch-McArdle), activity energy expenditure (AEE), thermic effect of food, sleep efficiency, and lean-mass-scaled protein/fiber/fat/carb targets. Solve for calories, target body mass, activity, or fat-loss rate from one linked set of equations.">
+<meta name="description" content="Log body mass, food, workouts and sleep to your own Google Sheet, and see what they do to your weight. Free, private and open to anyone.">
+<meta name="author" content="ALI">
+<link rel="canonical" href="https://ainlamyae.github.io/health/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ainlamyae.github.io/health/">
+<meta property="og:title" content="Health">
+<meta property="og:description" content="Log body mass, food, workouts and sleep to your own Google Sheet, and see what they do to your weight. Free, private and open to anyone.">
+<meta name="theme-color" content="#ff2d46">
+<link rel="stylesheet" href="assets/style/styles.css?v=health-1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<!-- No markup of its own: the loader builds the page from app.html. -->
+<script src="assets/script/theme-boot.js?v=health-1"></script>
+<script src="assets/script/motion.js?v=health-1"></script>
+<script src="assets/script/section-page.js?v=health-1"></script>
 </head>
+
 <body>
-
-<aside class="toc-sidebar" id="toc-sidebar" aria-label="Contents">
-  <p class="toc-title">Contents</p>
-  <nav class="toc" aria-label="Table of contents"></nav>
-</aside>
-<button type="button" class="toc-toggle" aria-controls="toc-sidebar" aria-expanded="false">Contents</button>
-<div class="toc-backdrop" hidden></div>
-
-<header class="hero">
-  <div class="wrap">
-    <h1>Health</h1>
-    <div class="hero-note">
-      <p class="lede disclaimer" role="note">This model is provided for educational and informational purposes only and is not a medical source. It does not constitute medical, dietary, or clinical advice, and the author accepts no responsibility or liability for any decision or outcome arising from its use. Consult a qualified medical practitioner or licensed dietitian or nutritionist before making any change to your diet, activity, or body mass.</p>
-      <a class="qr-link" href="https://ainlamyae.github.io/health/">
-        <img src="assets/qr-health.svg" alt="QR code linking to https://ainlamyae.github.io/health/" width="120" height="120">
-      </a>
-    </div>
-  </div>
-</header>
-
-<main>
-
-  <section id="sheet-section">
-    <div class="wrap">
-    <div class="sheet" id="sheet-root"></div>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <p>
-        &copy; <span id="footer-year"></span> All rights reserved.
-        <span class="footer-divider">•</span>
-        Designed &amp; Developed by
-        <a href="https://ainlamyae.github.io" target="_blank" rel="noopener">ALI</a>
-    </p>
-  </div>
-</footer>
-
-<script src="assets/script.js"></script>
+<noscript>
+    <p class="page-note">Health needs JavaScript to run. <a href="paper/">Read the paper</a>.</p>
+</noscript>
 </body>
 </html>

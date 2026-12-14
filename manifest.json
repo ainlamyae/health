@@ -1,0 +1,27 @@
+{
+  "name": "Health",
+  "short_name": "Health",
+  "description": "Log body mass, food, workouts and sleep to your own Google Sheet, and see what they do to your weight. Free, private and open to anyone.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "lang": "en",
+  "categories": [
+    "health",
+    "fitness"
+  ],
+  "background_color": "#f4f4f4",
+  "theme_color": "#ff2d46",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "assets/images/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    }
+  ]
+}

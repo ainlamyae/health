@@ -1,0 +1,211 @@
+# Changelog
+
+[← Back to README](../README.md)
+
+Every commit, newest first, with the version it produced (see [Versioning](../README.md#versioning)); major and minor releases in bold. Rewritten on every commit by the post-commit hook (`scripts/version.cjs`); the newest row reads *(this commit)* until the next commit fills in its id.
+
+| Commit | Version | Changes |
+|---|---|---|
+| (this commit) | **6.0.0** | feat!: turn Health into an app that logs to the user's own Google Sheet |
+| `4e8bc26` | 5.4.1 | chore: rename the site to Health |
+| `a2fa02f` | **5.4.0** | feat(nutrition): list unsaved logged foods, swap by calories and show Eaten |
+| `6f5fbee` | 5.3.3 | fix(physique): keep button emoji visible and soften the shortfall warning |
+| `bd54ef1` | 5.3.2 | fix(nutrition): retry USDA requests that fail at random |
+| `44a6062` | 5.3.1 | fix(health): forecast arrival from the rolling average and hold kg/week as a straight line |
+| `4c433b3` | **5.3.0** | feat(micronutrients): list nutrients short of their target first |
+| `e047252` | 5.2.1 | fix(physique): show the Consumption Breakdown's total grams as a whole number |
+| `27fbd5d` | **5.2.0** | feat(physique): open Consumption by default on future days |
+| `f1c24b7` | 5.1.1 | fix(physique): name the Summary's BMR row by its type |
+| `09b9911` | **5.1.0** | feat(charts): give each graded chart series one legend entry |
+| `49dc175` | 5.0.1 | fix(micronutrients): list nutrients without a target below the others |
+| `e2e5ae0` | **5.0.0** | feat(health)!: add maintenance, lean gain and recomposition goals |
+| `2d04496` | **4.58.0** | feat(micronutrients): show each row's unit once in a last column |
+| `237c4aa` | **4.57.0** | feat(physique): resolve + - * / sums in Consumption lines on Calculate |
+| `30fd75e` | 4.56.3 | fix(physique): make the breakdown table's TEF total match the Summary |
+| `34e0a9d` | 4.56.2 | fix(physique): fix Calculate's merging, rounding and toast |
+| `772ffab` | 4.56.1 | fix(physique): make Calculate settle in one click |
+| `bf46886` | **4.56.0** | feat(physique): turn the form's Pattern tick into a button |
+| `5fe37a0` | 4.55.1 | fix(physique): make Consumption the reference for Calculate |
+| `28d3fc3` | **4.55.0** | feat(charts): give every dated chart one x axis |
+| `771eebd` | **4.54.0** | feat(health): shorten displayed years and refactor the physique scripts |
+| `552b0ac` | 4.53.4 | style(physique): gray the Consumption Breakdown's Amount column so it doesn't read as calories |
+| `78f1b8e` | 4.53.3 | fix(forms): parse number fields without eval so the CSP stops rejecting every value |
+| `39daf39` | 4.53.2 | fix(sheets): make every Google Sheets read and write safe and consistent |
+| `0db0cf8` | 4.53.1 | refactor: tidy the health scripts and fix bugs |
+| `27c3ceb` | **4.53.0** | feat(health): seed Tune from logged history and consolidate the intake charts |
+| `d1c45d1` | **4.52.0** | feat(health): add body-shape checks to tune and stop unasked sign-in popups |
+| `512281a` | **4.51.0** | feat(health): add safe pace chart, daily supplements and micronutrient gaps |
+| `2a177ab` | **4.50.0** | feat(physique): multiply consumption groups and add quick bulk duplicate |
+| `e353467` | 4.49.1 | fix(physique): give USDA and AI-priced breakdown rows a TEF |
+| `9802b0e` | **4.49.0** | feat(gym): add a page for each workout group |
+| `2c6db0b` | **4.48.0** | feat(physique): add a micronutrients page and site map |
+| `b138aac` | **4.47.0** | feat(physique): sum amounts in the consumption total row |
+| `cf5857f` | **4.46.0** | feat(paper): add the case study |
+| `f76a474` | **4.45.0** | feat(ui): place every table in a titled card |
+| `4643855` | **4.44.0** | feat(motion): centralise animations and split heatmap by month |
+| `92f5690` | **4.43.0** | feat(motion): rebuild motion on spring physics |
+| `0828a1a` | **4.42.0** | feat(motion): add opener-aware motion and unified toast messages |
+| `2192a13` | **4.41.0** | feat(nutrition): list top USDA matches when completing a food |
+| `cdada5d` | **4.40.0** | feat(charts): show dates in heatmap cells and grade TEF by goal |
+| `90c63de` | **4.39.0** | feat(charts): smooth averages over L_p |
+| `21fac18` | **4.38.0** | feat(charts): simplify body mass dots and use an L_p-day trend |
+| `2b7fe7b` | **4.37.0** | feat(physique): reorganise the form into labelled cards |
+| `4b4aaf1` | **4.36.0** | feat(charts): start the calorie trend at an averaged baseline |
+| `21b3c61` | **4.35.0** | feat(charts): blend grade colours |
+| `3f0c3c1` | **4.34.0** | feat(charts): add daily progress heatmap and five-step grading |
+| `3b474c1` | **4.33.0** | feat(physique): add remain column and colour-coded derived amounts |
+| `dce0176` | **4.32.0** | feat(physique): show selected BMR, macro rows and M in derived table |
+| `d5e082d` | 4.31.1 | fix(tune): compute the BMR_avg ratio from today's figures |
+| `d3c5630` | **4.31.0** | feat(paper): add the inverse and full-loop system diagrams |
+| `1cb5fee` | **4.30.0** | feat(charts): render chart tooltips over the page |
+| `d32d6fe` | **4.29.0** | feat(paper): match the calculation sheet to Tune's fields |
+| `bb7338f` | **4.28.0** | feat(charts): add intake chart and optional detail charts |
+| `e6cdf3a` | **4.27.0** | feat(charts): export health charts as PNG |
+| `4a9f93a` | **4.26.0** | feat(charts): refit health chart axes to visible legend entries |
+| `b13c311` | **4.25.0** | feat(tune): add BMR_avg basis and tidy settings and action buttons |
+| `225b034` | **4.24.0** | feat(health): adopt section-page naming and add chart legends |
+| `46570a0` | **4.23.0** | feat(physique): title-case workout names |
+| `393dbba` | **4.22.0** | feat(tune): add navy body-fat and lean body mass choice |
+| `d47601d` | **4.21.0** | feat(physique): hide Workout and Derived on Pattern forms |
+| `9515493` | **4.20.0** | feat(activity): price new workout exercises with ai |
+| `ab624f0` | **4.19.0** | feat(nav): let the sidebar hide and colour-code hub tiles |
+| `ba9a0ec` | **4.18.0** | feat(charts): replace date pickers with range buttons |
+| `00f9f06` | **4.17.0** | feat(activity): merge activity plan into one table with day badges |
+| `1791a16` | **4.16.0** | feat(insight): add ai provider switch and stale-day badges |
+| `507c4f7` | **4.15.0** | feat(tune): lay tune out as four cards with one bmr choice |
+| `9ec21f1` | **4.14.0** | feat(activity): rename gym to workouts with cardio and neat |
+| `ed6d3e3` | **4.13.0** | feat(ui): add an apple-style glass look |
+| `8dabdf4` | **4.12.0** | feat(nutrition): add group field, grams-first amounts and group rotation |
+| `ce98c75` | **4.11.0** | feat(physique): add collapsible derived table and calibration ramp-up |
+| `5b0b44a` | **4.10.0** | feat(ui): show app version in footer and fire confetti on save |
+| `fbce663` | **4.9.0** | feat(physique): add body-mass confetti and rename bmr column to derived |
+| `0c79924` | 4.8.2 | style(ui): use one font family and show charts as cards |
+| `0562b01` | 4.8.1 | fix(ui): let tables size to content and stop ios auto-zoom |
+| `85bd495` | **4.8.0** | feat(activity): add gym page with quick logging and unify styles |
+| `a603b23` | 4.7.3 | refactor(settings): keep a single settings page |
+| `ec46411` | 4.7.2 | fix(physique): store daily mass change in kg/day |
+| `6ec8144` | 4.7.1 | refactor(physique): store body-mass figures in the bmr cell |
+| `58ca62f` | **4.7.0** | feat(paper): add the intake calorie appendix |
+| `de99d53` | **4.6.0** | feat(physique): store daily mass metrics and the glycogen swing |
+| `61896aa` | **4.5.0** | feat(paper): add deficit safety limits and a dietary requirements section |
+| `27f4b53` | **4.4.0** | feat(paper): show the daily deficit as a share of BMR |
+| `3fbbc8f` | 4.3.3 | fix(health): merge m and m̄ into one Status row and tidy logged rows |
+| `2db6a65` | 4.3.2 | fix(paper): set the swimming MET to 5.0 |
+| `b0087e3` | 4.3.1 | fix(ui): fit short pages to the screen and simplify logged Activity rows |
+| `0361f74` | **4.3.0** | feat(paper): derive the default healthy body mass from BMI |
+| `4b6d124` | **4.2.0** | feat(paper): add the activity energy expenditure appendix |
+| `08c59bc` | **4.1.0** | feat(physique): suggest exercise names while typing a Workout |
+| `646fe6d` | **4.0.0** | feat(paper)!: restructure the content into a full scientific paper |
+| `1383c44` | 3.8.3 | docs(paper): introduce the multi-input system above Fig. 1 |
+| `8a6be5a` | 3.8.2 | docs(paper): simplify the energy balance and body mass equations |
+| `60240b0` | 3.8.1 | docs: move the copyright notice into a LICENSE file |
+| `e2e5596` | **3.8.0** | feat(paper): add a contents sidebar and a disclaimer with a QR code |
+| `467c8ae` | 3.7.2 | style(paper): refine the layout and caption of Fig. 1 |
+| `413b1df` | 3.7.1 | style(ui): float phone bottom bars as pills and keep emoji buttons white |
+| `7936a21` | **3.7.0** | feat(ui): add emoji action buttons, tile badges and forms that stay open |
+| `ea03015` | **3.6.0** | feat(paper): move the content to LaTeX sources and add the system diagram |
+| `71e7926` | **3.5.0** | feat(ui): make every form a page, drop the top bar, limit text colours |
+| `ed6d17e` | 3.4.1 | fix(paper): sign the energy flows by physical direction |
+| `3f38514` | **3.4.0** | feat(paper): split the sheet from the README and add subplots to Fig. 1 |
+| `529d732` | **3.3.0** | feat(paper): number the sheet as a scientific document and chart body mass |
+| `4c70f24` | 3.2.1 | chore: rename the project to Metabolic Model |
+| `4bdb48b` | **3.2.0** | feat(calculator): add the sleep efficiency factor and carbohydrate band |
+| `266f6cb` | **3.1.0** | feat(calculator): add fiber and fat target bands |
+| `37fd52b` | **3.0.0** | feat(nav)!: split sections into hubs and pages with a wide-screen sidebar |
+| `af5ebd4` | **2.47.0** | feat(settings): add Health Settings and read values from their sheets |
+| `149a0c9` | **2.46.0** | feat(nutrition): order nutrients like Nutrition Facts, rename modes |
+| `dc8ba7f` | 2.45.1 | fix(pwa): retire the service worker and sheet cache; smooth m̄ over L_p |
+| `935cf97` | **2.45.0** | feat(calculator): add the glycogen and water swing, a footer and a favicon |
+| `c3a5f97` | **2.44.0** | feat(health): add a Progress card to the health glance |
+| `529d2a9` | **2.43.0** | feat(physique): give Pattern rows micronutrients and pattern-N addresses |
+| `5da856f` | **2.42.0** | feat(nutrition): use standard units and refine the ingredient form |
+| `951eaca` | **2.41.0** | feat(nutrition): add ingredient lock table, row addresses and prompts |
+| `82a631b` | **2.40.0** | feat(tune): add equations and calculation dropdowns |
+| `09adef9` | **2.39.0** | feat(nav): give every block and form its own address |
+| `e944770` | **2.38.0** | feat(calculator): add a footer and a white background |
+| `1e2ae50` | **2.37.0** | feat(ui): make forms full-screen on mobile |
+| `a255f51` | **2.36.0** | feat(health): add block visibility toggle and catalogue propagation |
+| `5d46023` | **2.35.0** | feat(calculator): extract the formula playground into a standalone calculator |
+| `40fd392` | **2.34.0** | feat(insight): make the patterns period length editable |
+| `1284b64` | **2.33.0** | feat(insight): add a patterns mode to health insight |
+| `b5415f6` | **2.32.0** | feat(tune): add bmr calibration and a bmr_cal basis |
+| `de52872` | **2.31.0** | feat(charts): replace weekly-bucket trends with a continuous ema |
+| `076db37` | **2.30.0** | feat(ui): overhaul the mobile layout with a bottom nav |
+| `c929ea4` | **2.29.0** | feat(health): add a log button to the activity modal |
+| `780c4a2` | **2.28.0** | feat(health): add raw body mass to status and mask secrets in settings |
+| `0a2421d` | **2.27.0** | feat(health): add activity rotation chart |
+| `53068df` | 2.26.1 | fix(health): correct delta-m sign and keep status bento two columns |
+| `105205e` | **2.26.0** | feat(tune): add a bmr/bmr_adp basis toggle and status bento layout |
+| `fc2acbe` | **2.25.0** | feat(health): rebuild status card as an energy budget |
+| `b14dc8a` | **2.24.0** | feat(nutrition): add normalize and capitalize names actions |
+| `ee03ec7` | **2.23.0** | feat(tune): align formula playground notation with the model reference |
+| `9b8be91` | **2.22.0** | feat(health): redesign status card and add sleep deprivation readouts |
+| `3efa2f9` | **2.21.0** | feat(health): model sleep deprivation's effect on fat loss |
+| `f0e031f` | **2.20.0** | feat(health): redesign glance cards and add a per-day bmr marker |
+| `ad435d9` | **2.19.0** | feat(ui): show dashboard before sign-in and split large modules |
+| `9a82709` | **2.18.0** | feat(health): add carbohydrate intake band and fix insight formatting |
+| `77bbfed` | **2.17.0** | feat(physique): add today button and turn home page into a summary |
+| `7e63ba4` | **2.16.0** | feat(physique): add desired rows and a consumption divisor syntax |
+| `97acbdf` | **2.15.0** | feat(physique): add food-photo scan |
+| `12888cf` | **2.14.0** | feat(physique): suggest ingredient names while typing consumption |
+| `a19fe36` | **2.13.0** | feat(health): add fat intake chart and rename rest & recovery to sleep |
+| `59eae41` | **2.12.0** | feat(nutrition): log selected ingredients to today's physique |
+| `ba1e65a` | **2.11.0** | feat(tune): add fiber and fat bands and multi-macro consumption anchors |
+| `8cf42f4` | **2.10.0** | feat(nutrition): unify USDA lookup into one micronutrients pull |
+| `4c74da1` | **2.9.0** | feat(nutrition): add fiber, fat and carbohydrate columns |
+| `fe4af24` | **2.8.0** | feat(insight): add a per-ingredient TEF column to food insight |
+| `93209b4` | **2.7.0** | feat(physique): add a per-day TEF column and speed up first paint |
+| `b3019da` | **2.6.0** | feat(physique): add a per-day micronutrients view |
+| `331c6a9` | **2.5.0** | feat(health): account for glycogen swing in scoring and forecast |
+| `0a365c8` | **2.4.0** | feat(nutrition): add a reference ring to the protein rotation donut |
+| `5f3d68d` | **2.3.0** | feat(tune): add a glycogen and water swing to the formula playground |
+| `7823391` | **2.2.0** | feat(health): add an activity weight column and sort micronutrients |
+| `0d1de8b` | **2.1.0** | feat(nutrition): add daily reference values to micronutrients |
+| `efa95bf` | **2.0.0** | feat(nutrition)!: pull USDA micronutrients and add a matching insight |
+| `fea47db` | **1.10.0** | feat(health): grade protein overshoot, show body mass on progress bar |
+| `a635d1e` | **1.9.0** | feat(physique): add division and protein anchors to calculate |
+| `aaeb277` | **1.8.0** | feat(tune): add Katch-McArdle BMR, thermic effect and metabolic adaptation |
+| `9f746e2` | 1.7.1 | refactor(health): rename sheet tabs to one-word names |
+| `dc6825c` | **1.7.0** | feat(tune): add a weekly fat-loss percentage with solve mode and pin |
+| `f19d644` | **1.6.0** | feat(auth): renew the token before forms open, add a plan insight |
+| `21dea54` | **1.5.0** | feat(tune): add a lean-mass protein band and one-word panel buttons |
+| `19a5a81` | **1.4.0** | feat(health): pin activity by time or burn, add protein sources insight |
+| `3407376` | **1.3.0** | feat(health): make the activities catalogue editable in the app |
+| `dc4de5f` | **1.2.0** | feat(physique): merge saves into an already-logged day |
+| `3cd23fd` | **1.1.0** | feat(tune): solve the formula playground for any field |
+| `0cff2d9` | **1.0.0** | feat(physique)!: replace the health log with a per-day physique sheet |
+| `f5a1ebc` | **0.30.0** | feat(health): add an exercise instruction modal to the activity plan |
+| `422290c` | **0.29.0** | feat(charts): mark weekly averages on the health indicator charts |
+| `7936574` | 0.28.1 | style(ui): colour buttons by role and unify health indicator charts |
+| `594b3db` | **0.28.0** | feat(health): classify ingredients and drive the forecast from the plan |
+| `78cdd82` | **0.27.0** | feat(insight): merge the AI panels and curve the body weight forecast |
+| `2e24ce3` | 0.26.1 | refactor(health): drop calibration and base the calorie bound on BMR |
+| `593bfd9` | **0.26.0** | feat(health): add a body weight chart and a per-day calorie bound |
+| `2e5d40a` | **0.25.0** | feat(nutrition): accept a food amount given as calories or kilojoules |
+| `8f60baf` | **0.24.0** | feat(health): treat the calorie figure as a max or min based on the goal |
+| `1b0edf9` | **0.23.0** | feat(health): make desired protein a band scaled off desired weight |
+| `b3dc000` | 0.22.3 | fix(health): restore weighted OLS calibration and tighten deficit axis |
+| `378a8e1` | 0.22.2 | fix(health): calibrate over multi-week windows and keep fitted values |
+| `a91b044` | 0.22.1 | fix(health): regularize the calibration fit with weighted ridge |
+| `f726c04` | **0.22.0** | feat(health): add a calorie deficit chart and calibrated/generic toggle |
+| `06d7596` | **0.21.0** | feat(insight): add an activity insight panel with muscle group volume |
+| `6549b28` | **0.20.0** | feat(insight): replace fixed lookbacks with custom date ranges |
+| `6b233db` | **0.19.0** | feat(health): log activity calorie burn and use it in calibration |
+| `58e79b1` | **0.18.0** | feat(insight): add an optional question box to wellness insight |
+| `f501da4` | **0.17.0** | feat(health): add sleep bed/wake times, plateau alert and training plan |
+| `5dcb5c8` | **0.16.0** | feat(health): add protein source rotation and body composition charts |
+| `0833911` | **0.15.0** | feat(health): add reusable log patterns |
+| `1427f89` | **0.14.0** | feat(nutrition): add a food insight panel and reflow health charts |
+| `d089c45` | **0.13.0** | feat(nutrition): persist calculation breakdowns and standardize notes |
+| `ed4c56c` | **0.12.0** | feat(nutrition): keep typed ingredient names, add spray and shot units |
+| `edde6f0` | **0.11.0** | feat(nutrition): add a personal nutrition facts table for calculations |
+| `df97eb1` | **0.10.0** | feat(health): calculate desired calories from a personalized TDEE |
+| `662acc3` | **0.9.0** | feat(health): add bulk edit and a stacked activity chart |
+| `a94194b` | **0.8.0** | feat(health): add protein estimates and an AI health insight report |
+| `0f17b7e` | **0.7.0** | feat(health): add a calibrated body weight forecast |
+| `aff13e0` | **0.6.0** | feat(health): add an AI calorie calculator and extract shared ui helpers |
+| `0f24433` | **0.5.0** | feat(health): show the wellness charts over ten days |
+| `7b7cd3d` | **0.4.0** | feat(health): space the weight forecast on a true time axis |
+| `dcfe93b` | **0.3.0** | feat(health): read body mass, calorie, sleep and activity goals from settings |
+| `66072c6` | **0.2.0** | feat(health): refine Wellness Log charts and add entry autocomplete |
+| `9215a66` | **0.1.0** | feat(health): add a Wellness Log with charts, table and entry form |

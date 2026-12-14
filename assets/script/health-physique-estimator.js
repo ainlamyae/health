@@ -334,6 +334,23 @@ function consumptionLineGrams(line) {
 // The USDA food Calculate priced each new ingredient from, by lowercase name.
 const usdaCandidateByName = new Map();
 
+// aiExtractIngredients' answer without the AI, when every line is a typed weight or count
+// of a food in the Nutrition table; null if any line needs the AI.
+function extractKnownIngredients(notes) {
+  const items = splitNotesIntoSegments(notes).map((segment) => {
+    const name = extractIngredientName(segment);
+    const entry = findNutritionEntry(name);
+    const { quantity, unit, anchors } = extractIngredientQuantity(segment);
+    if (!entry || quantity === null || anchors?.length) return null;
+    const item = { query: name, grams: 0, count: null, kcalPer100gFallback: 0, proteinPer100gFallback: 0 };
+    const perGram = unit && massUnitGrams(unit);
+    if (perGram && parseGramsFromAmount(entry.amount)) return { ...item, grams: quantity * perGram };
+    if ((!unit || COUNT_LIKE_UNITS.has(unit)) && parseCountFromAmount(entry.amount)) return { ...item, count: quantity };
+    return null;
+  });
+  return items.length && items.every(Boolean) ? { items } : null;
+}
+
 // Calories/protein for a Consumption text; no DOM. Throws on empty input or AI
 // failure. autoBank saves each USDA/AI miss to Nutrition at once; the form passes
 // false and offers 💾 per row, so a typo isn't banked.
@@ -341,8 +358,7 @@ async function estimateCaloriesAndProtein(notesText, { autoBank = true } = {}) {
   const notes = resolveDivisionQuantities(notesText.trim());
   if (!notes) throw new Error('No ingredients to calculate from.');
 
-  const extraction = await aiExtractIngredients(notes);
-  const { items } = extraction;
+  const { items } = extractKnownIngredients(notes) ?? await aiExtractIngredients(notes);
 
   // Names come from the user's text, paired by position; else the AI's "query".
   const segments = splitNotesIntoSegments(notes);

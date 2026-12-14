@@ -38,8 +38,9 @@ function loadFormulaInputsFromSettings() {
   if (pinnedEin !== null) {
     document.getElementById('formula-ein').value = pinnedEin;
   } else {
-    const seedDetail = calorieDesiredDetail(planBodyMassKg(healthEntries));
-    document.getElementById('formula-ein').value = seedDetail ? Math.round(seedDetail.kcal) : '';
+    // With no history or profile yet: the default mass, then the default intake.
+    const seedDetail = calorieDesiredDetail(planBodyMassKg(healthEntries) ?? TUNE_PROFILE_DEFAULTS.smoothBodyMassKg);
+    document.getElementById('formula-ein').value = Math.round(seedDetail?.kcal ?? CALORIE_DESIRED_KCAL_DEFAULT);
   }
   // Δm% only when pinned; otherwise the render derives it from the kilograms.
   const pinnedPct = pinnedWeeklyFatLossPct();
@@ -174,7 +175,6 @@ async function saveFormulaSettings() {
     if (swing) overrides[GLYCOGEN_SWING_KEY] = swing.swingKg;
     await saveSettingValues(overrides);
     // Settings are already refreshed; re-render so everything agrees with them.
-    applySettingsToWidgets();
     renderHealthCharts(physiqueAsHealthEntries());
     loadFormulaInputsFromSettings();
     applySolveForMode(currentSolveFor());

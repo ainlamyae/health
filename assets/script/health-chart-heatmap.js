@@ -1,6 +1,6 @@
 // Health Chart's heatmap over the range's days (healthDateRange), laid out like LeetCode's:
-// rows are weekdays (Monday first), columns weeks, each month its own block with an empty
-// column before the next, so a week spanning two months splits. A day's colour is its
+// rows are weekdays (Monday first), columns weeks, each month its own block starting in
+// the next column, so a week spanning two months splits. A day's colour is its
 // Calorie Balance bar's; a day with no food logged is an empty square.
 
 function renderHealthHeatmap(entries) {
@@ -32,9 +32,9 @@ function renderHealthHeatmap(entries) {
   dates.forEach((iso, i) => {
     const d = dateFromIso(iso);
     const row = (d.getDay() + 6) % 7;
-    // New month: a gap column, then its own label.
+    // New month: the next column, then its own label.
     if (i === 0 || d.getDate() === 1) {
-      col += i === 0 ? 1 : 2;
+      col += 1;
       monthStart = col;
       monthLabel = document.createElement('span');
       monthLabel.textContent = wordDate(d, false);

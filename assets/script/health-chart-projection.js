@@ -374,7 +374,7 @@ function renderHealthProjectionChart(entries) {
 }
 
 // Once a day on 'reached'; only a tap saves.
-const MAINTENANCE_SUGGESTED_KEY = 'ledger_maintenance_suggested';
+const MAINTENANCE_SUGGESTED_KEY = 'health_maintenance_suggested';
 
 function suggestMaintenanceMode(todayIso) {
   try {
@@ -384,7 +384,6 @@ function suggestMaintenanceMode(todayIso) {
   showUndoToast('Desired mass reached. Switch the goal to Maintenance?', async () => {
     try {
       await saveSettingValues({ [BODY_MASS_GOAL_MODE_KEY]: 'maintenance' });
-      applySettingsToWidgets();
       renderHealthCharts(physiqueAsHealthEntries());
       showToast('Goal set to Maintenance');
     } catch (err) {

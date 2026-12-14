@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" class="section-pages">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Paper — Health</title>
+<meta name="description" content="Interactive first-principles model of the metabolic math behind weight management — BMR (Mifflin-St Jeor, Katch-McArdle), activity energy expenditure (AEE), thermic effect of food, sleep efficiency, and lean-mass-scaled protein/fiber/fat/carb targets. Solve for calories, target body mass, activity, or fat-loss rate from one linked set of equations.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<!-- The Health app's own look and sidebar; style.css adds only what a paper needs. -->
+<link rel="stylesheet" href="../assets/style/styles.css?v=health-1">
+<link rel="stylesheet" href="assets/style.css?v=health-1">
+<script src="../assets/script/theme-boot.js?v=health-1"></script>
+</head>
+<body class="with-side-nav">
+
+<div id="app-backdrop" aria-hidden="true"></div>
+
+<header>
+    <h1><a href="../" class="logo-link" title="Health"><img src="../favicon.svg" class="logo-icon" alt="" width="20" height="20"><span class="logo-text">Health</span></a><!-- Wide screens: sidebar toggle (initSideNavToggle). --><button type="button" id="side-nav-toggle" class="side-nav-toggle" title="Hide sidebar" aria-label="Hide sidebar" aria-controls="side-nav" aria-expanded="true"><img src="../favicon.svg" class="side-nav-toggle-logo" alt="" width="20" height="20"><svg class="side-nav-toggle-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg></button></h1>
+</header>
+
+<main class="container">
+    <nav class="page-crumb" aria-label="Breadcrumb">
+        <a href="../">Health</a><span>/</span><span class="page-crumb-current" aria-current="page">Paper</span>
+        <button type="button" id="contents-btn" class="btn" aria-controls="side-nav" aria-expanded="false">Contents</button>
+    </nav>
+
+    <!-- The app's sidebar, listing the paper's sections (script.js). -->
+    <aside id="side-nav" class="side-nav" aria-label="Contents">
+        <div class="side-nav-links toc"></div>
+    </aside>
+
+    <div class="card paper-note">
+        <p role="note">This model is provided for educational and informational purposes only and is not a medical source. It does not constitute medical, dietary, or clinical advice, and the author accepts no responsibility or liability for any decision or outcome arising from its use. Consult a qualified medical practitioner or licensed dietitian or nutritionist before making any change to your diet, activity, or body mass.</p>
+        <a class="qr-link" href="https://ainlamyae.github.io/health/">
+            <img src="assets/qr-health.svg" alt="QR code linking to https://ainlamyae.github.io/health/" width="120" height="120">
+        </a>
+    </div>
+
+    <article class="card sheet" id="sheet-root"></article>
+</main>
+
+<footer class="site-footer">
+    <p>
+        &copy; <span id="footer-year"></span>
+        <a href="https://ainlamyae.github.io" target="_blank" rel="noopener">ALI</a>
+        <span class="footer-divider">—</span>
+        <a href="../">Health</a>
+        <span class="footer-divider">—</span>
+        <a href="../privacy/">Privacy</a>
+    </p>
+</footer>
+
+<script src="../assets/script/side-nav.js?v=health-1"></script>
+<script src="../assets/script/motion.js?v=health-1"></script>
+<script src="assets/appendix.js?v=health-1"></script>
+<script src="assets/script.js?v=health-1"></script>
+</body>
+</html>

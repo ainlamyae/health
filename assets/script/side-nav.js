@@ -1,0 +1,32 @@
+// The logo row's toggle, remembered in this browser (theme-boot.js reads it too).
+const SIDE_NAV_KEY = 'health_side_nav';
+
+function setSideNavOpen(open) {
+  const toggle = document.getElementById('side-nav-toggle');
+  if (open) delete document.documentElement.dataset.sideNav;
+  else document.documentElement.dataset.sideNav = 'closed';
+  const label = open ? 'Hide sidebar' : 'Show sidebar';
+  toggle.title = label;
+  toggle.setAttribute('aria-label', label);
+  toggle.setAttribute('aria-expanded', String(open));
+  try {
+    if (open) localStorage.removeItem(SIDE_NAV_KEY);
+    else localStorage.setItem(SIDE_NAV_KEY, 'closed');
+  } catch (e) {}
+}
+
+function initSideNavToggle() {
+  const toggle = document.getElementById('side-nav-toggle');
+  if (!toggle) return;
+  setSideNavOpen(document.documentElement.dataset.sideNav !== 'closed');
+  toggle.addEventListener('click', () => {
+    setSideNavOpen(document.documentElement.dataset.sideNav === 'closed');
+  });
+  // Ctrl+. (⌘. on a Mac).
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '.' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (!window.matchMedia('(min-width: 1180px)').matches) return;
+    event.preventDefault();
+    toggle.click();
+  });
+}

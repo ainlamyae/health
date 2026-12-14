@@ -103,7 +103,7 @@ const INSIGHT_MODES = {
   },
 };
 
-// Element ids for the flow both Insight pages share (Finance has its own).
+// Element ids for the Insight flow.
 const HEALTH_INSIGHT_PAGE = {
   panelId: 'insight-panel',
   statusId: 'insight-mode-status',
@@ -358,7 +358,7 @@ async function generateInsight(page, { controls, analyzing, prompts, resultKey, 
 const INSIGHT_STALE_DAYS = 30;
 const INSIGHT_MS_PER_DAY = 86400000;
 
-// `stamp` is the tile's saved "YYYY-MM-DD HH:mm"; shared with Finance's Snapshot.
+// `stamp` is the tile's saved "YYYY-MM-DD HH:mm".
 function placeInsightAgeBadge(btn, stamp) {
   btn.querySelector(':scope > .page-badge')?.remove();
   if (!stamp) return;
@@ -376,7 +376,6 @@ function renderInsightAgeBadges() {
   insightModeButtons().forEach((btn) => {
     placeInsightAgeBadge(btn, getSettingStringAny(INSIGHT_MODES[btn.dataset.insightMode].generatedAtKeys, null));
   });
-  placeInsightAgeBadge(document.getElementById('financial-insight-load-btn'), getSettingString('FINANCIAL_INSIGHT_LAST_GENERATED_AT', null));
 }
 
 function renderInsightGeneratedAt(page, timestamp) {

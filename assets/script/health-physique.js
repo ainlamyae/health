@@ -1,4 +1,4 @@
-﻿﻿// One row per day: sleep, body mass, what was eaten and burned. Charts, tiles,
+﻿// One row per day: sleep, body mass, what was eaten and burned. Charts, tiles,
 // Insight and the Activity Plan read it through physiqueAsHealthEntries().
 
 // Read with its header row, so columns are found by name, not position.
@@ -72,7 +72,7 @@ function normalizeTimeCell(value) {
   return `${String(hour).padStart(2, '0')}:${m[2]}`;
 }
 
-// A sheet cell as a number, or null. Not "numberCell": finance-portfolio.js owns that name.
+// A sheet cell as a number, or null.
 function physiqueNumber(value) {
   return (value !== undefined && value !== '' && !Number.isNaN(Number(value))) ? Number(value) : null;
 }
@@ -1003,7 +1003,7 @@ function checkHealthReminder() {
   if (!logged) badge = { text: 'Log', title: "Today isn't logged", record: today };
   else if (weighDue) badge = { text: 'Weigh', title: `No body mass reading in ${daysSinceWeighed} days`, record: today };
   setPageBadge('health', 'physique', badge);
-  if (weighDue) notifyOncePerDay('ledger_last_weigh_notified', today, `Weigh in: no body mass reading in ${daysSinceWeighed} days`);
+  if (weighDue) notifyOncePerDay('health_last_weigh_notified', today, `Weigh in: no body mass reading in ${daysSinceWeighed} days`);
 }
 
 // --- Physique as chart input --------------------------------------------

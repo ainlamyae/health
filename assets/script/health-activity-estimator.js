@@ -1,4 +1,4 @@
-﻿// Duration and calorie burn behind Physique's 🧮 Calculate, for the Workout side.
+// Duration and calorie burn behind Physique's 🧮 Calculate, for the Workout side.
 // Reads the Activity Plan's note lines, one per row: "Nx Name" (total reps),
 // "Nsec Name" (a hold), "Nmin Name" (a duration) or "Nstep Name" (steps).
 // METs come from the Activity sheet (exerciseMet, health-activity-catalogue.js).
@@ -76,7 +76,7 @@ const NOTE_LINE_TYPE_TO_UNIT = { reps: 'x', hold: 'sec', duration: 'min', steps:
 // The AI's catalogue row (aiEstimateActivities) for each name the sheet lacks,
 // keyed by lower-cased name. Kept in this browser so a reopened day prices the
 // same; saving the name to the sheet (💾) drops its guess.
-const ACTIVITY_GUESSES_KEY = 'ledger_activity_guesses';
+const ACTIVITY_GUESSES_KEY = 'health_activity_guesses';
 
 function readActivityGuesses() {
   try {

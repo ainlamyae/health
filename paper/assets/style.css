@@ -1,0 +1,261 @@
+/* What a paper needs beyond the Health app's styles.css: numbered sections, equations,
+   figures, the glossary and references. Colours, sizes and spacing are the app's. */
+
+/* --- The page ----------------------------------------------------------------- */
+.paper-note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+    margin: var(--space-xs) 0 var(--space-s);
+    color: var(--color-text-muted);
+}
+
+/* So an audience can scan the page off a projector. */
+.qr-link img {
+    display: block;
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
+    background: #fff;
+    image-rendering: pixelated;
+}
+
+.sheet {
+    padding: var(--space-xl);
+    font-size: var(--input-font-size);
+    line-height: 1.6;
+}
+
+.sheet > p {
+    margin-bottom: var(--space-m);
+}
+
+.sheet a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.sheet a:hover {
+    text-decoration: underline;
+}
+
+.sheet > :is(ul, ol) {
+    margin: 0 0 var(--space-m) var(--space-xl);
+}
+
+.sheet :target {
+    scroll-margin-top: var(--space-l);
+}
+
+/* Section numbers are counters, never typed: moving a section renumbers the rest. */
+.sheet {
+    counter-reset: h2num appendixnum;
+}
+
+.sheet > h2 {
+    margin: var(--space-xxl) 0 var(--space-s);
+    font-size: var(--text-display);
+    counter-increment: h2num;
+    counter-reset: h3num;
+}
+
+.sheet > h2:first-child {
+    margin-top: 0;
+}
+
+.sheet > h2::before {
+    content: counter(h2num) ". ";
+}
+
+.sheet > h3 {
+    margin: var(--space-xl) 0 var(--space-s);
+    color: inherit;
+    font-size: var(--text-title);
+    counter-increment: h3num;
+    counter-reset: h4num;
+}
+
+.sheet > h3::before {
+    content: counter(h2num) "." counter(h3num) ". ";
+}
+
+.sheet > h4 {
+    margin: var(--space-l) 0 var(--space-xs);
+    font-size: inherit;
+    counter-increment: h4num;
+}
+
+.sheet > h4::before {
+    content: counter(h2num) "." counter(h3num) "." counter(h4num) ". ";
+}
+
+/* The abstract has no number and an appendix a letter. */
+.sheet > h2#abstract,
+.sheet > h2.appendix-heading {
+    counter-increment: none;
+}
+
+.sheet > h2#abstract::before {
+    content: none;
+}
+
+.sheet > h2.appendix-heading {
+    counter-increment: appendixnum;
+}
+
+.sheet > h2.appendix-heading::before {
+    content: "Appendix " counter(appendixnum, upper-alpha) ". ";
+}
+
+/* --- Contents, in the app's sidebar ------------------------------------------- */
+.toc ul {
+    list-style: none;
+}
+
+.toc ul ul {
+    padding-left: var(--space-m);
+}
+
+#contents-btn {
+    margin-left: auto;
+}
+
+/* Below the sidebar's width, the button opens the same list in the page. */
+@media (max-width: 1179px) {
+    .side-nav.open {
+        display: block;
+        margin-bottom: var(--space-s);
+        padding: var(--space-m);
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-card);
+    }
+
+    .toc a {
+        display: block;
+        padding: var(--space-xs) 0;
+        color: var(--color-text);
+        font-size: var(--text-body);
+        text-decoration: none;
+    }
+}
+
+@media (min-width: 1180px) {
+    #contents-btn {
+        display: none;
+    }
+}
+
+@media (max-width: 820px) {
+    .sheet {
+        padding: var(--space-m);
+    }
+
+    .qr-link {
+        display: none;
+    }
+}
+
+/* --- Equations ---------------------------------------------------------------- */
+.formula-expression {
+    margin-bottom: var(--space-l);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-x: auto;
+}
+
+.eqn-scroll {
+    display: inline-block;
+    min-width: 100%;
+}
+
+.eqn-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xl);
+    margin: .6em 0;
+    padding-left: 1.5em;
+}
+
+.eqn-body {
+    white-space: pre;
+}
+
+.eqn-num {
+    flex: none;
+    margin-left: auto;
+}
+
+.sheet :is(.eqn-row, .ref-item):target {
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+/* \frac{a}{b}, stacked (renderEquationMath, script.js). */
+.eqn-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 .15em;
+    line-height: 1.15;
+}
+
+.eqn-frac-num,
+.eqn-frac-den {
+    padding: 0 .2em;
+}
+
+.eqn-frac-num {
+    border-bottom: 1px solid currentColor;
+}
+
+/* --- Figures, glossary, references ---------------------------------- */
+.mtc-figure {
+    margin-bottom: var(--space-l);
+}
+
+.mtc-figure svg,
+.case-figure {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Printed on white, in dark mode too. */
+.mtc-figure svg,
+.case-figure {
+    --color-text: #1f2937;
+    --color-text-muted: #8e8e93;
+    --color-surface: #fff;
+    border-radius: var(--radius-md);
+    background: #fff;
+}
+
+.mtc-figure figcaption,
+.sheet .ref-item {
+    margin: var(--space-s) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+}
+
+.glossary {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-xs) var(--space-l);
+}
+
+.glossary dt {
+    font-weight: 600;
+}
+
+/* --- Appendix: the app's calculators (appendix.js), flat on the sheet ----------- */
+.calculator {
+    font-size: var(--text-small);
+    line-height: normal;
+}
+
+.calculator .card {
+    margin-bottom: var(--space-l);
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}

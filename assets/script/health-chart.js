@@ -326,7 +326,7 @@ function setTodayGlanceTile(idPrefix, value, desired, unit, tone) {
   if (value !== null) el.classList.add(tone);
 }
 
-// Fixed lengths ending today, Market's notation (rangeStartDate, finance-market-chart.js).
+// Fixed lengths ending today (rangeStartDate, shared.js).
 // Shared by Chart and Insight.
 const HEALTH_RANGES = [
   { slug: '1w', label: '1w', days: 7 },
