@@ -1,8 +1,29 @@
 # Health
 
-Log body mass, food, workouts and sleep to your own Google Sheet, and see what they do to your weight. A static site with no server: https://ainlamyae.github.io/health/
+A private, serverless dashboard for body mass, food, workouts and sleep, backed by a Google Sheet you own: https://ainlamyae.github.io/health/
 
 The model behind it, basal metabolic rate, activity, the thermic effect of food, sleep deprivation, macros and body-mass trajectory, is set out in the paper at https://ainlamyae.github.io/health/paper/
+
+## At a glance
+
+- **Your data, your sheet:** every record lives in your own Google Sheet; there is no backend or database.
+- **Narrow access:** Google's `drive.file` scope lets the app touch only the sheet it created or you picked.
+- **No build step:** plain HTML, CSS and JavaScript served by GitHub Pages.
+- **Opt-in services:** AI and USDA data run only once you add your own API keys.
+
+## Pages
+
+| Page | What it holds |
+|---|---|
+| **Health** | Today's energy budget, macros, activity and sleep, progress toward the healthy body mass, and micronutrient gaps |
+| **Physique** | The daily log: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn |
+| **Nutrition** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
+| **Activity** | Your exercise catalogue and plan, with Workouts, a picture guide for each group |
+| **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
+| **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
+| **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
+| **Settings** | Every preference and API key, from the account menu |
+| **Paper** | The model behind the app, with the app's own calculators as its appendix |
 
 ## Disclaimer
 
@@ -54,10 +75,14 @@ The paper:
 - `paper/content/4 Human Metabolic System Model.tex` — the model's equations: the body profile (including Boer and U.S. Navy lean body mass), the four basal metabolic rates (Mifflin-St Jeor, Katch-McArdle, calibrated, adapted) and their average, the energy balance, and the mass trajectory.
 - `paper/content/5 Dietary Requirements.tex` — protein, dietary fiber, fat, and carbohydrate targets, plus deficit rate/magnitude safety limits.
 - `paper/content/6 Case Study.tex` — the case study: a paragraph introducing the subject, then Figs. 4–9 (body mass, calorie balance, intake against the four BMRs, the macronutrient bands, activity, sleep) over 130 days of logged data.
-- `paper/assets/figures/` — the case study's chart images, exported from the ledger app's Health → Chart page on its All range.
+- `paper/assets/figures/` — the case study's chart images, exported from the app's Chart page on its All range.
 - `paper/content/7 Conclusion.tex` — the conclusion.
 - `paper/content/8 Glossary.tex` — acronyms, symbols and variables, subscripts and indices.
 - `paper/content/9 References.bib` — the model's bibliography.
 - `paper/content/10 Appendix Interactive Calculation Sheet.html`, `paper/assets/appendix.js` — the appendix: the app's own Tune and Physique log, run on example figures.
 - `paper/gym/`, `paper/assets/gym.js` — the Gym page: each workout group's exercises with load, sets x reps, rest and movement guide.
 - `paper/assets/qr-health.svg` — QR code linking to the live site.
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).
