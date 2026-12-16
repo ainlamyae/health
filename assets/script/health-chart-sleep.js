@@ -167,7 +167,7 @@ function renderHealthSleepChart(entries) {
             label: (item) => {
               if (item.dataset.label === 'Deprivation Effect') {
                 const text = `SD (Sleep Deprivation Effect): ${item.raw} kcal`;
-                return privacyMode ? maskDigits(text) : text;
+                return text;
               }
               const e = shiftedByDate.get(item.label)?.e;
               if (!e) return '';
@@ -176,7 +176,7 @@ function renderHealthSleepChart(entries) {
                 `Wake: ${formatClockTime24(e.sleepWakeMin)}`,
                 `Duration: ${e.amount} hr`,
               ];
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
             afterBody: (items) => {
               const i = items[0]?.dataIndex;
@@ -185,7 +185,7 @@ function renderHealthSleepChart(entries) {
                 `${healthAvgName(' Bed')}: ${formatClockTime24(sleepAxisClockMin(bedAvg[i]))}`,
                 `${healthAvgName(' Wake')}: ${formatClockTime24(sleepAxisClockMin(wakeAvg[i]))}`,
               ];
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -195,7 +195,7 @@ function renderHealthSleepChart(entries) {
         y: {
           min: 0,
           afterFit: fixDatedYAxisWidth,
-          ticks: { callback: maskedUnitTick('kcal') },
+          ticks: { callback: unitTick('kcal') },
         },
         y1: {
           position: 'right',

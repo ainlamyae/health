@@ -60,7 +60,7 @@ function renderHealthHeatmap(entries) {
       }
       // Sign only on negatives, as every chart hover.
       const text = `${shortYearDate(iso)}: ${Math.round(balance)} kcal · ${grade.name}`;
-      cell.title = privacyMode ? maskDigits(text) : text;
+      cell.title = text;
     }
     grid.appendChild(cell);
   });

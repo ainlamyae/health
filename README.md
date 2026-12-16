@@ -22,7 +22,7 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 | **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
-| **Settings** | Every preference and API key, from the account menu |
+| **Settings** | Every preference and API key |
 | **Paper** | The model behind the app, with the app's own calculators as its appendix |
 
 ## Disclaimer

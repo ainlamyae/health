@@ -173,7 +173,7 @@ function renderHealthIntakeChart(entries) {
               const text = macro
                 ? `${macro.label}: ${Math.round(item.parsed.y)} kcal${grams !== undefined ? ` (${Math.round(grams * 10) / 10} g)` : ''}`
                 : `TEI (Total Energy Intake): ${item.parsed.y} kcal`;
-              return privacyMode ? maskDigits(text) : text;
+              return text;
             },
             afterBody: (items) => {
               const i = items[0]?.dataIndex;
@@ -182,7 +182,7 @@ function renderHealthIntakeChart(entries) {
               const kcal = bmrByDate.get(items[0].label);
               if (kcal !== undefined) lines.push(`${bmrHoverLabel(bmrKeyByDate.get(items[0].label))}: ${Math.round(kcal)} kcal`);
               if (weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -196,7 +196,7 @@ function renderHealthIntakeChart(entries) {
           max: axis.max,
           position: 'left',
           afterFit: fixDatedYAxisWidth,
-          ticks: { callback: maskedUnitTick('kcal') },
+          ticks: { callback: unitTick('kcal') },
         },
       },
     },

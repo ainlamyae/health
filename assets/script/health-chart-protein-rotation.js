@@ -18,7 +18,6 @@ const ROTATION_DONUT_RINGS = [
 
 const roundTenth = (v) => Math.round(v * 10) / 10;
 const percentTenth = (part, whole) => Math.round((part / whole) * 1000) / 10;
-const maskRotationValue = (value) => (privacyMode ? maskDigits(value) : value);
 
 // Unclassified sinks last: it's a gap in the catalogue, not a real group.
 function compareUnclassifiedLast(aKey, bKey) {
@@ -107,7 +106,7 @@ function renderRotationBars(holder, canvasId, { labels, datasets, actualData, de
           ...(stacked && { stacked: true }),
           beginAtZero: true,
           max: maxValue,
-          ticks: { callback: maskedUnitTick(unit, 1), maxRotation: 45, minRotation: 45 },
+          ticks: { callback: unitTick(unit, 1), maxRotation: 45, minRotation: 45 },
         },
         y: { afterFit: fixTrendYAxisWidth, ticks: { autoSkip: false, callback: trendYAxisCategoryTick } },
       },
@@ -160,7 +159,7 @@ function renderRotationDonut(holder, canvasId, rows, barColors, toIso, cfg) {
               const value = ring.days === undefined
                 ? `${item.formattedValue}${cfg.referenceUnit}`
                 : `${item.formattedValue}${cfg.windowUnit} (${ring.total ? percentTenth(item.raw, ring.total) : 0}% of the window)`;
-              return `${labels[item.dataIndex]} — ${ring.label}: ${maskRotationValue(value)}`;
+              return `${labels[item.dataIndex]} — ${ring.label}: ${value}`;
             },
           },
         },
@@ -339,7 +338,7 @@ function renderProteinRotationChart({ from, to }, slot = 'chart', ids = PROTEIN_
         const pctLabel = source ? 'of total desired' : 'desired';
         const value = `${item.formattedValue}g protein (${pct}% ${pctLabel})`;
         const label = source ? `${source.name} eaten` : item.dataset.label;
-        return `${label}: ${maskRotationValue(value)}`;
+        return `${label}: ${value}`;
       },
     },
   });

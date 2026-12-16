@@ -26,13 +26,13 @@ function renderFormulaSubstituted(rows, plan = null) {
   appendLabelledRows(el, sortRowsByTuneOrder(allRows));
 }
 
-// Each [label, value] as a "label: value" paragraph, masked in privacy mode.
+// Each [label, value] as a "label: value" paragraph.
 function appendLabelledRows(el, rows) {
   rows.forEach(([label, value]) => {
     const p = document.createElement('p');
     const strong = document.createElement('strong');
     strong.textContent = `${label}: `;
-    p.append(strong, document.createTextNode(privacyMode ? maskDigits(value) : value));
+    p.append(strong, document.createTextNode(value));
     el.appendChild(p);
   });
 }
@@ -60,14 +60,14 @@ function sortRowsByTuneOrder(allRows) {
     .map((x) => x.row);
 }
 
-// An ISO date or blank: a date input rejects anything else, so status text goes in the
-// note. Not privacy-masked, since a masked date isn't a valid one.
+// An ISO date or blank: a date input rejects anything else, so status text goes in
+// the note.
 function setEtaDate(iso) {
   document.getElementById('formula-eta').value = iso;
 }
 
 function setEtaNote(text) {
-  document.getElementById('formula-eta-note').textContent = privacyMode && text ? maskDigits(text) : text;
+  document.getElementById('formula-eta-note').textContent = text;
 }
 
 // A typed t: its date is just today plus t.
@@ -401,8 +401,8 @@ function renderMacroBand({ read, ids, rows }) {
   return band === null ? [] : rows(band);
 }
 
-// The unit-pair syncs write the kilograms raw, not via setComputedField: those boxes are
-// settings-backed, and a privacy-masked value would read as invalid and disable Save.
+// The unit-pair syncs write the kilograms themselves, not via setComputedField: those
+// boxes are settings-backed.
 
 // A typed BMI_g → m_g, before anything reads m_g.
 function syncHealthyMassFromBmi() {

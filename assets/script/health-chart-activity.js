@@ -190,7 +190,7 @@ function renderHealthActivityChart(entries) {
               const isKcal = item.dataset.yAxisID === 'y1';
               const v = Math.round(item.parsed.y);
               const text = `${item.dataset.label}: ${isKcal ? v : Math.abs(v)} ${isKcal ? 'kcal' : 'min'}`;
-              return privacyMode ? maskDigits(text) : text;
+              return text;
             },
             afterBody: (items) => {
               const i = items[0]?.dataIndex;
@@ -198,7 +198,7 @@ function renderHealthActivityChart(entries) {
               const lines = [];
               if (desiredBurnKcal[i] !== null) lines.push(`AEE (Desired Activity Energy Expenditure): ${-Math.round(desiredBurnKcal[i])} kcal`);
               if (weeklyBurnAvg[i] !== null) lines.push(`${burnAvgName}: ${-Math.round(weeklyBurnAvg[i])} kcal`);
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -213,13 +213,13 @@ function renderHealthActivityChart(entries) {
           beginAtZero: true,
           afterFit: fixDatedYAxisWidth,
           grid: { drawOnChartArea: false },
-          ticks: { callback: (v) => maskedUnitTick('min')(Math.abs(v)) },
+          ticks: { callback: (v) => unitTick('min')(Math.abs(v)) },
         },
         y1: {
           position: 'left',
           beginAtZero: true,
           afterFit: fixDatedYAxisWidth,
-          ticks: { callback: maskedUnitTick('kcal') },
+          ticks: { callback: unitTick('kcal') },
         },
       },
     },

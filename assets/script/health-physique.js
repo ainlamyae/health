@@ -123,7 +123,7 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
   const energy = physiqueEnergyBalance(day, sleepHours, bmr, { sleepOptional: true });
   el.textContent = energy ? `${energy.deprivationKcal}` : sleepHours === null ? '0' : '';
 
-  // Blank for null/undefined; digits masked in privacy mode.
+  // Blank for null/undefined.
   const show = (id, value) => setMaskedText(id, value !== null && value !== undefined ? `${value}` : '');
 
   // TEF and AEE are expenditures, so shown negative like the Status card's rows.
@@ -1106,7 +1106,7 @@ function todaysPhysiqueDay() {
 // Saving today while Δm′ is short of its desire: says by how much and tints its row.
 function noteMassDeltaShort(date, derived) {
   if (date !== localIso() || !derived?.shortG) return;
-  const grams = privacyMode ? maskDigits(String(derived.shortG)) : derived.shortG;
+  const grams = derived.shortG;
   showToast(`Saved. Δm′ is ${grams} g short of today's desire.`);
   Motion.highlightRow(document.getElementById('physique-mass-delta-prime').parentElement);
 }
@@ -1227,10 +1227,9 @@ function renderPhysiqueList() {
 
   // The Activity Plan's logged-today tint. Read per render, so it moves at midnight.
   const todayIso = localIso();
-  const masked = (text) => (privacyMode ? maskDigits(text) : text);
-  const num = (value) => (value === null ? '—' : masked(String(value)));
+  const num = (value) => (value === null ? '—' : String(value));
   // Whole grams, floored as the day's breakdown Total shows them.
-  const int = (value) => (value === null ? '—' : masked(String(Math.floor(value))));
+  const int = (value) => (value === null ? '—' : String(Math.floor(value)));
   // Gray, so hours, minutes and grams don't read as calories.
   const muted = (cell) => {
     cell.className = 'physique-muted';
@@ -1273,8 +1272,8 @@ function renderPhysiqueList() {
       checkboxCell,
       p.date ? makeCell(shortYearDate(p.date)) : makeCell('🔁', 'Pattern'),
       makeCell(num(p.bodyMass)),
-      muted(makeCell(num(sleepHours), masked(sleepTitle))),
-      makeCell(num(deprivationKcal), masked(deprivationTitle)),
+      muted(makeCell(num(sleepHours), sleepTitle)),
+      makeCell(num(deprivationKcal), deprivationTitle),
       makeCell(num(p.caloriesIn)),
       muted(makeCell(int(p.proteinIn))),
       muted(makeCell(int(p.fiber))),

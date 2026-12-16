@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 6.0.1 | docs(readme): describe the app's pages and how it keeps your data |
+| (this commit) | **6.1.0** | feat(ui): add a Settings tile, keep the page centred and always show figures |
+| `b048c5e` | 6.0.1 | docs(readme): describe the app's pages and how it keeps your data |
 | `e79905a` | **6.0.0** | feat!: turn Health into an app that logs to the user's own Google Sheet |
 | `4e8bc26` | 5.4.1 | chore: rename the site to Health |
 | `a2fa02f` | **5.4.0** | feat(nutrition): list unsaved logged foods, swap by calories and show Eaten |

@@ -116,7 +116,7 @@ function renderActivityRotationChart({ from, to }, slot = 'chart', ids = ACTIVIT
         const value = item.dataset.label === 'Done'
           ? `${item.formattedValue} sessions done (${row.actualPercentOfDesired}% of desired this window)`
           : `${item.formattedValue} sessions desired this window (${row.weeklyDesired}/week)`;
-        return `${item.dataset.label}: ${maskRotationValue(value)}`;
+        return `${item.dataset.label}: ${value}`;
       },
     },
   });

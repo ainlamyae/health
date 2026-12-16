@@ -211,7 +211,7 @@ function renderBmrCalibrationWeeks(weeks, tbodyId) {
     ];
     cells.forEach((text) => {
       const td = document.createElement('td');
-      td.textContent = privacyMode ? maskDigits(text) : text;
+      td.textContent = text;
       tr.appendChild(td);
     });
     tbody.appendChild(tr);

@@ -9,7 +9,7 @@ function pageNavSections() {
     label: link.textContent.trim(),
     href: link.getAttribute('href'),
     panels: [...document.querySelectorAll(`#${link.dataset.section} > .panel[data-route]`)],
-    // A hidden nav entry (Settings) opens from the account menu, not the sidebar or tiles.
+    // A hidden nav entry (Settings) gets no tiles of its own; Health's Settings tile leads to it.
     inMenu: link.hidden,
   }));
 }
@@ -55,6 +55,7 @@ const QUICK_ACTIONS = {
     { key: 'today', label: 'Today', buttonId: 'today-physique-btn', href: () => `physique/${isoFromDate(new Date())}/` },
     { key: 'workouts', label: 'Workouts', buttonId: 'activity-instruction-btn', href: () => 'activity/workouts/' },
     { key: 'micronutrients', label: 'Micronutrients', buttonId: 'physique-micro-range-btn', href: () => 'physique/micronutrients/', kind: 'chart' },
+    { key: 'settings', label: 'Settings', href: () => 'setting/' },
     // The model behind the app: a page of its own, open without signing in.
     { key: 'paper', label: 'Paper', href: () => 'paper/', kind: 'chart' },
   ],
@@ -62,7 +63,7 @@ const QUICK_ACTIONS = {
 
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['chart', 'micronutrients', 'insight', 'nutrition', 'physique', 'activity', 'tune', 'today', 'workouts', 'paper'],
+  health: ['chart', 'micronutrients', 'insight', 'nutrition', 'physique', 'activity', 'tune', 'today', 'workouts', 'settings', 'paper'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.

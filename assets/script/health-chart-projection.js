@@ -28,7 +28,7 @@ function renderHealthProjectionChart(entries) {
   const [meterTrack, timeTrack] = document.querySelectorAll('.body-mass-progress-meter-track');
   const etaEl = document.getElementById('body-mass-projection-eta');
   const plateauNote = document.getElementById('body-mass-plateau-note');
-  const showMasked = (el, text) => { el.textContent = privacyMode ? maskDigits(text) : text; };
+  const showText = (el, text) => { el.textContent = text; };
   const round1 = (v) => Math.round(v * 10) / 10;
   const dayCount = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
   const setMeter = (wrap, track, pct, markStep) => {
@@ -78,7 +78,7 @@ function renderHealthProjectionChart(entries) {
   // m̄ as the Status card reads it: today's stored m_avg, else worked out.
   const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
   // m̄, then the day's reading in brackets.
-  const showCallout = () => showMasked(meterCallout, Number.isFinite(mBar) ? `${round1(mBar)} (${lastBodyMass}) kg` : `${lastBodyMass} kg`);
+  const showCallout = () => showText(meterCallout, Number.isFinite(mBar) ? `${round1(mBar)} (${lastBodyMass}) kg` : `${lastBodyMass} kg`);
   const clampPct = (v) => Math.max(0, Math.min(100, v));
   const totalDelta = startBodyMass - bodyMassHealthy;
   const isBalance = proj.status === 'balance';
@@ -89,7 +89,7 @@ function renderHealthProjectionChart(entries) {
   const currentKg = Number.isFinite(mBar) ? mBar : lastBodyMass;
 
   if (!isLeanGain && Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
-    showMasked(meterDone, `${round1(Math.abs(startBodyMass - currentKg))} kg`);
+    showText(meterDone, `${round1(Math.abs(startBodyMass - currentKg))} kg`);
     meterDoneLabel.textContent = totalDelta > 0 ? 'lost' : 'gained';
   }
 
@@ -103,16 +103,16 @@ function renderHealthProjectionChart(entries) {
       setMeter(meterWrap, meterTrack, clampPct(((mBar - band.lowKg) / (2 * band.swingKg)) * 100), 50);
       meterWrap.style.setProperty('--fill-pct', `${Math.round(Math.max(0, 1 - Math.abs(mBar - band.centreKg) / band.swingKg) * 100)}`);
       showCallout();
-      showMasked(meterHealthy, `→ ${round1(band.centreKg)} ± ${round1(band.swingKg)} kg`);
+      showText(meterHealthy, `→ ${round1(band.centreKg)} ± ${round1(band.swingKg)} kg`);
       meterRemainingLabel.textContent = mBar < band.centreKg ? 'below' : 'above';
-      showMasked(meterRemaining, `${round1(Math.abs(mBar - band.centreKg))} kg`);
+      showText(meterRemaining, `${round1(Math.abs(mBar - band.centreKg))} kg`);
       meterRemaining.classList.toggle('danger', !inBand);
 
       const daysHeld = maintenanceDaysHeld(storedMassByDate(), band, todayIso);
       setMeter(timeWrap, timeTrack, daysHeld > 0 ? 100 : 0, daysHeld > 0 ? (PROJECTION_METER_MARK_DAYS / daysHeld) * 100 : 100);
       timeWrap.style.setProperty('--fill-pct', '100');
-      showMasked(timeElapsed, dayCount(daysHeld));
-      if (!inBand) showMasked(etaEl, `Outside the maintenance band — intake target adjusted toward ${round1(band.centreKg)} kg`);
+      showText(timeElapsed, dayCount(daysHeld));
+      if (!inBand) showText(etaEl, `Outside the maintenance band — intake target adjusted toward ${round1(band.centreKg)} kg`);
     }
   } else if (isLeanGain) {
     // No target mass, so the scale checks only the rate: m̄'s change over MASS_CHANGE_SPAN_DAYS
@@ -121,9 +121,9 @@ function renderHealthProjectionChart(entries) {
     const change = storedMassChange(storedMassByDate(), todayIso);
     timeWrap.hidden = true;
     meterRemainingLabel.textContent = 'target rate';
-    showMasked(meterRemaining, `${targetPct}%/week`);
+    showText(meterRemaining, `${targetPct}%/week`);
     if (change === null || !Number.isFinite(mBar)) {
-      showMasked(etaEl, `The measured rate needs ${MASS_CHANGE_SPAN_DAYS} days of readings`);
+      showText(etaEl, `The measured rate needs ${MASS_CHANGE_SPAN_DAYS} days of readings`);
     } else if (targetPct > 0) {
       const actualPct = weeklyFatLossPct((change.changeKg * 7) / change.days, mBar);
       meterWrap.classList.add('is-band');
@@ -131,7 +131,7 @@ function renderHealthProjectionChart(entries) {
       meterWrap.style.setProperty('--fill-pct', `${Math.round(Math.max(0, 1 - Math.abs(actualPct - targetPct) / targetPct) * 100)}`);
       showCallout();
       meterDoneLabel.textContent = actualPct >= 0 ? 'gaining' : 'losing';
-      showMasked(meterDone, `${Math.abs(actualPct)}%/week`);
+      showText(meterDone, `${Math.abs(actualPct)}%/week`);
       meterDone.classList.toggle('danger', actualPct < 0 || actualPct > 2 * targetPct);
     }
   } else if (Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
@@ -146,11 +146,11 @@ function renderHealthProjectionChart(entries) {
     showCallout();
     meterCallout.classList.toggle('danger', isWrongDirection);
 
-    showMasked(meterRemaining, `${round1(Math.abs(currentKg - bodyMassHealthy))} kg`);
+    showText(meterRemaining, `${round1(Math.abs(currentKg - bodyMassHealthy))} kg`);
     meterRemaining.classList.toggle('danger', isWrongDirection);
 
     // ± the glycogen/water swing: within it of healthy isn't a real miss.
-    showMasked(meterHealthy, swingKg === null
+    showText(meterHealthy, swingKg === null
       ? `→ ${bodyMassHealthy} kg`
       : `→ ${bodyMassHealthy} ± ${round1(swingKg)} kg`);
   }
@@ -165,7 +165,7 @@ function renderHealthProjectionChart(entries) {
     // Right direction, but these habits' intake IS maintenance short of the desired mass.
     asymptote: () => `Currently ${rateNote()}, but these habits level off around ${round1(proj.equilibriumKg)} kg — the desired mass isn't reachable without changing them`,
   }[proj.status];
-  if (statusNote) showMasked(etaEl, statusNote());
+  if (statusNote) showText(etaEl, statusNote());
 
   const hasProjection = proj.status === 'ok';
   const projPoints = hasProjection ? proj.projectedPoints : [];
@@ -181,9 +181,9 @@ function renderHealthProjectionChart(entries) {
       const timePct = Math.max(0, Math.min(100, (daysElapsed / totalDays) * 100));
       setMeter(timeWrap, timeTrack, timePct, (PROJECTION_METER_MARK_DAYS / totalDays) * 100);
       timeWrap.style.setProperty('--fill-pct', `${Math.round(timePct)}`);
-      showMasked(timeElapsed, dayCount(daysElapsed));
-      showMasked(timeRemaining, dayCount(daysToGo));
-      showMasked(timeEta, `→ ${shortYearDate(isoFromDate(proj.etaDate))}`);
+      showText(timeElapsed, dayCount(daysElapsed));
+      showText(timeRemaining, dayCount(daysToGo));
+      showText(timeEta, `→ ${shortYearDate(isoFromDate(proj.etaDate))}`);
     }
   }
 
@@ -191,13 +191,13 @@ function renderHealthProjectionChart(entries) {
   if (isBalance) {
     const drift = band === null ? null : detectDrift(storedMassByDate(), band, todayIso);
     if (drift !== null) {
-      showMasked(plateauNote, `⚠️ m̄ moved ${withExplicitSign(round1(drift.changeKg))} kg in ${dayCount(drift.days)}, away from ${round1(band.centreKg)} kg`);
+      showText(plateauNote, `⚠️ m̄ moved ${withExplicitSign(round1(drift.changeKg))} kg in ${dayCount(drift.days)}, away from ${round1(band.centreKg)} kg`);
       plateauNote.classList.add('warning');
     }
   } else if (!isLeanGain) {
     const plateauDays = detectPlateau(trendMap);
     if (plateauDays) {
-      showMasked(plateauNote, `⚠️ Body mass trend has been flat for ~${plateauDays} days — consider adjusting your calorie limit`);
+      showText(plateauNote, `⚠️ Body mass trend has been flat for ~${plateauDays} days — consider adjusting your calorie limit`);
       plateauNote.classList.add('warning');
     }
   }
@@ -333,7 +333,7 @@ function renderHealthProjectionChart(entries) {
       max: yMax,
       afterFit: fixDatedYAxisWidth,
       // Pinned: explicit min/max stop the auto step giving clean 1 kg steps.
-      ticks: { stepSize: 1, callback: maskedUnitTick('kg') },
+      ticks: { stepSize: 1, callback: unitTick('kg') },
     },
   };
   // Skipped without a height. No BMI line: it would retrace the body-mass line.
@@ -349,7 +349,7 @@ function renderHealthProjectionChart(entries) {
         stepSize: 1,
         // Otherwise the exact min/max show as off-grid labels.
         includeBounds: false,
-        callback: maskedUnitTick('BMI', 1),
+        callback: unitTick('BMI', 1),
       },
     };
   }

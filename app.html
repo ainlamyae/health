@@ -20,7 +20,7 @@
 <header>
     <h1><a href="." class="logo-link" title="Health"><img src="favicon.svg" class="logo-icon" alt="" width="20" height="20"><span class="logo-text">Health</span></a><!-- Wide screens: sidebar toggle (initSideNavToggle). --><button type="button" id="side-nav-toggle" class="side-nav-toggle" title="Hide sidebar" aria-label="Hide sidebar" aria-controls="side-nav" aria-expanded="true"><img src="favicon.svg" class="side-nav-toggle-logo" alt="" width="20" height="20"><svg class="side-nav-toggle-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg></button></h1>
 
-    <!-- The app's two sections (section-page.js); never shown: tiles, sidebar and account menu lead to every page. -->
+    <!-- The app's two sections (section-page.js); never shown: tiles and sidebar lead to every page. -->
     <nav id="main-nav" class="nav">
         <a href="" data-section="health">Health</a>
         <a href="setting/" data-section="setting" hidden>Settings</a>
@@ -49,9 +49,7 @@
                 <div class="settings-switches">
                     <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
                     <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
-                    <a href="setting/" class="account-menu-item">Settings</a>
                     <label class="switch-row"><span>Dark mode</span><input type="checkbox" role="switch" id="theme-toggle" class="switch"></label>
-                    <label class="switch-row" id="privacy-toggle-row"><span>Figures</span><input type="checkbox" role="switch" id="privacy-toggle" class="switch"></label>
                 </div>
 
                 <button id="rename-sheet-btn" class="account-menu-item">Rename Health file</button>
@@ -1245,7 +1243,6 @@
                     <button type="button" class="btn" data-route="ai" data-route-view aria-pressed="false">AI &amp; Keys</button>
                     <button type="button" class="btn" data-route="responses" data-route-view aria-pressed="false">AI Responses</button>
                     <button type="button" class="btn" data-route="health" data-route-view aria-pressed="false">Health</button>
-                    <button type="button" class="btn" data-route="display" data-route-view aria-pressed="false">Display</button>
                     <button type="button" class="btn" data-route="all" data-route-view aria-pressed="false">All</button>
                 </div>
                 <div class="table-responsive">
@@ -1277,11 +1274,11 @@
         &copy; <span id="footer-year"></span>
         <a href="https://ainlamyae.github.io" target="_blank" rel="noopener">ALI</a>
         <span class="footer-divider">—</span>
+        <a href=".">Health</a> <span id="footer-version"></span>
+        <span class="footer-divider">—</span>
         <a href="paper/">Paper</a>
         <span class="footer-divider">—</span>
         <a href="privacy/">Privacy</a>
-        <span class="footer-divider">—</span>
-        <a href=".">Health</a> <span id="footer-version"></span>
     </p>
 </footer>
 

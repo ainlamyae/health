@@ -136,7 +136,7 @@ function renderHealthMacroBandChart(entries, spec) {
             title: (items) => formatIsoDateShort(items[0].label),
             label: (item) => {
               const text = `${spec.symbol} (Actual ${name}): ${item.parsed.y} g`;
-              return privacyMode ? maskDigits(text) : text;
+              return text;
             },
             afterBody: (items) => {
               const lines = hasBand
@@ -144,7 +144,7 @@ function renderHealthMacroBandChart(entries, spec) {
                 : [`${spec.symbol}_min (${desiredName}): ${band.min} g`];
               const i = items[0]?.dataIndex;
               if (i !== undefined && weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} g`);
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -157,14 +157,14 @@ function renderHealthMacroBandChart(entries, spec) {
           position: 'right',
           afterFit: fixDatedYAxisWidth,
           grid: { drawOnChartArea: false },
-          ticks: { stepSize: gStep, autoSkip: false, callback: maskedUnitTick('g') },
+          ticks: { stepSize: gStep, autoSkip: false, callback: unitTick('g') },
         },
         y1: {
           min: 0,
           max: gMax * kcalPerG,
           position: 'left',
           afterFit: fixDatedYAxisWidth,
-          ticks: { stepSize: gStep * kcalPerG, autoSkip: false, callback: maskedUnitTick('kcal') },
+          ticks: { stepSize: gStep * kcalPerG, autoSkip: false, callback: unitTick('kcal') },
         },
       },
     },

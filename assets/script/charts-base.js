@@ -10,10 +10,8 @@ function applyChartTheme() {
   Chart.defaults.plugins.tooltip.enabled = false;
   Chart.defaults.plugins.tooltip.external = htmlTooltip;
 
-  // privacyMode is read at call time; loadDashboard rebuilds the charts on toggle.
   Chart.defaults.scales.linear.ticks.callback = function (value) {
-    const label = this.getLabelForValue(value);
-    return privacyMode ? maskDigits(label) : label;
+    return this.getLabelForValue(value);
   };
 }
 
@@ -379,13 +377,12 @@ function maskHiddenClasses(values, classes, hidden) {
   return values.map((v, i) => (hidden.has(classes[i]) ? null : v));
 }
 
-// A privacy-masked unit tick. `decimals: null` rounds off float drift without
-// forcing trailing zeros.
-function maskedUnitTick(unit, decimals = null) {
+// A unit tick. `decimals: null` rounds off float drift without forcing
+// trailing zeros.
+function unitTick(unit, decimals = null) {
   return (v) => {
     const rounded = decimals !== null ? v.toFixed(decimals) : Math.round(v * 100) / 100;
-    const label = `${rounded} ${unit}`;
-    return privacyMode ? maskDigits(label) : label;
+    return `${rounded} ${unit}`;
   };
 }
 

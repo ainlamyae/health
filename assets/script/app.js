@@ -1,43 +1,6 @@
 const SETTINGS_RANGE = sheetRange(CONFIG.SHEETS.SETTINGS, 'A2:C');
 
-// The switches' last values (0/1), so they work before sign-in; Settings replaces
-// them on load.
-const SWITCHES_KEY = 'health_switches';
-
-function readCachedSwitches() {
-  try {
-    return JSON.parse(localStorage.getItem(SWITCHES_KEY) || '{}') || {};
-  } catch {
-    return {};
-  }
-}
-
-function cacheSwitches() {
-  try {
-    localStorage.setItem(SWITCHES_KEY, JSON.stringify(
-      Object.fromEntries(VISIBILITY_SWITCHES.map((s) => [s.key, s.isOn() ? 1 : 0]))
-    ));
-  } catch {}
-}
-
-// Best-effort save to Settings; signed out it stays in this browser.
-function saveSwitchSetting(values) {
-  cacheSwitches();
-  if (!isSignedIn() || !getActiveSpreadsheetId()) return;
-  saveSettingValues(values).catch((err) => {
-    console.error(`Failed to save ${Object.keys(values).join(', ')} setting:`, err);
-  });
-}
-
-// Figures show unless SHOW_AMOUNTS is 0.
-let privacyMode = readCachedSwitches().SHOW_AMOUNTS === 0;
-
-// Keeps the symbol, sign and separators: "$1,234.56" -> "$*,***.**".
-function maskDigits(str) {
-  return String(str).replace(/[0-9]/g, '*');
-}
-
-// For free text, where masking digits alone would leave every word readable.
+// Every character hidden: API keys and tokens on the Settings page.
 function maskText(str) {
   return String(str).replace(/\S/g, '*');
 }
@@ -356,13 +319,6 @@ async function loadDashboard(forceRefresh = false) {
     // Never throws; only what reads currentSettings waits on it.
     const settingsPromise = loadSettings().then((settings) => {
       currentSettings = settings;
-      // Each switch is on unless its setting is 0.
-      VISIBILITY_SWITCHES.forEach((s) => {
-        s.set(getSetting(s.key, 1) !== 0);
-        syncSwitch(s);
-        s.apply?.();
-      });
-      cacheSwitches();
       renderInsightAgeBadges();
     });
 
@@ -510,29 +466,6 @@ function setupThemeToggle() {
   });
 }
 
-// The account menu's switches, each saved to its Setting key.
-const VISIBILITY_SWITCHES = [
-  { id: 'privacy-toggle', key: 'SHOW_AMOUNTS', isOn: () => !privacyMode, set: (on) => { privacyMode = !on; }, remasks: true },
-];
-
-function syncSwitch(s) {
-  document.getElementById(s.id).checked = s.isOn();
-}
-
-function setupVisibilitySwitches() {
-  VISIBILITY_SWITCHES.forEach((s) => {
-    syncSwitch(s);
-    document.getElementById(s.id).addEventListener('change', (e) => {
-      s.set(e.target.checked);
-      syncSwitch(s);
-      s.apply?.();
-      // Re-render masked or not; signed out there are no amounts yet.
-      if (s.remasks && isSignedIn() && !document.getElementById('dashboard').hidden) loadDashboard(false);
-      saveSwitchSetting({ [s.key]: s.isOn() ? 1 : 0 });
-    });
-  });
-}
-
 // Anything that opens a form or edits the sheet. Read-only actions are left
 // out: a sign-in popup just to look something up would be worse.
 const AUTH_GATED_SELECTOR = [
@@ -607,7 +540,6 @@ function bootDashboard() {
   initActivityRotationPanel();
   initWorkoutPlan();
   setupThemeToggle();
-  setupVisibilitySwitches();
   setupNotificationsButton();
   setupKeyboardShortcuts();
   applyChartTheme();

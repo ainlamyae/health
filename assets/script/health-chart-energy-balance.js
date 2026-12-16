@@ -202,7 +202,7 @@ function renderHealthEnergyBalanceChart(entries) {
                 // Added either side of zero: less fat lost on a deficit, more gained on a surplus.
                 `SD (Sleep Deprivation Effect): ${Math.round(d.deprivationKcal ?? 0)} kcal`,
               ];
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
             afterBody: (items) => {
               const lines = [];
@@ -211,7 +211,7 @@ function renderHealthEnergyBalanceChart(entries) {
               if (i !== undefined && weeklyAvg[i] !== null) {
                 lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
               }
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -225,7 +225,7 @@ function renderHealthEnergyBalanceChart(entries) {
           // Zero takes the tick-label colour, since the chart is read against it.
           grid: { color: (ctx) => (ctx.tick.value === 0 ? Chart.defaults.color : Chart.defaults.borderColor) },
           // autoSkip off, or Chart.js drops "crowded" ticks and the spacing goes uneven.
-          ticks: { stepSize: ENERGY_BALANCE_TICK_KCAL, autoSkip: false, callback: maskedUnitTick('kcal') },
+          ticks: { stepSize: ENERGY_BALANCE_TICK_KCAL, autoSkip: false, callback: unitTick('kcal') },
         },
         y1: {
           // y's bounds in grams of fat, so zero lines up and bars read off either side.
@@ -234,7 +234,7 @@ function renderHealthEnergyBalanceChart(entries) {
           position: 'right',
           afterFit: fixDatedYAxisWidth,
           grid: { drawOnChartArea: false },
-          ticks: { includeBounds: false, callback: maskedUnitTick('g') },
+          ticks: { includeBounds: false, callback: unitTick('g') },
         },
       },
     },

@@ -47,9 +47,9 @@ function renderHealthCharts(entries) {
 const isCalorieEntry = (e) => e.category === 'Calories' || e.category === 'Calories; Protein';
 const isActivityEntry = (e) => e.category === 'Activity' || e.category === 'Activity; Calories';
 
-// Text in a figure element, digits masked in privacy mode.
+// Text in a figure element.
 function setMaskedText(id, text) {
-  document.getElementById(id).textContent = privacyMode ? maskDigits(text) : text;
+  document.getElementById(id).textContent = text;
 }
 
 // A Status figure, green when `good`, red when not, uncoloured when null.
@@ -158,7 +158,7 @@ function renderTodayMicronutrientGaps() {
     const name = document.createElement('span');
     name.textContent = label;
     const value = document.createElement('span');
-    value.textContent = privacyMode ? maskDigits(text) : text;
+    value.textContent = text;
     if (tone) value.classList.add(tone);
     div.append(name, value);
     box.appendChild(div);

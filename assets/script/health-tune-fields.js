@@ -316,9 +316,9 @@ function tuneBmrCalibration() {
   return { periodCount: n, periodDays: d, result: bmrCalibrationForWindow(n, d) };
 }
 
-// Writes a computed answer into a box, masked in privacy mode. Never for a typed box.
+// Writes a computed answer into a box. Never for a typed box.
 function setComputedField(inputId, text) {
-  document.getElementById(inputId).value = privacyMode ? maskDigits(text) : text;
+  document.getElementById(inputId).value = text;
 }
 
 // A BIRTH_DATE exactly `age` years ago, so the preview runs ageFromBirthDate.

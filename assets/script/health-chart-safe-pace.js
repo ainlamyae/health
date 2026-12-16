@@ -173,7 +173,7 @@ function renderHealthSafePaceChart(entries) {
               if (dbmrDaily[i] !== null) lines.push(`D_bmr% (Deficit vs BMR): ${dbmrDaily[i]} %`);
               if (dbmrAvg[i] !== null) lines.push(`D_bmr% ${avgName}: ${Math.round(dbmrAvg[i] * 10) / 10} %`);
               lines.push(`Limits: ${WEEKLY_FAT_LOSS_PCT_CEILING} % m/wk · ${DEFICIT_VS_BMR_PCT_CEILING} % below BMR`);
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -186,7 +186,7 @@ function renderHealthSafePaceChart(entries) {
           position: 'left',
           afterFit: fixDatedYAxisWidth,
           grid: { color: (c) => (c.tick.value === 0 ? Chart.defaults.color : Chart.defaults.borderColor) },
-          ticks: { stepSize: step, autoSkip: false, callback: maskedUnitTick('%', decimals) },
+          ticks: { stepSize: step, autoSkip: false, callback: unitTick('%', decimals) },
         },
         // A fixed linear rescale of y, so both ceilings share one line.
         y1: {
@@ -195,7 +195,7 @@ function renderHealthSafePaceChart(entries) {
           position: 'right',
           afterFit: fixDatedYAxisWidth,
           grid: { drawOnChartArea: false },
-          ticks: { stepSize: step * axisRatio, autoSkip: false, callback: maskedUnitTick('% BMR', 0) },
+          ticks: { stepSize: step * axisRatio, autoSkip: false, callback: unitTick('% BMR', 0) },
         },
       },
     },

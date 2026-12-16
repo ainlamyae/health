@@ -125,7 +125,7 @@ function bodyMassBmiAxis(yMin, yMax, kgStep, heightCm) {
     position: 'right',
     afterFit: fixDatedYAxisWidth,
     grid: { drawOnChartArea: false },
-    ticks: { stepSize: bmiStep, includeBounds: false, callback: maskedUnitTick('kg/m²', bmiStep < 1 ? 1 : 0) },
+    ticks: { stepSize: bmiStep, includeBounds: false, callback: unitTick('kg/m²', bmiStep < 1 ? 1 : 0) },
   };
 }
 
@@ -327,7 +327,7 @@ function renderHealthBodyMassChart(entries) {
                 lines.push(`Δm (Changed Mass): ${withExplicitSign(d.smoothedChangeGPerDay)} g/day`);
               }
               if (d.bmi !== null && d.bmi !== undefined) lines.push(`BMI (Body Mass Index): ${d.bmi} kg/m²`);
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
             // The overlay lines' figures, one per line, all rates in g/day so they compare.
             // The slope is the day's own balance, the Status card's Δm arithmetic.
@@ -345,7 +345,7 @@ function renderHealthBodyMassChart(entries) {
               if (slopePerSpan[i] !== null) {
                 lines.push(`${trendName}: ${withExplicitSign(Math.round((slopePerSpan[i] * 1000) / trendDays))} g/day`);
               }
-              return privacyMode ? lines.map(maskDigits) : lines;
+              return lines;
             },
           },
         },
@@ -360,7 +360,7 @@ function renderHealthBodyMassChart(entries) {
           max: yMax,
           afterFit: fixDatedYAxisWidth,
           // autoSkip off so the step is honoured exactly.
-          ticks: { stepSize: kgStep, autoSkip: false, callback: maskedUnitTick('kg', kgStep < 1 ? 1 : 0) },
+          ticks: { stepSize: kgStep, autoSkip: false, callback: unitTick('kg', kgStep < 1 ? 1 : 0) },
         },
         // A fixed linear rescale of kg, so it stays a pixel-for-pixel twin of y.
         y1: heightCm !== null ? bodyMassBmiAxis(yMin, yMax, kgStep, heightCm) : ghostRightAxis(),

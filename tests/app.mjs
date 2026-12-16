@@ -116,11 +116,14 @@ const GROUPS = {
     const sizes = [];
     for (let i = 0; i < 12; i++) { sizes.push(await t.eval(`$('#signin-btn').getBoundingClientRect().width`)); await sleep(100); }
     t.check('signed out, the key zooms in and out', Math.max(...sizes) > 1.4 * Math.min(...sizes));
-    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Chart,Micronutrients,Insight,Nutrition,Physique,Activity,Tune,Today,Workouts,Paper');
+    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Chart,Micronutrients,Insight,Nutrition,Physique,Activity,Tune,Today,Workouts,Settings,Paper');
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
+    t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
     t.check('the footer shows the version', await t.eval(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#footer-version').textContent)`));
     t.check('nothing of Finance or Track is left', await t.eval(`!/finance|transaction|leetcode|ledger/i.test(document.body.innerText)`));
     await t.shot('signedout');
+    t.check('Settings is green, as Tune', await t.eval(`getComputedStyle($('.page-tile[data-quick="settings"]')).getPropertyValue('--tile-tint') === '#34c759' && getComputedStyle($('.page-tile[data-route="tune"]')).getPropertyValue('--tile-tint') === '#34c759'`));
+    t.check('Settings opens from its tile and the sidebar', await t.eval(`['.page-tile', '#side-nav a'].every((q) => new URL($(q + '[data-quick="settings"]').href).pathname === '/setting/')`));
     await t.click('.page-tile[data-route="physique"]');
     t.check('a tile opens its page in place', await t.eval(`location.pathname === '/physique/' && shown('#physique-table') && document.title === 'Physique — Health'`));
     await t.eval('(history.back(), true)');
@@ -241,7 +244,7 @@ const GROUPS = {
     t.errors.length = 0;
     await t.cdp('Page.navigate', { url: site });
     await t.until(`shown('#signin-btn') && typeof loadDashboard === 'function'`);
-    t.check("another project's cached files are never used", await t.eval('window.STALE === undefined') && !t.errors.length);
+    t.check("another project's cached files are never used", await t.eval('window.STALE === undefined') && (!t.errors.length || console.log(t.errors)));
     mixed.close();
   },
   async heatmap(t) {
@@ -260,9 +263,52 @@ const GROUPS = {
     await t.eval(`($('#health-heatmap').scrollIntoView({ block: 'center' }), true)`); await sleep(300);
     await t.shot('heatmap');
   },
+  async layout(t) {
+    await t.newUser();
+    const size = (width) => t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    const box = (s) => t.eval(`(() => { const e = [...document.querySelectorAll('${s}')].filter((x) => x.checkVisibility()); const r = e.map((x) => x.getBoundingClientRect()); return [Math.round(Math.min(...r.map((x) => x.left))), Math.round(Math.max(...r.map((x) => x.right)))]; })()`);
+    const pages = [['nutrition/', '#dashboard .card'], ['physique/log/', '.modal.form-page .card'], ['tune/', '#dashboard .card']];
+    for (const [path, cards] of pages) {
+      await size(1500); await t.open(path); await t.loaded(); await sleep(500);
+      const at = {};
+      for (const width of [1920, 1500, 1390, 1200, 1000]) {
+        await size(width); await sleep(150);
+        const open = await box(cards); const bar = await box('.action-bar');
+        t.check(`${path} at ${width}: the bottom bar is as wide as the cards (${bar} / ${open})`, Math.abs(bar[0] - open[0]) <= 1 && Math.abs(bar[1] - open[1]) <= 1);
+        t.check(`${path} at ${width}: no sideways scroll`, await t.eval('document.documentElement.scrollWidth <= innerWidth'));
+        if (width < 1180) continue;
+        if (width === 1500) await t.shot(`layout-${path.replace(/\W/g, '')}-open`);
+        t.check(`${path} at ${width}: the sidebar covers no card`, open[0] >= await t.eval(`Math.round($('.side-nav').getBoundingClientRect().right)`));
+        await t.click('#side-nav-toggle'); await sleep(350);
+        at[width] = await box(cards);
+        if (width === 1500) await t.shot(`layout-${path.replace(/\W/g, '')}-closed`);
+        await t.click('#side-nav-toggle'); await sleep(350);
+        if (width >= 1390) t.check(`${path} at ${width}: opening the sidebar moves nothing`, String(open) === String(at[width]));
+      }
+    }
+    t.check('no script errors', !t.errors.length || console.log(t.errors));
+  },
   async menu(t) {
     await t.newUser();
     await t.click('#account-menu-btn');
+    t.check('the Figures switch is gone', await t.eval(`!$('#privacy-toggle') && !/Figures/.test($('#account-menu-dropdown').innerText)`));
+    // An old choice to hide figures, in the browser and the sheet, hides nothing.
+    await t.eval(`(() => { const b = JSON.parse(localStorage.__fake_sheet); b.sheets.find((s) => s.title === 'Setting').rows.push(['SHOW_AMOUNTS', 0, '']); localStorage.__fake_sheet = JSON.stringify(b); localStorage.health_switches = '{"SHOW_AMOUNTS":0}'; return true; })()`);
+    await t.open(''); await t.loaded(); await sleep(400);
+    t.check('figures always show', await t.eval(`!/\\*/.test($('#dashboard').innerText) && /2000 kcal/.test($('#dashboard').innerText)`));
+    await t.click('#account-menu-btn'); await t.shot('menu');
+    for (const path of ['setting/health/', 'setting/all/']) {
+      await t.open(path); await t.loaded(); await t.until(`$('#settings-body').rows.length > 0`);
+      t.check(`${path} lists no unused display switch, and has no Display tab`, await t.eval(`!/SHOW_|Display/.test($('#dashboard').innerText) && $('#settings-body').rows.length > 1`));
+    }
+    await t.cdp('Page.navigate', { url: `${SITE}setting/display/` });
+    await sleep(300); await t.until(`document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && shown('#settings-table')`);
+    t.check('the old Display address opens Settings', await t.eval(`location.pathname === '/setting/' && !/SHOW_/.test($('#dashboard').innerText)`));
+    t.errors.length = 0; // that address's own 404
+    t.check('the sheet keeps the row', await t.eval(`${sheet('Setting')}.some((r) => r[0] === 'SHOW_AMOUNTS')`));
+    await t.shot('settings');
+    await t.open(''); await t.loaded(); await t.click('#account-menu-btn');
+    t.check('Settings is not in the account menu', await t.eval(`!$('#account-menu-dropdown a[href="setting/"]')`));
     t.check('the account menu opens, with Clear cache and Sign out', await t.eval(`shown('#clear-cache-btn') && shown('#refresh-btn') && shown('#signout-btn')`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },

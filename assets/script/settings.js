@@ -57,9 +57,12 @@ const SETTING_TABS = [
   { slug: 'ai', pattern: /^AI_|(API_KEY|_TOKEN|_SECRET|_MODELS)$/i },
   { slug: 'responses', pattern: /_LAST_(RESULT|GENERATED_AT)$/i },
   { slug: 'health' },
-  { slug: 'display', pattern: /^SHOW_/i },
   { slug: 'all' },
 ];
+
+// Another app's display switches, which a shared sheet can hold: unused here, so
+// not listed, and left in the sheet.
+const HIDDEN_SETTING_KEYS = /^SHOW_/i;
 
 let activeSettingTab = SETTING_TABS[0].slug;
 let settingTabsAttached = false;
@@ -109,7 +112,7 @@ async function refreshSettingsList(forceRefresh = false) {
 
   allSettingRows = values.map((row, i) => ({
     row: i + 2,
-    // cellText: a stored 0 (SHOW_AMOUNTS) must read "0", not blank.
+    // cellText: a stored 0 must read "0", not blank.
     key: cellText(row[0]),
     value: cellText(row[1]),
     notes: cellText(row[2]),
@@ -128,8 +131,7 @@ function truncateSettingValue(value) {
     : value;
 }
 
-// Credential keys, masked even with privacy mode off (that toggle hides amounts,
-// it isn't meant to guard credentials).
+// Credential keys, masked until revealed.
 const SECRET_SETTING_KEY_PATTERN = /(API_KEY|_TOKEN|_SECRET)$/i;
 
 function isSecretSettingKey(key) {
@@ -160,7 +162,7 @@ function renderSettingsList() {
 
   // Alphabetical by key, not the sheet's row order, so a key is found where you'd look.
   const rows = allSettingRows
-    .filter((setting) => settingTabIncludes(activeSettingTab, setting.key))
+    .filter((setting) => !HIDDEN_SETTING_KEYS.test(setting.key.trim()) && settingTabIncludes(activeSettingTab, setting.key))
     .sort((a, b) => a.key.localeCompare(b.key));
   if (rows.length === 0) {
     tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, allSettingRows.length ? 'No settings in this tab.' : 'No settings yet — add your first one above.'));
@@ -182,9 +184,8 @@ function renderSettingsList() {
       makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deleteSetting(setting.row) }),
     );
 
-    // Values are fully masked (they include keys and city names); the Key column
-    // stays visible. No hover-reveal of a masked value.
-    const shouldMask = privacyMode || (isSecret && !revealed);
+    // A key's value stays masked until revealed, with no hover-reveal.
+    const shouldMask = isSecret && !revealed;
     const shown = truncateSettingValue(shouldMask ? maskText(setting.value) : setting.value);
     const fullTitle = (!shouldMask && shown !== setting.value) ? setting.value : undefined;
 
@@ -328,7 +329,6 @@ const SETTING_DEFAULT_NOTES = {
   PROTEIN_G_PER_KG_LBM_MAX: 'High end of the protein rule, g per kg lean body mass; saved by Tune with PROTEIN_DESIRED_G_MAX',
   PROTEIN_G_PER_KG_LBM_MIN: 'Low end of the protein rule, g per kg lean body mass; saved by Tune with PROTEIN_DESIRED_G_MIN',
   SEX: 'Needed for the BMR formula\'s constant term',
-  SHOW_AMOUNTS: '1 shows amounts; 0 turns on privacy mode, masking amounts and health figures',
   SLEEP_DEPRIVATION_PCT_PER_HOUR: 'Fat-loss efficiency lost per hour of sleep short of SLEEP_DESIRED_HOURS (%)',
   SLEEP_DESIRED_HOURS: 'Desired daily sleep line on the Sleep chart, and the sleep factor in the State Trend & Forecast projection',
   TEF_CARB_PERCENT: 'Share of carbohydrate calories spent digesting (%), for each day\'s TEF',
