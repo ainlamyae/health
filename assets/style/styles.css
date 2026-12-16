@@ -2680,9 +2680,9 @@ html.home-hub .page-tiles,
         --field-pair-gap: var(--space-l);
     }
 
-    /* 10px lower, nearer the home indicator. */
+    /* Up to 10px lower, into the home indicator's gap; a phone without one keeps it on screen. */
     html .site-footer {
-        transform: translateY(10px);
+        transform: translateY(min(10px, env(safe-area-inset-bottom, 0px)));
     }
 
     /* Solid under the status bar. */

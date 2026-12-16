@@ -193,6 +193,8 @@ const GROUPS = {
       t.check(`/${path} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= innerWidth + 1`));
       await t.shot(`phone-${path.replace(/\W/g, '') || 'home'}`);
     }
+    await t.open(''); await t.loaded(); await sleep(250);
+    t.check('the footer is wholly on a phone screen', await t.eval(`(() => { const r = $('.site-footer').getBoundingClientRect(); return shown('.site-footer') && r.bottom <= innerHeight + .5 && [...$('.site-footer').querySelectorAll('a')].every((a) => { const b = a.getBoundingClientRect(); return b.top >= r.top - .5 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }); })()`));
     t.check('no section bar on a phone', await t.eval(`!shown('#main-nav')`));
   },
   async paper(t) {
