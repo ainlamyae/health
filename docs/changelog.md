@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 6.1.1 | fix(ui): keep the footer on screen on phones |
+| (this commit) | **6.2.0** | feat(nav): lead the breadcrumb with the app icon |
+| `2412626` | 6.1.1 | fix(ui): keep the footer on screen on phones |
 | `0305354` | **6.1.0** | feat(ui): add a Settings tile, keep the page centred and always show figures |
 | `b048c5e` | 6.0.1 | docs(readme): describe the app's pages and how it keeps your data |
 | `e79905a` | **6.0.0** | feat!: turn Health into an app that logs to the user's own Google Sheet |

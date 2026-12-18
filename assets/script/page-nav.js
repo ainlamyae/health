@@ -199,6 +199,37 @@ function createCrumb(className, id = null) {
   return crumb;
 }
 
+// The app icon leading every crumb: with a sidebar (wide screens) it opens or closes
+// it; without one it goes to the main page.
+function crumbIcon() {
+  const link = document.createElement('a');
+  link.className = 'page-crumb-icon';
+  link.href = routerRoot;
+  const wide = window.matchMedia(SIDE_NAV_WIDE_QUERY);
+  const label = () => {
+    link.title = wide.matches ? 'Show or hide the sidebar' : 'Health';
+    link.setAttribute('aria-label', link.title);
+  };
+  label();
+  wide.addEventListener('change', label);
+  const icon = document.createElement('img');
+  icon.src = 'favicon.svg';
+  icon.alt = '';
+  icon.width = 20;
+  icon.height = 20;
+  link.appendChild(icon);
+  link.addEventListener('click', (event) => {
+    if (!wide.matches) {
+      onPageLinkClick(event, 'health', null);
+      return;
+    }
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    document.getElementById('side-nav-toggle').click();
+  });
+  return link;
+}
+
 function crumbHomeLink() {
   const home = document.createElement('a');
   home.href = routerRoot;
@@ -234,6 +265,7 @@ function buildPageCrumb(section) {
   // A solo section's block is the section, so it isn't named twice.
   if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
   else crumb.append(back, crumbSeparator('page-crumb-back'), block, blockSeparator, current);
+  crumb.prepend(crumbIcon());
   group.insertBefore(crumb, group.firstChild);
 }
 
@@ -326,6 +358,7 @@ function updateFormCrumb(panel, steps) {
   const section = navSection(window.healthSectionPage?.section);
   if (!crumb || !section) return;
   crumb.textContent = '';
+  crumb.append(crumbIcon());
   if (section.id !== 'health') crumb.append(crumbHomeLink(), crumbSeparator());
   crumb.append(formCrumbLink(section.label, section.href, () => closeFormPages(null)));
   const blockHref = panel && pageHref(section, panel);

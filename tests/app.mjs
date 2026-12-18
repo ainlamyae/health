@@ -195,6 +195,9 @@ const GROUPS = {
     }
     await t.open(''); await t.loaded(); await sleep(250);
     t.check('the footer is wholly on a phone screen', await t.eval(`(() => { const r = $('.site-footer').getBoundingClientRect(); return shown('.site-footer') && r.bottom <= innerHeight + .5 && [...$('.site-footer').querySelectorAll('a')].every((a) => { const b = a.getBoundingClientRect(); return b.top >= r.top - .5 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }); })()`));
+    await t.open('tune/'); await t.loaded();
+    await t.click('#health > .page-crumb .page-crumb-icon');
+    t.check('the breadcrumb icon goes to the main page', await t.eval(`location.pathname === '/' && shown('.page-tile')`));
     t.check('no section bar on a phone', await t.eval(`!shown('#main-nav')`));
   },
   async paper(t) {
@@ -227,6 +230,18 @@ const GROUPS = {
     await t.until(`location.pathname === '/paper/gym/' && location.search === '?group=leg-day' && document.querySelectorAll('.instruction-activities li').length === 6`);
     t.check('the old Gym address still opens', true);
     await t.shot('gym-phone');
+    t.check('no script errors', !t.errors.length || console.log(t.errors));
+  },
+  async crumb(t) {
+    await t.newUser();
+    t.check('the app icon leads the breadcrumb', await t.eval(`$('#health > .page-crumb').firstElementChild.matches('.page-crumb-icon') && $('.page-crumb-icon img').naturalWidth > 0`));
+    const open = `$('.side-nav').getBoundingClientRect().right > 0 && getComputedStyle($('.side-nav')).visibility === 'visible'`;
+    await t.click('#side-nav-toggle'); await sleep(400);
+    t.check('the sidebar is closed', !await t.eval(open));
+    await t.click('#health > .page-crumb .page-crumb-icon'); await sleep(400);
+    t.check('the breadcrumb icon opens it on a wide screen', await t.eval(`${open} && location.pathname === '/'`));
+    await t.open('physique/log/'); await t.loaded();
+    t.check('a form page has the icon too', await t.eval(`shown('#form-crumb .page-crumb-icon')`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   // The ledger was served on this address before: its files, still in the browser under the

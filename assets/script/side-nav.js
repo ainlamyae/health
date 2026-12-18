@@ -1,5 +1,7 @@
 // The logo row's toggle, remembered in this browser (theme-boot.js reads it too).
 const SIDE_NAV_KEY = 'health_side_nav';
+// The width from which there is a sidebar (styles.css).
+const SIDE_NAV_WIDE_QUERY = '(min-width: 1180px)';
 
 function setSideNavOpen(open) {
   const toggle = document.getElementById('side-nav-toggle');
@@ -25,7 +27,7 @@ function initSideNavToggle() {
   // Ctrl+. (⌘. on a Mac).
   document.addEventListener('keydown', (event) => {
     if (event.key !== '.' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-    if (!window.matchMedia('(min-width: 1180px)').matches) return;
+    if (!window.matchMedia(SIDE_NAV_WIDE_QUERY).matches) return;
     event.preventDefault();
     toggle.click();
   });
