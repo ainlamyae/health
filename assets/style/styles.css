@@ -2267,10 +2267,9 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
 }
 
-/* Progress: full width under Status and its stack. */
-.today-glance-cards > .body-mass-progress-meter {
-    grid-column: 1 / -1;
-    margin-top: 0;
+/* Progress: full width under Micronutrient Gaps. */
+.panel-group > .body-mass-progress-meter {
+    margin: 0;
 }
 
 .micro-gaps-rows {

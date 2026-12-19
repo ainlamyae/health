@@ -234,6 +234,7 @@ const GROUPS = {
   },
   async crumb(t) {
     await t.newUser();
+    t.check('Progress follows Micronutrient Gaps', await t.eval(`$('.micro-gaps-card').nextElementSibling.id === 'body-mass-progress-meter' && shown('#body-mass-progress-meter')`));
     t.check('the app icon leads the breadcrumb', await t.eval(`$('#health > .page-crumb').firstElementChild.matches('.page-crumb-icon') && $('.page-crumb-icon img').naturalWidth > 0`));
     const open = `$('.side-nav').getBoundingClientRect().right > 0 && getComputedStyle($('.side-nav')).visibility === 'visible'`;
     await t.click('#side-nav-toggle'); await sleep(400);

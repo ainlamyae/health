@@ -135,7 +135,7 @@ function buildPageTiles(section) {
   heading.textContent = section.label;
   card.append(heading, grid);
   group.insertBefore(card, section.panels[0] || null);
-  // Cards marked data-under-tiles (Health's Progress) sit right under it.
+  // Cards marked data-under-tiles (Micronutrient Gaps, Progress) sit right under it.
   [...group.querySelectorAll(':scope > [data-under-tiles]')].reverse().forEach((el) => card.after(el));
   renderPageBadges();
 }
