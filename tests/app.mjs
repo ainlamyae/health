@@ -116,6 +116,8 @@ const GROUPS = {
     const sizes = [];
     for (let i = 0; i < 12; i++) { sizes.push(await t.eval(`$('#signin-btn').getBoundingClientRect().width`)); await sleep(100); }
     t.check('signed out, the key zooms in and out', Math.max(...sizes) > 1.4 * Math.min(...sizes));
+    const paperGlow = `getComputedStyle($('.page-tile[data-quick="paper"] .page-tile-icon')).animationName`;
+    t.check('and Paper glows with it', await t.eval(paperGlow) === 'paper-glow');
     t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrients,Insight,Activity,Physique,Nutrition,Tune,Workouts,Today,Settings');
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
     t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
@@ -132,7 +134,7 @@ const GROUPS = {
   },
   async newuser(t) {
     await t.newUser();
-    t.check('signed in, the key is gone', await t.eval(`!shown('#signin-btn')`));
+    t.check('signed in, the key is gone, and Paper is still', await t.eval(`!shown('#signin-btn') && getComputedStyle($('.page-tile[data-quick="paper"] .page-tile-icon')).animationName === 'none'`));
     t.check('one click makes the four tabs with starter rows', await t.eval(`JSON.parse(localStorage.__fake_sheet).sheets.map((s) => s.title).join() === 'Physique,Nutrition,Activity,Setting' && ${sheet('Nutrition')}.length > 80 && ${sheet('Activity')}.length > 30`));
     t.check('its keys are its own, apart from the ledger', await t.eval(`Object.keys(localStorage).every((k) => !k.startsWith('ledger'))`));
     await t.open('nutrition/'); await t.loaded();
