@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **6.3.0** | feat(ui): move Progress below Micronutrient Gaps |
+| (this commit) | **6.4.0** | feat(ui): show the Health tiles as home screen icons |
+| `6505090` | **6.3.0** | feat(ui): move Progress below Micronutrient Gaps |
 | `770bce8` | **6.2.0** | feat(nav): lead the breadcrumb with the app icon |
 | `2412626` | 6.1.1 | fix(ui): keep the footer on screen on phones |
 | `0305354` | **6.1.0** | feat(ui): add a Settings tile, keep the page centred and always show figures |

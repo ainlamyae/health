@@ -116,7 +116,7 @@ const GROUPS = {
     const sizes = [];
     for (let i = 0; i < 12; i++) { sizes.push(await t.eval(`$('#signin-btn').getBoundingClientRect().width`)); await sleep(100); }
     t.check('signed out, the key zooms in and out', Math.max(...sizes) > 1.4 * Math.min(...sizes));
-    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Chart,Micronutrients,Insight,Nutrition,Physique,Activity,Tune,Today,Workouts,Settings,Paper');
+    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrients,Insight,Activity,Physique,Nutrition,Tune,Workouts,Today,Settings');
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
     t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
     t.check('the footer shows the version', await t.eval(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#footer-version').textContent)`));
@@ -195,6 +195,10 @@ const GROUPS = {
     }
     await t.open(''); await t.loaded(); await sleep(250);
     t.check('the footer is wholly on a phone screen', await t.eval(`(() => { const r = $('.site-footer').getBoundingClientRect(); return shown('.site-footer') && r.bottom <= innerHeight + .5 && [...$('.site-footer').querySelectorAll('a')].every((a) => { const b = a.getBoundingClientRect(); return b.top >= r.top - .5 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }); })()`));
+    t.check('the icons are four a row, their names whole', await t.eval(`(() => { const tiles = [...document.querySelectorAll('.icon-tile')]; tiles[0].scrollIntoView({ block: 'center' }); const top = tiles[0].getBoundingClientRect().top; return tiles.filter((e) => Math.abs(e.getBoundingClientRect().top - top) < 1).length === 4 && tiles.every((e) => { const n = e.querySelector('.page-tile-title'); return n.offsetWidth <= e.clientWidth + 1 && n.offsetHeight < 24; }); })()`));
+    await t.shot('phone-icons');
+    await t.eval(`(document.documentElement.dataset.theme = 'dark', true)`); await sleep(300);
+    await t.shot('phone-icons-dark');
     await t.open('tune/'); await t.loaded();
     await t.click('#health > .page-crumb .page-crumb-icon');
     t.check('the breadcrumb icon goes to the main page', await t.eval(`location.pathname === '/' && shown('.page-tile')`));

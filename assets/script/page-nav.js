@@ -63,7 +63,7 @@ const QUICK_ACTIONS = {
 
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['chart', 'micronutrients', 'insight', 'nutrition', 'physique', 'activity', 'tune', 'today', 'workouts', 'settings', 'paper'],
+  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'tune', 'workouts', 'today', 'settings'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
@@ -72,6 +72,34 @@ const TILE_KINDS = {
   'health/insight': 'ai',
   'health/tune': 'form',
 };
+
+// Each tile's emoji, by the same keys; Today, Workouts, Micronutrients and Insight take the
+// ones their own buttons use.
+const TILE_ICONS = {
+  health: {
+    paper: '📄', chart: '📈', micronutrients: '🧬', activity: '🗂️', physique: '🧍', nutrition: '🥗',
+    workouts: '💪', tune: '🎛️', settings: '⚙️', today: '📍', insight: '🤖',
+  },
+};
+
+// The hub's bottom bar, beside the account avatar: these tiles again, by emoji alone.
+const HUB_BAR_KEYS = { health: ['workouts', 'physique', 'today'] };
+
+function buildHubBar(section) {
+  const keys = HUB_BAR_KEYS[section.id];
+  if (!keys) return;
+  const bar = document.createElement('div');
+  bar.className = 'panel-actions hub-actions';
+  const entries = sectionEntries(section);
+  keys.map((key) => entries.find((entry) => entry.key === key)).forEach((entry) => {
+    const link = Object.assign(document.createElement('a'), { className: 'btn btn-icon', textContent: TILE_ICONS[section.id][entry.key] });
+    setEntryLink(link, section, entry);
+    link.title = entry.label;
+    link.setAttribute('aria-label', entry.label);
+    bar.appendChild(link);
+  });
+  document.getElementById(section.id).appendChild(bar);
+}
 
 // A tile link; `setup` sets its attributes before the title goes in.
 function createTile(className, label, setup) {
@@ -125,6 +153,14 @@ function buildPageTiles(section) {
       const kind = entry.panel ? TILE_KINDS[`${section.id}/${entry.key}`] : (entry.action.kind || 'form');
       if (kind) el.dataset.kind = kind;
     });
+    const icon = TILE_ICONS[section.id]?.[entry.key];
+    if (icon) {
+      const span = Object.assign(document.createElement('span'), { className: 'page-tile-icon', textContent: icon });
+      span.setAttribute('aria-hidden', 'true');
+      tile.prepend(span);
+      tile.classList.add('icon-tile');
+      grid.classList.add('icon-tiles');
+    }
     setEntryLink(tile, section, entry);
     grid.appendChild(tile);
   });
@@ -334,6 +370,7 @@ function initPageNav() {
   section.panels.forEach(liftPageActions);
   section.panels.forEach(liftSelectionBar);
   buildPageTiles(section);
+  buildHubBar(section);
   buildPageCrumb(section);
   // The form pages' crumb; updateFormPage moves it into the open form.
   document.body.appendChild(createCrumb('page-crumb form-crumb', 'form-crumb'));
@@ -384,7 +421,7 @@ function updateFormCrumb(panel, steps) {
 }
 
 // --- One bottom bar, replacing the phone's tab bar. First match: an open form's
-// actions, an unlifted visible selection bar, page actions, header group.
+// actions, the hub's own bar, an unlifted visible selection bar, page actions, header group.
 const SELECTION_BAR_IDS = ['physique-bulk-actions', 'nutrition-bulk-actions'];
 const SELECTION_BAR_SELECTOR = SELECTION_BAR_IDS.map((id) => `#${id}`).join(', ');
 const VISIBLE_SELECTION_BAR_SELECTOR = SELECTION_BAR_IDS.map((id) => `#${id}:not([hidden])`).join(', ');
@@ -448,7 +485,7 @@ function currentActionBar() {
   const formBar = document.querySelector('html[data-form-page] .modal.form-page .modal-actions');
   if (formBar) return formBar;
   const panel = document.querySelector(`#${window.healthSectionPage.section} > .panel.page-active`);
-  if (!panel) return null;
+  if (!panel) return document.querySelector(`#${window.healthSectionPage.section} > .hub-actions`);
   // A selection bar lifted into the header group shows inside that group's bar.
   const selectionBar = panel.querySelector(VISIBLE_SELECTION_BAR_SELECTOR);
   if (selectionBar && !selectionBar.closest('.panel-header-actions')) return selectionBar;

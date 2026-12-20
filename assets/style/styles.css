@@ -574,6 +574,7 @@ header .btn:hover {
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
+    text-decoration: none;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -3310,6 +3311,64 @@ html.section-pages .panel.page-active .panel-toggle-icon {
 .page-tile[data-kind="ai"],
 :is(#insight-mode-actions, #financial-insight-mode-actions) .page-tile {
     --tile-tint: var(--color-other);
+}
+
+/* A tile with an emoji (TILE_ICONS) is a home screen icon: a flat tinted square, its name
+   under it. :root outweighs the glass capsule above, dark theme included. */
+html.section-pages[data-page="hub"] .page-tiles.icon-tiles,
+html.home-hub .page-tiles.icon-tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-m) var(--space-xs);
+}
+
+:root .page-tile.icon-tile,
+:root .page-tile.icon-tile:hover,
+:root .page-tile.icon-tile:focus-visible {
+    justify-content: flex-start;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-radius: var(--radius-lg);
+}
+
+.page-tile.icon-tile::before {
+    content: none;
+}
+
+.page-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: .85rem;
+    background: color-mix(in srgb, var(--tile-tint) 16%, transparent);
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.icon-tile:hover .page-tile-icon {
+    background: color-mix(in srgb, var(--tile-tint) 26%, transparent);
+}
+
+.icon-tile .page-tile-title {
+    font-size: .7rem;
+    font-weight: 500;
+}
+
+/* On the square's corner, not the tile's. */
+.icon-tile .page-badge {
+    right: auto;
+    left: calc(50% + .9rem);
+}
+
+@media (max-width: 820px) {
+    html.section-pages[data-page="hub"] .page-tiles.icon-tiles,
+    html.home-hub .page-tiles.icon-tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 /* The wide-screen sidebar; below 1180px the tab bar and tiles do its job. */
