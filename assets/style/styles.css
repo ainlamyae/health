@@ -1377,7 +1377,7 @@ td:has(.btn) {
     color: var(--color-text-muted);
 }
 
-/* No hover on a phone: a tap opens the sources (nutrientNameCell). */
+/* No hover on a phone: a tap opens the hover's lines (hoverNameCell). */
 @media (max-width: 640px) {
     #insight-micro-table td.nutrient-name-cell,
     #physique-micro-table td.nutrient-name-cell,

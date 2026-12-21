@@ -22,11 +22,15 @@ const GENERIC_PUFA_AS = {
 };
 
 // A nutrient's name cell; its hover lists each source ("Ingredient (amount eaten):
-// nutrient amount"), and a tap toggles the same list open for touch screens.
+// nutrient amount").
 function nutrientNameCell(n) {
-  const td = makeCell(n.displayName);
-  if (n.sources && n.sources.length) {
-    const lines = n.sources.map((s) => `${s.from}: ${s.amount} ${n.unit}`);
+  return hoverNameCell(n.displayName, (n.sources || []).map((s) => `${s.from}: ${s.amount} ${n.unit}`));
+}
+
+// A name whose hover shows `lines`; a tap toggles the same list open for touch screens.
+function hoverNameCell(name, lines) {
+  const td = makeCell(name);
+  if (lines.length) {
     td.title = lines.join('\n');
     td.classList.add('nutrient-name-cell');
     const sources = document.createElement('div');
