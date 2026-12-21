@@ -141,13 +141,17 @@ function renderTodayGlanceCards(entries) {
   renderTodayMicronutrientGaps();
 }
 
-// Nutrients short of their desired amount over the last 7 days (the Micronutrients tables'
-// red), as average / desired per day. Supplements included, via aggregateMicronutrientIntake.
+// The home page's card: the last 7 days' average.
 function renderTodayMicronutrientGaps() {
   const box = document.getElementById('today-micro-gaps');
   if (!box || typeof aggregateMicronutrientIntake !== 'function') return;
   const { from, to } = healthRangeDates('1w');
-  const data = aggregateMicronutrientIntake(from, to);
+  renderMicronutrientGaps(box, aggregateMicronutrientIntake(from, to), 'no logged days');
+}
+
+// Nutrients short of their desired amount in `data` (the Micronutrients tables' red), as
+// average / desired per day. Supplements included, via aggregateMicronutrientIntake.
+function renderMicronutrientGaps(box, data, emptyText) {
   const gaps = data.nutrients.filter((n) => n.severity === 'severe' || n.severity === 'mild');
   // Small amounts keep their decimals, large ones read as whole numbers.
   const fmt = (v) => (v >= 100 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000);
@@ -163,7 +167,7 @@ function renderTodayMicronutrientGaps() {
     div.append(name, value);
     box.appendChild(div);
   };
-  if (!data.daysLogged) return row('—', 'no logged days');
+  if (!data.daysLogged) return row('—', emptyText);
   if (!gaps.length) return row('None', 'all met', 'income');
   // In the desired amount's unit, largest shortfall first.
   gaps

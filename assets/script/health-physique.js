@@ -165,6 +165,8 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
 
   // The day's macros off its breakdown, floored as the Intake Macros card does.
   const breakdown = parsePhysiqueBreakdown(document.getElementById('physique-breakdown').value);
+  // This day's own Micronutrient Gaps, off the breakdown as it stands in the form.
+  renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown]), 'no foods calculated yet');
   const macroG = {};
   [['protein', 'protein'], ['fiber', 'fiber'], ['fat', 'fat'], ['carb', 'carbohydrate']].forEach(([id, key]) => {
     const rows = breakdown.filter((r) => Number.isFinite(r[key]));

@@ -159,7 +159,11 @@ const GROUPS = {
     await t.click('#physique-calc-btn');
     await t.until(`!$('#physique-calc-btn').disabled && Number($('#physique-calories-in').value) > 0`);
     t.check('foods from the sheet are priced with no AI key', await t.eval(`Math.abs(Number($('#physique-calories-in').value) - (120 + 571 / 2)) < 2`));
+    const gaps = `$('#physique-micro-gaps').innerText`;
+    t.check('its Micronutrient Gaps follow the Summary', await t.eval(`$('#physique-derived').nextElementSibling.contains($('#physique-micro-gaps')) && shown('#physique-micro-gaps') && ${gaps}.includes('Calcium')`));
     await t.shot('log');
+    await t.eval(`($('#physique-micro-gaps').scrollIntoView({ block: 'center' }), true)`); await sleep(300);
+    await t.shot('log-gaps');
     await t.click('#physique-form button[type="submit"]');
     await t.until(`${sheet('Physique')}.length > 1`);
     const row = await t.eval(`${sheet('Physique')}[1]`);
@@ -167,6 +171,14 @@ const GROUPS = {
     await t.open(''); await t.loaded();
     t.check('the home page shows it', await t.eval(`$('#today-status-m-value').textContent.includes('82.4') && $('#today-status-bmr-value')?.textContent !== '—'`));
     await t.shot('home');
+    const homeGaps = await t.eval(`$('#today-micro-gaps').innerText`);
+    await t.eval(`(location.href = '/physique/' + isoFromDate(new Date()) + '/', true)`); await sleep(500); await t.loaded();
+    await t.until(`shown('#physique-form')`);
+    t.check('a saved day shows its own gaps, the same as home when it is the only day', await t.eval(gaps) === homeGaps);
+    await t.open('insight/food/'); await t.loaded();
+    const foodText = await t.eval(`(renderFoodInsightPreview([{ name: 'Milk', group: 'Dairy', calories: 16470, protein: 1234.5, amountLabel: formatAggregatedAmount(27000, 0) }], '2026-01-01', '2026-01-31'), $('#insight-food-body').innerText)`);
+    t.check('Food insight separates thousands', ['27,000g', '16,470 kcal', '1,234.5'].every((text) => foodText.includes(text)) && !/\d{4}/.test(foodText) || console.log(foodText));
+    await t.shot('insight-food');
     await t.open('insight/plan/'); await t.loaded();
     await t.shot('insight');
     const errors = t.errors.filter((e) => !/404/.test(e)); // a row's address arrives through 404.html

@@ -1294,7 +1294,8 @@ td:has(.btn) {
 
 /* Gap between the stacked table cards at the form's foot. */
 #physique-calc-breakdown,
-#physique-activity-breakdown {
+#physique-activity-breakdown,
+#physique-derived {
     margin-bottom: var(--space-s);
 }
 
