@@ -231,7 +231,7 @@ const GROUPS = {
     await t.until(`Number($('#physique-calories-in').value) > 500 && !$('#physique-activity-breakdown').hidden`);
     t.check('the day adds up its foods and exercises', true);
     t.check('nothing goes to Google or into the browser', await t.eval(`!window.__requests.length && !Object.keys(localStorage).length`));
-    for (const [selector, name] of [['.appendix-heading', 'plan'], ['#physique-form', 'day']]) {
+    for (const [selector, name] of [['.appendix-heading', 'plan'], ['#physique-form', 'day'], ['#fig_casebodymass', 'case'], ['#fig_casemacronutrients', 'case-macros']]) {
       await t.eval(`($('${selector}').scrollIntoView(), true)`);
       await sleep(400);
       await t.shot(`paper-${name}`);

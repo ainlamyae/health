@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **6.6.0** | feat(physique): show a day's own Micronutrient Gaps |
+| (this commit) | 6.6.1 | docs(paper): update the case study to 181 days |
+| `cc32725` | **6.6.0** | feat(physique): show a day's own Micronutrient Gaps |
 | `ec544e4` | 6.5.1 | refactor(micronutrients): share the nutrient name's hover |
 | `ba1e2c7` | **6.5.0** | feat(ui): make the Paper icon glow until sign-in |
 | `cafa804` | **6.4.0** | feat(ui): show the Health tiles as home screen icons |

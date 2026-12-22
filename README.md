@@ -74,8 +74,8 @@ The paper:
 - `paper/content/3 Full Loop Diagram.html` — Fig. 3, the full-loop block diagram, as SVG for the site.
 - `paper/content/4 Human Metabolic System Model.tex` — the model's equations: the body profile (including Boer and U.S. Navy lean body mass), the four basal metabolic rates (Mifflin-St Jeor, Katch-McArdle, calibrated, adapted) and their average, the energy balance, and the mass trajectory.
 - `paper/content/5 Dietary Requirements.tex` — protein, dietary fiber, fat, and carbohydrate targets, plus deficit rate/magnitude safety limits.
-- `paper/content/6 Case Study.tex` — the case study: a paragraph introducing the subject, then Figs. 4–9 (body mass, calorie balance, intake against the four BMRs, the macronutrient bands, activity, sleep) over 130 days of logged data.
-- `paper/assets/figures/` — the case study's chart images, exported from the app's Chart page on its All range.
+- `paper/content/6 Case Study.tex` — the case study: a paragraph introducing the subject, then Figs. 4–9 (body mass, calorie balance, intake against the four BMRs, the macronutrient bands, activity, sleep) over 181 days of logged data.
+- `paper/assets/figures/` — the case study's chart images, drawn by the app's Chart page over the study's dates.
 - `paper/content/7 Conclusion.tex` — the conclusion.
 - `paper/content/8 Glossary.tex` — acronyms, symbols and variables, subscripts and indices.
 - `paper/content/9 References.bib` — the model's bibliography.
