@@ -92,7 +92,7 @@ function groupFoodIntakeByGroup(rows) {
 
 function formatFoodGroupSummary(group) {
   const n = group.items.length;
-  return `${group.group} — ${n} ingredient${n === 1 ? '' : 's'}, ${group.calories} kcal, ${group.protein} g protein`;
+  return `${group.group} — ${n} ingredient${n === 1 ? '' : 's'}, ${formatThousands(group.calories)} kcal, ${group.protein.toLocaleString('en-US')} g protein`;
 }
 
 // A count (e.g. 23 eggs) in grams, from the Nutrition row's per-unit weight
@@ -120,8 +120,8 @@ function parseBreakdownAmount(amount) {
 // One name can be logged by weight on one day and by count on another: show both.
 function formatAggregatedAmount(grams, count) {
   const parts = [];
-  if (grams > 0) parts.push(`${Math.round(grams)}g`);
-  if (count > 0) parts.push(`×${Math.round(count * 10) / 10}`);
+  if (grams > 0) parts.push(`${formatThousands(grams)}g`);
+  if (count > 0) parts.push(`×${(Math.round(count * 10) / 10).toLocaleString('en-US')}`);
   return parts.length ? parts.join(', ') : '—';
 }
 
@@ -130,7 +130,7 @@ const FOOD_TABLE_COLUMN_COUNT = 8;
 // TEF in whole kcal, the rest in grams to 0.1; absent reads "—", not a zero.
 function formatFoodMacro(macro, value) {
   if (value === undefined || value === null) return '—';
-  return macro === 'tef' ? String(Math.round(value)) : value.toFixed(1);
+  return formatThousands(value, macro === 'tef' ? 0 : 1);
 }
 
 function foodMacroCells(values) {
@@ -172,8 +172,8 @@ function renderFoodInsightPreview(rows, from, to) {
       tbody.appendChild(foodTableRow('', [
         makeCell(r.name),
         makeCell(r.amountLabel),
-        makeCell(String(r.calories)),
-        makeCell(String(r.protein)),
+        makeCell(formatThousands(r.calories)),
+        makeCell(r.protein.toLocaleString('en-US')),
         ...foodMacroCells(macros),
       ]));
 
@@ -195,16 +195,16 @@ function renderFoodInsightPreview(rows, from, to) {
   tbody.appendChild(foodTableRow('insight-food-total-row', [
     makeCell('Total'),
     makeCell(''),
-    makeCell(String(Math.round(totalCalories))),
-    makeCell((Math.round(totalProtein * 10) / 10).toFixed(1)),
+    makeCell(formatThousands(totalCalories)),
+    makeCell(formatThousands(totalProtein, 1)),
     ...foodMacroCells(totals),
   ]));
 
   tbody.appendChild(foodTableRow('insight-food-average-row', [
     makeCell('Avg/day', `Averaged over ${daysLogged} day${daysLogged === 1 ? '' : 's'} logged in this range, not the range's calendar length`),
     makeCell(''),
-    makeCell(daysLogged > 0 ? String(Math.round(totalCalories / daysLogged)) : '—'),
-    makeCell(daysLogged > 0 ? (totalProtein / daysLogged).toFixed(1) : '—'),
+    makeCell(daysLogged > 0 ? formatThousands(totalCalories / daysLogged) : '—'),
+    makeCell(daysLogged > 0 ? formatThousands(totalProtein / daysLogged, 1) : '—'),
     ...foodMacroCells(perDay),
   ]));
 
@@ -219,7 +219,7 @@ function renderFoodInsightPreview(rows, from, to) {
   tbody.appendChild(foodTableRow('insight-food-ideal-row', [
     makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein/fiber bands and Fat/Carbohydrate FDA Daily Values — from Tune and Settings, not this range's data`),
     makeCell(''),
-    makeCell(String(Math.round(calorieDesired.kcal))),
+    makeCell(formatThousands(calorieDesired.kcal)),
     makeCell(formatProteinDesiredBand(proteinBand)),
     makeCell(formatProteinDesiredBand(fiberBand)),
     makeCell(String(dailyDesired[WELLNESS_FAT_NUTRIENT]?.amount ?? '—')),

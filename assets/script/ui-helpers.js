@@ -162,6 +162,11 @@ function wordDate(d, withDay = true) {
   return withDay ? `${d.getDate()} ${month}` : `${month} ${String(d.getFullYear()).slice(2)}`;
 }
 
+// 27000 → "27,000", with `places` decimals.
+function formatThousands(value, places = 0) {
+  return value.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places });
+}
+
 // A <td> with text and an optional title (e.g. for a truncated value).
 function makeCell(text, title) {
   const td = document.createElement('td');
