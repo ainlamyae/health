@@ -49,7 +49,7 @@ node tests/app.mjs               # browser tests, against a fake Google (tests/f
 
 ## Versioning
 
-The footer's version comes from the commit messages: `feat:` raises the minor number, `feat!:` or a `BREAKING CHANGE:` footer the major, anything else the patch. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
+The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
 
 ## Files
 
