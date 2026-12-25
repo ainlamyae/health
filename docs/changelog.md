@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **6.7.0** | feat(insight): separate thousands in the Food insight |
+| (this commit) | 6.7.1 | chore: bump the script and stylesheet cache version |
+| `5d01f63` | **6.7.0** | feat(insight): separate thousands in the Food insight |
 | `c560724` | 6.6.2 | docs(readme): define major, minor and patch versions |
 | `d6c379c` | 6.6.1 | docs(paper): update the case study to 181 days |
 | `cc32725` | **6.6.0** | feat(physique): show a day's own Micronutrient Gaps |
