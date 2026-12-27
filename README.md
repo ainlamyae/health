@@ -23,7 +23,7 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 | **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/dri.md)) |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
-| **Settings** | Every preference and API key |
+| **Settings** | Every preference and API key, by where it comes from: your profile, Tune, DRI and AI |
 | **Paper** | The model behind the app, with the app's own calculators as its appendix |
 
 ## Disclaimer
@@ -54,7 +54,7 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 
 ## Files
 
-Own scripts and stylesheets are linked with a version (`?v=health-38`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-38"/?v=health-39"/' $(git ls-files '*.html')`.
+Own scripts and stylesheets are linked with a version (`?v=health-39`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-39"/?v=health-40"/' $(git ls-files '*.html')`.
 
 - `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
 - `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/dri.md)).

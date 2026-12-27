@@ -107,7 +107,7 @@ async function tab(group) {
 }
 
 const PAGES = ['', 'physique/', 'physique/log/', 'physique/micronutrients/', 'nutrition/', 'nutrition/add/', 'nutrition/onion/', 'activity/', 'activity/add/', 'activity/workouts/', 'activity/workouts/leg-day/',
-  'chart/', 'insight/', 'insight/plan/', 'insight/food/', 'insight/wellness/', 'insight/micronutrient/', 'insight/activity/', 'insight/protein/', 'insight/pattern/', 'tune/', 'dri/', 'setting/', 'setting/ai/', 'setting/height_cm/'];
+  'chart/', 'insight/', 'insight/plan/', 'insight/food/', 'insight/wellness/', 'insight/micronutrient/', 'insight/activity/', 'insight/protein/', 'insight/pattern/', 'tune/', 'dri/', 'setting/', 'setting/profile/', 'setting/tune/', 'setting/dri/', 'setting/ai/', 'setting/height_cm/'];
 const sheet = (tab) => `JSON.parse(localStorage.__fake_sheet).sheets.find((s) => s.title === '${tab}').rows`;
 
 const GROUPS = {
@@ -457,10 +457,21 @@ const GROUPS = {
     await t.open(''); await t.loaded(); await sleep(400);
     t.check('figures always show', await t.eval(`!/\\*/.test($('#dashboard').innerText) && /2000 kcal/.test($('#dashboard').innerText)`));
     await t.click('#account-menu-btn'); await t.shot('menu');
-    for (const path of ['setting/health/', 'setting/all/']) {
+    for (const path of ['setting/tune/', 'setting/all/']) {
       await t.open(path); await t.loaded(); await t.until(`$('#settings-body').rows.length > 0`);
-      t.check(`${path} lists no unused display switch, and has no Display tab`, await t.eval(`!/SHOW_|Display/.test($('#dashboard').innerText) && $('#settings-body').rows.length > 1`));
+      t.check(`${path} lists no unused display switch, and has no Display tab`, await t.eval(`!/SHOW_|Display/.test($('#dashboard').innerText) && $('#settings-body').rows.length > ${path === 'setting/all/' ? 1 : 0}`));
     }
+    await t.eval(`(allSettingRows = [...Object.keys(SETTING_DEFAULT_NOTES), 'PLAN_LAST_RESULT', 'SOME_NEW_KEY'].map((key, i) => ({ row: i + 2, key, value: '', notes: '' })), true)`);
+    const keysIn = async (tab) => { await t.click(`#settings-tabs [data-route="${tab}"]`); return t.eval(`[...$('#settings-body').rows].map((r) => r.cells[1].textContent)`); };
+    const tabs = {};
+    for (const tab of ['profile', 'tune', 'dri', 'ai', 'responses', 'all']) tabs[tab] = await keysIn(tab);
+    const { all, ...split } = tabs;
+    t.check('Profile holds what you type about yourself', tabs.profile.join() === 'BIRTH_DATE,BODY_MASS_HEALTHY_KG,HEIGHT_CM,HIP_CM,NECK_CM,NUTRIENT_DIET,NUTRIENT_LIFE_STAGE,NUTRIENT_MENSTRUATION,NUTRIENT_SMOKING,SEX,WAIST_CM' || console.log(tabs.profile));
+    t.check('Tune and DRI hold their own', ['WEEKLY_FAT_LOSS_KG', 'BMR_BASIS', 'SOME_NEW_KEY'].every((k) => tabs.tune.includes(k)) && ['PROTEIN_DESIRED_G_MIN', 'CARB_PCT_OF_KCAL_MAX', 'MICRONUTRIENT_DAILY_DESIRED_JSON', 'NUTRIENT_TEI_KCAL'].every((k) => tabs.dri.includes(k)));
+    t.check('every setting is in one tab', Object.values(split).flat().sort().join() === [...all].sort().join());
+    await t.cdp('Page.navigate', { url: `${SITE}setting/health/` });
+    await t.until(`location.pathname === '/setting/profile/' && document.readyState === 'complete' && shown('#settings-table')`);
+    t.check('the old Health address opens Profile', true);
     await t.cdp('Page.navigate', { url: `${SITE}setting/display/` });
     await sleep(300); await t.until(`document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && shown('#settings-table')`);
     t.check('the old Display address opens Settings', await t.eval(`location.pathname === '/setting/' && !/SHOW_/.test($('#dashboard').innerText)`));

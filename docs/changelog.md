@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **7.0.0** | feat(dri)!: add the Dietary Reference Intakes page |
+| (this commit) | **7.1.0** | feat(settings): split the Health tab into Profile, Tune and DRI |
+| `4a0b243` | **7.0.0** | feat(dri)!: add the Dietary Reference Intakes page |
 | `2965b01` | 6.7.1 | chore: bump the script and stylesheet cache version |
 | `5d01f63` | **6.7.0** | feat(insight): separate thousands in the Food insight |
 | `c560724` | 6.6.2 | docs(readme): define major, minor and patch versions |

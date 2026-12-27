@@ -51,12 +51,15 @@ async function initSettingsPanel(forceRefresh = false) {
   }
 }
 
-// Slugs match the #settings-tabs buttons. Health takes every key no other tab
-// claims, so a new key always lands somewhere.
+// Slugs match the #settings-tabs buttons; a key is in the first tab that claims it.
+// Profile is what only the user can tell, DRI what that page saves. Tune takes every
+// key no other tab claims, so a new key always lands somewhere.
 const SETTING_TABS = [
+  { slug: 'profile', pattern: /^(BIRTH_DATE|SEX|HEIGHT_CM|NECK_CM|WAIST_CM|HIP_CM|BODY_MASS_HEALTHY_KG|NUTRIENT_(DIET|LIFE_STAGE|MENSTRUATION|SMOKING))$/i },
+  { slug: 'tune' },
+  { slug: 'dri', pattern: /^(PROTEIN|FIBER|FAT|CARB|NUTRIENT|MICRONUTRIENT)_/i },
   { slug: 'ai', pattern: /^AI_|(API_KEY|_TOKEN|_SECRET|_MODELS)$/i },
   { slug: 'responses', pattern: /_LAST_(RESULT|GENERATED_AT)$/i },
-  { slug: 'health' },
   { slug: 'all' },
 ];
 
@@ -69,9 +72,8 @@ let settingTabsAttached = false;
 
 function settingTabIncludes(slug, key) {
   if (slug === 'all') return true;
-  const tab = SETTING_TABS.find((t) => t.slug === slug);
-  if (tab.pattern) return tab.pattern.test(key);
-  return !SETTING_TABS.some((t) => t.pattern && t.pattern.test(key));
+  const claimed = SETTING_TABS.find((t) => t.pattern && t.pattern.test(key.trim()));
+  return slug === (claimed ? claimed.slug : 'tune');
 }
 
 // Current tab is .btn-primary.
