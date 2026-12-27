@@ -20,7 +20,7 @@ Essential amino acids — the RDA is a rate per kg of body mass
 Vitamin C for a smoker
     Min   =  RDA + ${REFERENCE_SMOKER_VITAMIN_C_MG} mg
 Iron by periods, from 19 years, then by diet
-    Min   =  ${REFERENCE_IRON_MENSTRUATING_MG} mg (has periods)  or  ${REFERENCE_IRON_NOT_MENSTRUATING_MG} mg (no periods)  or  RDA (as usual for the age)
+    Min   =  ${REFERENCE_IRON_MENSTRUATING_MG} mg (has periods)  or  ${REFERENCE_IRON_NOT_MENSTRUATING_MG} mg (no periods)  or  RDA (by age)
     Min   =  the above × ${REFERENCE_IRON_VEGETARIAN_FACTOR}      (vegetarian)
 Zinc for a vegetarian
     Min   =  RDA × ${REFERENCE_ZINC_VEGETARIAN_FACTOR}

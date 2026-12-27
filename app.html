@@ -49,7 +49,7 @@
                 <div class="settings-switches">
                     <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
                     <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
-                    <label class="switch-row" title="Keep the app and a copy of your sheet on this device. A Physique day saved without internet is sent when you are back online, and never over a newer version">Works offline <input type="checkbox" role="switch" class="switch" id="offline-switch"></label>
+                    <label class="switch-row" title="Open the app and save days without internet">Works offline <input type="checkbox" role="switch" class="switch" id="offline-switch"></label>
                     <button id="offline-days-btn" class="account-menu-item" hidden></button>
                 </div>
 
@@ -1136,9 +1136,9 @@
                             <span class="formula-unit"></span>
                         </label>
                         <!-- A question that can't change the figures is hidden. -->
-                        <label class="formula-row formula-choice" id="reference-life-stage-row" title="Reads the tables for pregnancy (more folate, iron, iodine and others) or breastfeeding (more vitamin A, C, iodine, choline and others) at your age">
+                        <label class="formula-row" id="reference-life-stage-row" title="Reads the tables for pregnancy (more folate, iron, iodine and others) or breastfeeding (more vitamin A, C, iodine, choline and others) at your age">
                             <span></span>
-                            <span class="formula-name">pregnancy and breastfeeding</span>
+                            <span class="formula-name">pregnancy</span>
                             <select id="reference-life-stage">
                                 <option value="none">neither</option>
                                 <option value="pregnant">pregnant</option>
@@ -1146,26 +1146,26 @@
                             </select>
                             <span class="formula-unit"></span>
                         </label>
-                        <label class="formula-row formula-choice" id="reference-menstruation-row" title="Sets iron. As usual: periods assumed up to 50, none from 51. Yes: the menstruating age groups' iron, also after 50. No: the 51+ iron, also before 51 (e.g. after menopause). Yes and no are applied from the reports' figures, not a rule they state">
+                        <label class="formula-row" id="reference-menstruation-row" title="Sets iron. By age: periods assumed up to 50, none from 51. Yes: the menstruating age groups' iron, also after 50. No: the 51+ iron, also before 51 (e.g. after menopause). Yes and no are applied from the reports' figures, not a rule they state">
                             <span></span>
                             <span class="formula-name">menstrual periods</span>
                             <select id="reference-menstruation">
-                                <option value="auto">as usual for the age</option>
+                                <option value="auto">by age</option>
                                 <option value="yes">yes</option>
                                 <option value="no">no</option>
                             </select>
                             <span class="formula-unit"></span>
                         </label>
-                        <label class="formula-row formula-choice" id="reference-diet-row" title="Sets iron and zinc. Vegetarian or vegan: iron × 1.8 and zinc × 1.5, as both are absorbed less from plants">
+                        <label class="formula-row" id="reference-diet-row" title="Sets iron and zinc. Vegetarian or vegan: iron × 1.8 and zinc × 1.5, as both are absorbed less from plants">
                             <span></span>
                             <span class="formula-name">diet</span>
                             <select id="reference-diet">
-                                <option value="mixed">includes meat or fish</option>
-                                <option value="vegetarian">vegetarian or vegan</option>
+                                <option value="mixed">omnivore</option>
+                                <option value="vegetarian">vegetarian</option>
                             </select>
                             <span class="formula-unit"></span>
                         </label>
-                        <label class="formula-row formula-choice" id="reference-smoking-row" title="Sets vitamin C. A smoker needs 35 mg more a day">
+                        <label class="formula-row" id="reference-smoking-row" title="Sets vitamin C. A smoker needs 35 mg more a day">
                             <span></span>
                             <span class="formula-name">smoking</span>
                             <select id="reference-smoking">
@@ -1209,28 +1209,28 @@
                         <!-- The only editable part of the protein band. -->
                         <label class="formula-row">
                             <span class="formula-sym">p_min</span>
-                            <span class="formula-name">protein floor per kg of lean mass</span>
+                            <span class="formula-name">protein min per kg of lean mass</span>
                             <input type="text" id="formula-protein-per-kg-min" inputmode="decimal">
                             <span class="formula-unit">g/kg LBM/day</span>
                         </label>
                         <label class="formula-row">
                             <span class="formula-sym">p_max</span>
-                            <span class="formula-name">protein ceiling per kg of lean mass</span>
+                            <span class="formula-name">protein max per kg of lean mass</span>
                             <input type="text" id="formula-protein-per-kg-max" inputmode="decimal">
                             <span class="formula-unit">g/kg LBM/day</span>
                         </label>
                         <!-- End of the protein block. -->
                         <hr class="formula-divider">
-                        <!-- Fiber: floor per 1,000 kcal, ceiling per kg (b). -->
+                        <!-- Fiber: min per 1,000 kcal, max per kg (b). -->
                         <label class="formula-row">
                             <span class="formula-sym">b_min</span>
-                            <span class="formula-name">dietary fiber floor per 1,000 kcal of intake</span>
+                            <span class="formula-name">dietary fiber min per intake 1,000 kcal</span>
                             <input type="text" id="formula-fiber-per-1000kcal-min" inputmode="decimal">
                             <span class="formula-unit">g/1,000 kcal</span>
                         </label>
                         <label class="formula-row">
                             <span class="formula-sym">b_max</span>
-                            <span class="formula-name">dietary fiber ceiling per kg of body mass</span>
+                            <span class="formula-name">dietary fiber max per kg of body mass</span>
                             <input type="text" id="formula-fiber-per-kg-max" inputmode="decimal">
                             <span class="formula-unit">g/kg/day</span>
                         </label>
@@ -1239,13 +1239,13 @@
                         <!-- Fat: 20-35% of TEI (IOM AMDR); 9 kcal/g is fixed. -->
                         <label class="formula-row">
                             <span class="formula-sym">k_min</span>
-                            <span class="formula-name">fat floor</span>
+                            <span class="formula-name">fat min</span>
                             <input type="text" id="formula-fat-pct-min" inputmode="decimal">
                             <span class="formula-unit">% of TEI</span>
                         </label>
                         <label class="formula-row">
                             <span class="formula-sym">k_max</span>
-                            <span class="formula-name">fat ceiling</span>
+                            <span class="formula-name">fat max</span>
                             <input type="text" id="formula-fat-pct-max" inputmode="decimal">
                             <span class="formula-unit">% of TEI</span>
                         </label>
@@ -1254,13 +1254,13 @@
                         <!-- Carbs: 45-65% of TEI (IOM AMDR); 4 kcal/g is fixed. -->
                         <label class="formula-row">
                             <span class="formula-sym">q_min</span>
-                            <span class="formula-name">carbohydrate floor</span>
+                            <span class="formula-name">carbohydrate min</span>
                             <input type="text" id="formula-carb-pct-min" inputmode="decimal">
                             <span class="formula-unit">% of TEI</span>
                         </label>
                         <label class="formula-row">
                             <span class="formula-sym">q_max</span>
-                            <span class="formula-name">carbohydrate ceiling</span>
+                            <span class="formula-name">carbohydrate max</span>
                             <input type="text" id="formula-carb-pct-max" inputmode="decimal">
                             <span class="formula-unit">% of TEI</span>
                         </label>

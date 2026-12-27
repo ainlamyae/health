@@ -3080,24 +3080,6 @@ html.home-hub .page-tiles,
     line-height: 1.2;
 }
 
-/* A dropdown of words: as wide as they need, over its short name's empty end. */
-.formula-choice > * {
-    grid-row: 1;
-}
-
-.formula-choice .formula-name {
-    grid-column: 2;
-}
-
-.formula-choice select {
-    grid-column: 2 / 4;
-    justify-self: end;
-    width: auto;
-    /* In sight where the rows scroll sideways. */
-    position: sticky;
-    right: 0;
-}
-
 /* Tune's boxes and read-only figures: one compact 21px height. */
 #health-tune-panel .formula-row input:not([type="checkbox"]),
 #health-tune-panel .formula-row select,
@@ -3106,6 +3088,18 @@ html.home-hub .page-tiles,
 #health-tune-panel .formula-fixed {
     height: 21px;
     min-height: 0;
+}
+
+/* No native look: it sets the text lower than the number boxes', cut at the bottom. */
+#health-tune-panel .formula-row select,
+#reference-intakes-panel .formula-row select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 1.1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%238e8e93' stroke-width='1.3'%3E%3Cpath d='M1 .8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 5px center;
+    background-size: 9px;
+    background-repeat: no-repeat;
 }
 
 /* The read-only figure has no border; its text is centred in the 21px box. */
@@ -3137,6 +3131,15 @@ html.home-hub .page-tiles,
     .formula-unit {
         font-size: var(--text-small);
         line-height: 1.2;
+    }
+
+    /* DRI's names and units wrap, so every box is in sight. */
+    #reference-intakes-panel .formula-inputs {
+        grid-template-columns: max-content minmax(0, 1fr) 8.1rem min-content;
+    }
+
+    #reference-intakes-panel :is(.formula-name, .formula-unit) {
+        white-space: normal;
     }
 
     .formula-row input:not([type="checkbox"]),

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.0.3 | test(menu): wait for the color change to finish before comparing |
+| (this commit) | 8.0.4 | fix(dri): give every box one width and shorten the labels |
+| `3dd5da8` | 8.0.3 | test(menu): wait for the color change to finish before comparing |
 | `d45fd2d` | 8.0.2 | docs(offline): add the Works offline guide and update the related docs |
 | `2f04406` | 8.0.1 | test(offline): cover saving, sending, conflicts and switching off |
 | `8561d4d` | **8.0.0** | feat(offline)!: open the app and save days without internet, then send them safely |

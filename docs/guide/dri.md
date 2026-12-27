@@ -16,7 +16,7 @@ The [DRI page](https://ainlamyae.github.io/health/dri/) works out how much of ea
 
 Sex and age are never guessed: until both are set, the page asks for them and shows no amounts.
 
-The dropdowns under sex adjust the tables: pregnancy or breastfeeding, menstrual periods (iron), a vegetarian diet (iron, zinc) and smoking (vitamin C). One that can't change your figures is hidden.
+The dropdowns under sex adjust the tables: pregnancy or breastfeeding, menstrual periods (iron), diet, omnivore or vegetarian (iron, zinc), and smoking (vitamin C). One that can't change your figures is hidden.
 
 ## How it calculates
 
@@ -89,4 +89,5 @@ In `assets/script/`:
 
 - [Tune](tune.md): the plan that gives LBM and TEI.
 - [Today](today.md) and [Insight](insight.md): where the gaps show.
+- [Paper](paper.md): Section 5 sets out the same rules with their equations and sources.
 - [Health formulas](../reference/health-formulas.md): how the bands are graded.
