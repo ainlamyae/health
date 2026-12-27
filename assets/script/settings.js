@@ -63,9 +63,13 @@ const SETTING_TABS = [
   { slug: 'all' },
 ];
 
-// Another app's display switches, which a shared sheet can hold: unused here, so
-// not listed, and left in the sheet.
-const HIDDEN_SETTING_KEYS = /^SHOW_/i;
+// Another app's display switches and AI responses, which a shared sheet can hold:
+// unused here, so not listed, and left in the sheet.
+function isOtherAppSettingKey(key) {
+  if (/^SHOW_/i.test(key)) return true;
+  return SETTING_TABS.find((t) => t.slug === 'responses').pattern.test(key)
+    && !Object.values(INSIGHT_MODES).some((mode) => [...mode.resultKeys, ...mode.generatedAtKeys].includes(key.toUpperCase()));
+}
 
 let activeSettingTab = SETTING_TABS[0].slug;
 let settingTabsAttached = false;
@@ -164,7 +168,7 @@ function renderSettingsList() {
 
   // Alphabetical by key, not the sheet's row order, so a key is found where you'd look.
   const rows = allSettingRows
-    .filter((setting) => !HIDDEN_SETTING_KEYS.test(setting.key.trim()) && settingTabIncludes(activeSettingTab, setting.key))
+    .filter((setting) => !isOtherAppSettingKey(setting.key.trim()) && settingTabIncludes(activeSettingTab, setting.key))
     .sort((a, b) => a.key.localeCompare(b.key));
   if (rows.length === 0) {
     tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, allSettingRows.length ? 'No settings in this tab.' : 'No settings yet — add your first one above.'));
