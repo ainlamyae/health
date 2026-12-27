@@ -46,7 +46,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Progress by goal** (Tune → Goal):
   - **Maintenance, Recomposition:** a dot at m̄ on the maintenance band, one mark at its centre; **above**/**below** is m̄'s distance from the centre. **in band** counts the unbroken days whose stored m_avg sat inside. A **drift** warning replaces the flat-trend one.
   - **Lean gain:** no target mass, so the dot shows the measured rate (m̄'s change over 28 days, %/week) on 0 to 2× the **target rate**; no time bar.
-- **Micronutrient Gaps:** every nutrient whose last-week average (supplements included) is a mild or severe gap.
+- **Micronutrient Gaps (Week):** every nutrient whose last-week average (supplements included) is a mild or severe gap.
   - **One day's own gaps:** the same card is on each day's Physique form.
   - Shown as `average / ideal unit` (`0.006 / 1.6 g`), largest shortfall first, in two columns (one on a phone).
   - Reads **None** (all met) when there is no gap, and **no logged days** when the week is empty.

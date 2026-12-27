@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **7.3.0** | feat(home): move the page icons to the top and drop their card title |
+| (this commit) | 7.3.1 | fix(home): show the period on the Micronutrient Gaps card |
+| `b0848e2` | **7.3.0** | feat(home): move the page icons to the top and drop their card title |
 | `f16a946` | 7.2.7 | chore(cache): raise the file version to 42 |
 | `c582421` | 7.2.6 | docs(paper): match the Section 5 protein, fiber and carbohydrate bands to the calculator |
 | `c48043c` | 7.2.5 | docs: add the documentation index and link it from the README |
