@@ -36,6 +36,13 @@ function handleAuthChange(token, error) {
   }
 }
 
+function showAccountInitial(name) {
+  const fallback = document.getElementById('account-avatar-fallback');
+  document.getElementById('account-avatar-img').hidden = true;
+  fallback.hidden = false;
+  fallback.textContent = (name || '?').trim().charAt(0).toUpperCase();
+}
+
 // The account's picture (or its initial) and name/email in the header dropdown.
 async function populateAccountMenu() {
   const info = await fetchUserInfo();
@@ -49,9 +56,7 @@ async function populateAccountMenu() {
     img.hidden = false;
     fallback.hidden = true;
   } else {
-    img.hidden = true;
-    fallback.hidden = false;
-    fallback.textContent = (info.name || info.email || '?').trim().charAt(0).toUpperCase();
+    showAccountInitial(info.name || info.email);
   }
 
   document.getElementById('account-menu-name').textContent = info.name || '';

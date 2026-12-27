@@ -400,7 +400,7 @@ function signIn() {
 
 function signOut() {
   clearTimeout(expiryTimer);
-  if (accessToken) {
+  if (accessToken && window.google?.accounts?.oauth2) {
     google.accounts.oauth2.revoke(accessToken, () => {});
   }
   accessToken = null;

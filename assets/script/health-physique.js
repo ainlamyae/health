@@ -1578,6 +1578,14 @@ function appendToPhysiqueLines(id, savedText) {
 // Fields a pattern hides, so saves blank (the date explicitly, not trusting a disabled input).
 const PHYSIQUE_PATTERN_BLANK_FIELDS = new Set(['date', 'body-mass', 'bedtime', 'wake-time', 'workout', 'activity-duration', 'calories-out']);
 
+// Writes a day over its row, or as a new one, and re-reads the tab.
+async function writePhysiqueDay(row, day) {
+  if (row !== null) await writePhysiqueRow(row, day);
+  else await appendPhysiqueRow(day);
+  await refreshPhysique(true);
+}
+
+
 async function submitPhysiqueForm(event) {
   event.preventDefault();
 
@@ -1614,12 +1622,7 @@ async function submitPhysiqueForm(event) {
   try {
     const editingRow = editingPhysiqueRow;
     const massChanged = !sameSavedBodyMass(savedPhysiqueDay(date), day.bodyMass);
-    if (editingRow !== null) {
-      await writePhysiqueRow(editingRow, day);
-    } else {
-      await appendPhysiqueRow(day);
-    }
-    await refreshPhysique(true);
+    await writePhysiqueDay(editingRow, day);
     // A changed body-mass reading moves the stored Mass figures of the days after it.
     if (date && massChanged) await recomputeStoredMassAfter(date);
     // The saved day: the edited row, else the new date's (a new Pattern, the last one).

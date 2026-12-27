@@ -29,6 +29,9 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  }).catch(() => {
+    // fetch only rejects when no answer came; offline.js goes by `unreachable`.
+    throw Object.assign(new Error("Couldn't reach Google Sheets. Check your connection."), { unreachable: true });
   });
 
   // A token that died while a form sat open past the hour: renew once and
