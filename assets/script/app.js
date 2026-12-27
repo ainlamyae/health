@@ -534,6 +534,8 @@ function bootDashboard() {
   initWorkoutPlan();
   setupThemeChange();
   setupNotificationsButton();
+  // Signed in and loaded from the sheet.
+  Motion.heartbeat(() => dashboardDataLoaded && Boolean(getAccessToken()) && navigator.onLine);
   setupKeyboardShortcuts();
   applyChartTheme();
 

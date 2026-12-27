@@ -48,6 +48,11 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 - **Enable notifications:** shown until answered; lets Chrome show the daily weigh-in reminder.
 - **Clear cache:** re-downloads the app's own files and reloads, for when the browser still runs an older version.
 
+### Heartbeat
+
+- **Connected:** a red dot draws a heart monitor's trace along the line under the breadcrumb, from where its text ends, 70 beats a minute without a pause; the health icon beats with it.
+- **No heartbeat:** signed out or no internet.
+
 ## Actions
 
 ### Keyboard shortcuts

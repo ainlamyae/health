@@ -34,7 +34,7 @@ Every folder and file in the repository, one line each.
 
 | File | Role |
 |---|---|
-| `motion.js` | Page and form moves, toast and confetti, behind `window.Motion` |
+| `motion.js` | Page and form moves, toast, confetti and the heartbeat, behind `window.Motion` |
 | `theme-boot.js` | Before first paint on every page: the device's light or dark, and the sidebar |
 | `page-boot.js` | Before first paint: hub/page classes, old service worker removal |
 | `config.js` | `CONFIG`: Client ID, Picker key, tab names |

@@ -11,6 +11,7 @@
 //   6. Toast
 //   7. Pages          hub, page and view (router.js): down, up or sideways
 //   8. Feedback       busy icons, panel entry, confetti, row highlight
+//   9. Heartbeat      a pulse under the breadcrumb while the app is connected
 //
 // Two motions only: down/up a level (by the breadcrumb) and sideways on the
 // same level. Only content moves; the background, bars and breadcrumb stay still.
@@ -163,6 +164,17 @@ html.section-pages .panel.page-active:hover {
 
 /* A table row pointed out: a soft tint that fades (highlightRow) */
 .row-highlight > td { animation: row-highlight 1.8s ease-out; }
+/* Lub-dub. */
+@keyframes heartbeat { 0%, 100% { scale: 1; } 20% { scale: 1.25; } 45% { scale: 1; } 65% { scale: 1.15; } }
+.heartbeat-icon { animation: heartbeat .5s ease-in-out; }
+.heartbeat {
+  position: absolute;
+  /* Its middle on the top edge of the card under the home page's breadcrumb. */
+  top: calc(100% + var(--space-s) - 24px);
+  height: 48px;
+  pointer-events: none;
+}
+@media print { .heartbeat { display: none; } }
 @keyframes row-highlight { 0%, 30% { background-color: rgba(255, 149, 0, .3); } }
 
 /* Page loads, by html[data-move] (set below): down, up or sideways (--move-side
@@ -843,6 +855,117 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     if (row) playClass(row, 'row-highlight');
   }
 
+  // ── 9. Heartbeat ──────────────────────────────────────────────────────────
+  // While `connected()`, a red dot sweeps a heart monitor's trace along the line under the
+  // breadcrumb, from where its text ends, over and over; the health icon beats with each pulse.
+
+  const BEATS_PER_MINUTE = 70;
+  const BEAT_PX = 190; // from one pulse to the next
+  const BEAT_SPEED = (BEAT_PX * BEATS_PER_MINUTE) / 60000; // px per ms
+  const BEAT_GAP_PX = 30; // cleared ahead of the dot
+  const BEAT_FAINTEST = 0.2; // the trace just before it is drawn over
+  const BEAT_CHUNK_PX = 8; // drawn in one shade
+  const BEAT_START_PX = 8; // after the breadcrumb's text
+  const BEAT_SHORTEST_PX = 60; // less room than this shows none
+  const BEAT_MIDDLE_PX = 24; // .heartbeat's half height
+  // One pulse, P to T: px along the line, px above it.
+  const PULSE = [[0, 0], [6, 2.5], [12, 0], [18, 0], [21, -3], [27, 14], [33, -7], [37, 0], [47, 0], [55, 4], [63, 0]];
+  const PULSE_PEAK_PX = 27;
+
+  // The trace's height `d` px into the sweep; the first pulse comes half a beat in.
+  function pulseHeight(d) {
+    const at = (d + BEAT_PX / 2) % BEAT_PX;
+    const next = PULSE.findIndex(([px]) => px > at);
+    if (next < 1) return 0;
+    const [x0, y0] = PULSE[next - 1];
+    const [x1, y1] = PULSE[next];
+    return y0 + ((y1 - y0) * (at - x0)) / (x1 - x0);
+  }
+
+  function heartbeat(connected) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'heartbeat';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d');
+    let head = 0; // px swept so far, over every line
+    let beats = 0;
+    let last = null;
+
+    // On the open form's breadcrumb, else the page's; its line's width, 0 if none shows.
+    function place() {
+      const crumb = [...document.querySelectorAll('.page-crumb')].reverse().find((el) => el.checkVisibility());
+      if (!crumb) return 0;
+      if (canvas.parentElement !== crumb) crumb.append(canvas);
+      const box = crumb.getBoundingClientRect();
+      const text = Math.max(...[...crumb.children].filter((el) => el !== canvas).map((el) => el.getBoundingClientRect().right));
+      const left = Math.ceil(text - box.left + BEAT_START_PX);
+      const width = Math.floor(box.width) - left;
+      if (!(width >= BEAT_SHORTEST_PX)) return 0;
+      canvas.style.left = `${left}px`;
+      canvas.style.width = `${width}px`;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(width * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = BEAT_MIDDLE_PX * 2 * dpr;
+        ctx.scale(dpr, dpr);
+      }
+      return width;
+    }
+
+    function draw(width) {
+      const colour = getComputedStyle(html).getPropertyValue('--color-danger');
+      const point = (d) => [d % width, BEAT_MIDDLE_PX - pulseHeight(d)];
+      ctx.clearRect(0, 0, width, BEAT_MIDDLE_PX * 2);
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      const oldest = Math.max(0, Math.ceil(head) - width + BEAT_GAP_PX);
+      // Whole pixels between chunks, so their joins don't show.
+      for (let to = head, from; to > oldest; to = from) {
+        from = Math.max(oldest, (Math.ceil(to / BEAT_CHUNK_PX) - 1) * BEAT_CHUNK_PX);
+        ctx.globalAlpha = Math.max(BEAT_FAINTEST, 1 - (head - to) / BEAT_PX);
+        ctx.beginPath();
+        let x = Infinity;
+        for (let d = from; ; d = Math.min(d + 1, to)) {
+          const at = point(d);
+          if (at[0] < x) ctx.moveTo(...at); // the first, or back at the line's start
+          else ctx.lineTo(...at);
+          [x] = at;
+          if (d >= to) break;
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colour;
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = 8 * (window.devicePixelRatio || 1);
+      ctx.beginPath();
+      ctx.arc(...point(head), 3, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    function frame(now) {
+      const width = connected() ? place() : 0;
+      if (width) {
+        // A tab left in the background goes on where it was.
+        head += Math.min(now - (last ?? now), 100) * BEAT_SPEED;
+        last = now;
+        draw(width);
+        const pulses = Math.floor((head + BEAT_PX / 2 - PULSE_PEAK_PX) / BEAT_PX);
+        const icon = canvas.parentElement.querySelector('.page-crumb-icon img');
+        if (pulses > beats && icon) playClass(icon, 'heartbeat-icon');
+        beats = pulses;
+        requestAnimationFrame(frame);
+      } else {
+        canvas.remove();
+        last = null;
+        setTimeout(() => requestAnimationFrame(frame), 500);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
   // ── Start ─────────────────────────────────────────────────────────────────
 
   installStyles();
@@ -873,5 +996,6 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     enterPanel,
     confetti,
     highlightRow,
+    heartbeat,
   });
 })();
