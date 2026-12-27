@@ -632,7 +632,7 @@ const GROUPS = {
     await t.open(''); await t.loaded(); await sleep(400);
     t.check('figures always show', await t.eval(`!/\\*/.test($('#dashboard').innerText) && /2000 kcal/.test($('#dashboard').innerText)`));
     await t.click('#account-menu-btn'); await t.shot('menu');
-    const system = async (value) => { await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] }); await sleep(300); };
+    const system = async (value) => { await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] }); await sleep(300); await t.until(`!document.body.getAnimations().some((a) => a.playState === 'running')`); };
     const theme = `(document.documentElement.dataset.theme || 'light') + ' ' + getComputedStyle(document.body).backgroundColor + ' ' + Chart.defaults.borderColor`;
     t.check('no Dark mode switch', await t.eval(`!$('#theme-toggle') && !/Dark/.test($('#account-menu-dropdown').innerText)`));
     await t.open('tune/'); await t.loaded();
