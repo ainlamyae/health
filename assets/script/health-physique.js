@@ -1596,9 +1596,9 @@ async function writePhysiqueDay(row, day) {
 // 💾 without a connection, or on a form opened without one: the day waits on this device
 // and goes to the sheet by its date (offline.js), at once if there is a connection again.
 async function savePhysiqueDayOffline(day, isPattern) {
-  if (isPattern) throw new Error('A Pattern needs a connection to be saved.');
+  if (isPattern) throw new Error('A Pattern needs a connection.');
   if (!day.date) throw new Error('Choose a date first.');
-  if (physiqueFormBase && physiqueFormBase.date !== day.date) throw new Error("Changing a day's date needs a connection.");
+  if (physiqueFormBase && physiqueFormBase.date !== day.date) throw new Error("Changing the date needs a connection.");
   keepDayOffline(day, physiqueFormBase);
   if (offlineNow()) await refreshPhysique(true);
   else await loadDashboard(true);
@@ -1608,7 +1608,7 @@ async function savePhysiqueDayOffline(day, isPattern) {
     stayOnSavedForm('physique-modal', physiqueRouteStep(saved));
   }
   clearFieldError('physique-form-error');
-  if (usingOfflineCopy()) showToast('Saved on this device. It will be sent to your sheet when you are back online.');
+  if (usingOfflineCopy()) showToast("Saved on this device until you're online.");
 }
 
 async function submitPhysiqueForm(event) {

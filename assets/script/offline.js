@@ -86,7 +86,7 @@ async function keepValues(range, live) {
 
 async function copiedValues(range) {
   const kept = await (await caches.open(SHEET_CACHE)).match(copyUrl(range));
-  if (!kept) throw new Error("You're offline, and this device has no copy of this page's data yet.");
+  if (!kept) throw new Error("You're offline, and this page isn't on this device yet.");
   const { at, response } = await kept.json();
   // The tab list holds no rows, so nothing is written wrongly by it.
   if (range !== TAB_LIST) rangesFromCopy.add(range);
@@ -243,9 +243,9 @@ async function sendOfflineDay(kept, expected) {
 }
 
 function reportOfflineDays(sent, newConflicts, failure) {
-  const sentText = sent.length ? `Sent to your sheet: ${dayCountText(sent.length)} saved offline (${sent.map(shortYearDate).join(', ')}).` : '';
+  const sentText = sent.length ? `Sent to your sheet: ${sent.map(shortYearDate).join(', ')}.` : '';
   if (failure) {
-    showToast(`${sentText} Couldn't send ${dayCountText(offlineDays().length)} saved offline: ${failure.message}. Nothing is lost; it will be tried again.`.trim(), true);
+    showToast(`${sentText} Couldn't send ${dayCountText(offlineDays().length)}: ${failure.message}. Will try again.`.trim(), true);
   } else if (newConflicts) {
     openOfflineDays(sentText);
   } else if (sentText) showToast(sentText);
@@ -260,7 +260,7 @@ function openOfflineDays(note = '') {
   const conflicts = days.filter((d) => d.conflict).length;
   document.getElementById('offline-modal-note').textContent = [
     note,
-    conflicts ? 'These days were changed in your sheet after you started on them here. Nothing was overwritten: choose which version to keep.' : '',
+    conflicts ? 'Also changed in your sheet. Choose which to keep.' : '',
     !days.length ? 'Everything is in your sheet.' : '',
   ].filter(Boolean).join(' ');
   document.getElementById('offline-modal-days').replaceChildren(...days.map(offlineDayCard));
@@ -278,7 +278,7 @@ function offlineDayCard(kept) {
   // The sheet's side is only known from a live read.
   if (!kept.conflict || usingOfflineCopy() || !physiqueDataLoaded) {
     const line = document.createElement('p');
-    line.textContent = `Saved here ${localTimestamp(new Date(kept.savedAt))}. ${kept.conflict ? 'Changed in your sheet too; choose once you are online.' : 'Waiting for a connection.'}`;
+    line.textContent = kept.conflict ? 'Also changed in your sheet. Go online to choose.' : 'Will be sent when you are online.';
     card.append(line);
     return card;
   }
@@ -289,7 +289,7 @@ function offlineDayCard(kept) {
   const table = document.createElement('table');
   table.className = 'table-compact offline-conflict';
   const head = table.createTHead().insertRow();
-  ['', 'This device', inSheet ? 'Your sheet' : 'Your sheet (day deleted)'].forEach((text) => {
+  ['', '📱 This device', inSheet ? '☁️ Your sheet' : '☁️ Your sheet (deleted)'].forEach((text) => {
     head.append(Object.assign(document.createElement('th'), { textContent: text }));
   });
   const body = table.createTBody();
@@ -303,25 +303,26 @@ function offlineDayCard(kept) {
 
   const actions = document.createElement('div');
   actions.className = 'offline-actions';
-  const button = (text, run) => {
-    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: text });
+  const button = (icon, title, run) => {
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: icon, title });
+    btn.setAttribute('aria-label', title);
     btn.addEventListener('click', () => withButtonBusy(btn, run));
     actions.append(btn);
   };
-  button("Keep the sheet's", async () => {
-    replaceOfflineDay(kept, null);
-    closeOfflineDaysIfDone();
-    showUndoToast(`Kept the sheet's ${kept.date}.`, () => replaceOfflineDay(kept, kept));
-  });
-  button("Use this device's", async () => {
+  button('📱', "Use this device's", async () => {
     try {
       // Only over the version shown here; one changed since is shown instead.
       const result = await sendOfflineDay(kept, inSheet);
       closeOfflineDaysIfDone();
-      showToast(result === 'sent' ? `Sent this device's ${kept.date} to your sheet.` : `${kept.date} changed in your sheet again. Look at the new version first.`, result !== 'sent');
+      showToast(result === 'sent' ? `Sent to your sheet: ${kept.date}.` : `${kept.date} changed again. Check it first.`, result !== 'sent');
     } catch (err) {
       showToast(`Couldn't send ${kept.date}: ${err.message}`, true);
     }
+  });
+  button('☁️', "Keep your sheet's", async () => {
+    replaceOfflineDay(kept, null);
+    closeOfflineDaysIfDone();
+    showUndoToast(`Kept the sheet's ${kept.date}.`, () => replaceOfflineDay(kept, kept));
   });
   card.append(table, actions);
   return card;
@@ -339,7 +340,7 @@ function updateOfflineMenu() {
   const days = offlineDays();
   const conflicts = days.filter((d) => d.conflict).length;
   btn.hidden = !days.length;
-  btn.textContent = conflicts ? `${dayCountText(conflicts)} to choose a version for` : `${dayCountText(days.length)} waiting to be sent`;
+  btn.textContent = conflicts ? `${dayCountText(conflicts)} to review` : `${dayCountText(days.length)} to send`;
 }
 
 // --- The switch --------------------------------------------------------------
@@ -379,12 +380,12 @@ async function onOfflineSwitch({ target }) {
     if (target.checked) {
       showToast('Getting ready to work offline…');
       await turnOfflineModeOn();
-      showToast('Works offline is on. Days you save without internet are kept on this device and sent when you are back online.');
+      showToast('Works offline is on.');
     } else if (everyOfflineDay().length) {
-      showToast(`${dayCountText(everyOfflineDay().length)} saved offline must reach your sheet before this can be turned off.`, true);
+      showToast(`${dayCountText(everyOfflineDay().length)} must be sent first.`, true);
     } else {
       await turnOfflineModeOff();
-      showToast("Works offline is off. This device's copy was removed.");
+      showToast("Works offline is off.");
     }
   } catch (err) {
     await turnOfflineModeOff().catch(() => {});
@@ -398,7 +399,7 @@ async function onOfflineSwitch({ target }) {
 // False when the user would rather keep days that haven't been sent.
 function confirmLosingOfflineDays() {
   const waiting = everyOfflineDay().length;
-  return !waiting || confirm(`${dayCountText(waiting)} saved offline ${waiting === 1 ? "hasn't" : "haven't"} reached your sheet. Sign out and lose ${waiting === 1 ? 'it' : 'them'}?`);
+  return !waiting || confirm(`Sign out and lose ${dayCountText(waiting)} not sent yet?`);
 }
 
 // --- Back online -------------------------------------------------------------
@@ -408,7 +409,7 @@ async function afterOfflineLoad() {
   updateOfflineMenu();
   if (!offlineModeOn()) return;
   if (usingOfflineCopy()) {
-    showToast(`You're offline. This is your sheet as of ${localTimestamp(new Date(copyTakenAt))}; days you save are kept on this device.`);
+    showToast(`You're offline. Sheet from ${localTimestamp(new Date(copyTakenAt))}.`);
     return;
   }
   resumeWanted = false;
@@ -439,7 +440,7 @@ async function resumeOnline() {
     if (renewSilently()) return;
     resumeWanted = false;
     handleAuthChange(null);
-    if (offlineDays().length) showToast(`Back online. Sign in to send ${dayCountText(offlineDays().length)} saved offline.`);
+    if (offlineDays().length) showToast(`Sign in to send ${dayCountText(offlineDays().length)}.`);
   } finally {
     resuming = false;
   }
@@ -452,7 +453,7 @@ function initOffline() {
   window.addEventListener('offline', () => {
     if (!offlineModeOn()) return;
     resumeWanted = true;
-    showToast("You're offline. Days you save are kept on this device and sent when you are back online.");
+    showToast("You're offline. Days save on this device.");
   });
   window.addEventListener('online', resumeOnline);
   document.addEventListener('visibilitychange', resumeOnline);

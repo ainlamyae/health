@@ -15,7 +15,7 @@ Open Health and save a day without internet; it reaches your sheet when you are 
 
 - **What you see:** your sheet as this device last read it; the menu shows `Offline copy of` and its time.
 - **💾 Save:** keeps the day on this device and says so. Saving it again replaces the waiting one.
-- **The menu counts them:** `2 days waiting to be sent`; click it for the list.
+- **The menu counts them:** `2 days to send`; click it for the list.
 - **Needs a connection:** Patterns, a day's date change, deleting, Nutrition, Activity and Settings changes, photo scan, AI and USDA.
 
 ## Back online
@@ -30,8 +30,8 @@ The app notices by itself, reads your sheet again and sends each waiting day, ol
 
 - **Report:** a message names the days that were sent, or says why one couldn't be; that one is tried again.
 - **Offline Days:** shows each field that differs, this device's beside your sheet's.
-  - **Keep the sheet's:** drops this device's version (↩️ brings it back).
-  - **Use this device's:** saves it, unless the sheet changed again since; then you see the new version first.
+  - 📱 **Use this device's:** saves it, unless the sheet changed again since; then you see the new version first.
+  - ☁️ **Keep your sheet's:** drops this device's version (↩️ brings it back).
 - **Signed out meanwhile:** the days wait until you sign in.
 - **Open forms:** the app reloads only after you close them.
 

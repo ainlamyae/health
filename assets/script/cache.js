@@ -63,7 +63,7 @@ function evaluateArithmetic(input) {
 // scripts can't outlive an update. Sign-in, preferences and days saved offline are kept.
 async function clearCacheAndReload() {
   if (offlineModeOn() && !await siteReachable()) {
-    showToast("You're offline: without its kept files the app couldn't open again.", true);
+    showToast("Clear cache needs a connection.", true);
     return;
   }
   try {

@@ -61,7 +61,7 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
 // A write whose payload goes as the JSON body. None is made from the offline copy, whose
 // rows may have moved in the sheet; a Physique day waits in offline.js instead.
 async function sheetsWrite(path, method, payload) {
-  if (offlineNow() || usingOfflineCopy()) throw new Error('Only a Physique day can be saved offline. This change needs a connection.');
+  if (offlineNow() || usingOfflineCopy()) throw new Error('This change needs a connection.');
   return sheetsRequest(path, { method, body: JSON.stringify(payload) });
 }
 
