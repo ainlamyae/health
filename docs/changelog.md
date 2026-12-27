@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 7.6.1 | refactor(core): share the day write, the account initial and the no-connection error |
+| (this commit) | 7.6.2 | chore(offline): add the service worker and the offline module, not linked yet |
+| `caf7b1c` | 7.6.1 | refactor(core): share the day write, the account initial and the no-connection error |
 | `71161df` | **7.6.0** | feat(ui): draw a 70 bpm heart trace under the breadcrumb while connected |
 | `d044526` | 7.5.1 | fix(dri): shorten the Basis column heading to Ref |
 | `275ff37` | **7.5.0** | feat(dri): choose life stage, periods, diet and smoking from dropdowns under sex |
