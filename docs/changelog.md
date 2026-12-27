@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 7.2.2 | docs(guide): add a guide for every page and move the DRI guide beside them |
+| (this commit) | 7.2.3 | docs(reference): add the data model, formulas, conventions, design system and site map |
+| `5486f4a` | 7.2.2 | docs(guide): add a guide for every page and move the DRI guide beside them |
 | `31c0caf` | 7.2.1 | docs: describe the automatic theme and the Settings tabs |
 | `c4a2d8c` | **7.2.0** | feat(ui): follow the system's light or dark mode |
 | `3e7f441` | 7.1.1 | fix(settings): list only Health's own AI responses |
