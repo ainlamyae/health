@@ -51,7 +51,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Heartbeat
 
-- **Connected:** a red dot draws a heart monitor's trace along the line under the breadcrumb, from where its text ends, 70 beats a minute without a pause; the health icon beats with it.
+- **Connected:** a red dot draws a heart monitor's trace along the breadcrumb's line, from where its text ends, 50 beats a minute without a pause, fading out right behind the dot; the health icon beats with it.
 - **No heartbeat:** signed out, no internet, or **Works offline** on.
 
 ## Actions

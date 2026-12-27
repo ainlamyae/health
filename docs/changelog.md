@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.0.5 | fix(offline): shorten the messages and use icons to choose a version |
+| (this commit) | 8.0.6 | fix(motion): run the heart trace beside the breadcrumb at 50 bpm with a fading trail |
+| `972c8bc` | 8.0.5 | fix(offline): shorten the messages and use icons to choose a version |
 | `44afdb0` | 8.0.4 | fix(dri): give every box one width and shorten the labels |
 | `3dd5da8` | 8.0.3 | test(menu): wait for the color change to finish before comparing |
 | `d45fd2d` | 8.0.2 | docs(offline): add the Works offline guide and update the related docs |

@@ -116,7 +116,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Fold and unfold | .3s on `--ease-spring` `cubic-bezier(.2, .8, .2, 1)` |
 | Page leaving | .35s, `cubic-bezier(.4, 0, 1, 1)` |
 | Page arriving | .55s, `cubic-bezier(.2, .8, .2, 1)` |
-| Heartbeat | 70 beats a minute, a pulse every 190px, along the line under the breadcrumb; only while connected |
+| Heartbeat | 50 beats a minute, a pulse every 190px, along the breadcrumb's line; only while connected |
 | Moves | Slides only (`down`, `up`, `sideways`), never a fade; all in `motion.js` |
 
 ## Tables

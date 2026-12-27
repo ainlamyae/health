@@ -11,7 +11,7 @@
 //   6. Toast
 //   7. Pages          hub, page and view (router.js): down, up or sideways
 //   8. Feedback       busy icons, panel entry, confetti, row highlight
-//   9. Heartbeat      a pulse under the breadcrumb while the app is connected
+//   9. Heartbeat      a pulse along the breadcrumb while the app is connected
 //
 // Two motions only: down/up a level (by the breadcrumb) and sideways on the
 // same level. Only content moves; the background, bars and breadcrumb stay still.
@@ -110,7 +110,6 @@ body, .card, .modal-card, .side-nav-toggle, .account-avatar-btn { transition: va
   transition: max-height .3s ${EASE}, opacity .2s ${EASE}, margin .3s ${EASE},
     padding .3s ${EASE}, border-width .3s ${EASE};
 }
-.app-card-body { transition: max-height .3s ${EASE}, opacity .2s ${EASE}, padding .3s ${EASE}; }
 
 /* Panels fade in one after another (enterPanel) */
 .panel.panel-enter {
@@ -169,8 +168,6 @@ html.section-pages .panel.page-active:hover {
 .heartbeat-icon { animation: heartbeat .5s ease-in-out; }
 .heartbeat {
   position: absolute;
-  /* Its middle on the top edge of the card under the home page's breadcrumb. */
-  top: calc(100% + var(--space-s) - 24px);
   height: 48px;
   pointer-events: none;
 }
@@ -856,14 +853,14 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   }
 
   // ── 9. Heartbeat ──────────────────────────────────────────────────────────
-  // While `connected()`, a red dot sweeps a heart monitor's trace along the line under the
-  // breadcrumb, from where its text ends, over and over; the health icon beats with each pulse.
+  // While `connected()`, a red dot sweeps a heart monitor's trace along the breadcrumb's
+  // own line, from where its text ends, over and over; the health icon beats with each pulse.
 
-  const BEATS_PER_MINUTE = 70;
+  const BEATS_PER_MINUTE = 50;
   const BEAT_PX = 190; // from one pulse to the next
   const BEAT_SPEED = (BEAT_PX * BEATS_PER_MINUTE) / 60000; // px per ms
   const BEAT_GAP_PX = 30; // cleared ahead of the dot
-  const BEAT_FAINTEST = 0.2; // the trace just before it is drawn over
+  const BEAT_TRAIL_PX = 130; // behind the dot, where the trace is gone
   const BEAT_CHUNK_PX = 8; // drawn in one shade
   const BEAT_START_PX = 8; // after the breadcrumb's text
   const BEAT_SHORTEST_PX = 60; // less room than this shows none
@@ -897,8 +894,12 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       if (!crumb) return 0;
       if (canvas.parentElement !== crumb) crumb.append(canvas);
       const box = crumb.getBoundingClientRect();
-      const text = Math.max(...[...crumb.children].filter((el) => el !== canvas).map((el) => el.getBoundingClientRect().right));
-      const left = Math.ceil(text - box.left + BEAT_START_PX);
+      const parts = [...crumb.children].filter((el) => el !== canvas).map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+      if (!parts.length) return 0;
+      // A long breadcrumb wraps: its last line.
+      const lowest = parts.reduce((a, b) => (b.top + b.height / 2 > a.bottom || (b.bottom > a.top && b.right > a.right) ? b : a));
+      const left = Math.ceil(lowest.right - box.left + BEAT_START_PX);
+      canvas.style.top = `${Math.round(lowest.top + lowest.height / 2 - box.top - BEAT_MIDDLE_PX)}px`;
       const width = Math.floor(box.width) - left;
       if (!(width >= BEAT_SHORTEST_PX)) return 0;
       canvas.style.left = `${left}px`;
@@ -919,11 +920,11 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       ctx.strokeStyle = colour;
       ctx.lineWidth = 1.5;
       ctx.lineJoin = 'round';
-      const oldest = Math.max(0, Math.ceil(head) - width + BEAT_GAP_PX);
+      const oldest = Math.max(0, Math.ceil(head - Math.min(width - BEAT_GAP_PX, BEAT_TRAIL_PX)));
       // Whole pixels between chunks, so their joins don't show.
       for (let to = head, from; to > oldest; to = from) {
         from = Math.max(oldest, (Math.ceil(to / BEAT_CHUNK_PX) - 1) * BEAT_CHUNK_PX);
-        ctx.globalAlpha = Math.max(BEAT_FAINTEST, 1 - (head - to) / BEAT_PX);
+        ctx.globalAlpha = Math.max(0, 1 - (head - to) / BEAT_TRAIL_PX) ** 2;
         ctx.beginPath();
         let x = Infinity;
         for (let d = from; ; d = Math.min(d + 1, to)) {
