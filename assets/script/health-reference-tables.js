@@ -157,7 +157,7 @@ const REFERENCE_NUTRIENTS = [
   ] },
 ];
 
-// The report each figure is taken from, by nutrient; the Basis column links to it.
+// The report each figure is taken from, by nutrient; the Ref column links to it.
 const REFERENCE_REPORTS = [
   { title: 'Dietary Reference Intakes for Calcium, Phosphorus, Magnesium, Vitamin D, and Fluoride. National Academies, 1997', href: 'https://doi.org/10.17226/5776',
     nutrients: ['Phosphorus, P', 'Magnesium, Mg', 'Fluoride, F'] },

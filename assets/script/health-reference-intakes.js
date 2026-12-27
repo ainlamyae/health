@@ -211,7 +211,7 @@ function referenceReportLink({ title, href }, text) {
 
 const referenceEndsText = (ends) => desiredAmountText(ends, nutrientAmountText);
 
-// The Saved and Basis cells and the boxes' warning, redrawn alone so typing keeps its place.
+// The Saved and Ref cells and the boxes' warning, redrawn alone so typing keeps its place.
 function refreshReferenceRow(tr, row, saved) {
   const inForce = referenceRowInForce(row);
   const entry = saved[row.name];

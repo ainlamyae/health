@@ -43,7 +43,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 
 - **Min** and **Max**: the least to get and the most to have. Type your own in any box; clear it to bring the calculated one back. Protein, fiber, fat and carbohydrate change through their rules instead. Above the published limit, a box turns red.
 - **Saved**: the amounts in force now, bold where Save would change them. "Suppl." and "retinol" mark a maximum that counts only supplements (and, except for magnesium, fortified food) or only preformed vitamin A.
-- **Basis**: links to the report behind the figure. *RDA* covers 97–98% of healthy people. *Adequate Intake* is the same reports' figure where there are too few studies for an RDA.
+- **Ref**: links to the report behind the figure. *RDA* covers 97–98% of healthy people. *Adequate Intake* is the same reports' figure where there are too few studies for an RDA.
 - **Name**: hover (tap on a phone) for what the nutrient is and which foods are high in it.
 
 ## What it saves
