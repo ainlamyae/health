@@ -1,0 +1,61 @@
+# Configuration
+
+[Docs](../README.md) › Development
+
+Every place Health reads configuration from: `config.js`, the `Setting` tab, and what it keeps in the browser.
+
+## At a glance
+
+- **`config.js`:** the OAuth Client ID, the Picker key and every tab name; none are secrets.
+- **`Setting` tab:** per-user keys and preferences, edited in Settings; API keys live only here.
+- **Browser storage:** sign-in, the chosen spreadsheet and view preferences; never sheet data.
+
+## `config.js`
+
+| Key | What it holds |
+|---|---|
+| `CLIENT_ID` | OAuth 2.0 Client ID (Web application) from Google Cloud |
+| `PICKER_API_KEY` | API key for Google Picker, restricted to the Picker API and your origins |
+| `SHEETS` | Tab names: `PHYSIQUE`, `ACTIVITIES`, `NUTRITION`, `SETTINGS`; every range is built from these, so a rename is one line |
+
+## Setting keys
+
+- **Plan and nutrients:** each key's symbol and default are in [Health formulas](../reference/health-formulas.md#symbols); DRI's are in [DRI](../guide/dri.md#what-it-saves).
+- **Services:**
+
+| Key | Default | Meaning |
+|---|---|---|
+| `AI_PROVIDER` | `groq` | `groq` or `openrouter` |
+| `GROQ_API_KEY`, `OPENROUTER_API_KEY` | — | The chosen provider's key |
+| `GROQ_MODELS`, `OPENROUTER_MODELS` | — | JSON naming the models, e.g. `{"text": "…", "vision": "…"}` |
+| `USDA_FDC_API_KEY` | — | USDA FoodData Central lookups |
+
+- **Masking:** any key ending `API_KEY`, `_TOKEN` or `_SECRET` is masked in Settings, with a per-row reveal.
+- **A new key:** give it a note in `SETTING_DEFAULT_NOTES` (`settings.js`) and check which Settings tab claims it (`SETTING_TABS`).
+
+## Browser storage
+
+`localStorage` unless noted.
+
+| Key | Set by | Contents |
+|---|---|---|
+| `health_token` | `auth.js` | `{ token, expiresAt }`, shared by every open tab |
+| `health_consented` | `auth.js` | `'1'` once consent is given; cleared on sign-out |
+| `health_account_hint` | `auth.js` | The signed-in email, sent as `login_hint` on renewal; cleared on sign-out |
+| `health_silent_renew_block` | `auth.js` | `{ at, signInRequired }` after a failed silent renewal; cleared by any sign-in |
+| `health_auth_redirect` | `auth.js` | `sessionStorage`: `{ state, returnTo, silent, startedAt }` for the redirect in flight |
+| `health_silent_renew_at` | `auth.js` | `sessionStorage`: when this tab last tried a silent renewal (loop guard) |
+| `health_spreadsheet_id` | `drive.js` | The chosen spreadsheet's Drive id; cleared on sign-out |
+| `health_side_nav` | `side-nav.js` | `'closed'` when the sidebar is hidden |
+| `health_last_weigh_notified` | `health-physique.js` | Date the Weigh notification last fired |
+| `health_maintenance_suggested` | `health-chart-projection.js` | Date the Maintenance toast was last offered |
+| `health_activity_guesses` | `health-activity-estimator.js` | Guessed burn for workout names not yet in the sheet |
+| `health_motion_from` | `motion.js` | `sessionStorage`: the page just left, for the page-change motion |
+
+- **Light or dark** is not stored: it follows the device.
+
+## Related
+
+- [Getting started](getting-started.md): Google Cloud, `config.js`, local server, tests, API keys.
+- [Settings](../guide/settings.md): every tab of keys.
+- [Data model](../reference/data-model.md): every sheet tab, column by column.
