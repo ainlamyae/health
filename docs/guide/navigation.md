@@ -101,6 +101,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 - **One layout:** it reflows by width; there is no separate mobile site.
 - **Dialogs:** focus is trapped inside and returned on close; focus rings stay visible.
+- **Hover text on a phone:** tap a label, table heading or option to see what a mouse shows on hover; tap again, tap elsewhere or scroll to close it. In the home cards, rows with a text are underlined with dots.
 - **Hidden pages** are taken out of the tab order and find-in-page.
 - **Print:** drops navigation, buttons and range pickers; a chart is never split across sheets.
 

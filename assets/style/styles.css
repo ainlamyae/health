@@ -674,6 +674,25 @@ header .btn:hover {
     white-space: nowrap;
 }
 
+.chart-tooltip.hover-text {
+    max-width: min(22rem, calc(100vw - 20px));
+    white-space: pre-line;
+    /* Solid: it lies over text, not a chart. */
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-dropdown);
+}
+
+/* A row whose hover text a tap shows (charts-base.js). */
+@media (hover: none) {
+    .widget-row[title] > span:first-child {
+        text-decoration: underline dotted;
+        text-decoration-color: var(--color-text-muted);
+        text-underline-offset: 3px;
+    }
+}
+
 .chart-tooltip-row + .chart-tooltip-row {
     margin-top: 2px;
 }

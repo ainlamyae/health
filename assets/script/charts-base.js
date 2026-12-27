@@ -62,7 +62,8 @@ function fixDatedYAxisWidth(scale) {
 // Chart.js's tooltip as a page overlay, so a tall hover isn't cut off.
 const TOOLTIP_GAP_PX = 10;
 
-function htmlTooltip({ chart, tooltip }) {
+// The one hover box, shared with the tapped hover texts below.
+function tooltipBox() {
   let el = document.querySelector('.chart-tooltip');
   if (!el) {
     el = document.createElement('div');
@@ -72,6 +73,18 @@ function htmlTooltip({ chart, tooltip }) {
     // Fixed to the screen, so a scroll would leave it behind its chart.
     document.addEventListener('scroll', () => { el.hidden = true; }, { passive: true, capture: true });
   }
+  return el;
+}
+
+function placeTooltip(el, left, top) {
+  const gap = TOOLTIP_GAP_PX;
+  const { width, height } = el.getBoundingClientRect();
+  el.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - width - gap))}px`;
+  el.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - height - gap))}px`;
+}
+
+function htmlTooltip({ chart, tooltip }) {
+  const el = tooltipBox();
   if (tooltip.opacity === 0 || !chart.canvas.isConnected) {
     el.hidden = true;
     return;
@@ -103,6 +116,7 @@ function htmlTooltip({ chart, tooltip }) {
     ...tooltip.footer.map((t) => row(t, null, true)),
   );
   el.style.fontSize = `${chartFontSize()}px`;
+  el.classList.remove('hover-text');
   el.hidden = false;
 
   // Beside the caret, flipped and clamped so it stays on screen.
@@ -111,10 +125,35 @@ function htmlTooltip({ chart, tooltip }) {
   const { width, height } = el.getBoundingClientRect();
   let left = rect.left + tooltip.caretX + gap;
   if (left + width > window.innerWidth - gap) left = rect.left + tooltip.caretX - gap - width;
-  const top = rect.top + tooltip.caretY - height / 2;
-  el.style.left = `${Math.max(gap, left)}px`;
-  el.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - height - gap))}px`;
+  placeTooltip(el, left, rect.top + tooltip.caretY - height / 2);
 }
+
+// No hover on a touch screen: a tap shows what the hover would (`title`), until the next
+// tap or a scroll. Buttons, links and fields keep their tap; so do a choice and a sort.
+const TAP_OWNERS = 'a, button, select, textarea, input:not([type="radio"]), .nutrient-name-cell, [role="button"]';
+let tappedTitle = null;
+
+document.addEventListener('click', (event) => {
+  // A chart shows its own hover on a tap.
+  if (!matchMedia('(hover: none)').matches || event.target.matches('canvas')) return;
+  const box = tooltipBox();
+  const source = event.target.closest(TAP_OWNERS) ? null : event.target.closest('[title]');
+  // A second tap closes it; a label's tap also arrives as its radio's.
+  const again = source === tappedTitle && !box.hidden && event.target.type !== 'radio';
+  tappedTitle = source;
+  box.hidden = !source?.title || again;
+  // A label's tap would open its field's keyboard over the text.
+  if (source?.matches('label') && !source.querySelector('input[type="radio"], input[type="checkbox"]')) event.preventDefault();
+  if (box.hidden) return;
+
+  box.textContent = source.title;
+  box.style.fontSize = `${chartFontSize()}px`;
+  box.classList.add('hover-text');
+  // Above it, or below where there is no room.
+  const rect = source.getBoundingClientRect();
+  const above = rect.top - TOOLTIP_GAP_PX - box.getBoundingClientRect().height;
+  placeTooltip(box, rect.left, above < TOOLTIP_GAP_PX ? rect.bottom + TOOLTIP_GAP_PX : above);
+}, true);
 
 // Invisible spacer as wide as a real right axis, keeping date labels aligned.
 // A factory, since afterFit mutates the scale it's handed.

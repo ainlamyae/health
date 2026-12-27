@@ -98,7 +98,10 @@ async function tab(group) {
       await t.click('#create-sheet-btn');
       await t.until(`!shown('#file-gate') && dashboardDataLoaded`);
     },
-    async phone() { await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); },
+    async phone() {
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+      await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+    },
     async shot(name) {
       if (process.env.SHOTS) writeFileSync(join(process.env.SHOTS, `${name}.png`), Buffer.from((await cdp('Page.captureScreenshot')).data, 'base64'));
     },
@@ -216,9 +219,25 @@ const GROUPS = {
     t.check('the footer is wholly on a phone screen', await t.eval(`(() => { const r = $('.site-footer').getBoundingClientRect(); return shown('.site-footer') && r.bottom <= innerHeight + .5 && [...$('.site-footer').querySelectorAll('a')].every((a) => { const b = a.getBoundingClientRect(); return b.top >= r.top - .5 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }); })()`));
     t.check('the icons are four a row, their names whole', await t.eval(`(() => { const tiles = [...document.querySelectorAll('.icon-tile')]; tiles[0].scrollIntoView({ block: 'center' }); const top = tiles[0].getBoundingClientRect().top; return tiles.filter((e) => Math.abs(e.getBoundingClientRect().top - top) < 1).length === 4 && tiles.every((e) => { const n = e.querySelector('.page-tile-title'); return n.offsetWidth <= e.clientWidth + 1 && n.offsetHeight < 24; }); })()`));
     await t.shot('phone-icons');
+    const tap = (q) => t.eval(`(() => { const e = $('${q}'); e.scrollIntoView({ block: 'center' }); return new Promise((r) => setTimeout(() => { e.click(); r(true); }, 200)); })()`);
+    const tapBox = `($('.chart-tooltip') && !$('.chart-tooltip').hidden ? $('.chart-tooltip').textContent : '')`;
+    await tap('#today-status-eta-value');
+    t.check('a tap on ETA shows its hover text, on screen', await t.eval(`/^Time to healthy mass/.test(${tapBox}) && (() => { const r = $('.chart-tooltip').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; })()`));
+    await t.shot('phone-tap-text');
+    await tap('#today-status-eta-value');
+    t.check('a second tap closes it', await t.eval(`${tapBox} === ''`));
+    await tap('#today-status-eta-value'); await tap('#today-status-m-value');
+    t.check('and so does a tap elsewhere', await t.eval(`${tapBox} === ''`));
     await t.eval(`(document.documentElement.dataset.theme = 'dark', true)`); await sleep(300);
     await t.shot('phone-icons-dark');
     await t.open('tune/'); await t.loaded();
+    await tap('label.formula-row[title]:has(#formula-neck) .formula-name');
+    t.check('a tap on a Tune name explains it, without the keyboard', await t.eval(`/^Neck circumference/.test(${tapBox}) && document.activeElement.id !== 'formula-neck'`));
+    await t.shot('phone-tap-tune');
+    await tap('#formula-neck');
+    t.check('its box still takes the tap', await t.eval(`${tapBox} === ''`));
+    await tap('label:has(> input[value="lean-gain"])');
+    t.check('a choice is still made, and explained', await t.eval(`$('input[value="lean-gain"]').checked && /surplus/.test(${tapBox})`));
     await t.click('#health > .page-crumb .page-crumb-icon');
     t.check('the breadcrumb icon goes to the main page', await t.eval(`location.pathname === '/' && shown('.page-tile')`));
     t.check('no section bar on a phone', await t.eval(`!shown('#main-nav')`));
