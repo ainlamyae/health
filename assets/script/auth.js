@@ -337,6 +337,13 @@ async function initAuth(onAuthChange) {
   const remaining = stored ? stored.expiresAt - Date.now() : 0;
   if (remaining <= RENEW_AHEAD_MS && renewSilently()) return;
 
+  // Works offline: no internet, or Google's script couldn't load (boot waits for it).
+  if (offlineModeOn() && (navigator.onLine === false || !window.google?.accounts?.oauth2)) {
+    startedOffline = true;
+    authChangeHandler(null);
+    return;
+  }
+
   await waitForGoogleIdentity();
 
   tokenClient = google.accounts.oauth2.initTokenClient({
@@ -399,6 +406,7 @@ function signIn() {
 }
 
 function signOut() {
+  if (!confirmLosingOfflineDays()) return;
   clearTimeout(expiryTimer);
   if (accessToken && window.google?.accounts?.oauth2) {
     google.accounts.oauth2.revoke(accessToken, () => {});
@@ -412,6 +420,8 @@ function signOut() {
   removeStoredKey(localStorage, SILENT_RENEW_BLOCK_KEY);
   removeStoredKey(sessionStorage, REDIRECT_PENDING_KEY);
   removeStoredKey(sessionStorage, SILENT_RENEW_LAST_KEY);
+  // Nothing of this user's sheet stays on the device.
+  turnOfflineModeOff().catch((err) => console.warn('Removing the offline copy failed:', err));
   clearActiveSpreadsheetId();
   authChangeHandler(null);
 }

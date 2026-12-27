@@ -60,8 +60,12 @@ function evaluateArithmetic(input) {
 
 // The account menu's Clear cache: drops Cache Storage, service workers, legacy keys
 // and the HTTP cache's copy of every own script/stylesheet, then reloads, so old
-// scripts can't outlive an update. Sign-in and preferences are kept.
+// scripts can't outlive an update. Sign-in, preferences and days saved offline are kept.
 async function clearCacheAndReload() {
+  if (offlineModeOn() && !await siteReachable()) {
+    showToast("You're offline: without its kept files the app couldn't open again.", true);
+    return;
+  }
   try {
     if ('caches' in window) {
       const keys = await caches.keys();

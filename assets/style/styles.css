@@ -39,6 +39,8 @@ textarea {
     --color-muted: #64748b;
     --color-income: #34c759;
     --color-other: #7c3aed;
+    --switch-off: rgba(120, 120, 128, .16);
+    --switch-on: #34c759;
     --color-bg: #f4f4f4;
     --color-surface: #ffffff;
     --color-border: #c6c6c8;
@@ -129,6 +131,7 @@ textarea {
     --color-danger: #ff453a;
     --color-danger-hover: #ff6961;
     --color-income: #30d158;
+    --switch-off: rgba(120, 120, 128, .32);
     --color-bg: #000000;
     --color-surface: #1c1c1e;
     --color-border: #38383a;
@@ -499,6 +502,54 @@ header .btn:hover {
     border-bottom: 1px solid var(--color-border);
 }
 
+/* A label with a switch at its right end (Works offline). */
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    min-height: 34px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-md);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.switch {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--switch-off);
+    cursor: pointer;
+}
+
+.switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .2), 0 0 0 .5px rgba(0, 0, 0, .04);
+}
+
+.switch:checked {
+    background: var(--switch-on);
+}
+
+.switch:checked::before {
+    transform: translateX(16px);
+}
+
 .settings-switches .account-menu-item {
     min-height: 34px;
 }
@@ -672,6 +723,25 @@ header .btn:hover {
     padding: 6px;
     line-height: 1.2;
     white-space: nowrap;
+}
+
+/* The Offline Days dialog. */
+.offline-days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.offline-conflict td {
+    vertical-align: top;
+    white-space: pre-line;
+}
+
+.offline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
 }
 
 .chart-tooltip.hover-text {

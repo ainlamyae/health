@@ -49,6 +49,8 @@
                 <div class="settings-switches">
                     <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
                     <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
+                    <label class="switch-row" title="Keep the app and a copy of your sheet on this device. A Physique day saved without internet is sent when you are back online, and never over a newer version">Works offline <input type="checkbox" role="switch" class="switch" id="offline-switch"></label>
+                    <button id="offline-days-btn" class="account-menu-item" hidden></button>
                 </div>
 
                 <button id="rename-sheet-btn" class="account-menu-item">Rename Health file</button>
@@ -1851,6 +1853,16 @@
     </div>
 </div>
 
+<!-- Days saved without internet, and which version to keep where the sheet changed too (offline.js). -->
+<div id="offline-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="offline-modal-title" hidden>
+    <div class="modal-card">
+        <button type="button" id="offline-modal-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+        <h2 id="offline-modal-title">Offline Days</h2>
+        <p id="offline-modal-note"></p>
+        <div id="offline-modal-days" class="offline-days"></div>
+    </div>
+</div>
+
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous" defer></script>
@@ -1859,6 +1871,7 @@
 <script src="assets/script/drive.js?v=health-42"></script>
 <script src="assets/script/sheets.js?v=health-42"></script>
 <script src="assets/script/cache.js?v=health-42"></script>
+<script src="assets/script/offline.js?v=health-42"></script>
 <script src="assets/script/shared.js?v=health-42"></script>
 <script src="assets/script/ui-helpers.js?v=health-42"></script>
 <script src="assets/script/ai.js?v=health-42"></script>

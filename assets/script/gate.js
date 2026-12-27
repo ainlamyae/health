@@ -22,6 +22,13 @@ function handleAuthChange(token, error) {
   if (!token) {
     // A failed sign-in leaves the 🔑 icon to try again; no banner.
     if (error && !error.silent) console.warn('Sign-in failed:', error.type || error.error || 'unknown error', error.message || '');
+    // Works offline: the device's copy of the sheet needs no sign-in.
+    if (offlineNow() && getActiveSpreadsheetId()) {
+      setUIState('dashboard');
+      showAccountInitial(localStorage.getItem(ACCOUNT_HINT_STORAGE_KEY));
+      if (!dashboardDataLoaded) loadDashboard();
+      return;
+    }
     setUIState('signedOut');
     return;
   }

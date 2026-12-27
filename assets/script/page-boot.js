@@ -7,9 +7,14 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 document.documentElement.classList.add('section-pages');
 document.documentElement.dataset.page = window.healthSectionPage.route.length ? 'block' : 'hub';
 
-// No service worker any more: remove one a browser still has, with its cache,
-// and reload once so the page comes straight from the server (sw.js does the same).
-if ('serviceWorker' in navigator) {
+// A service worker only while Works offline is on (offline.js).
+let worksOffline = false;
+try { worksOffline = localStorage.getItem('health_offline') === '1'; } catch (e) {}
+if (worksOffline && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Works offline: no service worker —', err));
+} else if ('serviceWorker' in navigator) {
+    // Otherwise remove one a browser still has, with its cache, and reload once so the
+    // page comes straight from the server.
     navigator.serviceWorker.getRegistrations().then(async (registrations) => {
         if (!registrations.length) return;
         await Promise.all(registrations.map((reg) => reg.unregister()));

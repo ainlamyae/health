@@ -62,7 +62,7 @@ function showToast(message, error = false) {
   showUndoToast(message, null, error);
 }
 
-const SHORTCUT_MODAL_IDS = ['nutrition-modal', 'shortcuts-modal'];
+const SHORTCUT_MODAL_IDS = ['nutrition-modal', 'shortcuts-modal', 'offline-modal'];
 
 function toggleShortcutsHelp() {
   const modal = document.getElementById('shortcuts-modal');
@@ -207,6 +207,7 @@ function setupAccountMenu() {
   onMenuItem('signout-btn', () => {});
   onMenuItem('refresh-btn', () => loadDashboard(true));
   onMenuItem('clear-cache-btn', clearCacheAndReload);
+  onMenuItem('offline-days-btn', () => openOfflineDays());
   onMenuItem('open-sheet-btn', () => {
     window.open(`https://docs.google.com/spreadsheets/d/${getActiveSpreadsheetId()}/edit`, '_blank');
   });
@@ -303,7 +304,9 @@ function showDashboardError(message) {
 }
 
 function setLastUpdated() {
-  document.getElementById('last-updated').textContent = `Updated ${new Date().toLocaleTimeString('en-GB', { hour12: false })}`;
+  document.getElementById('last-updated').textContent = usingOfflineCopy()
+    ? `Offline copy of ${localTimestamp(new Date(copyTakenAt))}`
+    : `Updated ${new Date().toLocaleTimeString('en-GB', { hour12: false })}`;
 }
 
 async function loadDashboard(forceRefresh = false) {
@@ -337,7 +340,7 @@ async function loadDashboard(forceRefresh = false) {
       ...(onHealth ? [
         nutritionPromise,
         // Once, if missing: the glycogen swing as a saved setting from now on.
-        physiquePromise.then(() => seedGlycogenSwingSetting()).catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err)),
+        physiquePromise.then(() => (usingOfflineCopy() ? undefined : seedGlycogenSwingSetting())).catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err)),
         // Protein Rotation needs Physique (servings), Nutrition (per serving) and settings.
         Promise.all([physiquePromise, nutritionPromise]).then(() => {
           renderProteinRotationChart(healthDateRange());
@@ -379,6 +382,7 @@ async function loadDashboard(forceRefresh = false) {
     console.error('Failed to load dashboard:', err);
     showDashboardError(err.message);
   }
+  await afterOfflineLoad();
   // A Tune opened before the data arrived was seeded from nothing; reseed it.
   if (!document.getElementById('health-tune-panel').classList.contains('collapsed')) openFormulaPlayground();
   if (!document.getElementById('reference-intakes-panel').classList.contains('collapsed')) openReferenceIntakes();
@@ -476,6 +480,8 @@ const AUTH_GATE_EXEMPT_IDS = ['activity-instruction-btn'];
 // re-dispatches it; matching on class covers rows rendered later.
 function setupAuthGatedActions() {
   document.addEventListener('click', (event) => {
+    // Works offline: forms open on the device's copy.
+    if (offlineNow()) return;
     const btn = event.target.closest(AUTH_GATED_SELECTOR);
     if (!btn || AUTH_GATE_EXEMPT_IDS.includes(btn.id) || btn.dataset.noAuth === '1') return;
     // authChecked marks the re-dispatched click; authPending swallows the impatient
@@ -534,8 +540,9 @@ function bootDashboard() {
   initWorkoutPlan();
   setupThemeChange();
   setupNotificationsButton();
-  // Signed in and loaded from the sheet.
-  Motion.heartbeat(() => dashboardDataLoaded && Boolean(getAccessToken()) && navigator.onLine);
+  initOffline();
+  // Signed in, loaded from the sheet, and not working offline.
+  Motion.heartbeat(() => dashboardDataLoaded && Boolean(getAccessToken()) && navigator.onLine && !offlineModeOn());
   setupKeyboardShortcuts();
   applyChartTheme();
 

@@ -56,6 +56,10 @@ let physiqueSheetId = null;
 let editingPhysiqueRow = null;
 // The open form is a Pattern (dateless template), set when one is opened.
 let physiquePatternMode = false;
+// The day as the open form started from it (null: a new one), and whether that came from
+// the offline copy, whose row numbers can't be written to.
+let physiqueFormBase = null;
+let physiqueFormFromCopy = false;
 let selectedPhysiqueRows = new Set();
 
 // Time cells arrive in the column's own format ("23:30", "23:30:00", "11:30:00 PM").
@@ -402,6 +406,7 @@ async function refreshPhysique(forceRefresh = false) {
   physiqueDatedCache = null;
   bmrFiguresCache = new Map();
   physiqueDataLoaded = true;
+  overlayOfflineDays();
 
   renderPhysiqueList();
   renderHealthCharts(physiqueAsHealthEntries());
@@ -843,7 +848,7 @@ function physiqueRowsShiftedSinceRead() {
 let physiqueBatchRunning = false;
 async function runPhysiqueBatch(data, label) {
   if (!data.length) return true;
-  if (physiqueRowsShiftedSinceRead()) return false;
+  if (physiqueRowsShiftedSinceRead() || usingOfflineCopy()) return false;
   physiqueBatchRunning = true;
   try {
     await batchUpdateValues(data);
@@ -868,7 +873,7 @@ async function runPhysiqueBackfill(data, label) {
     physiqueBackfillSpreadsheetId = spreadsheetId;
   }
   // Left unmarked, so the delete's reload sends them at the right rows.
-  if (physiqueRowsShiftedSinceRead()) return;
+  if (physiqueRowsShiftedSinceRead() || usingOfflineCopy()) return;
   const fresh = data.filter((d) => !physiqueBackfilledCells.has(d.range));
   fresh.forEach((d) => physiqueBackfilledCells.add(d.range));
   await runPhysiqueBatch(fresh, label);
@@ -1457,6 +1462,8 @@ function setPhysiqueFormHint(text) {
 
 function openPhysiqueForm(entry, duplicate = false) {
   editingPhysiqueRow = (entry && !duplicate) ? entry.row : null;
+  physiqueFormBase = (entry && !duplicate) ? physiqueDayFields(entry) : null;
+  physiqueFormFromCopy = usingOfflineCopy();
   setPhysiqueFormHint('');
 
   PHYSIQUE_FIELDS.forEach(({ id, key }) => {
@@ -1546,6 +1553,7 @@ function mergePhysiqueEntryIntoForm(saved) {
   updatePhysiqueSleepDuration();
 
   editingPhysiqueRow = saved.row;
+  physiqueFormBase = physiqueDayFields(saved);
   clearFieldError('physique-form-error');
   showToast('↩︎ Merged — Save again.');
 }
@@ -1585,6 +1593,23 @@ async function writePhysiqueDay(row, day) {
   await refreshPhysique(true);
 }
 
+// 💾 without a connection, or on a form opened without one: the day waits on this device
+// and goes to the sheet by its date (offline.js), at once if there is a connection again.
+async function savePhysiqueDayOffline(day, isPattern) {
+  if (isPattern) throw new Error('A Pattern needs a connection to be saved.');
+  if (!day.date) throw new Error('Choose a date first.');
+  if (physiqueFormBase && physiqueFormBase.date !== day.date) throw new Error("Changing a day's date needs a connection.");
+  keepDayOffline(day, physiqueFormBase);
+  if (offlineNow()) await refreshPhysique(true);
+  else await loadDashboard(true);
+  const saved = savedPhysiqueDay(day.date);
+  if (saved) {
+    openPhysiqueForm(saved);
+    stayOnSavedForm('physique-modal', physiqueRouteStep(saved));
+  }
+  clearFieldError('physique-form-error');
+  if (usingOfflineCopy()) showToast('Saved on this device. It will be sent to your sheet when you are back online.');
+}
 
 async function submitPhysiqueForm(event) {
   event.preventDefault();
@@ -1619,6 +1644,12 @@ async function submitPhysiqueForm(event) {
     return;
   }
 
+  const saveOffline = () => savePhysiqueDayOffline(day, isPattern).catch((err) => showFieldError('physique-form-error', err.message));
+  if (offlineNow() || usingOfflineCopy() || physiqueFormFromCopy) {
+    await saveOffline();
+    return;
+  }
+
   try {
     const editingRow = editingPhysiqueRow;
     const massChanged = !sameSavedBodyMass(savedPhysiqueDay(date), day.bodyMass);
@@ -1637,6 +1668,11 @@ async function submitPhysiqueForm(event) {
     // Only a new or changed reading celebrates, so re-saving the same day doesn't.
     if (massChanged) celebrateBodyMassProgress(date, day.bodyMass);
   } catch (err) {
+    // The connection went during the save. If it did arrive, sending finds it there.
+    if (err.unreachable && offlineModeOn()) {
+      await saveOffline();
+      return;
+    }
     showFieldError('physique-form-error', err.message);
   }
 }
