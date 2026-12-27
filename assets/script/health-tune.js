@@ -134,17 +134,18 @@ async function saveFormulaSettings() {
     overrides[ACTIVITY_DESIRED_PIN_KEY] = activityPinned ? activityKcalToPin : '';
   }
 
-  // Each macro band saves its coefficients beside the grams they give; its minimum
-  // also becomes that nutrient's row in the Micronutrients table.
-  const bands = MACRO_BANDS.map((band) => ({ ...band, values: band.read() }));
-  const micronutrientPatch = {};
-  bands.forEach(({ keys, nutrient, values }) => {
-    if (values === null) return;
-    Object.entries(keys).forEach(([field, key]) => { overrides[key] = values[field]; });
-    micronutrientPatch[nutrient] = values.minG;
+  // The DRI page's protein, fiber, fat and carbohydrate follow this plan, on its saved rules.
+  const macroRules = savedMacroRules();
+  const bands = computeMacroBands({
+    rules: macroRules, bodyMassKg,
+    lbmKg: savedReferenceLbmKg() ?? readTuneLbm()?.lbmKg ?? null,
+    einKcal: savedReferenceTeiKcal() ?? einKcal,
   });
-  if (Object.keys(micronutrientPatch).length > 0) {
-    overrides.MICRONUTRIENT_DAILY_DESIRED_JSON = patchMicronutrientDailyDesiredAmounts(micronutrientPatch);
+  Object.assign(overrides, macroBandSettings(bands, macroRules));
+  const desiredPatch = Object.fromEntries(bands.filter((b) => b.values)
+    .map(({ nutrient, values }) => [nutrient, { amount: values.minG, max: values.maxG }]));
+  if (Object.keys(desiredPatch).length > 0) {
+    overrides.MICRONUTRIENT_DAILY_DESIRED_JSON = patchMicronutrientDailyDesiredAmounts(desiredPatch);
   }
 
   // Adaptation and girths: only boxes holding a number.
@@ -205,16 +206,7 @@ async function saveFormulaSettings() {
 }
 
 function initFormulaPlayground() {
-  // The equation list, styled like Calculations: headings dark, equations gray.
-  const expression = document.getElementById('formula-expression');
-  for (const line of FORMULA_EXPRESSION.split('\n')) {
-    if (!line.trim()) continue;
-    const p = document.createElement('p');
-    const text = line.trim().replace(/ {2,}/g, ' ');
-    if (/^\s/.test(line)) p.textContent = text;
-    else p.append(Object.assign(document.createElement('strong'), { textContent: text }));
-    expression.appendChild(p);
-  }
+  renderExpression(document.getElementById('formula-expression'), FORMULA_EXPRESSION);
   // Reseeds from the sheet each time the Health Tune block is expanded.
   const panel = document.getElementById('health-tune-panel');
   let wasCollapsed = true;

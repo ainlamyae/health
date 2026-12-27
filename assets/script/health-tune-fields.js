@@ -46,34 +46,9 @@ const CALIBRATION_FORMULA_FIELDS = [
   { key: BMR_CALIBRATION_PERIOD_DAYS_KEY, inputId: 'formula-cal-period-days', fallback: () => BMR_CALIBRATION_PERIOD_DAYS_DEFAULT },
 ];
 
-// Lean-mass protein band (g/kg LBM).
-const PROTEIN_FORMULA_FIELDS = [
-  { key: 'PROTEIN_G_PER_KG_LBM_MIN', inputId: 'formula-protein-per-kg-min', fallback: () => PROTEIN_G_PER_KG_LBM_MIN_DEFAULT },
-  { key: 'PROTEIN_G_PER_KG_LBM_MAX', inputId: 'formula-protein-per-kg-max', fallback: () => PROTEIN_G_PER_KG_LBM_MAX_DEFAULT },
-];
-
-// Fiber band: a floor per 1000 kcal, a ceiling per kg.
-const FIBER_FORMULA_FIELDS = [
-  { key: 'FIBER_G_PER_1000_KCAL_MIN', inputId: 'formula-fiber-per-1000kcal-min', fallback: () => FIBER_G_PER_1000_KCAL_MIN_DEFAULT },
-  { key: 'FIBER_G_PER_KG_MAX', inputId: 'formula-fiber-per-kg-max', fallback: () => FIBER_G_PER_KG_MAX_DEFAULT },
-];
-
-// Fat band, % of intake.
-const FAT_FORMULA_FIELDS = [
-  { key: 'FAT_PCT_OF_KCAL_MIN', inputId: 'formula-fat-pct-min', fallback: () => FAT_PCT_OF_KCAL_MIN_DEFAULT },
-  { key: 'FAT_PCT_OF_KCAL_MAX', inputId: 'formula-fat-pct-max', fallback: () => FAT_PCT_OF_KCAL_MAX_DEFAULT },
-];
-
-// Carb band, % of intake.
-const CARB_FORMULA_FIELDS = [
-  { key: 'CARB_PCT_OF_KCAL_MIN', inputId: 'formula-carb-pct-min', fallback: () => CARB_PCT_OF_KCAL_MIN_DEFAULT },
-  { key: 'CARB_PCT_OF_KCAL_MAX', inputId: 'formula-carb-pct-max', fallback: () => CARB_PCT_OF_KCAL_MAX_DEFAULT },
-];
-
 // Every settings-backed Tune field, for loading and live re-rendering.
 const ALL_FORMULA_FIELDS = [
-  ...FORMULA_FIELDS, ...PROTEIN_FORMULA_FIELDS, ...FIBER_FORMULA_FIELDS, ...FAT_FORMULA_FIELDS,
-  ...CARB_FORMULA_FIELDS, ...ADAPT_FORMULA_FIELDS, ...CALIBRATION_FORMULA_FIELDS, ...NAVY_FORMULA_FIELDS,
+  ...FORMULA_FIELDS, ...ADAPT_FORMULA_FIELDS, ...CALIBRATION_FORMULA_FIELDS, ...NAVY_FORMULA_FIELDS,
 ];
 
 // The box each "Solve for" value fills. MET isn't solvable; τ is.
@@ -265,19 +240,7 @@ Skeletal muscle mass — the fraction of LBM that actually stores glycogen
 Glycogen store, from muscle mass
     m_gly  =  g_musc × m_musc  +  g_liver
 Glycogen-bound water — the swing glycogen alone accounts for, not fat
-    ΔM_gly =  m_gly × (1 + r) / 1000
-Daily protein band, scaled to lean mass
-    P_min =  p_min × LBM
-    P_max =  p_max × LBM
-Fiber band — a floor from daily intake, a ceiling from body mass
-    F_min =  b_min × (TEI / 1000)
-    F_max =  b_max × m
-Fat band — both ends a share of intake, 20-35% AMDR
-    G_min =  (k_min/100 × TEI) / 9
-    G_max =  (k_max/100 × TEI) / 9
-Carb band — both ends a share of intake, 45-65% AMDR
-    C_min =  (q_min/100 × TEI) / 4
-    C_max =  (q_max/100 × TEI) / 4`;
+    ΔM_gly =  m_gly × (1 + r) / 1000`;
 
 function currentLbmFormula() {
   return checkedRadioValue('formula-lbm-formula');

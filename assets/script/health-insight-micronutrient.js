@@ -225,6 +225,8 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
           .map((s) => ({ from: s.from, amount: roundThousandth(s.amount) }))
           .sort((a, b) => b.amount - a.amount),
         ideal: desired ? desired.amount : null,
+        idealMax: desired?.max ?? null,
+        idealMaxFrom: desired?.maxFrom ?? null,
         idealUnit: desired ? desired.unit : null,
         kind: desired ? desired.kind : null,
         severity: desired ? nutrientGapSeverity(desired.kind, perDay, desired.amount) : null,
@@ -413,12 +415,11 @@ const nutrientAmountText = (value) => (value !== null ? String(formatNutrientAmo
 // A nutrient row's amount cells, then its unit once at the end. An Ideal in
 // another unit converts; one that can't keeps its own unit.
 function nutrientAmountCells(n, withPerDay) {
-  const idealConverted = n.ideal !== null && n.idealUnit !== n.unit
-    ? convertNutrientAmount(n.name, n.ideal, n.idealUnit, n.unit)
-    : n.ideal;
-  const idealText = n.ideal !== null && idealConverted === null
-    ? `${formatNutrientAmount(n.ideal)} ${n.idealUnit}`
-    : nutrientAmountText(idealConverted);
+  const inRowUnit = (value) => (value === null || n.idealUnit === n.unit ? value : convertNutrientAmount(n.name, value, n.idealUnit, n.unit));
+  const converts = n.ideal === null || inRowUnit(n.ideal) !== null;
+  const shown = (value) => (converts ? inRowUnit(value) : value);
+  const idealText = n.ideal === null ? ''
+    : desiredAmountText({ amount: shown(n.ideal), max: shown(n.idealMax), maxFrom: n.idealMaxFrom }, nutrientAmountText) + (converts ? '' : ` ${n.idealUnit}`);
   return [
     makeCell(nutrientAmountText(n.total)),
     ...(withPerDay ? [makeCell(nutrientAmountText(n.perDay))] : []),
@@ -457,12 +458,12 @@ const MICRONUTRIENT_INSIGHT_DEFAULT_QUESTION = 'Is this amount enough? What is m
 function formatMicronutrientInsightPrompt(data, { from, to, question }) {
   const profile = currentProfileLines().join('\n');
   const coverage = formatMicronutrientCoverageLine(data);
-  const header = `Real, measured nutrient totals (from USDA FoodData Central, via each ingredient's own Nutrition-table entry) for the ingredients logged from ${from} to ${to} that have been priced for micronutrients — name: total over the period (average per day), ideal/day (a fixed FDA Daily Value, not personalized to this user), and whether the app's own math already flags a gap:`;
+  const header = `Real, measured nutrient totals (from USDA FoodData Central, via each ingredient's own Nutrition-table entry) for the ingredients logged from ${from} to ${to} that have been priced for micronutrients — name: total over the period (average per day), ideal/day (the user's saved desired amount, or a general FDA Daily Value where they saved none) with its maximum where one exists, and whether the app's own math already flags a gap:`;
   const body = data.nutrients.length
     ? data.nutrients.map((n) => {
       const avgPart = n.perDay !== null ? `${n.perDay} ${n.unit}/day avg` : 'no logged days to average over';
       const idealPart = n.ideal !== null
-        ? `, ideal ${n.ideal} ${n.idealUnit}/day (${n.kind === 'ceiling' ? 'limit' : n.kind})`
+        ? `, ideal ${n.ideal} ${n.idealUnit}/day (${n.kind === 'ceiling' ? 'limit' : n.kind})${n.idealMax === null ? '' : `, maximum ${n.idealMax} ${n.idealUnit}/day${{ supplements: ' from supplements and fortified food only', preformed: ' as preformed vitamin A only' }[n.idealMaxFrom] ?? ''}`}`
         : ', no established daily value';
       const gapPart = n.severity ? `, ${n.severity.toUpperCase()} GAP` : '';
       return `  - ${n.displayName}: ${n.total} ${n.unit} total (${avgPart})${idealPart}${gapPart}`;
@@ -475,7 +476,7 @@ const MICRONUTRIENT_INSIGHT_SYSTEM_PROMPT = `You are a nutrition-savvy assistant
 
 Each nutrient line gives a total for the whole period AND an average per day, plus (where one exists) an ideal/day figure and whether the app's own math already flags a gap — use the per-day figure against the ideal to judge adequacy, since dietary reference intakes are per-day amounts, not per-period totals.
 
-The ideal/day figure is a FIXED FDA Daily Value (a general adult reference from a 2,000 kcal diet), NOT personalized to this user's own sex/age/body mass. SEVERE GAP / MILD GAP flags are already computed by the app, but only for running well UNDER the ideal on a get-enough-of nutrient — the app deliberately does not flag running over, even on a limit-type nutrient like sodium or saturated fat, so judge any excess yourself from the raw per-day figure rather than expecting a flag for it. Treat the flags themselves as a starting point, not the final word: the report is preceded by the user's age, sex, height, current body mass and BMI, and reference intakes for iron, calcium, sodium, folate, B12 and most other nutrients differ meaningfully by sex and age (e.g. iron needs are markedly higher for a menstruating woman than for a man of the same age) — say explicitly when the fixed ideal is likely too low or too high for THIS person given their profile, rather than repeating the flag uncritically. A nutrient with "no established daily value" has no official reference — don't invent one. Any profile field may read "not set" or "not logged" — say what you'd need rather than assuming a figure.
+The ideal/day figure is the desired amount saved in the app: worked out for this user's sex, age and conditions if they saved it on the app's DRI page, otherwise a general FDA Daily Value. A maximum, where given, is the tolerable upper intake level or the top of the desired band. SEVERE GAP / MILD GAP flags are already computed by the app, but only for running well UNDER the ideal on a get-enough-of nutrient — the app deliberately does not flag running over, even on a limit-type nutrient like sodium or saturated fat, so judge any excess yourself from the raw per-day figure rather than expecting a flag for it. Treat the flags themselves as a starting point, not the final word: the report is preceded by the user's age, sex, height, current body mass and BMI, and reference intakes for iron, calcium, sodium, folate, B12 and most other nutrients differ meaningfully by sex and age (e.g. iron needs are markedly higher for a menstruating woman than for a man of the same age) — say explicitly when the ideal is likely too low or too high for THIS person given their profile, rather than repeating the flag uncritically. A nutrient with "no established daily value" has no official reference — don't invent one. Any profile field may read "not set" or "not logged" — say what you'd need rather than assuming a figure.
 
 You are not a doctor — do not diagnose a deficiency or excess as a medical condition, and do not recommend supplement doses; suggest specific food-based ways to close a real, flagged gap instead.
 

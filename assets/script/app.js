@@ -381,6 +381,7 @@ async function loadDashboard(forceRefresh = false) {
   }
   // A Tune opened before the data arrived was seeded from nothing; reseed it.
   if (!document.getElementById('health-tune-panel').classList.contains('collapsed')) openFormulaPlayground();
+  if (!document.getElementById('reference-intakes-panel').classList.contains('collapsed')) openReferenceIntakes();
   routerDataLoaded();
 }
 
@@ -474,6 +475,7 @@ const AUTH_GATED_SELECTOR = [
   '#physique-bulk-calc-btn',
   '#nutrition-bulk-merge-btn',
   '#formula-save-btn',            // Tune's Save
+  '#reference-save-btn',          // DRI's Save
 ].join(', ');
 
 // Reads but never writes: the Instruction modal is the Activities tab already in memory.
@@ -532,6 +534,7 @@ function bootDashboard() {
   initInsightPanel();
   initFormulaPlayground();
   initBmrCalibration();
+  initReferenceIntakes();
   // Before the panel below it: this fills the From/To pair every Health Chart
   // chart reads, and its first render is one of the readers.
   initHealthRangeControl();

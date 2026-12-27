@@ -107,7 +107,7 @@ async function tab(group) {
 }
 
 const PAGES = ['', 'physique/', 'physique/log/', 'physique/micronutrients/', 'nutrition/', 'nutrition/add/', 'nutrition/onion/', 'activity/', 'activity/add/', 'activity/workouts/', 'activity/workouts/leg-day/',
-  'chart/', 'insight/', 'insight/plan/', 'insight/food/', 'insight/wellness/', 'insight/micronutrient/', 'insight/activity/', 'insight/protein/', 'insight/pattern/', 'tune/', 'setting/', 'setting/ai/', 'setting/height_cm/'];
+  'chart/', 'insight/', 'insight/plan/', 'insight/food/', 'insight/wellness/', 'insight/micronutrient/', 'insight/activity/', 'insight/protein/', 'insight/pattern/', 'tune/', 'dri/', 'setting/', 'setting/ai/', 'setting/height_cm/'];
 const sheet = (tab) => `JSON.parse(localStorage.__fake_sheet).sheets.find((s) => s.title === '${tab}').rows`;
 
 const GROUPS = {
@@ -118,7 +118,7 @@ const GROUPS = {
     t.check('signed out, the key zooms in and out', Math.max(...sizes) > 1.4 * Math.min(...sizes));
     const paperGlow = `getComputedStyle($('.page-tile[data-quick="paper"] .page-tile-icon')).animationName`;
     t.check('and Paper glows with it', await t.eval(paperGlow) === 'paper-glow');
-    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrients,Insight,Activity,Physique,Nutrition,Tune,Workouts,Today,Settings');
+    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrients,Insight,Activity,Physique,Nutrition,Tune,Workouts,Today,DRI,Settings');
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
     t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
     t.check('the footer shows the version', await t.eval(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#footer-version').textContent)`));
@@ -202,11 +202,16 @@ const GROUPS = {
     await t.phone();
     await t.newUser();
     await sleep(500);
-    for (const path of ['', 'physique/', 'nutrition/', 'activity/workouts/', 'chart/', 'tune/', 'insight/']) {
+    for (const path of ['', 'physique/', 'nutrition/', 'activity/workouts/', 'chart/', 'tune/', 'dri/', 'insight/']) {
       await t.open(path); await t.loaded(); await sleep(250);
       t.check(`/${path} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= innerWidth + 1`));
       await t.shot(`phone-${path.replace(/\W/g, '') || 'home'}`);
     }
+    await t.open('dri/'); await t.loaded();
+    await t.set('#reference-age', '35');
+    await t.eval(`($('#reference-sex').value = 'male', $('#reference-sex').dispatchEvent(new Event('change', { bubbles: true })), $('#reference-body .nutrient-name-cell').click(), $('#reference-table').scrollIntoView(), true)`);
+    t.check('a tap on a DRI name opens its text', await t.eval(`shown('#reference-body .nutrient-sources')`));
+    await t.shot('phone-dri-tap');
     await t.open(''); await t.loaded(); await sleep(250);
     t.check('the footer is wholly on a phone screen', await t.eval(`(() => { const r = $('.site-footer').getBoundingClientRect(); return shown('.site-footer') && r.bottom <= innerHeight + .5 && [...$('.site-footer').querySelectorAll('a')].every((a) => { const b = a.getBoundingClientRect(); return b.top >= r.top - .5 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }); })()`));
     t.check('the icons are four a row, their names whole', await t.eval(`(() => { const tiles = [...document.querySelectorAll('.icon-tile')]; tiles[0].scrollIntoView({ block: 'center' }); const top = tiles[0].getBoundingClientRect().top; return tiles.filter((e) => Math.abs(e.getBoundingClientRect().top - top) < 1).length === 4 && tiles.every((e) => { const n = e.querySelector('.page-tile-title'); return n.offsetWidth <= e.clientWidth + 1 && n.offsetHeight < 24; }); })()`));
@@ -228,10 +233,20 @@ const GROUPS = {
     await t.click('input[name="formula-solve-for"][value="EIN"]');
     await t.set('#formula-weekly-loss', '0.1');
     t.check('the plan recalculates: a slower loss, more to eat', await t.eval(`Number($('#formula-ein').value) > ${before}`));
+    const reference = (name, end = 'amount') => t.eval(`Number($('#reference-body tr[data-nutrient="${name}"] input[data-end="${end}"]').value)`);
+    t.check('DRI takes the plan\'s person, lean mass and intake', await t.eval(`document.querySelectorAll('#reference-body tr[data-nutrient]').length > 40 && $('#reference-tei').value === $('#formula-ein').value && $('#reference-body-mass').value === $('#formula-body-mass-smooth').value && Number($('#reference-lbm').value) > 40`));
+    const [fat, protein, iron] = [await reference('Total lipid (fat)'), await reference('Protein'), await reference('Iron, Fe')];
+    await t.set('#formula-weekly-loss', '0.5');
+    t.check('its bands follow the plan', await reference('Total lipid (fat)') < fat && await t.eval(`$('#reference-tei').value === $('#formula-ein').value`));
+    await t.set('#reference-body-mass', '95');
+    t.check('a body mass typed in DRI reaches the plan', await t.eval(`$('#formula-body-mass-smooth').value === '95'`) && await reference('Protein') > protein);
+    await t.eval(`($('#reference-sex').value = 'female', $('#reference-sex').dispatchEvent(new Event('change', { bubbles: true })), true)`);
+    t.check('and so does sex, which sets iron', await t.eval(`$('#formula-sex').value === 'female'`) && await reference('Iron, Fe') > iron);
+    await t.eval(`($('#reference-sex').value = 'male', $('#reference-sex').dispatchEvent(new Event('change', { bubbles: true })), true)`);
     await t.until(`Number($('#physique-calories-in').value) > 500 && !$('#physique-activity-breakdown').hidden`);
     t.check('the day adds up its foods and exercises', true);
     t.check('nothing goes to Google or into the browser', await t.eval(`!window.__requests.length && !Object.keys(localStorage).length`));
-    for (const [selector, name] of [['.appendix-heading', 'plan'], ['#physique-form', 'day'], ['#fig_casebodymass', 'case'], ['#fig_casemacronutrients', 'case-macros']]) {
+    for (const [selector, name] of [['.appendix-heading', 'plan'], ['#dri-calculator', 'dri'], ['#reference-table', 'dri-table'], ['#physique-form', 'day'], ['#fig_casebodymass', 'case'], ['#fig_casemacronutrients', 'case-macros']]) {
       await t.eval(`($('${selector}').scrollIntoView(), true)`);
       await sleep(400);
       await t.shot(`paper-${name}`);
@@ -261,6 +276,115 @@ const GROUPS = {
     t.check('the breadcrumb icon opens it on a wide screen', await t.eval(`${open} && location.pathname === '/'`));
     await t.open('physique/log/'); await t.loaded();
     t.check('a form page has the icon too', await t.eval(`shown('#form-crumb .page-crumb-icon')`));
+    t.check('no script errors', !t.errors.length || console.log(t.errors));
+  },
+  async reference(t) {
+    await t.newUser();
+    await t.open('dri/'); await t.loaded();
+    t.check('DRI on the menu, its full name on the page', await t.eval(`$('#side-nav a[data-route="dri"]').textContent === 'DRI' && $('#health .page-crumb-current').textContent === 'Dietary Reference Intakes' && document.title === 'Dietary Reference Intakes — Health'`));
+    const target = (name) => t.eval(`[...($('#reference-body tr[data-nutrient="${name}"]')?.querySelectorAll('input') ?? [])].map((e) => e.value)[0]`);
+    const box = (name, end) => `#reference-body tr[data-nutrient="${name}"] input[data-end="${end}"]`;
+    const pick = (name, value) => t.click(`input[name="reference-${name}"][value="${value}"]`);
+    t.check('an unknown sex or age is asked for, not guessed', await t.eval(`!$('#reference-body tr[data-nutrient]') && $('#reference-save-btn').disabled && /Choose your sex/.test($('#reference-body').textContent)`));
+    await t.set('#reference-sex', 'male'); await t.set('#reference-age', '40'); await t.set('#reference-body-mass', '80');
+    t.check('a man of 40 gets an adult calcium and phosphorus, not a teenager\'s', await target('Calcium, Ca') === '1000' && await target('Phosphorus, P') === '700');
+    t.check('amino acids follow body mass', await target('Leucine') === '3.36');
+    t.check('the macro rules left Tune for DRI', await t.eval(`!$('#health-tune-panel [id^="formula-protein"], #health-tune-panel [id^="formula-carb"]') && document.querySelectorAll('#reference-intakes-panel .formula-row').length === 14 && !/P_min/.test($('#formula-expression').textContent) && /P_min = p_min × LBM/.test($('#reference-expression').textContent)`));
+    t.check('no height yet: protein is asked for, not guessed', await t.eval(`$('#reference-lbm').value === '' && $('#reference-body tr[data-nutrient="Protein"] input').value === '' && /enter your height and body mass/.test($('#reference-calculations').textContent)`));
+    await t.eval(`(Object.assign(currentSettings, { WEEKLY_FAT_LOSS_KG: 0.5 }), true)`);
+    await t.set('#reference-height', '175');
+    // Boer by hand: 0.407 × 80 + 0.267 × 175 − 19.2 = 60.1 kg.
+    t.check('the bands follow lean mass, body mass and TEI', await t.eval(`(() => { const v = (id) => Number(document.getElementById(id).value); const row = (name, i) => Number(document.querySelectorAll('#reference-body tr[data-nutrient="' + name + '"] input')[i].value); const tei = v('reference-tei'); return v('reference-lbm') === 60.1 && row('Protein', 0) === 108 && row('Protein', 1) === 132 && tei > 1000 && row('Fiber, total dietary', 0) === Math.round(17 * tei / 1000) && row('Fiber, total dietary', 1) === 40 && row('Total lipid (fat)', 0) === Math.round(.2 * tei / 9) && row('Total lipid (fat)', 1) === Math.round(.35 * tei / 9) && row('Carbohydrate, by difference', 0) === Math.round(.3 * tei / 4) && row('Carbohydrate, by difference', 1) === Math.round(.5 * tei / 4); })()`));
+    await t.set('#formula-protein-per-kg-min', '2');
+    t.check('a changed rule changes the band and its row', await t.eval(`$('#reference-body tr[data-nutrient="Protein"] input').value === '120'`));
+    t.check('each nutrient is in its own group', await t.eval(`(() => { const groups = {}; let at; document.querySelectorAll('#reference-body tr').forEach((tr) => { if (tr.className) groups[at = tr.textContent] = []; else groups[at].push(tr.cells[0].firstChild.textContent); }); const g = Object.entries(groups); return g.map(([k]) => k).join() === 'Protein and amino acids,Carbohydrate and fiber,Fats and water,Vitamins,Minerals,Stay under' && groups['Protein and amino acids'][0] === 'Protein' && groups['Carbohydrate and fiber'].join() === 'Carbohydrate,Dietary fiber' && groups['Fats and water'][0] === 'Fat' && g.flatMap(([, rows]) => rows).length === MACRO_BANDS.length + REFERENCE_NUTRIENTS.flatMap((s) => s.rows).length; })()`));
+    t.check('Equations covers the page\'s own calculations, not Tune\'s', await t.eval(`(() => { const text = $('#reference-expression').textContent; return ['P_min', 'F_max', 'G_min', 'C_max', 'RDA (mg/kg) × m̄ / 1000', 'RDA + 35 mg', '× 1.8', 'RDA × 1.5', 'min(3 mg × m̄', 'Alcohol = 0'].every((e) => text.includes(e)) && !/undefined|LBM_|BMR|AEE|Δm/.test(text); })()`));
+    t.check('one box each for LBM and TEI, with no working', await t.eval(`[...document.querySelectorAll('#reference-intakes-panel .formula-sym')].slice(0, 6).map((e) => e.textContent).join() === 'σ,h,a,m̄,LBM,TEI' && !/BMR|AEE|LBM_/.test($('#reference-calculations').textContent)`));
+    await t.eval(`(window.scrollTo(0, 0), true)`); await sleep(200); await t.shot('reference-variables');
+    await t.eval(`($('#reference-expression').scrollIntoView(), true)`); await sleep(200); await t.shot('reference-equations');
+    const macro = () => t.eval(`[...document.querySelectorAll('#reference-body tr[data-nutrient="Protein"] input, #reference-body tr[data-nutrient="Total lipid (fat)"] input')].map((e) => e.value).join()`);
+    const before = await macro();
+    const calculatedTei = await t.eval(`$('#reference-tei').value`);
+    await t.set('#reference-lbm', '50'); await t.set('#reference-tei', '1800');
+    t.check('your own LBM and TEI drive the bands', await macro() === '100,110,40,70' && await t.eval(`/LBM is your own figure, not the calculated 60.1 kg/.test($('#reference-calculations').textContent)`));
+    await t.set('#reference-lbm', '90');
+    t.check('an LBM above body mass is refused', await t.eval(`/below your body mass/.test($('#reference-body').textContent) && $('#reference-save-btn').disabled`));
+    await t.eval(`(() => { for (const id of ['reference-lbm', 'reference-tei']) { const e = document.getElementById(id); e.focus(); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); e.dispatchEvent(new Event('blur')); } return true; })()`); await sleep(200);
+    t.check('cleared, the calculated ones come back', await macro() === before && await t.eval(`$('#reference-lbm').value === '60.1' && $('#reference-tei').value === '${calculatedTei}'`));
+    t.check('every nutrient has its two sentences', await t.eval(`(() => { const names = [...document.querySelectorAll('#reference-body tr[data-nutrient]')].map((tr) => tr.dataset.nutrient); return names.length === Object.keys(REFERENCE_NUTRIENT_NOTES).length && names.every((n) => REFERENCE_NUTRIENT_NOTES[n]?.length === 2 && REFERENCE_NUTRIENT_NOTES[n].every((s) => /^[A-Z].*\\.$/.test(s))); })()`));
+    await t.eval(`(document.querySelector('#reference-body tr[data-nutrient="Magnesium, Mg"]').scrollIntoView({ block: 'center' }), true)`); await sleep(300);
+    t.check('a name\'s hover is the Micronutrients page\'s: plain text, no question mark', await t.eval(`(() => { const td = $('#reference-body tr[data-nutrient="Magnesium, Mg"]').cells[0]; return /pumpkin seeds/.test(td.title) && getComputedStyle(td).cursor === 'auto' && !shown('#reference-body .nutrient-sources'); })()`));
+    t.check('every basis links to its report', await t.eval(`[...document.querySelectorAll('#reference-body tr[data-nutrient]')].every((tr) => /^https:/.test(tr.cells[5].querySelector('a')?.href ?? '') && tr.cells[5].querySelector('a').title)`));
+    t.check('the default maximums are the tables\' lowest adult ones', await t.eval(`(() => { const of = (age) => computeReferenceIntakes({ sex: 'male', age, bodyMassKg: 80, lifeStage: 'none', menstruation: 'auto', diet: 'mixed', smoker: false }).sections.flatMap((s) => s.rows); const [young, old] = [of(30), of(75)]; return young.every((r, i) => { const d = NUTRIENT_DAILY_DESIRED_DEFAULT[r.name]; return !d || (r.upper === null ? d.max === undefined : d.max === Math.min(r.upper, old[i].upper) && d.maxFrom === r.upperOf); }); })()`));
+    t.check('Adequate Intake is spelled out', await t.eval(`$('#reference-body tr[data-nutrient="Potassium, K"]').cells[5].textContent === 'Adequate Intake' && ![...document.querySelectorAll('#reference-body td')].some((e) => e.textContent === 'AI')`));
+    t.check('alcohol is 0, not an allowance', await target('Alcohol, ethyl') === '0');
+    t.check('a man is not asked about pregnancy or periods', await t.eval(`!shown('#reference-life-stage') && !shown('#reference-menstruation')`));
+    // Each age group's own column, at both of its ends.
+    const ages = { male: [[3, 700, 7], [4, 1000, 10], [8, 1000, 10], [9, 1300, 8], [13, 1300, 8], [14, 1300, 11], [18, 1300, 11], [19, 1000, 8], [50, 1000, 8], [51, 1000, 8], [70, 1000, 8], [71, 1200, 8]],
+      female: [[9, 1300, 8], [14, 1300, 15], [18, 1300, 15], [19, 1000, 18], [50, 1000, 18], [51, 1200, 8], [71, 1200, 8]] };
+    for (const [sex, rows] of Object.entries(ages)) {
+      await t.set('#reference-sex', sex);
+      const wrong = [];
+      for (const [age, calcium, iron] of rows) {
+        await t.set('#reference-age', String(age));
+        if (await target('Calcium, Ca') !== String(calcium) || await target('Iron, Fe') !== String(iron)) wrong.push(age);
+      }
+      t.check(`${sex}: every age reads its own group`, !wrong.length || console.log(wrong));
+    }
+    await t.set('#reference-age', '55'); await pick('menstruation', 'yes');
+    t.check('periods after 50 keep the higher iron', await target('Iron, Fe') === '18');
+    await t.set('#reference-age', '30'); await pick('menstruation', 'no');
+    t.check('no periods before 51 lowers it', await target('Iron, Fe') === '8');
+    await pick('life-stage', 'pregnant');
+    t.check('pregnancy has its own column', await target('Folate, DFE') === '600' && await target('Iron, Fe') === '27' && await target('Caffeine') === '200');
+    await pick('diet', 'vegetarian');
+    t.check('a target never passes its upper limit', await target('Iron, Fe') === '45' && await target('Zinc, Zn') === '16.5');
+    t.check('a pregnant 15-year-old\'s caffeine goes by body mass', await t.eval(`(() => { const of = (kg) => computeReferenceIntakes({ sex: 'female', age: 15, bodyMassKg: kg, lifeStage: 'pregnant', menstruation: 'auto', diet: 'mixed', smoker: false }).sections.at(-1).rows.find((r) => r.name === 'Caffeine').amount; return of(40) === 120 && of(90) === 200; })()`));
+    await pick('smoking', 'yes');
+    t.check('a smoker needs 35 mg more vitamin C', await target('Vitamin C, total ascorbic acid') === '120');
+    t.check('each group heading has a line above and below', await t.eval(`[...document.querySelectorAll('.reference-group-row td')].length === 6 && [...document.querySelectorAll('.reference-group-row td')].every((e) => ['Top', 'Bottom'].every((side) => parseFloat(getComputedStyle(e)['border' + side + 'Width']) >= .5 && getComputedStyle(e)['border' + side + 'Style'] === 'solid'))`));
+    await t.shot('reference');
+    await t.eval(`(document.querySelectorAll('.reference-group-row')[1].scrollIntoView({ block: 'center' }), true)`); await sleep(200);
+    await t.shot('reference-groups');
+    // A list of the user's own: one nutrient not calculated here, one in another unit.
+    await t.eval(`(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON = JSON.stringify({ Protein: { unit: 'g', amount: 123, kind: 'floor' }, 'Copper, Cu': { unit: 'µg', amount: 900, kind: 'floor' } }), true)`);
+    await t.click('#reference-save-btn');
+    await t.until(`${sheet('Setting')}.some((r) => r[0] === 'NUTRIENT_LIFE_STAGE' && r[1] === 'pregnant')`);
+    await t.until(`!$('#reference-save-btn').dataset.busy`);
+    const saved = JSON.parse(await t.eval(`${sheet('Setting')}.find((r) => r[0] === 'MICRONUTRIENT_DAILY_DESIRED_JSON')[1]`));
+    t.check('Save writes the JSON setting, units and all', saved['Folate, DFE'].amount === 600 && saved['Folate, DFE'].unit === 'µg' && saved['Copper, Cu'].amount === 1 && saved['Copper, Cu'].unit === 'mg' && saved['Sodium, Na'].kind === 'ceiling' && saved['Alcohol, ethyl'].amount === 0 && saved['Alcohol, ethyl'].kind === 'ceiling');
+    // A woman now, 0.252 × 80 + 0.473 × 175 − 48.3 = 54.6 kg lean.
+    t.check('minimum and maximum are both saved', saved.Protein.amount === 109 && saved.Protein.max === 120 && saved['Vitamin C, total ascorbic acid'].max === 2000 && saved['Magnesium, Mg'].max === 350 && saved['Magnesium, Mg'].maxFrom === 'supplements' && saved['Vitamin K (phylloquinone)'].max === undefined);
+    t.check('the band settings are saved with their rules', await t.eval(`(() => { const of = (k) => Number(${sheet('Setting')}.find((r) => r[0] === k)?.[1]); return of('PROTEIN_DESIRED_G_MIN') === 109 && of('PROTEIN_DESIRED_G_MAX') === 120 && of('PROTEIN_G_PER_KG_LBM_MIN') === 2 && of('FAT_DESIRED_G_MAX') > 0; })()`));
+    t.check('Saved shows both ends', await t.eval(`$('#reference-body tr[data-nutrient="Protein"]').cells[3].textContent === '109~120' && $('#reference-body tr[data-nutrient="Magnesium, Mg"]').cells[3].textContent === '350 (max 350 suppl.)'`));
+    // The user's own amounts.
+    await t.set(box('Calcium, Ca', 'amount'), '1200');
+    await t.set(box('Zinc, Zn', 'max'), 'abc');
+    await t.click('#reference-save-btn'); await sleep(300);
+    t.check('a box that isn\'t a number isn\'t saved', await t.eval(`JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON)['Calcium, Ca'].amount === 1000`));
+    await t.set(box('Zinc, Zn', 'max'), '30');
+    await t.set('#reference-tei', '1900');
+    t.check('an amount of your own says so', await t.eval(`/^Yours; RDA 1000~2500$/.test($('#reference-body tr[data-nutrient="Calcium, Ca"]').cells[5].textContent)`));
+    await t.set(box('Iron, Fe', 'amount'), '60');
+    t.check('above the published limit is marked', await t.eval(`$('#reference-body tr[data-nutrient="Iron, Fe"] input').classList.contains('formula-out-of-band')`));
+    await t.set(box('Iron, Fe', 'amount'), '');
+    await t.eval(`($('#reference-body tr[data-nutrient="Iron, Fe"] input').dispatchEvent(new Event('change')), true)`);
+    t.check('clearing a box brings the calculated amount back', await target('Iron, Fe') === '45');
+    await t.click('#reference-save-btn');
+    await t.until(`JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON)['Calcium, Ca'].amount === 1200`);
+    await t.until(`!$('#reference-save-btn').dataset.busy`);
+    t.check('the tables use it at once', await t.eval(`nutrientDailyDesired()['Folate, DFE'].amount === 600 && !$('#reference-body .reference-changed')`));
+    await t.open('dri/'); await t.loaded();
+    t.check('the profile comes back', await t.eval(`$('#reference-sex').value === 'female' && $('#reference-age').value === '30' && $('#reference-height').value === '175' && $('input[name="reference-life-stage"][value="pregnant"]').checked && $('input[name="reference-smoking"][value="yes"]').checked`));
+    t.check('your own amounts come back too', await t.eval(`$('#reference-tei').value === '1900' && $('${'#reference-body tr[data-nutrient="Calcium, Ca"] input'}').value === '1200' && [...document.querySelectorAll('#reference-body tr[data-nutrient="Zinc, Zn"] input')][1].value === '30'`));
+    await t.eval(`(() => { const e = $('#reference-tei'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+    await t.click('#reference-save-btn');
+    await t.until(`getSetting('NUTRIENT_TEI_KCAL', null) === null && !$('#reference-save-btn').dataset.busy`);
+    await t.open('tune/'); await t.loaded();
+    await t.set('#formula-ein', '2000');
+    await t.click('#formula-save-btn');
+    await t.until(`Number(currentSettings.FAT_DESIRED_G_MIN) === 44`);
+    t.check('a plan saved in Tune moves the bands, on DRI\'s rules', await t.eval(`(() => { const d = JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON); return Number(currentSettings.PROTEIN_G_PER_KG_LBM_MIN) === 2 && d['Total lipid (fat)'].amount === 44 && d['Total lipid (fat)'].max === 78 && d['Calcium, Ca'].amount === 1200 && d['Calcium, Ca'].custom.join() === 'amount'; })()`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   // The ledger was served on this address before: its files, still in the browser under the

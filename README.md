@@ -21,6 +21,7 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 | **Activity** | Your exercise catalogue and plan, with Workouts, a picture guide for each group |
 | **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
+| **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/dri.md)) |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
 | **Settings** | Every preference and API key |
 | **Paper** | The model behind the app, with the app's own calculators as its appendix |
@@ -32,7 +33,7 @@ This model is provided for educational and informational purposes only and is no
 ## Using it
 
 1. Press the glowing 🔑 to sign in with Google, then **Create my Health sheet**. It makes one spreadsheet in your Drive with four tabs (Physique, Nutrition, Activity, Setting), starter foods and starter exercises. The app can open only that file.
-2. In **Settings**, set `HEIGHT_CM`, `BIRTH_DATE` and `SEX`; in **Tune**, choose a plan.
+2. In **Settings**, set `HEIGHT_CM`, `BIRTH_DATE` and `SEX`; in **Tune**, choose a plan; in **DRI**, check your daily amounts and Save.
 3. **Today** logs the day. Foods and exercises already in your tables need nothing else.
 4. Optional: add your own Groq or OpenRouter key in **Settings → AI & Keys** for foods not in your table, photo scan and Insight, and a USDA key for micronutrients.
 
@@ -49,14 +50,14 @@ node tests/app.mjs               # browser tests, against a fake Google (tests/f
 
 ## Versioning
 
-The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
+The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet, 7 DRI. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
 
 ## Files
 
 Own scripts and stylesheets are linked with a version (`?v=health-38`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-38"/?v=health-39"/' $(git ls-files '*.html')`.
 
 - `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
-- `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features.
+- `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/dri.md)).
 - `assets/style/styles.css` — the look, shared by the app and the paper.
 - `assets/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
 - `assets/images/activities/` — the exercises' movement guides.
@@ -79,7 +80,7 @@ The paper:
 - `paper/content/7 Conclusion.tex` — the conclusion.
 - `paper/content/8 Glossary.tex` — acronyms, symbols and variables, subscripts and indices.
 - `paper/content/9 References.bib` — the model's bibliography.
-- `paper/content/10 Appendix Interactive Calculation Sheet.html`, `paper/assets/appendix.js` — the appendix: the app's own Tune and Physique log, run on example figures.
+- `paper/content/10 Appendix Interactive Calculation Sheet.html`, `paper/assets/appendix.js` — the appendix: the app's own Tune, DRI and Physique log, run on example figures.
 - `paper/gym/`, `paper/assets/gym.js` — the Gym page: each workout group's exercises with load, sets x reps, rest and movement guide.
 - `paper/assets/qr-health.svg` — QR code linking to the live site.
 

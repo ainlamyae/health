@@ -259,3 +259,8 @@
     background: none;
     box-shadow: none;
 }
+
+/* DRI's Saved column: nothing is saved here. */
+.calculator #reference-table :is(th, td):nth-child(4) {
+    display: none;
+}

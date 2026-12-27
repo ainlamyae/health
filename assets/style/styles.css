@@ -1371,7 +1371,8 @@ td:has(.btn) {
 /* A nutrient's sources: opened by a tap on a phone only (below). */
 #insight-micro-table .nutrient-sources,
 #physique-micro-table .nutrient-sources,
-#physique-micro-range-table .nutrient-sources {
+#physique-micro-range-table .nutrient-sources,
+#reference-table .nutrient-sources {
     display: none;
     margin-top: var(--space-xs);
     font-size: var(--card-text-size);
@@ -1382,7 +1383,8 @@ td:has(.btn) {
 @media (max-width: 640px) {
     #insight-micro-table td.nutrient-name-cell,
     #physique-micro-table td.nutrient-name-cell,
-    #physique-micro-range-table td.nutrient-name-cell {
+    #physique-micro-range-table td.nutrient-name-cell,
+    #reference-table td.nutrient-name-cell {
         cursor: pointer;
         text-decoration: underline dotted;
         text-decoration-color: var(--color-text-muted);
@@ -1391,7 +1393,8 @@ td:has(.btn) {
 
     #insight-micro-table td.nutrient-sources-open .nutrient-sources,
     #physique-micro-table td.nutrient-sources-open .nutrient-sources,
-    #physique-micro-range-table td.nutrient-sources-open .nutrient-sources {
+    #physique-micro-range-table td.nutrient-sources-open .nutrient-sources,
+    #reference-table td.nutrient-sources-open .nutrient-sources {
         display: block;
     }
 }
@@ -2889,14 +2892,41 @@ html.home-hub .page-tiles,
 }
 
 .site-footer a,
+#reference-table a,
+#reference-sources a,
 .hint a {
     color: var(--color-primary);
     text-decoration: none;
 }
 
 .site-footer a:hover,
+#reference-table a:hover,
+#reference-sources a:hover,
 .hint a:hover {
     text-decoration: underline;
+}
+
+/* DRI's amounts: a compact box each, the read-only bands plain. */
+#reference-table td input {
+    width: 5.5em;
+    min-width: 0;
+    height: 21px;
+    min-height: 0;
+    padding: 0 var(--space-s);
+    line-height: 1.2;
+    text-align: right;
+}
+
+/* DRI: a group's heading row between two rules, and an amount Save would change. */
+#reference-table .reference-group-row td {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+#reference-table .reference-changed {
+    font-weight: 600;
 }
 
 /* A plain break between the calorie-solve rows and the journey block. */
@@ -2942,7 +2972,8 @@ html.home-hub .page-tiles,
 
 /* A rate over its ceiling or a goal outside its band: a red warning. */
 .formula-row input.formula-pct-over,
-.formula-row input.formula-out-of-band {
+.formula-row input.formula-out-of-band,
+#reference-table input.formula-out-of-band {
     border-color: var(--color-danger);
     color: var(--color-danger);
     font-weight: 600;
@@ -3016,6 +3047,8 @@ html.home-hub .page-tiles,
 /* Tune's boxes and read-only figures: one compact 21px height. */
 #health-tune-panel .formula-row input:not([type="checkbox"]),
 #health-tune-panel .formula-row select,
+#reference-intakes-panel .formula-row input,
+#reference-intakes-panel .formula-row select,
 #health-tune-panel .formula-fixed {
     height: 21px;
     min-height: 0;

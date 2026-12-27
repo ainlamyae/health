@@ -71,7 +71,7 @@ function gatherPlanSnapshot() {
   const maintenanceKcal = Math.round(detail.bmr + detail.activityKcal);
   const deficitVsBmr = deficitVsBmrPct(detail.bmr, detail.kcal);
 
-  // Macro bands, as Tune's renderFiber/Fat/CarbFields compute them.
+  // Macro bands, as the DRI page computes them.
   const fiberPerKcalMin = getSetting('FIBER_G_PER_1000_KCAL_MIN', FIBER_G_PER_1000_KCAL_MIN_DEFAULT);
   const fiberPerKgMax = getSetting('FIBER_G_PER_KG_MAX', FIBER_G_PER_KG_MAX_DEFAULT);
   const fatPctMin = getSetting('FAT_PCT_OF_KCAL_MIN', FAT_PCT_OF_KCAL_MIN_DEFAULT);
@@ -281,10 +281,11 @@ function formatPlanInsightPrompt(data) {
     ...planInputLines(plan),
     '',
     'THE PLAN — the formulas this app derives the desired figures from:',
-    // Tune's own text, verbatim.
+    // Tune's own text, then the DRI page's, verbatim.
     FORMULA_EXPRESSION,
+    MACRO_EXPRESSION,
     '',
-    'WHAT THOSE INPUTS PRODUCE (each line is the substituted arithmetic, in the same order as the Tune panel):',
+    'WHAT THOSE INPUTS PRODUCE (each line is the substituted arithmetic, in the same order as the formulas):',
     ...planSubstitutedLines(plan),
     '',
     'RECENT LOGGING — what is actually being done, over the selected period:',

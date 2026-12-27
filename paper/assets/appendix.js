@@ -1,4 +1,4 @@
-// The appendix's calculators: the Health app's Tune and Physique log, taken from its own
+// The appendix's calculators: the Health app's Tune, DRI and Physique log, taken from its own
 // markup (app.html) and scripts and run here on example figures. No sign-in, and the
 // starter sheet (assets/data/starter.json) stands in for a reader's own.
 
@@ -12,6 +12,38 @@ const EXAMPLE_DAY = {
   consumption: '150g Chicken Breast\n100g Brown Lentils\n150g Onion\n30g Almond',
   workout: '30x Leg Press\n36x Leg Extension (quads)\n10000 step Walk',
 };
+
+// The DRI boxes that are the plan's own: DRI id -> Tune id.
+const SHARED_BOXES = {
+  'reference-sex': 'formula-sex',
+  'reference-height': 'formula-height',
+  'reference-age': 'formula-age',
+  'reference-body-mass': 'formula-body-mass-smooth',
+};
+
+// The DRI calculator on the plan calculator's person, lean mass and intake: a change to a
+// shared box in either shows in both.
+function linkDriToPlan(plan, dri) {
+  // Nothing is saved here, so the plan on screen stands in for the saved one.
+  window.referenceEnergy = () => ({ lbmKg: readTuneLbm()?.lbmKg ?? null, einKcal: formulaEinKcal(), intakeIsDefault: false });
+  const fromPlan = () => {
+    Object.entries(SHARED_BOXES).forEach(([id, planId]) => {
+      const box = document.getElementById(id);
+      if (box !== document.activeElement) box.value = document.getElementById(planId).value;
+    });
+    renderReferenceIntakes();
+  };
+  // Bubbled here, so the app's own listeners have run.
+  ['input', 'change', 'click'].forEach((type) => plan.addEventListener(type, fromPlan));
+  ['input', 'change'].forEach((type) => dri.addEventListener(type, ({ target }) => {
+    if (!SHARED_BOXES[target.id] || !target.value) return;
+    const box = document.getElementById(SHARED_BOXES[target.id]);
+    box.value = target.value;
+    box.dispatchEvent(new Event(type, { bubbles: true }));
+  }));
+  document.getElementById('reference-reset-btn').addEventListener('click', fromPlan);
+  fromPlan();
+}
 
 function loadAppScript(src) {
   return new Promise((resolve, reject) => {
@@ -36,6 +68,10 @@ async function buildAppendix() {
   const tune = take('#health-tune-panel');
   tune.className = ''; // not a panel here: no box, no folding
   plan.append(tune);
+  const dri = document.getElementById('dri-calculator');
+  const reference = take('#reference-intakes-panel');
+  reference.className = '';
+  dri.append(reference);
   const day = document.getElementById('day-calculator');
   const form = document.createElement('div');
   form.id = 'physique-modal';
@@ -69,13 +105,17 @@ async function buildAppendix() {
   // The equations are the paper's own sections; saving and calibrating need a log.
   hide(plan, '.panel-header, #formula-save-btn, #formula-update-btn, .page-action-close, .formula-card:has(#formula-expression), h4, .table-responsive');
 
+  initReferenceIntakes();
+  linkDriToPlan(plan, dri);
+  hide(dri, '.panel-header, #reference-save-btn, .page-action-close');
+
   setupConsumptionAutocomplete();
   setupWorkoutAutocomplete();
   document.getElementById('physique-calc-btn').addEventListener('click', calculatePhysiqueDay);
   ['bedtime', 'wake-time', 'date', 'body-mass'].forEach((id) => physiqueField(id).addEventListener('input', updatePhysiqueSleepDuration));
   day.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
   openPhysiqueForm(null);
-  hide(day, '.modal-actions > :not(#physique-calc-btn)');
+  hide(day, '.modal-actions > :not(#physique-calc-btn), .micro-gaps-card');
   Object.entries(EXAMPLE_DAY).forEach(([id, value]) => { physiqueField(id).value = value; });
   updatePhysiqueSleepDuration();
   await calculatePhysiqueDay();

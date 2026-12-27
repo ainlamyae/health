@@ -4,7 +4,7 @@ const BODY_MASS_HEALTHY_KG_DEFAULT = 70;
 const CALORIE_DESIRED_KCAL_DEFAULT = 2000;
 const SLEEP_DESIRED_HOURS_DEFAULT = 8;
 const FIBER_DESIRED_G_DEFAULT = 30;
-// USDA %DV for total fat (2,000 kcal diet), until Tune saves a FAT_DESIRED_G_MIN/MAX band.
+// USDA %DV for total fat (2,000 kcal diet), until DRI saves a FAT_DESIRED_G_MIN/MAX band.
 const FAT_DESIRED_G_DEFAULT = 65;
 const ACTIVITY_DESIRED_MIN_DEFAULT = 100;
 const PROTEIN_DESIRED_G_DEFAULT = 100;
@@ -25,7 +25,7 @@ const FAT_PCT_OF_KCAL_MAX_DEFAULT = 35;
 // Carb band: 30-50% of Eᵢₙ, below the AMDR's 45-65% to leave room for protein on a deficit.
 const CARB_PCT_OF_KCAL_MIN_DEFAULT = 30;
 const CARB_PCT_OF_KCAL_MAX_DEFAULT = 50;
-// USDA %DV for total carbohydrate, until Tune saves a CARB_DESIRED_G_MIN/MAX band.
+// USDA %DV for total carbohydrate, until DRI saves a CARB_DESIRED_G_MIN/MAX band.
 const CARB_DESIRED_G_DEFAULT = 275;
 
 // Atwater energy densities — physical constants, not settings.

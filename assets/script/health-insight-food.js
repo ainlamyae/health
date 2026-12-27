@@ -208,8 +208,8 @@ function renderFoodInsightPreview(rows, from, to) {
     ...foodMacroCells(perDay),
   ]));
 
-  // What this body aims for: Tune's calorie and protein/fiber figures, and the
-  // FDA Daily Value for fat/carbohydrate. TEF has no desired figure.
+  // What this body aims for: Tune's calories and DRI's bands (until saved, the
+  // FDA Daily Value for fat/carbohydrate). TEF has no desired figure.
   const healthEntries = physiqueAsHealthEntries();
   const calorieDesired = getCalorieDesired(healthEntries);
   const proteinBand = getProteinDesiredBandG(healthEntries);
@@ -217,13 +217,13 @@ function renderFoodInsightPreview(rows, from, to) {
   const dailyDesired = nutrientDailyDesired();
 
   tbody.appendChild(foodTableRow('insight-food-ideal-row', [
-    makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein/fiber bands and Fat/Carbohydrate FDA Daily Values — from Tune and Settings, not this range's data`),
+    makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein, fiber, fat and carbohydrate bands — from Tune, DRI and Settings, not this range's data`),
     makeCell(''),
     makeCell(formatThousands(calorieDesired.kcal)),
     makeCell(formatProteinDesiredBand(proteinBand)),
     makeCell(formatProteinDesiredBand(fiberBand)),
-    makeCell(String(dailyDesired[WELLNESS_FAT_NUTRIENT]?.amount ?? '—')),
-    makeCell(String(dailyDesired[WELLNESS_CARB_NUTRIENT]?.amount ?? '—')),
+    makeCell(dailyDesired[WELLNESS_FAT_NUTRIENT] ? desiredAmountText(dailyDesired[WELLNESS_FAT_NUTRIENT]) : '—'),
+    makeCell(dailyDesired[WELLNESS_CARB_NUTRIENT] ? desiredAmountText(dailyDesired[WELLNESS_CARB_NUTRIENT]) : '—'),
     makeCell('—'),
   ]));
 }

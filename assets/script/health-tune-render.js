@@ -21,9 +21,20 @@ function renderFormulaSubstituted(rows, plan = null) {
     ...safeRows('Deficit vs. BMR', () => renderDeficitVsBmrField(plan)),
     ...safeRows('Correction terms', () => [...renderCorrectionFields(plan), ...bmrAverageRows()]),
     ...safeRows('Glycogen swing', renderGlycogenSwingField),
-    ...MACRO_BANDS.flatMap((band) => safeRows(band.block, () => renderMacroBand(band))),
   ];
   appendLabelledRows(el, sortRowsByTuneOrder(allRows));
+}
+
+// An equation list: headings dark, the indented equations gray.
+function renderExpression(el, expression) {
+  for (const line of expression.split('\n')) {
+    if (!line.trim()) continue;
+    const p = document.createElement('p');
+    const text = line.trim().replace(/ {2,}/g, ' ');
+    if (/^\s/.test(line)) p.textContent = text;
+    else p.append(Object.assign(document.createElement('strong'), { textContent: text }));
+    el.appendChild(p);
+  }
 }
 
 // Each [label, value] as a "label: value" paragraph.
@@ -177,25 +188,6 @@ function readTuneLbm() {
   return { bodyMassKg, heightCm, sex, lbmKg: Math.round(raw * 10) / 10 };
 }
 
-// The protein band from LBM at the current mass, or null when an input is missing. Save
-// writes grams, which stay put as you diet until re-saved.
-function readProteinFormula() {
-  const perKgMin = formulaNumber('formula-protein-per-kg-min');
-  const perKgMax = formulaNumber('formula-protein-per-kg-max');
-  if (perKgMin === null || perKgMax === null) return null;
-  const lean = readTuneLbm();
-  if (lean === null) return null;
-
-  // Sorted, so a band typed backwards still works.
-  const low = Math.min(perKgMin, perKgMax);
-  const high = Math.max(perKgMin, perKgMax);
-  return {
-    ...lean, perKgMin: low, perKgMax: high,
-    minG: Math.round(lean.lbmKg * low),
-    maxG: Math.round(lean.lbmKg * high),
-  };
-}
-
 // The Boer LBM box and its row.
 function renderLbmField() {
   const bodyMassKg = formulaBodyMassKg();
@@ -319,86 +311,6 @@ function renderNavyFields() {
     ['m_fat', `${bodyMassKg} × ${bfPct} / 100  =  ${fatKgShown} kg`],
     ['LBM_navy', `${bodyMassKg} − ${fatKgShown}  =  ${lbmNavyKg} kg`],
   ];
-}
-
-// Fiber, fat and carbs read Eᵢₙ off its box, which holds this render's value by the
-// time they run.
-
-// Fiber: a floor per 1000 kcal eaten, a ceiling per kg of body mass.
-function readFiberFormula() {
-  const bodyMassKg = formulaBodyMassKg();
-  const einKcal = formulaNumber('formula-ein');
-  const perKcalMin = formulaNumber('formula-fiber-per-1000kcal-min');
-  const perKgMax = formulaNumber('formula-fiber-per-kg-max');
-  if (bodyMassKg === null || einKcal === null || perKcalMin === null || perKgMax === null) return null;
-
-  return {
-    bodyMassKg, einKcal, perKcalMin, perKgMax,
-    minG: Math.round(perKcalMin * (einKcal / 1000)),
-    maxG: Math.round(perKgMax * bodyMassKg),
-  };
-}
-
-// A % of Eᵢₙ band (the AMDR) in grams at `kcalPerG`, from the `formula-<name>-pct-min/max` boxes.
-function readMacroPctBand(name, kcalPerG) {
-  const einKcal = formulaNumber('formula-ein');
-  const pctMin = formulaNumber(`formula-${name}-pct-min`);
-  const pctMax = formulaNumber(`formula-${name}-pct-max`);
-  if (einKcal === null || pctMin === null || pctMax === null) return null;
-
-  return {
-    einKcal, pctMin, pctMax, kcalPerG,
-    minG: Math.round((pctMin / 100) * einKcal / kcalPerG),
-    maxG: Math.round((pctMax / 100) * einKcal / kcalPerG),
-  };
-}
-
-// A % band's rows, labelled `symbol`_min/_max.
-const macroPctRows = (symbol) => ({ einKcal, pctMin, pctMax, kcalPerG, minG, maxG }) => [
-  [`${symbol}_min`, `(${pctMin}% × ${einKcal}) / ${kcalPerG}  =  ${minG} g/day`],
-  [`${symbol}_max`, `(${pctMax}% × ${einKcal}) / ${kcalPerG}  =  ${maxG} g/day`],
-];
-
-// Each gram band: its two boxes and rows, and what Save writes (box field → Settings key,
-// the Micronutrients row its minimum becomes, its label in the toast).
-const MACRO_BANDS = [
-  {
-    block: 'Protein band', label: 'Protein', nutrient: 'Protein', read: readProteinFormula,
-    ids: ['formula-protein-min', 'formula-protein-max'],
-    rows: ({ lbmKg, perKgMin, perKgMax, minG, maxG }) => [
-      ['P_min', `${perKgMin} × ${lbmKg}  =  ${minG} g/day`],
-      ['P_max', `${perKgMax} × ${lbmKg}  =  ${maxG} g/day`],
-    ],
-    keys: { perKgMin: 'PROTEIN_G_PER_KG_LBM_MIN', perKgMax: 'PROTEIN_G_PER_KG_LBM_MAX', minG: 'PROTEIN_DESIRED_G_MIN', maxG: 'PROTEIN_DESIRED_G_MAX' },
-  },
-  {
-    block: 'Fiber band', label: 'Fiber', nutrient: 'Fiber, total dietary', read: readFiberFormula,
-    ids: ['formula-fiber-min', 'formula-fiber-max'],
-    rows: ({ bodyMassKg, einKcal, perKcalMin, perKgMax, minG, maxG }) => [
-      ['F_min', `${perKcalMin} × (${einKcal} / 1000)  =  ${minG} g/day`],
-      ['F_max', `${perKgMax} × ${bodyMassKg}  =  ${maxG} g/day`],
-    ],
-    keys: { perKcalMin: 'FIBER_G_PER_1000_KCAL_MIN', perKgMax: 'FIBER_G_PER_KG_MAX', minG: 'FIBER_DESIRED_G_MIN', maxG: 'FIBER_DESIRED_G_MAX' },
-  },
-  {
-    block: 'Fat band', label: 'Fat', nutrient: 'Total lipid (fat)', read: () => readMacroPctBand('fat', KCAL_PER_G_FAT),
-    ids: ['formula-fat-min', 'formula-fat-max'],
-    rows: macroPctRows('G'),
-    keys: { pctMin: 'FAT_PCT_OF_KCAL_MIN', pctMax: 'FAT_PCT_OF_KCAL_MAX', minG: 'FAT_DESIRED_G_MIN', maxG: 'FAT_DESIRED_G_MAX' },
-  },
-  {
-    block: 'Carb band', label: 'Carbs', nutrient: 'Carbohydrate, by difference', read: () => readMacroPctBand('carb', KCAL_PER_G_CARB),
-    ids: ['formula-carb-min', 'formula-carb-max'],
-    rows: macroPctRows('C'),
-    keys: { pctMin: 'CARB_PCT_OF_KCAL_MIN', pctMax: 'CARB_PCT_OF_KCAL_MAX', minG: 'CARB_DESIRED_G_MIN', maxG: 'CARB_DESIRED_G_MAX' },
-  },
-];
-
-// A band's two boxes and its rows; dashes when an input is missing.
-function renderMacroBand({ read, ids, rows }) {
-  const band = read();
-  setComputedFields(ids, band && [band.minG, band.maxG]);
-  return band === null ? [] : rows(band);
 }
 
 // The unit-pair syncs write the kilograms themselves, not via setComputedField: those

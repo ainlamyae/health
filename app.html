@@ -1068,115 +1068,6 @@
                             <input type="text" id="formula-glycogen-swing" inputmode="decimal" readonly>
                             <span class="formula-unit">kg</span>
                         </label>
-                        <!-- End of the glycogen block. -->
-                        <hr class="formula-divider">
-                        <!-- Protein: the rule on LBM, then grams. -->
-                        <!-- The only editable part of the protein band. -->
-                        <label class="formula-row">
-                            <span class="formula-sym">p_min</span>
-                            <span class="formula-name">protein floor per kg of lean mass</span>
-                            <input type="text" id="formula-protein-per-kg-min" inputmode="decimal">
-                            <span class="formula-unit">g/kg LBM/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">p_max</span>
-                            <span class="formula-name">protein ceiling per kg of lean mass</span>
-                            <input type="text" id="formula-protein-per-kg-max" inputmode="decimal">
-                            <span class="formula-unit">g/kg LBM/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">P_min</span>
-                            <span class="formula-name">desired daily protein, lower end</span>
-                            <input type="text" id="formula-protein-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">P_max</span>
-                            <span class="formula-name">desired daily protein, upper end</span>
-                            <input type="text" id="formula-protein-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <!-- End of the protein block. -->
-                        <hr class="formula-divider">
-                        <!-- Fiber: floor per 1,000 kcal, ceiling per kg (b). -->
-                        <label class="formula-row">
-                            <span class="formula-sym">b_min</span>
-                            <span class="formula-name">dietary fiber floor per 1,000 kcal of intake</span>
-                            <input type="text" id="formula-fiber-per-1000kcal-min" inputmode="decimal">
-                            <span class="formula-unit">g/1,000 kcal</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">b_max</span>
-                            <span class="formula-name">dietary fiber ceiling per kg of body mass</span>
-                            <input type="text" id="formula-fiber-per-kg-max" inputmode="decimal">
-                            <span class="formula-unit">g/kg/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">F_min</span>
-                            <span class="formula-name">desired daily dietary fiber, lower end</span>
-                            <input type="text" id="formula-fiber-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">F_max</span>
-                            <span class="formula-name">desired daily dietary fiber, upper end</span>
-                            <input type="text" id="formula-fiber-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <!-- End of the fiber block. -->
-                        <hr class="formula-divider">
-                        <!-- Fat: 20-35% of TEI (IOM AMDR); 9 kcal/g is fixed. -->
-                        <label class="formula-row">
-                            <span class="formula-sym">k_min</span>
-                            <span class="formula-name">fat floor</span>
-                            <input type="text" id="formula-fat-pct-min" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">k_max</span>
-                            <span class="formula-name">fat ceiling</span>
-                            <input type="text" id="formula-fat-pct-max" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">G_min</span>
-                            <span class="formula-name">desired daily fat, lower end</span>
-                            <input type="text" id="formula-fat-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">G_max</span>
-                            <span class="formula-name">desired daily fat, upper end</span>
-                            <input type="text" id="formula-fat-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <!-- End of the fat block. -->
-                        <hr class="formula-divider">
-                        <!-- Carbs: 45-65% of TEI (IOM AMDR); 4 kcal/g is fixed. -->
-                        <label class="formula-row">
-                            <span class="formula-sym">q_min</span>
-                            <span class="formula-name">carbohydrate floor</span>
-                            <input type="text" id="formula-carb-pct-min" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">q_max</span>
-                            <span class="formula-name">carbohydrate ceiling</span>
-                            <input type="text" id="formula-carb-pct-max" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">C_min</span>
-                            <span class="formula-name">desired daily carbohydrate, lower end</span>
-                            <input type="text" id="formula-carb-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">C_max</span>
-                            <span class="formula-name">desired daily carbohydrate, upper end</span>
-                            <input type="text" id="formula-carb-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
                     </div>
                 </div>
 
@@ -1186,7 +1077,7 @@
                     <div id="formula-expression" class="formula-substituted"></div>
                 </div>
 
-                <!-- LBM, P_min, P_max trace here in every mode. -->
+                <!-- LBM traces here in every mode. -->
                 <div class="card formula-card">
                     <h3>Calculations</h3>
                     <div id="formula-substituted" class="formula-substituted"></div>
@@ -1219,6 +1110,221 @@
                     <button type="button" id="formula-reset-btn" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
                     <button type="button" id="formula-update-btn" class="btn btn-icon" title="Save this n_p / L_p and recompute, for every day in the Physique sheet, BMR_cal (and every stored BMR figure) and the Derived column's m_avg over L_p (with its BMI and m_d)" aria-label="Update">🔄</button>
                     <button type="button" id="formula-save-btn" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                    <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="reference-intakes-panel" data-route="dri" data-tile-label="DRI">
+            <div class="panel-header">
+                <h2>Dietary Reference Intakes</h2>
+            </div>
+
+            <div>
+                <!-- What the tables are read by; nothing is assumed when blank. -->
+                <div class="card formula-card">
+                    <h3>Variables</h3>
+                    <div class="formula-inputs">
+                        <label class="formula-row" title="The tables give males and females their own column from age 9">
+                            <span class="formula-sym">σ</span>
+                            <span class="formula-name">sex</span>
+                            <select id="reference-sex">
+                                <option value="">choose</option>
+                                <option value="male">male</option>
+                                <option value="female">female</option>
+                            </select>
+                            <span class="formula-unit"></span>
+                        </label>
+                        <label class="formula-row" title="Sets lean body mass and the basal metabolic rate, as in Tune">
+                            <span class="formula-sym">h</span>
+                            <span class="formula-name">height</span>
+                            <input type="text" id="reference-height" inputmode="decimal">
+                            <span class="formula-unit">cm</span>
+                        </label>
+                        <label class="formula-row" title="Picks the age group: 1–3, 4–8, 9–13, 14–18, 19–30, 31–50, 51–70 or 71+">
+                            <span class="formula-sym">a</span>
+                            <span class="formula-name">age</span>
+                            <input type="text" id="reference-age" inputmode="decimal">
+                            <span class="formula-unit">years</span>
+                        </label>
+                        <label class="formula-row" title="Your average body mass, the one Tune's formulas run on. A typed figure is used here and not logged">
+                            <span class="formula-sym">m̄</span>
+                            <span class="formula-name">average body mass</span>
+                            <input type="text" id="reference-body-mass" inputmode="decimal">
+                            <span class="formula-unit">kg</span>
+                        </label>
+                        <label class="formula-row" title="From this sex, height and body mass, by the lean-mass choice saved in Tune. Type your own to use it here; clear the box to bring the calculated one back">
+                            <span class="formula-sym">LBM</span>
+                            <span class="formula-name">lean body mass</span>
+                            <input type="text" id="reference-lbm" inputmode="decimal">
+                            <span class="formula-unit">kg</span>
+                        </label>
+                        <label class="formula-row" title="The desired daily intake of the plan saved in Tune, for this sex, height, age and body mass. Type your own to use it here, without changing the plan; clear the box to bring the plan's back">
+                            <span class="formula-sym">TEI</span>
+                            <span class="formula-name">desired daily intake</span>
+                            <input type="text" id="reference-tei" inputmode="decimal">
+                            <span class="formula-unit">kcal/day</span>
+                        </label>
+                        <hr class="formula-divider">
+                        <!-- Protein: the rule on LBM, then grams. -->
+                        <!-- The only editable part of the protein band. -->
+                        <label class="formula-row">
+                            <span class="formula-sym">p_min</span>
+                            <span class="formula-name">protein floor per kg of lean mass</span>
+                            <input type="text" id="formula-protein-per-kg-min" inputmode="decimal">
+                            <span class="formula-unit">g/kg LBM/day</span>
+                        </label>
+                        <label class="formula-row">
+                            <span class="formula-sym">p_max</span>
+                            <span class="formula-name">protein ceiling per kg of lean mass</span>
+                            <input type="text" id="formula-protein-per-kg-max" inputmode="decimal">
+                            <span class="formula-unit">g/kg LBM/day</span>
+                        </label>
+                        <!-- End of the protein block. -->
+                        <hr class="formula-divider">
+                        <!-- Fiber: floor per 1,000 kcal, ceiling per kg (b). -->
+                        <label class="formula-row">
+                            <span class="formula-sym">b_min</span>
+                            <span class="formula-name">dietary fiber floor per 1,000 kcal of intake</span>
+                            <input type="text" id="formula-fiber-per-1000kcal-min" inputmode="decimal">
+                            <span class="formula-unit">g/1,000 kcal</span>
+                        </label>
+                        <label class="formula-row">
+                            <span class="formula-sym">b_max</span>
+                            <span class="formula-name">dietary fiber ceiling per kg of body mass</span>
+                            <input type="text" id="formula-fiber-per-kg-max" inputmode="decimal">
+                            <span class="formula-unit">g/kg/day</span>
+                        </label>
+                        <!-- End of the fiber block. -->
+                        <hr class="formula-divider">
+                        <!-- Fat: 20-35% of TEI (IOM AMDR); 9 kcal/g is fixed. -->
+                        <label class="formula-row">
+                            <span class="formula-sym">k_min</span>
+                            <span class="formula-name">fat floor</span>
+                            <input type="text" id="formula-fat-pct-min" inputmode="decimal">
+                            <span class="formula-unit">% of TEI</span>
+                        </label>
+                        <label class="formula-row">
+                            <span class="formula-sym">k_max</span>
+                            <span class="formula-name">fat ceiling</span>
+                            <input type="text" id="formula-fat-pct-max" inputmode="decimal">
+                            <span class="formula-unit">% of TEI</span>
+                        </label>
+                        <!-- End of the fat block. -->
+                        <hr class="formula-divider">
+                        <!-- Carbs: 45-65% of TEI (IOM AMDR); 4 kcal/g is fixed. -->
+                        <label class="formula-row">
+                            <span class="formula-sym">q_min</span>
+                            <span class="formula-name">carbohydrate floor</span>
+                            <input type="text" id="formula-carb-pct-min" inputmode="decimal">
+                            <span class="formula-unit">% of TEI</span>
+                        </label>
+                        <label class="formula-row">
+                            <span class="formula-sym">q_max</span>
+                            <span class="formula-name">carbohydrate ceiling</span>
+                            <input type="text" id="formula-carb-pct-max" inputmode="decimal">
+                            <span class="formula-unit">% of TEI</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- As Tune's Plan Choices; a question that can't change the figures is hidden. -->
+                <div class="card formula-card">
+                    <h3>Conditions</h3>
+                    <fieldset class="formula-solve-for" id="reference-life-stage">
+                        <legend>Pregnancy and breastfeeding</legend>
+                        <label title="The age group alone decides">
+                            <input type="radio" name="reference-life-stage" value="none" checked>
+                            Neither
+                        </label>
+                        <label title="The pregnancy table for your age: more folate, iron, iodine and others">
+                            <input type="radio" name="reference-life-stage" value="pregnant">
+                            Pregnant
+                        </label>
+                        <label title="The breastfeeding (lactation) table for your age: more vitamin A, C, iodine, choline and others">
+                            <input type="radio" name="reference-life-stage" value="lactating">
+                            Breastfeeding
+                        </label>
+                    </fieldset>
+                    <fieldset class="formula-solve-for" id="reference-menstruation">
+                        <legend>Menstrual periods (sets iron)</legend>
+                        <label title="Iron as the table has it: periods assumed up to 50, none from 51">
+                            <input type="radio" name="reference-menstruation" value="auto" checked>
+                            As usual for the age
+                        </label>
+                        <label title="The iron of the menstruating age groups, also after 50. Applied from the reports' figures, not a rule they state">
+                            <input type="radio" name="reference-menstruation" value="yes">
+                            Has periods
+                        </label>
+                        <label title="The iron of the 51+ age groups, also before 51 (e.g. after menopause). Applied from the reports' figures, not a rule they state">
+                            <input type="radio" name="reference-menstruation" value="no">
+                            No periods
+                        </label>
+                    </fieldset>
+                    <fieldset class="formula-solve-for" id="reference-diet">
+                        <legend>Diet (sets iron and zinc)</legend>
+                        <label title="Iron and zinc as the tables have them">
+                            <input type="radio" name="reference-diet" value="mixed" checked>
+                            Includes meat or fish
+                        </label>
+                        <label title="Iron × 1.8 and zinc × 1.5: both are absorbed less from plants">
+                            <input type="radio" name="reference-diet" value="vegetarian">
+                            Vegetarian or vegan
+                        </label>
+                    </fieldset>
+                    <fieldset class="formula-solve-for" id="reference-smoking">
+                        <legend>Smoking (sets vitamin C)</legend>
+                        <label title="Vitamin C as the table has it">
+                            <input type="radio" name="reference-smoking" value="no" checked>
+                            Non-smoker
+                        </label>
+                        <label title="35 mg more vitamin C a day">
+                            <input type="radio" name="reference-smoking" value="yes">
+                            Smoker
+                        </label>
+                    </fieldset>
+                </div>
+
+                <div class="card formula-card">
+                    <h3>Daily Requirements</h3>
+                    <div class="table-responsive">
+                        <table id="reference-table" class="table-compact">
+                            <thead>
+                                <tr>
+                                    <th>Nutrient</th>
+                                    <th title="The least to get a day. Type your own to replace the calculated amount; clear the box to bring it back">Min</th>
+                                    <th title="The most a day: the Tolerable Upper Intake Level, the top of a band, or the limit to stay under. Type your own, or clear the box to bring it back">Max</th>
+                                    <th title="The amounts in force now, minimum~maximum; bold where Save would change them">Saved</th>
+                                    <th></th>
+                                    <th title="RDA: covers 97–98% of healthy people. Adequate Intake: the same reports' figure where there are too few studies for an RDA. CDRR: reduce intakes above it. Each links to its report">Basis</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reference-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REFERENCE_EXPRESSION. -->
+                <div class="card formula-card">
+                    <h3>Equations</h3>
+                    <div id="reference-expression" class="formula-substituted"></div>
+                </div>
+
+                <div class="card formula-card">
+                    <h3>Calculations</h3>
+                    <div id="reference-calculations" class="formula-substituted"></div>
+                </div>
+
+                <div class="card formula-card">
+                    <h3>Sources</h3>
+                    <div id="reference-sources" class="formula-substituted"></div>
+                </div>
+
+                <p id="reference-status" class="status" hidden></p>
+
+                <div class="panel-actions" data-page-actions>
+                    <button type="button" id="reference-reset-btn" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
+                    <button type="button" id="reference-save-btn" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                     <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
                 </div>
             </div>
@@ -1814,6 +1920,10 @@
 <script src="assets/script/health-tune-render.js?v=health-38"></script>
 <script src="assets/script/health-tune.js?v=health-38"></script>
 <script src="assets/script/health-tune-calibration.js?v=health-38"></script>
+<script src="assets/script/health-reference-tables.js?v=health-38"></script>
+<script src="assets/script/health-reference-macros.js?v=health-38"></script>
+<script src="assets/script/health-reference-notes.js?v=health-38"></script>
+<script src="assets/script/health-reference-intakes.js?v=health-38"></script>
 <script src="assets/script/health-chart-protein-rotation.js?v=health-38"></script>
 <script src="assets/script/health-chart-activity-rotation.js?v=health-38"></script>
 <script src="assets/script/gate.js?v=health-38"></script>

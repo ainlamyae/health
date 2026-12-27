@@ -63,7 +63,7 @@ const QUICK_ACTIONS = {
 
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'tune', 'workouts', 'today', 'settings'],
+  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'tune', 'workouts', 'today', 'dri', 'settings'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
@@ -71,6 +71,7 @@ const TILE_KINDS = {
   'health/chart': 'chart',
   'health/insight': 'ai',
   'health/tune': 'form',
+  'health/dri': 'form',
 };
 
 // Each tile's emoji, by the same keys; Today, Workouts, Micronutrients and Insight take the
@@ -78,7 +79,7 @@ const TILE_KINDS = {
 const TILE_ICONS = {
   health: {
     paper: '📄', chart: '📈', micronutrients: '🧬', activity: '🗂️', physique: '🧍', nutrition: '🥗',
-    workouts: '💪', tune: '🎛️', settings: '⚙️', today: '📍', insight: '🤖',
+    workouts: '💪', tune: '🎛️', dri: '🎯', settings: '⚙️', today: '📍', insight: '🤖',
   },
 };
 
@@ -113,10 +114,11 @@ function createTile(className, label, setup) {
   return tile;
 }
 
-// A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER.
+// A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER. A page
+// with a long heading gives a short name for them (data-tile-label).
 function sectionEntries(section) {
   const pages = section.panels
-    .map((panel) => ({ key: panel.dataset.route, label: routedHeadingText(panel), panel }));
+    .map((panel) => ({ key: panel.dataset.route, label: panel.dataset.tileLabel || routedHeadingText(panel), panel }));
   const quick = (QUICK_ACTIONS[section.id] || []).map((action) => ({ key: action.key, label: action.label, action }));
   const order = TILE_ORDER[section.id] || [];
   const rank = (e) => (order.includes(e.key) ? order.indexOf(e.key) : order.length);
