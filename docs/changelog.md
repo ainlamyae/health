@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 7.2.4 | docs(development): add setup, architecture, data access, security and release docs |
+| (this commit) | 7.2.5 | docs: add the documentation index and link it from the README |
+| `a74d6c7` | 7.2.4 | docs(development): add setup, architecture, data access, security and release docs |
 | `985a2a8` | 7.2.3 | docs(reference): add the data model, formulas, conventions, design system and site map |
 | `5486f4a` | 7.2.2 | docs(guide): add a guide for every page and move the DRI guide beside them |
 | `31c0caf` | 7.2.1 | docs: describe the automatic theme and the Settings tabs |

@@ -11,6 +11,7 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 - **No build step:** plain HTML, CSS and JavaScript served by GitHub Pages.
 - **Opt-in services:** AI and USDA data run only once you add your own API keys.
 - **Light or dark:** the app and the paper follow your device's setting.
+- **Documentation:** [docs](docs/README.md) has a guide to every page, the formulas and sheet tabs, and the developer notes.
 
 ## Pages
 
