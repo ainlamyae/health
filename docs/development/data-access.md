@@ -10,7 +10,7 @@ How Health reads and writes Google Sheets, stays under Google's quota, and what 
 - **Reads are batched:** reads made within 20 ms share one `values:batchGet`, and the tab list is fetched once per load.
 - **Typed text stays as typed:** text is never turned into a formula, number, date or boolean.
 - **Only the app's own cells change:** your extra columns and formulas survive every edit.
-- **No data cache:** every load and **Refresh** reads the sheet; none of it is kept in the browser.
+- **No data cache:** every load and **Refresh** reads the sheet; none of it is kept in the browser unless [Works offline](../guide/offline.md) is on.
 
 ## Reading
 
@@ -36,6 +36,15 @@ How Health reads and writes Google Sheets, stays under Google's quota, and what 
 - **Busy buttons:** the clicked button shows `…` (an emoji button grows instead) and ignores clicks until the write settles; Settings saves run one at a time.
 - **Several rows deleted together:** one `batchUpdate`, highest row first.
 
+## Works offline
+
+- **Reads:** with it on, `getValues` and the tab list keep each live answer on the device; that copy answers only when Google can't be reached.
+- **No write from a copy:** `sheetsWrite` refuses while any tab on screen came from the copy, whose row numbers may be out of date.
+- **A waiting day** is stored with its `base`, the version the form opened. Sending re-reads the tab, finds the day by date and writes only if the sheet still equals `base`; if it already equals the day, nothing is written, so a lost answer can't add a second row.
+- **The gap that remains:** the Sheets API has no conditional write, so a change made elsewhere between that read and the write, well under a second, isn't seen.
+- **One sender:** a Web Lock keeps two open tabs from sending the same day.
+- **Service worker:** network first, the kept file after 4 s or no connection; Google's addresses never pass through it.
+
 ## Quota and retries
 
 | Case | What happens |
@@ -49,11 +58,11 @@ How Health reads and writes Google Sheets, stays under Google's quota, and what 
 
 ## Caching
 
-- **Sheet data:** never cached; a change in the sheet shows on the next load.
+- **Sheet data:** never cached unless Works offline is on, and even then read live when connected; a change in the sheet shows on the next load.
 - **Own files:** scripts and styles are linked with `?v=health-N`, raised with every change so a browser can't mix in older ones.
-- **Service worker:** none; `page-boot.js` removes one left from older installs.
+- **Service worker:** `sw.js`, only while Works offline is on; otherwise `page-boot.js` removes any.
 - **Clear cache** (account menu): clears Cache Storage, service workers and old `health_cache_*` keys, re-fetches own scripts and styles with `cache: 'reload'`, then reloads.
-- **Kept by Clear cache:** sign-in and preferences.
+- **Kept by Clear cache:** sign-in, preferences and days saved offline.
 
 ## Related
 

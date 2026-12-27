@@ -31,7 +31,7 @@ How Health is put together: a static site that talks to Google's APIs straight f
 flowchart TD
     subgraph Browser["Browser: GitHub Pages static site"]
         App["app.html + styles.css + assets/script/*.js"]
-        Store[("localStorage<br/>sign-in, preferences")]
+        Store[("localStorage<br/>sign-in, preferences,<br/>days saved offline")]
         App <--> Store
     end
     GIS["Google Identity Services<br/>drive.file, userinfo.email, userinfo.profile"]
@@ -84,7 +84,7 @@ flowchart TD
     Idle -- "Refresh" --> Load
 ```
 
-- **Before first paint:** `theme-boot.js` (every page) sets the device's theme and the sidebar; `page-boot.js` sets the hub/page classes and removes any old service worker.
+- **Before first paint:** `theme-boot.js` (every page) sets the device's theme and the sidebar; `page-boot.js` sets the hub/page classes and registers the service worker with **Works offline** on, else removes any.
 - **Start-up hooks:** `app.js` registers `routeDashboard` with `onRoute()` and `bootDashboard` with `onBoot()`.
 - **Route first:** `html[data-routing]` hides content until the route step runs, so a reload never shows the home page before the right one.
 
@@ -119,7 +119,7 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 |---|---|
 | Head (before paint) | `motion.js`, `theme-boot.js`, `page-boot.js` |
 | External | Google sign-in and Picker (async), Chart.js (deferred) |
-| Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `shared.js`, `ui-helpers.js`, `ai.js` |
+| Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `offline.js`, `shared.js`, `ui-helpers.js`, `ai.js` |
 | Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Charts | `charts-base.js`, `health-math.js`, `health-chart.js`, `health-chart-*.js` |
 | Pages | `csv.js`, `health-activity*.js`, `health-physique*.js`, `settings.js` |

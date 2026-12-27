@@ -28,6 +28,8 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 | **Settings** | Every preference and API key, by where it comes from: your profile, Tune, DRI and AI. Another app's display switches and AI responses in a shared sheet aren't listed |
 | **Paper** | The model behind the app, with the app's own calculators as its appendix |
 
+**Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](docs/guide/offline.md)).
+
 ## Disclaimer
 
 This model is provided for educational and informational purposes only and is not a medical source. It does not constitute medical, dietary, or clinical advice, and the author accepts no responsibility or liability for any decision or outcome arising from its use. Consult a qualified medical practitioner or licensed dietitian or nutritionist before making any change to your diet, activity, or body mass.
@@ -52,7 +54,7 @@ node tests/app.mjs               # browser tests, against a fake Google (tests/f
 
 ## Versioning
 
-The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet, 7 DRI. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
+The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet, 7 DRI, 8 Works offline. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
 
 ## Files
 

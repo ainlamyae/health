@@ -8,7 +8,7 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 
 - **`config.js`:** the OAuth Client ID, the Picker key and every tab name; none are secrets.
 - **`Setting` tab:** per-user keys and preferences, edited in Settings; API keys live only here.
-- **Browser storage:** sign-in, the chosen spreadsheet and view preferences; never sheet data.
+- **Browser storage:** sign-in, the chosen spreadsheet and view preferences; sheet data only while [Works offline](../guide/offline.md) is on.
 
 ## `config.js`
 
@@ -51,6 +51,10 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 | `health_maintenance_suggested` | `health-chart-projection.js` | Date the Maintenance toast was last offered |
 | `health_activity_guesses` | `health-activity-estimator.js` | Guessed burn for workout names not yet in the sheet |
 | `health_motion_from` | `motion.js` | `sessionStorage`: the page just left, for the page-change motion |
+| `health_offline` | `offline.js` | `'1'` while **Works offline** is on |
+| `health_offline_days` | `offline.js` | Days not sent yet: `[{ spreadsheetId, date, day, base, savedAt, conflict }]`; `base` is the day as the form opened it |
+| `health_offline_reload_at` | `offline.js` | `sessionStorage`: when this tab last reloaded itself on reconnecting (loop guard) |
+| `health-app`, `health-sheet` | `offline.js` | Cache Storage: the app's files; the four tabs and the tab list, without API keys |
 
 - **Light or dark** is not stored: it follows the device.
 

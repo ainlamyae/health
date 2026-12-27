@@ -48,6 +48,7 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `stale` | Pages after an update |
 | `heatmap`, `layout` | Daily Progress and page width |
 | `menu` | Account menu, Settings tabs, light and dark |
+| `offline` | Works offline: saving, sending, conflicts; the heartbeat |
 
 ## API keys
 

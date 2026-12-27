@@ -10,6 +10,7 @@ Physique is the daily log: one row per day holding body mass, sleep, food and wo
 - **One row per day:** saving onto a day already logged merges into it instead of adding a second row.
 - **🧮 Calculate:** prices Consumption and Workout into calories, macros, TEF, duration and burn.
 - **Patterns:** dateless template rows; 🔁 and 📅 switch a row between day and Pattern, 📋 Duplicate copies one into a real day.
+- **Without internet:** a day can wait on this device; see [Works offline](offline.md).
 - **Stored, not recalculated:** Sleep, Deprivation and the day's BMR and body-mass figures are worked out once and saved.
 
 ## What it shows

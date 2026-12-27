@@ -43,15 +43,16 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Account menu
 
-- **Items:** Refresh data, Clear cache, Rename Health file, Switch spreadsheet, Open in Google Sheets, Enable notifications, Sign out.
+- **Items:** Refresh data, Clear cache, Works offline, Rename Health file, Switch spreadsheet, Open in Google Sheets, Enable notifications, Sign out.
 - **Last load:** the time of the last load sits under your name and email.
 - **Enable notifications:** shown until answered; lets Chrome show the daily weigh-in reminder.
 - **Clear cache:** re-downloads the app's own files and reloads, for when the browser still runs an older version.
+- **Works offline:** opens the app and saves days without internet; see [Works offline](offline.md).
 
 ### Heartbeat
 
 - **Connected:** a red dot draws a heart monitor's trace along the line under the breadcrumb, from where its text ends, 70 beats a minute without a pause; the health icon beats with it.
-- **No heartbeat:** signed out or no internet.
+- **No heartbeat:** signed out, no internet, or **Works offline** on.
 
 ## Actions
 

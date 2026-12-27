@@ -10,6 +10,7 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 - **Narrowest scope:** `drive.file` reaches only files the app created or the user picked.
 - **Opt-in services:** AI and USDA run only with the user's own keys, and only on a click.
 - **Strict CSP:** every page refuses inline scripts and unknown hosts.
+- **On the device:** sheet data is kept only while [Works offline](../guide/offline.md) is on, never its API keys; turning it off or signing out removes it.
 - **Pinned libraries:** every CDN file has an exact version and an integrity hash.
 
 ## Scopes and secrets

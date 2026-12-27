@@ -25,6 +25,7 @@ Every folder and file in the repository, one line each.
 | `assets/style/styles.css` | All styling |
 | `assets/data/starter.json` | The tabs, foods, exercises and settings a new sheet starts with |
 | `assets/images/` | Touch icon; `activities/` has one figure per movement |
+| `sw.js` | Service worker, only while **Works offline** is on |
 | `favicon.svg`, `manifest.json` | Icon and web app manifest |
 | `.gitattributes` | Keeps `404.html` and `scripts/hooks/*` LF |
 | `docs/` | This documentation and the generated `changelog.md` |
@@ -36,12 +37,13 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `motion.js` | Page and form moves, toast, confetti and the heartbeat, behind `window.Motion` |
 | `theme-boot.js` | Before first paint on every page: the device's light or dark, and the sidebar |
-| `page-boot.js` | Before first paint: hub/page classes, old service worker removal |
+| `page-boot.js` | Before first paint: hub/page classes; registers `sw.js` with **Works offline** on, else removes any service worker |
 | `config.js` | `CONFIG`: Client ID, Picker key, tab names |
 | `auth.js` | Google sign-in and out, token storage, silent redirect renewal, `ensureAccessToken` |
 | `drive.js` | Creating the Health sheet, Picker, chosen spreadsheet id, file name |
 | `sheets.js` | Sheets API wrapper: batched reads, 401 renew, 429 backoff, cell helpers |
 | `cache.js` | Numeric-expression evaluator and **Clear cache** |
+| `offline.js` | **Works offline**: the device's copy, waiting days, sending and conflicts |
 | `shared.js` | Dates, range buttons and the row-delete request |
 | `ui-helpers.js` | Table, modal, row-button, busy-button and number helpers |
 | `ai.js` | Chat client for Groq or OpenRouter, including photo scans |
