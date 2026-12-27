@@ -166,15 +166,11 @@ function buildPageTiles(section) {
     setEntryLink(tile, section, entry);
     grid.appendChild(tile);
   });
-  // One card titled with the section's name.
+  // One untitled card, above the section's own.
   const card = document.createElement('div');
   card.className = 'card';
-  const heading = document.createElement('h3');
-  heading.textContent = section.label;
-  card.append(heading, grid);
-  group.insertBefore(card, section.panels[0] || null);
-  // Cards marked data-under-tiles (Micronutrient Gaps, Progress) sit right under it.
-  [...group.querySelectorAll(':scope > [data-under-tiles]')].reverse().forEach((el) => card.after(el));
+  card.append(grid);
+  group.insertBefore(card, group.querySelector(':scope > .cards') || section.panels[0] || null);
   renderPageBadges();
 }
 

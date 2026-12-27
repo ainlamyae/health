@@ -6,7 +6,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ## At a glance
 
-- **Home (`/`):** today's cards, then a tile for every page.
+- **Home (`/`):** a tile for every page, then today's cards.
 - **Breadcrumb:** the only heading (`Health / Physique / Log`); every step is a link.
 - **Wide screens (≥1180px):** also a left sidebar listing every page.
 - **Forms are pages:** Log, Add, Edit and views replace the page under their own address; ❌ closes them.
@@ -118,6 +118,6 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ## Related
 
-- [Today](today.md): the cards above the tiles.
+- [Today](today.md): the cards under the tiles.
 - [Site map](../reference/site-map.md): every address and breadcrumb.
 - [Design system](../reference/design-system.md): colours, buttons and tables.
