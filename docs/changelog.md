@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **8.0.0** | feat(offline)!: open the app and save days without internet, then send them safely |
+| (this commit) | 8.0.1 | test(offline): cover saving, sending, conflicts and switching off |
+| `8561d4d` | **8.0.0** | feat(offline)!: open the app and save days without internet, then send them safely |
 | `a65ec58` | 7.6.2 | chore(offline): add the service worker and the offline module, not linked yet |
 | `caf7b1c` | 7.6.1 | refactor(core): share the day write, the account initial and the no-connection error |
 | `71161df` | **7.6.0** | feat(ui): draw a 70 bpm heart trace under the breadcrumb while connected |

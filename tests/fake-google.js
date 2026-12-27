@@ -6,7 +6,8 @@
   const save = (book) => localStorage.setItem(KEY, JSON.stringify(book));
   const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   window.__requests = [];
-  window.google = { accounts: { oauth2: {
+  // Offline, Google's script doesn't load and no request is answered.
+  if (navigator.onLine) window.google = { accounts: { oauth2: {
     initTokenClient: ({ callback }) => ({ requestAccessToken: () => setTimeout(() => callback({ access_token: 'fake', expires_in: 3600 }), 10) }),
     revoke: () => {},
   } } };
@@ -101,7 +102,16 @@
     const url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
     if (!url.hostname.endsWith('googleapis.com')) return realFetch(input, init);
     window.__requests.push(`${init.method || 'GET'} ${url.pathname}`);
-    if (url.hostname === 'sheets.googleapis.com') return sheets(url, init);
+    if (!navigator.onLine) throw new TypeError('Failed to fetch');
+    if (url.hostname === 'sheets.googleapis.com') {
+      const answer = sheets(url, init);
+      // A write that arrives while its answer is lost.
+      if (window.__loseWriteAnswer && init.method === 'POST') {
+        window.__loseWriteAnswer = false;
+        throw new TypeError('Failed to fetch');
+      }
+      return answer;
+    }
     if (url.pathname.endsWith('/userinfo')) return reply({ name: 'Test User', email: 'test@example.com' });
     return reply({ name: 'Health' });
   };

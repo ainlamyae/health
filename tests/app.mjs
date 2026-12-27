@@ -408,6 +408,160 @@ const GROUPS = {
     t.check('a plan saved in Tune moves the bands, on DRI\'s rules', await t.eval(`(() => { const d = JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON); return Number(currentSettings.PROTEIN_G_PER_KG_LBM_MIN) === 2 && d['Total lipid (fat)'].amount === 44 && d['Total lipid (fat)'].max === 78 && d['Calcium, Ca'].amount === 1200 && d['Calcium, Ca'].custom.join() === 'amount'; })()`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
+  // Works offline, on a server of its own that can go away, under /health/ as on GitHub Pages.
+  async offline(t) {
+    let down = false;
+    const site = createServer((req, res) => {
+      if (down || !req.url.startsWith('/health/')) { req.socket.destroy(); return; }
+      req.url = req.url.slice('/health'.length);
+      serveFile(req, res);
+    });
+    await new Promise((r) => { site.listen(0, 'localhost', r); });
+    const root = `http://localhost:${site.address().port}/health/`;
+    const ready = `document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && !('routing' in document.documentElement.dataset)`;
+    const open = async (path) => {
+      await t.eval(`(window.__left = true)`);
+      await t.cdp('Page.navigate', { url: root + path });
+      await t.until(`!window.__left && ${ready}`);
+    };
+    const connect = async (on) => {
+      down = !on;
+      if (!on) site.closeAllConnections();
+      await t.cdp('Network.emulateNetworkConditions', { offline: !on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    };
+    const toast = `($('#undo-toast').hidden ? '' : $('#undo-toast-message').textContent)`;
+    const rows = `${sheet('Physique')}.slice(1).filter((r) => r[0])`;
+    const save = async (values) => {
+      await t.until(`shown('#physique-modal') && $('#physique-date').value`);
+      for (const [id, value] of Object.entries(values)) await t.set(`#physique-${id}`, value);
+      await t.click('#physique-form button[type="submit"]');
+      await sleep(100);
+      await t.until(`!$('#physique-form button[type="submit"]').dataset.busy`);
+    };
+    // Another device's change to a day: a cell by its header.
+    const elsewhere = (date, header, value) => t.eval(`(() => { const book = JSON.parse(localStorage.__fake_sheet); const tab = book.sheets.find((s) => s.title === 'Physique').rows; tab.find((r) => r[0] === '${date}')[tab[0].indexOf('${header}')] = ${JSON.stringify(value)}; localStorage.__fake_sheet = JSON.stringify(book); return true; })()`);
+    const cell = (date, header) => t.eval(`(() => { const tab = ${sheet('Physique')}; return tab.find((r) => r[0] === '${date}')?.[tab[0].indexOf('${header}')] ?? null; })()`);
+    const waiting = `JSON.parse(localStorage.health_offline_days || '[]')`;
+    const online = async () => { await connect(true); await t.until(`!window.__left && ${ready} && !startedOffline && !usingOfflineCopy() && !resumeWanted && !sendingOfflineDays`, 30000); await sleep(200); };
+
+    await t.cdp('Page.navigate', { url: root });
+    await t.until(`shown('#signin-btn') && tokenClient !== null`);
+    await t.click('#signin-btn'); await t.until(`shown('#create-sheet-btn')`);
+    await t.click('#create-sheet-btn'); await t.until(ready);
+    await open('physique/log/');
+    await save({ date: '2026-03-01', 'body-mass': '80', consumption: '100g Onion' });
+    const beats = async (ms) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) if (await t.eval(`!!$('.heartbeat')`)) return true; return false; };
+    await open('');
+    t.check('connected: the heartbeat runs along the icon card', await beats(6000));
+    await sleep(2500);
+    t.check('one trace, on its top edge, after the breadcrumb', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const card = $('.page-tiles').parentElement.getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - card.top) < 1.5 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && Math.abs(box.right - card.right) < 2; })()`));
+    await t.shot('heartbeat');
+    for (const path of ['physique/', 'physique/2026-03-01/', 'chart/', 'tune/', 'setting/']) {
+      await open(path);
+      t.check(`and on /${path}`, await beats(6000));
+    }
+    await open('');
+    t.check('off: nothing is kept on the device', await t.eval(`caches.keys().then((k) => k.length === 0 && !navigator.serviceWorker.controller)`));
+    await t.eval(`(currentSettings, saveSettingValues({ GROQ_API_KEY: 'secret-key' }).then(() => true))`);
+
+    await open('');
+    await t.click('#account-menu-btn');
+    t.check('the switch is under Clear cache', await t.eval(`$('#clear-cache-btn').nextElementSibling.contains($('#offline-switch')) && shown('#offline-switch') && !$('#offline-switch').checked`));
+    await t.click('#offline-switch');
+    await t.until(`/Works offline is on/.test(${toast})`);
+    await t.shot('offline-menu');
+    t.check('on: the app, the tab list and the four tabs are kept', await t.eval(`(async () => (await (await caches.open('health-sheet')).keys()).length === 5 && !!(await (await caches.open('health-app')).match(new URL('app.html', document.baseURI))))()`));
+    await t.eval(`(document.body.click(), true)`);
+    await sleep(500);
+    t.check('and the heartbeat stops on every page', !await beats(5000));
+    t.check('but never an API key', await t.eval(`(async () => { const c = await caches.open('health-sheet'); const all = await Promise.all((await c.keys()).map(async (k) => (await c.match(k)).text())); return !all.join().includes('secret-key'); })()`));
+
+    // No internet: the app opens by itself, on any address.
+    await connect(false);
+    await t.eval(`(localStorage.removeItem('health_token'), true)`);
+    for (const path of ['', 'physique/', 'nutrition/onion/', 'tune/', 'setting/']) {
+      await open(path);
+      t.check(`offline, /${path} opens`, await t.eval(`offlineNow() && usingOfflineCopy() && !shown('#signin-btn') && shown('#account-menu-btn') && !$('#dashboard-error')`));
+    }
+    await open('physique/log/');
+    await save({ date: '2026-03-02', 'body-mass': '79.5', consumption: '200g Onion' });
+    t.check('a new day is saved on the device, and says so', await t.eval(`/Saved on this device/.test(${toast}) && ${waiting}.length === 1 && ${rows}.length === 1`));
+    await t.shot('offline-saved');
+    await save({ 'body-mass': '79.4' });
+    t.check('saving it again keeps one', await t.eval(`${waiting}.length === 1 && ${waiting}[0].day.bodyMass === 79.4 && ${waiting}[0].base === null`));
+    await open('physique/2026-03-01/');
+    await save({ 'body-mass': '80.2' });
+    await open('physique/');
+    t.check('the waiting days show in the table', await t.eval(`allPhysiqueEntries.length === 2 && savedPhysiqueDay('2026-03-02').bodyMass === 79.4 && savedPhysiqueDay('2026-03-01').bodyMass === 80.2`));
+    await t.click('#account-menu-btn');
+    t.check('the menu counts them', await t.eval(`$('#offline-days-btn').textContent === '2 days waiting to be sent' && shown('#offline-days-btn')`));
+    t.check('nothing else is written from the copy', await t.eval(`saveSettingValues({ HEIGHT_CM: 1 }).then(() => false, (e) => /needs a connection/.test(e.message))`));
+    await t.click('#clear-cache-btn'); await sleep(500);
+    t.check('Clear cache keeps the files the app needs', await t.eval(`/offline/.test(${toast}) && caches.has('health-app')`));
+
+    // Back, with a new sign-in: the page reloads itself.
+    await t.eval(`(localStorage.health_token = JSON.stringify({ token: 'fake', expiresAt: Date.now() + 3.6e6 }), window.__left = true)`);
+    await online();
+    t.check('back online, both are sent by themselves', await t.eval(`${waiting}.length === 0 && ${rows}.length === 2`) && await cell('2026-03-01', 'Body Mass') === 80.2 && await cell('2026-03-02', 'Body Mass') === 79.4);
+    t.check('and reported', await t.eval(`/^Sent to your sheet: 2 days saved offline/.test(${toast})`));
+    t.check('with their derived figures', await t.eval(`(savedPhysiqueDay('2026-03-02').mass?.m_avg ?? null) !== null`));
+
+    // The connection drops with the form open; meanwhile the day changes elsewhere.
+    await open('physique/2026-03-01/');
+    await connect(false);
+    await save({ 'body-mass': '70' });
+    await elsewhere('2026-03-01', 'Body Mass', 81);
+    await elsewhere('2026-03-01', 'Consumption', '300g Onion');
+    await online();
+    t.check('a day changed in the sheet is not overwritten', await cell('2026-03-01', 'Body Mass') === 81 && await t.eval(`${waiting}.length === 1 && ${waiting}[0].conflict`));
+    t.check('both versions are shown', await t.eval(`shown('#offline-modal') && /This device/.test($('.offline-conflict').innerText) && /70/.test($('.offline-conflict').innerText) && /81/.test($('.offline-conflict').innerText) && /300g Onion/.test($('.offline-conflict').innerText)`));
+    await t.shot('offline-conflict');
+    const pick = (text) => t.eval(`([...document.querySelectorAll('.offline-actions button')].find((b) => b.textContent === ${JSON.stringify(text)}).click(), true)`);
+    await elsewhere('2026-03-01', 'Body Mass', 82);
+    await pick("Use this device's"); await sleep(600);
+    t.check('nor one that changed again since it was shown', await cell('2026-03-01', 'Body Mass') === 82 && await t.eval(`${waiting}.length === 1 && /82/.test($('.offline-conflict').innerText)`));
+    await pick("Use this device's"); await t.until(`${waiting}.length === 0`); await sleep(300);
+    t.check("this device's, once chosen, is written", await cell('2026-03-01', 'Body Mass') === 70 && await t.eval(`!shown('#offline-modal')`));
+
+    // A food's form opened without internet keeps its row number: nothing reloads under it.
+    await connect(false);
+    await open('nutrition/onion/');
+    await t.until(`isFormOpen()`);
+    await connect(true); await sleep(1500);
+    t.check('back online, an open form is left alone', await t.eval(`isFormOpen() && startedOffline`));
+    await t.eval(`(document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; }), sessionStorage.removeItem(RESUME_RELOAD_KEY), window.__left = true)`);
+    await online();
+
+    await open('physique/2026-03-01/');
+    await connect(false); await save({ 'body-mass': '60' }); await elsewhere('2026-03-01', 'Body Mass', 75); await online();
+    await pick("Keep the sheet's"); await sleep(300);
+    t.check("keeping the sheet's leaves it alone", await cell('2026-03-01', 'Body Mass') === 75 && await t.eval(`${waiting}.length === 0`));
+
+    // The write arrives, its answer doesn't: sending must not add the day twice.
+    await open('physique/log/');
+    await t.eval(`(window.__loseWriteAnswer = true)`);
+    await save({ date: '2026-03-05', 'body-mass': '78' });
+    await t.until(`${waiting}.length === 0 && !sendingOfflineDays`);
+    t.check('a lost answer adds no second row', await t.eval(`${rows}.filter((r) => r[0] === '2026-03-05').length === 1`));
+
+    // Another device logged the same new day; a row moved.
+    await open('physique/log/');
+    await connect(false); await save({ date: '2026-03-06', 'body-mass': '77' });
+    await t.eval(`(() => { const book = JSON.parse(localStorage.__fake_sheet); const tab = book.sheets.find((s) => s.title === 'Physique').rows; const row = Array(tab[0].length).fill(''); row[0] = '2026-03-06'; row[1] = 90; tab.splice(1, 0, row); localStorage.__fake_sheet = JSON.stringify(book); return true; })()`);
+    await online();
+    t.check('a day logged elsewhere too is a choice, not a second row', await t.eval(`shown('#offline-modal') && ${rows}.filter((r) => r[0] === '2026-03-06').length === 1`) && await cell('2026-03-06', 'Body Mass') === 90);
+    await t.click('#offline-modal-close-btn');
+    await t.click('#account-menu-btn');
+    t.check('and waits in the menu', await t.eval(`$('#offline-days-btn').textContent === '1 day to choose a version for'`));
+    await t.click('#offline-switch'); await sleep(300);
+    t.check('the switch stays on while a day waits', await t.eval(`$('#offline-switch').checked && offlineModeOn()`));
+    await t.click('#offline-days-btn'); await pick("Keep the sheet's"); await sleep(200);
+    await t.click('#offline-switch'); await t.until(`/Works offline is off/.test(${toast})`);
+    t.check('off again: nothing stays on the device', await t.eval(`Promise.all([caches.keys(), navigator.serviceWorker.getRegistrations()]).then(([c, r]) => !c.length && !r.length && !localStorage.health_offline)`));
+    const real = t.errors.filter((e) => !/Failed to load resource|ERR_|net::/.test(e));
+    t.check('no script errors', !real.length || console.log(real));
+    site.close(); site.closeAllConnections();
+  },
   // The ledger was served on this address before: its files, still in the browser under the
   // same names, must not run here.
   async stale(t) {
