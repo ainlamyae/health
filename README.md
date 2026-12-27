@@ -22,7 +22,7 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 | **Activity** | Your exercise catalogue and plan, with Workouts, a picture guide for each group |
 | **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
-| **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/dri.md)) |
+| **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/guide/dri.md)) |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
 | **Settings** | Every preference and API key, by where it comes from: your profile, Tune, DRI and AI. Another app's display switches and AI responses in a shared sheet aren't listed |
 | **Paper** | The model behind the app, with the app's own calculators as its appendix |
@@ -58,7 +58,7 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 Own scripts and stylesheets are linked with a version (`?v=health-41`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-41"/?v=health-42"/' $(git ls-files '*.html')`.
 
 - `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
-- `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/dri.md)).
+- `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/guide/dri.md)).
 - `assets/style/styles.css` — the look, shared by the app and the paper.
 - `assets/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
 - `assets/images/activities/` — the exercises' movement guides.

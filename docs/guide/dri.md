@@ -1,5 +1,7 @@
 # DRI: Dietary Reference Intakes
 
+[Docs](../README.md) › Guide
+
 The [DRI page](https://ainlamyae.github.io/health/dri/) works out how much of each nutrient one person needs a day, and the most they should have. Every figure recalculates as you type. **Save** writes them to your sheet, where the micronutrient tables, Micronutrient Gaps and Insight read them.
 
 ## What it reads
@@ -70,7 +72,7 @@ The rules and their gram bands go in `PROTEIN_*`, `FIBER_*`, `FAT_*` and `CARB_*
 
 ## Limits
 
-The tables are for healthy people from 1 year old. Illness, medicines, surgery, dialysis or a multiple pregnancy can change them, and the four bands use adult formulas that don't allow for growth, pregnancy or breastfeeding. Ask your clinician or dietitian. See the [disclaimer](../README.md#disclaimer).
+The tables are for healthy people from 1 year old. Illness, medicines, surgery, dialysis or a multiple pregnancy can change them, and the four bands use adult formulas that don't allow for growth, pregnancy or breastfeeding. Ask your clinician or dietitian. See the [disclaimer](../../README.md#disclaimer).
 
 ## Files
 
@@ -82,3 +84,9 @@ In `assets/script/`:
 - `health-reference-intakes.js`: the page.
 
 `node tests/app.mjs reference` tests it.
+
+## Related
+
+- [Tune](tune.md): the plan that gives LBM and TEI.
+- [Today](today.md) and [Insight](insight.md): where the gaps show.
+- [Health formulas](../reference/health-formulas.md): how the bands are graded.
