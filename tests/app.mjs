@@ -303,12 +303,12 @@ const GROUPS = {
     t.check('DRI on the menu, its full name on the page', await t.eval(`$('#side-nav a[data-route="dri"]').textContent === 'DRI' && $('#health .page-crumb-current').textContent === 'Dietary Reference Intakes' && document.title === 'Dietary Reference Intakes — Health'`));
     const target = (name) => t.eval(`[...($('#reference-body tr[data-nutrient="${name}"]')?.querySelectorAll('input') ?? [])].map((e) => e.value)[0]`);
     const box = (name, end) => `#reference-body tr[data-nutrient="${name}"] input[data-end="${end}"]`;
-    const pick = (name, value) => t.click(`input[name="reference-${name}"][value="${value}"]`);
+    const pick = (name, value) => t.set(`#reference-${name}`, value);
     t.check('an unknown sex or age is asked for, not guessed', await t.eval(`!$('#reference-body tr[data-nutrient]') && $('#reference-save-btn').disabled && /Choose your sex/.test($('#reference-body').textContent)`));
     await t.set('#reference-sex', 'male'); await t.set('#reference-age', '40'); await t.set('#reference-body-mass', '80');
     t.check('a man of 40 gets an adult calcium and phosphorus, not a teenager\'s', await target('Calcium, Ca') === '1000' && await target('Phosphorus, P') === '700');
     t.check('amino acids follow body mass', await target('Leucine') === '3.36');
-    t.check('the macro rules left Tune for DRI', await t.eval(`!$('#health-tune-panel [id^="formula-protein"], #health-tune-panel [id^="formula-carb"]') && document.querySelectorAll('#reference-intakes-panel .formula-row').length === 14 && !/P_min/.test($('#formula-expression').textContent) && /P_min = p_min × LBM/.test($('#reference-expression').textContent)`));
+    t.check('the macro rules left Tune for DRI', await t.eval(`!$('#health-tune-panel [id^="formula-protein"], #health-tune-panel [id^="formula-carb"]') && document.querySelectorAll('#reference-intakes-panel .formula-row').length === 18 && !/P_min/.test($('#formula-expression').textContent) && /P_min = p_min × LBM/.test($('#reference-expression').textContent)`));
     t.check('no height yet: protein is asked for, not guessed', await t.eval(`$('#reference-lbm').value === '' && $('#reference-body tr[data-nutrient="Protein"] input').value === '' && /enter your height and body mass/.test($('#reference-calculations').textContent)`));
     await t.eval(`(Object.assign(currentSettings, { WEEKLY_FAT_LOSS_KG: 0.5 }), true)`);
     await t.set('#reference-height', '175');
@@ -354,6 +354,8 @@ const GROUPS = {
     t.check('periods after 50 keep the higher iron', await target('Iron, Fe') === '18');
     await t.set('#reference-age', '30'); await pick('menstruation', 'no');
     t.check('no periods before 51 lowers it', await target('Iron, Fe') === '8');
+    t.check('the dropdowns clear their names', await t.eval(`[...document.querySelectorAll('.formula-choice')].filter((r) => !r.hidden).every((r) => { const range = document.createRange(); range.selectNodeContents(r.querySelector('.formula-name')); return range.getBoundingClientRect().right <= r.querySelector('select').getBoundingClientRect().left; })`));
+    await t.shot('dri-choices');
     await pick('life-stage', 'pregnant');
     t.check('pregnancy has its own column', await target('Folate, DFE') === '600' && await target('Iron, Fe') === '27' && await target('Caffeine') === '200');
     await pick('diet', 'vegetarian');
@@ -394,7 +396,7 @@ const GROUPS = {
     await t.until(`!$('#reference-save-btn').dataset.busy`);
     t.check('the tables use it at once', await t.eval(`nutrientDailyDesired()['Folate, DFE'].amount === 600 && !$('#reference-body .reference-changed')`));
     await t.open('dri/'); await t.loaded();
-    t.check('the profile comes back', await t.eval(`$('#reference-sex').value === 'female' && $('#reference-age').value === '30' && $('#reference-height').value === '175' && $('input[name="reference-life-stage"][value="pregnant"]').checked && $('input[name="reference-smoking"][value="yes"]').checked`));
+    t.check('the profile comes back', await t.eval(`$('#reference-sex').value === 'female' && $('#reference-age').value === '30' && $('#reference-height').value === '175' && $('#reference-life-stage').value === 'pregnant' && $('#reference-smoking').value === 'yes'`));
     t.check('your own amounts come back too', await t.eval(`$('#reference-tei').value === '1900' && $('${'#reference-body tr[data-nutrient="Calcium, Ca"] input'}').value === '1200' && [...document.querySelectorAll('#reference-body tr[data-nutrient="Zinc, Zn"] input')][1].value === '30'`));
     await t.eval(`(() => { const e = $('#reference-tei'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
     await t.click('#reference-save-btn');

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **7.4.0** | feat(ui): show hover explanations on tap on touch screens |
+| (this commit) | **7.5.0** | feat(dri): choose life stage, periods, diet and smoking from dropdowns under sex |
+| `f0d1908` | **7.4.0** | feat(ui): show hover explanations on tap on touch screens |
 | `e68ce28` | 7.3.1 | fix(home): show the period on the Micronutrient Gaps card |
 | `b0848e2` | **7.3.0** | feat(home): move the page icons to the top and drop their card title |
 | `f16a946` | 7.2.7 | chore(cache): raise the file version to 42 |

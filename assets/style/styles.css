@@ -3010,6 +3010,24 @@ html.home-hub .page-tiles,
     line-height: 1.2;
 }
 
+/* A dropdown of words: as wide as they need, over its short name's empty end. */
+.formula-choice > * {
+    grid-row: 1;
+}
+
+.formula-choice .formula-name {
+    grid-column: 2;
+}
+
+.formula-choice select {
+    grid-column: 2 / 4;
+    justify-self: end;
+    width: auto;
+    /* In sight where the rows scroll sideways. */
+    position: sticky;
+    right: 0;
+}
+
 /* Tune's boxes and read-only figures: one compact 21px height. */
 #health-tune-panel .formula-row input:not([type="checkbox"]),
 #health-tune-panel .formula-row select,

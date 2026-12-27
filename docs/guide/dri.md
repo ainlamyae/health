@@ -16,7 +16,7 @@ The [DRI page](https://ainlamyae.github.io/health/dri/) works out how much of ea
 
 Sex and age are never guessed: until both are set, the page asks for them and shows no amounts.
 
-**Conditions** adjust the tables: pregnancy or breastfeeding, menstrual periods (iron), a vegetarian diet (iron, zinc) and smoking (vitamin C). A question that can't change your figures is hidden.
+The dropdowns under sex adjust the tables: pregnancy or breastfeeding, menstrual periods (iron), a vegetarian diet (iron, zinc) and smoking (vitamin C). One that can't change your figures is hidden.
 
 ## How it calculates
 

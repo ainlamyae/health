@@ -1133,6 +1133,45 @@
                             </select>
                             <span class="formula-unit"></span>
                         </label>
+                        <!-- A question that can't change the figures is hidden. -->
+                        <label class="formula-row formula-choice" id="reference-life-stage-row" title="Reads the tables for pregnancy (more folate, iron, iodine and others) or breastfeeding (more vitamin A, C, iodine, choline and others) at your age">
+                            <span></span>
+                            <span class="formula-name">pregnancy and breastfeeding</span>
+                            <select id="reference-life-stage">
+                                <option value="none">neither</option>
+                                <option value="pregnant">pregnant</option>
+                                <option value="lactating">breastfeeding</option>
+                            </select>
+                            <span class="formula-unit"></span>
+                        </label>
+                        <label class="formula-row formula-choice" id="reference-menstruation-row" title="Sets iron. As usual: periods assumed up to 50, none from 51. Yes: the menstruating age groups' iron, also after 50. No: the 51+ iron, also before 51 (e.g. after menopause). Yes and no are applied from the reports' figures, not a rule they state">
+                            <span></span>
+                            <span class="formula-name">menstrual periods</span>
+                            <select id="reference-menstruation">
+                                <option value="auto">as usual for the age</option>
+                                <option value="yes">yes</option>
+                                <option value="no">no</option>
+                            </select>
+                            <span class="formula-unit"></span>
+                        </label>
+                        <label class="formula-row formula-choice" id="reference-diet-row" title="Sets iron and zinc. Vegetarian or vegan: iron × 1.8 and zinc × 1.5, as both are absorbed less from plants">
+                            <span></span>
+                            <span class="formula-name">diet</span>
+                            <select id="reference-diet">
+                                <option value="mixed">includes meat or fish</option>
+                                <option value="vegetarian">vegetarian or vegan</option>
+                            </select>
+                            <span class="formula-unit"></span>
+                        </label>
+                        <label class="formula-row formula-choice" id="reference-smoking-row" title="Sets vitamin C. A smoker needs 35 mg more a day">
+                            <span></span>
+                            <span class="formula-name">smoking</span>
+                            <select id="reference-smoking">
+                                <option value="no">non-smoker</option>
+                                <option value="yes">smoker</option>
+                            </select>
+                            <span class="formula-unit"></span>
+                        </label>
                         <label class="formula-row" title="Sets lean body mass and the basal metabolic rate, as in Tune">
                             <span class="formula-sym">h</span>
                             <span class="formula-name">height</span>
@@ -1224,63 +1263,6 @@
                             <span class="formula-unit">% of TEI</span>
                         </label>
                     </div>
-                </div>
-
-                <!-- As Tune's Plan Choices; a question that can't change the figures is hidden. -->
-                <div class="card formula-card">
-                    <h3>Conditions</h3>
-                    <fieldset class="formula-solve-for" id="reference-life-stage">
-                        <legend>Pregnancy and breastfeeding</legend>
-                        <label title="The age group alone decides">
-                            <input type="radio" name="reference-life-stage" value="none" checked>
-                            Neither
-                        </label>
-                        <label title="The pregnancy table for your age: more folate, iron, iodine and others">
-                            <input type="radio" name="reference-life-stage" value="pregnant">
-                            Pregnant
-                        </label>
-                        <label title="The breastfeeding (lactation) table for your age: more vitamin A, C, iodine, choline and others">
-                            <input type="radio" name="reference-life-stage" value="lactating">
-                            Breastfeeding
-                        </label>
-                    </fieldset>
-                    <fieldset class="formula-solve-for" id="reference-menstruation">
-                        <legend>Menstrual periods (sets iron)</legend>
-                        <label title="Iron as the table has it: periods assumed up to 50, none from 51">
-                            <input type="radio" name="reference-menstruation" value="auto" checked>
-                            As usual for the age
-                        </label>
-                        <label title="The iron of the menstruating age groups, also after 50. Applied from the reports' figures, not a rule they state">
-                            <input type="radio" name="reference-menstruation" value="yes">
-                            Has periods
-                        </label>
-                        <label title="The iron of the 51+ age groups, also before 51 (e.g. after menopause). Applied from the reports' figures, not a rule they state">
-                            <input type="radio" name="reference-menstruation" value="no">
-                            No periods
-                        </label>
-                    </fieldset>
-                    <fieldset class="formula-solve-for" id="reference-diet">
-                        <legend>Diet (sets iron and zinc)</legend>
-                        <label title="Iron and zinc as the tables have them">
-                            <input type="radio" name="reference-diet" value="mixed" checked>
-                            Includes meat or fish
-                        </label>
-                        <label title="Iron × 1.8 and zinc × 1.5: both are absorbed less from plants">
-                            <input type="radio" name="reference-diet" value="vegetarian">
-                            Vegetarian or vegan
-                        </label>
-                    </fieldset>
-                    <fieldset class="formula-solve-for" id="reference-smoking">
-                        <legend>Smoking (sets vitamin C)</legend>
-                        <label title="Vitamin C as the table has it">
-                            <input type="radio" name="reference-smoking" value="no" checked>
-                            Non-smoker
-                        </label>
-                        <label title="35 mg more vitamin C a day">
-                            <input type="radio" name="reference-smoking" value="yes">
-                            Smoker
-                        </label>
-                    </fieldset>
                 </div>
 
                 <div class="card formula-card">

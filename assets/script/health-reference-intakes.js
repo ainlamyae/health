@@ -2,12 +2,12 @@
 // tables in health-reference-tables.js, recomputed as the profile changes. Save writes them
 // to MICRONUTRIENT_DAILY_DESIRED_JSON, which every micronutrient table reads.
 
-// The profile's own radio groups: Settings key, radio name, default.
+// The profile's own dropdowns: Settings key, element, default.
 const REFERENCE_CHOICES = [
-  { key: 'NUTRIENT_LIFE_STAGE', name: 'reference-life-stage', field: 'lifeStage', fallback: 'none' },
-  { key: 'NUTRIENT_MENSTRUATION', name: 'reference-menstruation', field: 'menstruation', fallback: 'auto' },
-  { key: 'NUTRIENT_DIET', name: 'reference-diet', field: 'diet', fallback: 'mixed' },
-  { key: 'NUTRIENT_SMOKING', name: 'reference-smoking', field: 'smoking', fallback: 'no' },
+  { key: 'NUTRIENT_LIFE_STAGE', id: 'reference-life-stage', field: 'lifeStage', fallback: 'none' },
+  { key: 'NUTRIENT_MENSTRUATION', id: 'reference-menstruation', field: 'menstruation', fallback: 'auto' },
+  { key: 'NUTRIENT_DIET', id: 'reference-diet', field: 'diet', fallback: 'mixed' },
+  { key: 'NUTRIENT_SMOKING', id: 'reference-smoking', field: 'smoking', fallback: 'no' },
 ];
 
 // The page's equations. LBM and TEI are Tune's results, and their equations stay there.
@@ -111,9 +111,9 @@ const REFERENCE_SOURCES = [
   ['Not covered', 'these are for healthy people. Illness, medicines, surgery, dialysis or a multiple pregnancy can change them: follow your clinician or dietitian'],
 ];
 
-function setReferenceChoice(name, value, fallback) {
-  const radio = (v) => document.querySelector(`input[name="${name}"][value="${v}"]`);
-  (radio(value) || radio(fallback)).checked = true;
+function setReferenceChoice(id, value, fallback) {
+  const select = document.getElementById(id);
+  select.value = [...select.options].some((option) => option.value === value) ? value : fallback;
 }
 
 // Fills the profile from Settings. Sex and age stay blank when unset: a guess here would
@@ -125,8 +125,8 @@ function openReferenceIntakes() {
   document.getElementById('reference-age').value = ageFromBirthDate(getSettingString('BIRTH_DATE', null)) ?? '';
   document.getElementById('reference-body-mass').value = planBodyMassKg(physiqueAsHealthEntries()) ?? '';
   MACRO_FORMULA_FIELDS.forEach((field) => { document.getElementById(field.inputId).value = formulaFieldValue(field); });
-  REFERENCE_CHOICES.forEach(({ key, name, fallback }) => {
-    setReferenceChoice(name, String(getSettingString(key, fallback)).trim().toLowerCase(), fallback);
+  REFERENCE_CHOICES.forEach(({ key, id, fallback }) => {
+    setReferenceChoice(id, String(getSettingString(key, fallback)).trim().toLowerCase(), fallback);
   });
   referenceEdits = savedReferenceEdits();
   referenceTyped.clear();
@@ -153,7 +153,7 @@ function readReferenceProfile() {
   const badTyped = REFERENCE_TYPED_FIELDS.find(({ id, max }) => referenceTyped.has(id) && !(formulaNumber(id) > 0 && formulaNumber(id) <= max));
   if (badTyped) return { error: `Enter ${badTyped.sym} in ${badTyped.unit}, or clear the box to use the calculated one.` };
   if (bodyMassKg !== null && referenceTyped.has('reference-lbm') && formulaNumber('reference-lbm') >= bodyMassKg) return { error: 'LBM has to be below your body mass.' };
-  const choices = Object.fromEntries(REFERENCE_CHOICES.map(({ name, field }) => [field, checkedRadioValue(name)]));
+  const choices = Object.fromEntries(REFERENCE_CHOICES.map(({ id, field }) => [field, document.getElementById(id).value]));
   return { profile: { sex, heightCm, age, bodyMassKg, ...choices, smoker: choices.smoking === 'yes' } };
 }
 
@@ -161,9 +161,9 @@ function readReferenceProfile() {
 function showReferenceQuestions() {
   const sex = document.getElementById('reference-sex').value;
   const age = formulaNumber('reference-age');
-  const lifeStage = checkedRadioValue('reference-life-stage');
-  document.getElementById('reference-life-stage').hidden = sex !== 'female' || (age !== null && age < 9);
-  document.getElementById('reference-menstruation').hidden = sex !== 'female' || lifeStage !== 'none' || !(age >= 19);
+  const lifeStage = document.getElementById('reference-life-stage').value;
+  document.getElementById('reference-life-stage-row').hidden = sex !== 'female' || (age !== null && age < 9);
+  document.getElementById('reference-menstruation-row').hidden = sex !== 'female' || lifeStage !== 'none' || !(age >= 19);
 }
 
 // The saved list's own typed-over ends (`custom`), in the units this page shows.
@@ -412,11 +412,8 @@ function initReferenceIntakes() {
     // Left empty: the calculated figure comes back.
     input.addEventListener('blur', () => { if (!referenceTyped.has(id)) setTimeout(renderReferenceIntakes); });
   });
-  document.getElementById('reference-sex').addEventListener('change', renderReferenceIntakes);
-  REFERENCE_CHOICES.forEach(({ name }) => {
-    document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => {
-      radio.addEventListener('change', renderReferenceIntakes);
-    });
+  ['reference-sex', ...REFERENCE_CHOICES.map((choice) => choice.id)].forEach((id) => {
+    document.getElementById(id).addEventListener('change', renderReferenceIntakes);
   });
   document.getElementById('reference-reset-btn').addEventListener('click', openReferenceIntakes);
   onAsyncClick('reference-save-btn', saveReferenceIntakes);
