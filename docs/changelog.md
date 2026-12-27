@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 7.1.1 | fix(settings): list only Health's own AI responses |
+| (this commit) | **7.2.0** | feat(ui): follow the system's light or dark mode |
+| `3e7f441` | 7.1.1 | fix(settings): list only Health's own AI responses |
 | `7887138` | **7.1.0** | feat(settings): split the Health tab into Profile, Tune and DRI |
 | `4a0b243` | **7.0.0** | feat(dri)!: add the Dietary Reference Intakes page |
 | `2965b01` | 6.7.1 | chore: bump the script and stylesheet cache version |

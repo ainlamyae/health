@@ -359,16 +359,22 @@ function healthDateRange() {
   return healthRangeDates(healthRangeSlug);
 }
 
-// One range control for the panel; a change redraws every chart, Rotations included.
+// Every chart, Rotations included.
+function redrawHealthCharts() {
+  renderHealthCharts(physiqueAsHealthEntries());
+  renderProteinRotationChart(healthDateRange());
+  renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS);
+  renderActivityRotationChart(healthDateRange());
+  renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
+  renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS);
+}
+
+// One range control for the panel; a change redraws every chart.
 function initHealthRangeControl() {
   const pick = (slug) => {
     healthRangeSlug = slug;
     renderRangeButtons('health-range', HEALTH_RANGES, healthRangeSlug, pick);
-    renderHealthCharts(physiqueAsHealthEntries());
-    renderProteinRotationChart(healthDateRange());
-    renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS);
-    renderActivityRotationChart(healthDateRange());
-    renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS);
+    redrawHealthCharts();
   };
   renderRangeButtons('health-range', HEALTH_RANGES, healthRangeSlug, pick);
 }

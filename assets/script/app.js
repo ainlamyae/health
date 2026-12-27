@@ -448,22 +448,12 @@ function setupPanelToggles() {
   });
 }
 
-function setupThemeToggle() {
-  const toggle = document.getElementById('theme-toggle');
-  toggle.checked = document.documentElement.dataset.theme === 'dark';
-
-  toggle.addEventListener('change', () => {
-    if (toggle.checked) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('health_theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.removeItem('health_theme');
-    }
-
+// The page's colours change by themselves (theme-boot.js); charts are drawn with theirs.
+// Only the charts, so nothing typed in a form is lost.
+function setupThemeChange() {
+  systemDark.addEventListener('change', () => {
     applyChartTheme();
-
-    if (!document.getElementById('dashboard').hidden) loadDashboard(false);
+    redrawHealthCharts();
   });
 }
 
@@ -542,7 +532,7 @@ function bootDashboard() {
   initProteinRotationPanel();
   initActivityRotationPanel();
   initWorkoutPlan();
-  setupThemeToggle();
+  setupThemeChange();
   setupNotificationsButton();
   setupKeyboardShortcuts();
   applyChartTheme();

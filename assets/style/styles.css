@@ -30,8 +30,6 @@ textarea {
 :root {
     color-scheme: light;
     /* An iPhone switch's track when off (iOS's system fill); on, it's iOS green. */
-    --switch-off: rgba(120, 120, 128, .16);
-    --switch-on: #34c759;
     --color-nav-hover: #4279ad;
     /* Apple's system colours (iOS / macOS): blue, red, green, grays. */
     --color-primary: #007aff;
@@ -125,7 +123,6 @@ textarea {
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --switch-off: rgba(120, 120, 128, .32);
     --color-nav-hover: #1e293b;
     --color-primary: #0a84ff;
     --color-primary-hover: #409cff;
@@ -493,8 +490,7 @@ header .btn:hover {
     background: none;
 }
 
-/* The show/hide settings: a label with an iPhone switch at its right end. */
-/* Between the account menu's info block and its buttons. */
+/* Refresh and Clear cache, between the account menu's info block and its buttons. */
 .settings-switches {
     display: flex;
     flex-direction: column;
@@ -503,54 +499,6 @@ header .btn:hover {
     border-bottom: 1px solid var(--color-border);
 }
 
-.switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-m);
-    min-height: 34px;
-    padding: 0 var(--space-m);
-    border-radius: var(--radius-md);
-    font-size: var(--text-small);
-    color: var(--color-text);
-    cursor: pointer;
-}
-
-.switch {
-    -webkit-appearance: none;
-    appearance: none;
-    position: relative;
-    flex-shrink: 0;
-    width: 40px;
-    height: 24px;
-    margin: 0;
-    border: 0;
-    border-radius: 999px;
-    background: var(--switch-off);
-    cursor: pointer;
-}
-
-.switch::before {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, .2), 0 0 0 .5px rgba(0, 0, 0, .04);
-}
-
-.switch:checked {
-    background: var(--switch-on);
-}
-
-.switch:checked::before {
-    transform: translateX(16px);
-}
-
-/* Refresh and Clear cache: the switch rows' height. */
 .settings-switches .account-menu-item {
     min-height: 34px;
 }

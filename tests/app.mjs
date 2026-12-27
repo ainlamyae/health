@@ -457,6 +457,21 @@ const GROUPS = {
     await t.open(''); await t.loaded(); await sleep(400);
     t.check('figures always show', await t.eval(`!/\\*/.test($('#dashboard').innerText) && /2000 kcal/.test($('#dashboard').innerText)`));
     await t.click('#account-menu-btn'); await t.shot('menu');
+    const system = async (value) => { await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] }); await sleep(300); };
+    const theme = `(document.documentElement.dataset.theme || 'light') + ' ' + getComputedStyle(document.body).backgroundColor + ' ' + Chart.defaults.borderColor`;
+    t.check('no Dark mode switch', await t.eval(`!$('#theme-toggle') && !/Dark/.test($('#account-menu-dropdown').innerText)`));
+    await t.open('tune/'); await t.loaded();
+    await t.eval(`(localStorage.health_theme = 'dark', true)`);
+    await system('light'); const light = await t.eval(theme);
+    await t.set('#formula-body-mass-smooth', '77.7');
+    await system('dark'); const dark = await t.eval(theme);
+    t.check('the page and its charts turn dark with the system', light.startsWith('light') && dark.startsWith('dark') && light.split(' ').slice(1).join() !== dark.split(' ').slice(1).join() && light.split(' ').pop() !== dark.split(' ').pop() || console.log(light, dark));
+    t.check('what you typed stays', await t.eval(`$('#formula-body-mass-smooth').value === '77.7'`));
+    await t.open('chart/'); await t.loaded(); await sleep(500);
+    t.check('a page opened in the dark is dark', await t.eval(theme) === dark);
+    await t.shot('chart-dark');
+    await system('light');
+    t.check('and light again with the system, whatever was saved before', await t.eval(theme) === light);
     for (const path of ['setting/tune/', 'setting/all/']) {
       await t.open(path); await t.loaded(); await t.until(`$('#settings-body').rows.length > 0`);
       t.check(`${path} lists no unused display switch, and has no Display tab`, await t.eval(`!/SHOW_|Display/.test($('#dashboard').innerText) && $('#settings-body').rows.length > ${path === 'setting/all/' ? 1 : 0}`));
