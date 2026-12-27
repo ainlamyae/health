@@ -10,7 +10,7 @@ The remaining four bands — protein, dietary fiber, fat, and carbohydrate — s
 
 \subsection{Protein Requirements}
 
-Protein needs for energy-restricted, resistance-trained individuals with low body fat are estimated at a floor p\_min and ceiling p\_max of 2.3–3.1 g per kg of fat-free (lean) mass per day, scaled upward with the severity of caloric restriction and leanness \cite{ref_helms2014}. The corresponding lower and upper healthy daily protein amounts, P\_min and P\_max, are given in eqn.~\eqref{eqn_pmin} and eqn.~\eqref{eqn_pmax}.
+Protein is set per kg of fat-free (lean) mass, with a floor p\_min and ceiling p\_max of 1.8–2.2 g per kg per day. This sits below the 2.3–3.1 g per kg estimated for energy-restricted, resistance-trained individuals who are already lean, a need that rises with the severity of caloric restriction and leanness \cite{ref_helms2014}. The corresponding lower and upper healthy daily protein amounts, P\_min and P\_max, are given in eqn.~\eqref{eqn_pmin} and eqn.~\eqref{eqn_pmax}.
 
 \begin{equation}
 \label{eqn_pmin}
@@ -23,7 +23,7 @@ P_{max} = p_{max} × LBM
 
 \subsection{Dietary Fiber Requirements}
 
-Dietary fiber intake is recommended relative to energy intake via a floor coefficient b\_min of roughly 14 g per 1,000 kcal consumed, while a practical upper ceiling b\_max is instead scaled to body mass, per the USDA Dietary Guidelines for Americans \cite{ref_usda2020}. These two different bases give the lower and upper healthy daily dietary fiber amounts, F\_min and F\_max, in eqn.~\eqref{eqn_fmin} and eqn.~\eqref{eqn_fmax} respectively.
+Dietary fiber is set relative to energy intake via a floor coefficient b\_min of 17 g per 1,000 kcal consumed, above the 14 g per 1,000 kcal of the USDA Dietary Guidelines for Americans \cite{ref_usda2020}, while a practical upper ceiling b\_max of 0.5 g per kg is instead scaled to body mass. These two different bases give the lower and upper healthy daily dietary fiber amounts, F\_min and F\_max, in eqn.~\eqref{eqn_fmin} and eqn.~\eqref{eqn_fmax} respectively.
 
 \begin{equation}
 \label{eqn_fmin}
@@ -49,7 +49,7 @@ G_{max} = \frac{(k_{max}/100) × TEI}{9}
 
 \subsection{Carbohydrate Requirements}
 
-Carbohydrate intake carries the same AMDR structure, recommended at 45–65\% of total energy intake for adults \cite{ref_iom2005}, the floor and ceiling percentages denoted q\_min and q\_max. Converted to grams at carbohydrate's fixed energy density of 4 kcal/g, this range gives the lower and upper healthy daily carbohydrate amounts, C\_min and C\_max, in eqn.~\eqref{eqn_cmin} and eqn.~\eqref{eqn_cmax}.
+Carbohydrate intake carries the same structure, set at 30–50\% of total energy intake, the floor and ceiling percentages denoted q\_min and q\_max. This is below the AMDR of 45–65\% for adults \cite{ref_iom2005}, to leave room for protein on an energy deficit. Converted to grams at carbohydrate's fixed energy density of 4 kcal/g, this range gives the lower and upper healthy daily carbohydrate amounts, C\_min and C\_max, in eqn.~\eqref{eqn_cmin} and eqn.~\eqref{eqn_cmax}.
 
 \begin{equation}
 \label{eqn_cmin}
