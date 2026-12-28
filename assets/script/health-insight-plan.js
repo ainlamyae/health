@@ -268,7 +268,7 @@ function formatPlanInsightPrompt(data) {
   if (plan === null) {
     return [
       'THE PLAN: cannot be computed yet.',
-      'It needs HEIGHT_CM, BIRTH_DATE, SEX and WEEKLY_FAT_LOSS_KG on the Settings tab, plus at least one logged body mass.',
+      'It needs your height, birth date and sex in Settings → Profile, a weekly fat loss in Tune, plus at least one logged body mass.',
       '',
       'RECENT LOGGING:',
       formatInsightPrompt(actuals),
