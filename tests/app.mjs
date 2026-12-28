@@ -109,8 +109,8 @@ async function tab(group) {
   return t;
 }
 
-const PAGES = ['', 'physique/', 'physique/log/', 'physique/micronutrients/', 'nutrition/', 'nutrition/add/', 'nutrition/onion/', 'activity/', 'activity/add/', 'activity/workouts/', 'activity/workouts/leg-day/',
-  'chart/', 'insight/', 'insight/plan/', 'insight/food/', 'insight/wellness/', 'insight/micronutrient/', 'insight/activity/', 'insight/protein/', 'insight/pattern/', 'tune/', 'dri/', 'setting/', 'setting/profile/', 'setting/tune/', 'setting/dri/', 'setting/ai/', 'setting/height_cm/'];
+const PAGES = ['', 'physique/', 'physique/log/', 'micronutrients/', 'nutrition/', 'nutrition/add/', 'nutrition/onion/', 'activity/', 'activity/add/', 'activity/workouts/', 'activity/workouts/leg/',
+  'chart/', 'insight/', 'insight/plan/', 'insight/food/', 'insight/wellness/', 'insight/micronutrient/', 'insight/activity/', 'insight/protein/', 'insight/pattern/', 'setting/', 'setting/tune/', 'setting/dri/', 'setting/height_cm/'];
 const sheet = (tab) => `JSON.parse(localStorage.__fake_sheet).sheets.find((s) => s.title === '${tab}').rows`;
 
 const GROUPS = {
@@ -121,13 +121,14 @@ const GROUPS = {
     t.check('signed out, the key zooms in and out', Math.max(...sizes) > 1.4 * Math.min(...sizes));
     const paperGlow = `getComputedStyle($('.page-tile[data-quick="paper"] .page-tile-icon')).animationName`;
     t.check('and Paper glows with it', await t.eval(paperGlow) === 'paper-glow');
-    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrients,Insight,Activity,Physique,Nutrition,Tune,Workouts,Today,DRI,Settings');
+    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrients,Insight,Activity,Physique,Nutrition,Settings');
+    t.check('Workouts and Today are in the bottom bar and the sidebar', await t.eval(`['.hub-actions', '#side-nav'].every((at) => ['workouts', 'today'].every((key) => $(at + ' [data-quick="' + key + '"]')))`));
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
     t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
     t.check('the footer shows the version', await t.eval(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#footer-version').textContent)`));
     t.check('only Health is on the page', await t.eval(`!/finance|transaction/i.test(document.body.innerText)`));
     await t.shot('signedout');
-    t.check('Settings is green, as Tune', await t.eval(`getComputedStyle($('.page-tile[data-quick="settings"]')).getPropertyValue('--tile-tint') === '#34c759' && getComputedStyle($('.page-tile[data-route="tune"]')).getPropertyValue('--tile-tint') === '#34c759'`));
+    t.check('Settings is green', await t.eval(`getComputedStyle($('.page-tile[data-quick="settings"]')).getPropertyValue('--tile-tint') === '#34c759'`));
     t.check('Settings opens from its tile and the sidebar', await t.eval(`['.page-tile', '#side-nav a'].every((q) => new URL($(q + '[data-quick="settings"]').href).pathname === '/setting/')`));
     await t.click('.page-tile[data-route="physique"]');
     t.check('a tile opens its page in place', await t.eval(`location.pathname === '/physique/' && shown('#physique-table') && document.title === 'Physique — Health'`));
@@ -141,7 +142,7 @@ const GROUPS = {
     t.check('one click makes the four tabs with starter rows', await t.eval(`JSON.parse(localStorage.__fake_sheet).sheets.map((s) => s.title).join() === 'Physique,Nutrition,Activity,Setting' && ${sheet('Nutrition')}.length > 80 && ${sheet('Activity')}.length > 30`));
     t.check('its keys are its own', await t.eval(`Object.keys(localStorage).every((k) => /^(health|__fake)/.test(k)) || console.log(Object.keys(localStorage).join())`));
     await t.open('nutrition/'); await t.loaded();
-    t.check('Nutrition lists the starter foods', await t.eval(`$('#nutrition-table').innerText.includes('Soya Chunk')`));
+    t.check('Nutrition lists the starter foods', await t.eval(`allNutritionEntries.some((n) => n.name === 'Soya Chunk') && $('#nutrition-table').innerText.includes('Almond')`));
     await t.open('activity/'); await t.loaded();
     t.check('Activity lists the starter exercises', await t.eval(`document.querySelector('#health .panel.page-active').innerText.includes('Leg Press')`));
     for (const [key, value] of [['height_cm', '175'], ['birth_date', '1990-05-01'], ['sex', 'male'], ['body_mass_healthy_kg', '72']]) {
@@ -171,6 +172,20 @@ const GROUPS = {
     await t.until(`${sheet('Physique')}.length > 1`);
     const row = await t.eval(`${sheet('Physique')}[1]`);
     t.check('a day is logged to the sheet, with its sleep and BMR', row[1] === 82.4 && Number(row[5]) === 8 && /BMR_mif/.test(row[2]));
+    await t.open('nutrition/'); await t.loaded(); await sleep(300);
+    t.check('Nutrition opens on Eaten, high to low', await t.eval(`(() => { const all = getFilteredNutritionEntries().map((n) => nutritionEatenOf(n)); return all[0].grams === 100 && all[1].grams === 50 && all.every((e, i) => !i || all[i - 1].grams >= e.grams) && $('#nutrition-table th[data-sort="eaten"]').textContent.includes('▼'); })()`));
+    await t.open('chart/'); await t.loaded();
+    t.check('Chart has no 📤', await t.eval(`!/📤/.test(document.body.textContent)`));
+    await t.open('physique/'); await t.loaded(); await sleep(300);
+    t.check('Physique\'s bottom bar has no 🧬', await t.eval(`shown('#add-physique-btn') && !/🧬/.test($('.action-bar').textContent)`));
+    await t.click('#side-nav a[data-route="micronutrients"]'); await sleep(900);
+    const microPage = `location.pathname === '/micronutrients/' && document.title === 'Micronutrients — Health' && $('#health > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Micronutrients') && $('#micronutrients-body').rows.length > 5`;
+    t.check('Micronutrients is a page at /micronutrients/', await t.eval(microPage));
+    await t.cdp('Page.navigate', { url: `${SITE}physique/micronutrients/` });
+    await sleep(300); await t.until(`location.pathname === '/micronutrients/' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded`);
+    t.check('its old address opens it, filled in', await t.eval(microPage));
+    await t.click('#micronutrients-range button:last-child'); await t.shot('micronutrients');
+    t.check('its ranges work', await t.eval(`$('#micronutrients-range button:last-child').matches('.btn-primary') && $('#micronutrients-body').rows.length > 5`));
     await t.open(''); await t.loaded();
     t.check('the home page shows it', await t.eval(`$('#today-status-m-value').textContent.includes('82.4') && $('#today-status-bmr-value')?.textContent !== '—'`));
     t.check('one reading has no standard deviation, and no brackets', await t.eval(`/^82\\.4 \\/ [\\d.]+( ± [\\d.]+)? kg$/.test($('#today-status-m-value').textContent)`));
@@ -206,19 +221,19 @@ const GROUPS = {
       const ok = wide && !errors.length && await t.eval(`location.pathname === '/${path}' && !$('#dashboard-error')`);
       if (!ok) console.log(path, await t.eval(`location.pathname + ' ' + ($('#dashboard-error')?.textContent || '')`), 'fits:', wide, errors);
       t.check(`/${path} opens`, ok);
-      if (['tune/', 'chart/', 'nutrition/'].includes(path)) await t.shot(path.replace(/\W/g, ''));
+      if (['setting/tune/', 'chart/', 'nutrition/'].includes(path)) await t.shot(path.replace(/\W/g, ''));
     }
   },
   async phone(t) {
     await t.phone();
     await t.newUser();
     await sleep(500);
-    for (const path of ['', 'physique/', 'nutrition/', 'activity/workouts/', 'chart/', 'tune/', 'dri/', 'insight/']) {
+    for (const path of ['', 'physique/', 'nutrition/', 'activity/workouts/', 'chart/', 'setting/tune/', 'setting/dri/', 'insight/']) {
       await t.open(path); await t.loaded(); await sleep(250);
       t.check(`/${path} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= innerWidth + 1`));
       await t.shot(`phone-${path.replace(/\W/g, '') || 'home'}`);
     }
-    await t.open('dri/'); await t.loaded();
+    await t.open('setting/dri/'); await t.loaded();
     await t.set('#reference-age', '35');
     await t.eval(`($('#reference-sex').value = 'male', $('#reference-sex').dispatchEvent(new Event('change', { bubbles: true })), $('#reference-body .nutrient-name-cell').click(), $('#reference-table').scrollIntoView(), true)`);
     t.check('a tap on a DRI name opens its text', await t.eval(`shown('#reference-body .nutrient-sources')`));
@@ -238,7 +253,7 @@ const GROUPS = {
     t.check('and so does a tap elsewhere', await t.eval(`${tapBox} === ''`));
     await t.eval(`(document.documentElement.dataset.theme = 'dark', true)`); await sleep(300);
     await t.shot('phone-icons-dark');
-    await t.open('tune/'); await t.loaded();
+    await t.open('setting/tune/'); await t.loaded();
     await tap('label.formula-row[title]:has(#formula-neck) .formula-name');
     t.check('a tap on a Tune name explains it, without the keyboard', await t.eval(`/^Neck circumference/.test(${tapBox}) && document.activeElement.id !== 'formula-neck'`));
     await t.shot('phone-tap-tune');
@@ -246,8 +261,10 @@ const GROUPS = {
     t.check('its box still takes the tap', await t.eval(`${tapBox} === ''`));
     await tap('label:has(> input[value="lean-gain"])');
     t.check('a choice is still made, and explained', await t.eval(`$('input[value="lean-gain"]').checked && /surplus/.test(${tapBox})`));
-    await t.click('#health > .page-crumb .page-crumb-icon');
-    t.check('the breadcrumb icon goes to the main page', await t.eval(`location.pathname === '/' && shown('.page-tile')`));
+    await t.click('#setting > .page-crumb .page-crumb-icon');
+    // Another section, so a load of its own.
+    await t.until(`location.pathname === '/' && !('routing' in document.documentElement.dataset) && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded`);
+    t.check('the breadcrumb icon goes to the main page', await t.eval(`location.pathname === '/' && shown('.page-tile')`) || console.log(await t.eval(`location.href + ' ' + document.documentElement.outerHTML.slice(0, 300) + $('.page-tile')?.outerHTML`)));
     t.check('no section bar on a phone', await t.eval(`!shown('#main-nav')`));
   },
   async paper(t) {
@@ -325,8 +342,8 @@ const GROUPS = {
     await sleep(300);
     t.check('a phone opens the contents in the page, and fits', await t.eval(`shown('.toc a') && document.documentElement.scrollWidth <= innerWidth + 1`));
     await t.shot('paper-phone');
-    await t.cdp('Page.navigate', { url: `${SITE}gym/?group=leg-day` });
-    await t.until(`location.pathname === '/paper/gym/' && location.search === '?group=leg-day' && document.querySelectorAll('.instruction-activities li').length === 6`);
+    await t.cdp('Page.navigate', { url: `${SITE}gym/?group=leg` });
+    await t.until(`location.pathname === '/paper/gym/' && location.search === '?group=leg' && document.querySelectorAll('.instruction-activities li').length === 6`);
     t.check('the old Gym address still opens', true);
     await t.shot('gym-phone');
     t.check('no script errors', !t.errors.length || console.log(t.errors));
@@ -336,18 +353,32 @@ const GROUPS = {
     t.check('Progress follows Micronutrient Gaps', await t.eval(`$('.micro-gaps-card').nextElementSibling.id === 'body-mass-progress-meter' && shown('#body-mass-progress-meter')`));
     t.check('the app icon leads the breadcrumb', await t.eval(`$('#health > .page-crumb').firstElementChild.matches('.page-crumb-icon') && $('.page-crumb-icon img').naturalWidth > 0`));
     const open = `$('.side-nav').getBoundingClientRect().right > 0 && getComputedStyle($('.side-nav')).visibility === 'visible'`;
-    await t.click('#side-nav-toggle'); await sleep(400);
-    t.check('the sidebar is closed', !await t.eval(open));
+    await t.click('#side-nav-toggle'); await t.until(`!(${open})`);
+    t.check('the sidebar is closed', true);
     await t.click('#health > .page-crumb .page-crumb-icon'); await sleep(400);
     t.check('the breadcrumb icon opens it on a wide screen', await t.eval(`${open} && location.pathname === '/'`));
+    // Scrolled, the breadcrumb is where it was, over the content.
+    const stays = (sel) => `(async () => { const c = [...document.querySelectorAll('${sel}')].find((e) => e.checkVisibility()); const pad = document.body.appendChild(document.createElement('div')); pad.style.cssText = 'flex: none; height: 1px; position: absolute; top: 3000px'; const at = c.getBoundingClientRect().top; scrollTo({ top: 200, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 100)); const b = c.getBoundingClientRect(); const ok = scrollY > 50 && Math.abs(b.top - at) < 1 && c.contains(document.elementFromPoint(b.left + 12, b.top + b.height / 2)); if (!ok) console.log(scrollY, at, b.top); pad.remove(); scrollTo({ top: 0, behavior: 'instant' }); return ok; })()`;
+    t.check('the breadcrumb stays at the top while the page scrolls', await t.eval(stays('#health > .page-crumb')));
+    // A workout's card, its name in another case in the day's log.
+    await t.open('activity/workouts/push/'); await t.loaded(); await t.until(`document.querySelectorAll('.instruction-activities li').length > 3`);
+    const green = `[...document.querySelectorAll('.instruction-logged h3')].map((e) => e.textContent).join()`;
+    t.check('no workout is marked before one is logged', await t.eval(green) === '');
+    await t.eval(`(window.todaysLoggedWorkoutText = () => '60x Lateral Raise Machine (Or Cable)\\n30x Chest Press Machine', renderInstructionList(), true)`);
+    t.check('a logged workout is marked whatever its case', await t.eval(green) === 'Chest Press machine,Lateral Raise machine (or cable)' || console.log(await t.eval(green)));
+    await t.eval(`(document.documentElement.dataset.theme = 'dark', $('.instruction-activities li:not(.instruction-logged) .instruction-check').click(), true)`); await sleep(500);
+    t.check('light green in the dark', await t.eval(`getComputedStyle($('.instruction-logged')).backgroundColor === 'rgb(167, 232, 184)'`));
+    await t.shot('workout-dark');
+    t.errors.splice(0, t.errors.length, ...t.errors.filter((e) => !/404 .*push/.test(e))); // the address has no file: 404.html answers it
     await t.open('physique/log/'); await t.loaded();
+    t.check('a form\'s breadcrumb stays put too', await t.eval(stays('#form-crumb')));
     t.check('a form page has the icon too', await t.eval(`shown('#form-crumb .page-crumb-icon')`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   async reference(t) {
     await t.newUser();
-    await t.open('dri/'); await t.loaded();
-    t.check('DRI on the menu, its full name on the page', await t.eval(`$('#side-nav a[data-route="dri"]').textContent === 'DRI' && $('#health .page-crumb-current').textContent === 'Dietary Reference Intakes' && document.title === 'Dietary Reference Intakes — Health'`));
+    await t.open('setting/dri/'); await t.loaded();
+    t.check('DRI is a page under Settings', await t.eval(`$('#setting > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Settings / Dietary Reference Intakes') && document.title === 'Dietary Reference Intakes — Settings — Health' && shown('#reference-table') && !shown('#setting-ai')`) || console.log(await t.eval(`$('#setting > .page-crumb').innerText + document.title`)));
     const target = (name) => t.eval(`[...($('#reference-body tr[data-nutrient="${name}"]')?.querySelectorAll('input') ?? [])].map((e) => e.value)[0]`);
     const box = (name, end) => `#reference-body tr[data-nutrient="${name}"] input[data-end="${end}"]`;
     const pick = (name, value) => t.set(`#reference-${name}`, value);
@@ -458,13 +489,13 @@ const GROUPS = {
     await t.until(`JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON)['Calcium, Ca'].amount === 1200`);
     await t.until(`!$('#reference-save-btn').dataset.busy`);
     t.check('the tables use it at once', await t.eval(`nutrientDailyDesired()['Folate, DFE'].amount === 600 && !$('#reference-body .reference-changed')`));
-    await t.open('dri/'); await t.loaded();
+    await t.open('setting/dri/'); await t.loaded();
     t.check('the profile comes back', await t.eval(`$('#reference-sex').value === 'female' && $('#reference-age').value === '30' && $('#reference-height').value === '175' && $('#reference-life-stage').value === 'pregnant' && $('#reference-smoking').value === 'yes'`));
     t.check('your own amounts come back too', await t.eval(`$('#reference-tei').value === '1900' && $('${'#reference-body tr[data-nutrient="Calcium, Ca"] input'}').value === '1200' && [...document.querySelectorAll('#reference-body tr[data-nutrient="Zinc, Zn"] input')][1].value === '30'`));
     await t.eval(`(() => { const e = $('#reference-tei'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
     await t.click('#reference-save-btn');
     await t.until(`getSetting('NUTRIENT_TEI_KCAL', null) === null && !$('#reference-save-btn').dataset.busy`);
-    await t.open('tune/'); await t.loaded();
+    await t.open('setting/tune/'); await t.loaded();
     await t.set('#formula-ein', '2000');
     await t.click('#formula-save-btn');
     await t.until(`Number(currentSettings.FAT_DESIRED_G_MIN) === 44`);
@@ -519,7 +550,7 @@ const GROUPS = {
     await sleep(2500);
     t.check('one trace, on the breadcrumb after its text', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const card = $('.page-tiles').parentElement.getBoundingClientRect(); const text = $('#health > .page-crumb .page-crumb-current').getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - (text.top + text.height / 2)) < 3 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && Math.abs(box.right - card.right) < 2; })()`));
     await t.shot('heartbeat');
-    for (const path of ['physique/', 'physique/2026-03-01/', 'chart/', 'tune/', 'setting/']) {
+    for (const path of ['physique/', 'physique/2026-03-01/', 'chart/', 'setting/tune/', 'setting/']) {
       await open(path);
       t.check(`and on /${path}`, await beats(6000));
     }
@@ -542,7 +573,7 @@ const GROUPS = {
     // No internet: the app opens by itself, on any address.
     await connect(false);
     await t.eval(`(localStorage.removeItem('health_token'), true)`);
-    for (const path of ['', 'physique/', 'nutrition/onion/', 'tune/', 'setting/']) {
+    for (const path of ['', 'physique/', 'nutrition/onion/', 'setting/tune/', 'setting/']) {
       await open(path);
       t.check(`offline, /${path} opens`, await t.eval(`offlineNow() && usingOfflineCopy() && !shown('#signin-btn') && shown('#account-menu-btn') && !$('#dashboard-error')`));
     }
@@ -676,7 +707,7 @@ const GROUPS = {
     await t.newUser();
     // The widest scrollbar seen while a page builds and moves in, against the one it keeps.
     const { identifier } = await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { window.__bar = 0; const f = () => { if (document.body) window.__bar = Math.max(window.__bar, innerWidth - document.documentElement.clientWidth); requestAnimationFrame(f); }; requestAnimationFrame(f); })()` });
-    for (const path of ['physique/', 'insight/', 'nutrition/add/', 'setting/profile/']) {
+    for (const path of ['physique/', 'insight/', 'nutrition/add/', 'setting/']) {
       await t.eval(`(location.href = '/${path}', true)`); await t.until(`location.pathname === '/${path}' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded`); await sleep(1200);
       const [seen, kept] = await t.eval('[window.__bar, innerWidth - document.documentElement.clientWidth]');
       t.check(`/${path} shows no scrollbar it doesn't need`, seen === kept || console.log(seen, kept));
@@ -698,7 +729,7 @@ const GROUPS = {
     t.check('and follows the range buttons', await t.eval(ranges) === named('Week') || console.log(await t.eval(ranges)));
     const size = (width) => t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     const box = (s) => t.eval(`(() => { const e = [...document.querySelectorAll('${s}')].filter((x) => x.checkVisibility()); const r = e.map((x) => x.getBoundingClientRect()); return [Math.round(Math.min(...r.map((x) => x.left))), Math.round(Math.max(...r.map((x) => x.right)))]; })()`);
-    const pages = [['nutrition/', '#dashboard .card'], ['physique/log/', '.modal.form-page .card'], ['tune/', '#dashboard .card']];
+    const pages = [['nutrition/', '#dashboard .card'], ['physique/log/', '.modal.form-page .card'], ['setting/tune/', '#dashboard .card']];
     for (const [path, cards] of pages) {
       await size(1500); await t.open(path); await t.loaded(); await sleep(500);
       const at = {};
@@ -721,33 +752,24 @@ const GROUPS = {
   },
   async profile(t) {
     await t.newUser();
-    await t.open('setting/profile/'); await t.loaded(); await t.until(`shown('#profile-form')`);
-    t.check('Profile shows boxes, 💾 and ♻️, not the table or ➕', await t.eval(`!shown('#settings-table') && !shown('#add-setting-btn') && shown('#profile-save-btn') && shown('#profile-reset-btn') && $('#profile-birth-date').type === 'date' && !!$('#profile-form').textContent.match(/diet/)`));
-    t.check('every box says what it is for on hover', await t.eval(`[...document.querySelectorAll('#profile-form .formula-row')].every((row) => row.title.length > 15)`));
-    t.check('a man is not asked about pregnancy or periods', (await t.set('#profile-sex', 'male'), await t.eval(`!shown('#profile-life-stage-row') && !shown('#profile-menstruation-row')`)));
-    await t.set('#profile-birth-date', '1980-05-06');
-    await t.set('#profile-height', '17');
-    await t.click('#profile-save-btn'); await sleep(300);
-    t.check('a wrong height is refused', await t.eval(`/50 to 250/.test($('#undo-toast-message').textContent)`) && !await t.eval(`${sheet('Setting')}.some((r) => r[0] === 'BIRTH_DATE' && r[1] === '1980-05-06')`));
-    await t.set('#profile-height', '181.5');
+    await t.open('setting/'); await t.loaded(); await t.until(`shown('#setting-ai')`);
+    t.check('Settings has no Profile card, ♻️ or ➕', await t.eval(`location.pathname === '/setting/' && !/birth date|healthy body mass|Profile/.test($('#setting > .panel').innerText) && !shown('#add-setting-btn') && shown('#settings-save-btn') && !/♻️/.test($('.action-bar').textContent)`));
+    await t.set('#setting-ai [data-role="text"]', 'typed/model');
     await t.eval('refreshSettingsList(true).then(() => true)');
-    t.check('a refresh keeps what is typed', await t.eval(`$('#profile-height').value === '181.5'`));
-    await t.shot('profile');
-    await t.click('#profile-save-btn');
-    await t.until(`$('#undo-toast-message').textContent.startsWith('Saved') && !$('#profile-save-btn').dataset.busy`);
-    const saved = async (key) => t.eval(`String(${sheet('Setting')}.find((r) => r[0] === '${key}')?.[1])`);
-    t.check('Save writes them, diet and smoking at their defaults too', await saved('BIRTH_DATE') === '1980-05-06' && await saved('HEIGHT_CM') === '181.5' && await saved('SEX') === 'male' && await saved('NUTRIENT_DIET') === 'mixed' && await saved('NUTRIENT_SMOKING') === 'no' && await saved('NUTRIENT_LIFE_STAGE') === 'undefined');
-    t.check('and the app runs on them', await t.eval(`getSetting('HEIGHT_CM', null) === 181.5`));
-    await t.set('#profile-sex', 'female');
-    t.check('a woman is asked', await t.eval(`shown('#profile-life-stage-row') && shown('#profile-menstruation-row')`));
-    await t.click('#profile-reset-btn');
-    t.check('♻️ brings the saved ones back', await t.eval(`$('#profile-sex').value === 'male' && !shown('#profile-life-stage-row')`));
-    await t.click('#settings-tab-all');
-    await sleep(400);
-    t.check('All is at /setting/, a table', await t.eval(`location.pathname === '/setting/' && shown('#settings-table') && shown('#add-setting-btn') && !shown('#profile-form') && !shown('#profile-save-btn') && [...$('#settings-body').rows].some((r) => r.cells[1].textContent === 'NUTRIENT_DIET')`) || console.log(await t.eval(`JSON.stringify([location.pathname, shown('#settings-table'), shown('#add-setting-btn'), shown('#profile-form'), shown('#profile-save-btn'), activeSettingTab, $('#settings-body').innerText.slice(0,300)])`)));
-    await t.phone(); await t.open('setting/profile/'); await t.loaded(); await sleep(400);
-    t.check('it fits a phone', await t.eval(`(() => { const f = $('#profile-form'); return f.scrollWidth <= f.clientWidth + 1 && document.documentElement.scrollWidth <= 390; })()`));
-    await t.shot('profile-phone');
+    t.check('a refresh keeps what is typed', await t.eval(`$('#setting-ai [data-role="text"]').value === 'typed/model'`));
+    // What the card held is in Tune and DRI, and saves there.
+    await t.eval(`saveSettingValues({ BIRTH_DATE: '1991-02-12' }).then(() => true)`);
+    await t.open('setting/tune/'); await t.loaded(); await sleep(300);
+    const tune = { sex: 'female', height: '171', neck: '35', waist: '81', hip: '95', healthy: '66' };
+    for (const [box, value] of Object.entries(tune)) await t.set(`#formula-${box}`, value);
+    await t.click('#formula-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#formula-save-btn').disabled`);
+    t.check('Tune saves sex, height, girths and healthy body mass', await t.eval(`[getSettingString('SEX'), ...['HEIGHT_CM', 'NECK_CM', 'WAIST_CM', 'HIP_CM', 'BODY_MASS_HEALTHY_KG'].map((key) => getSetting(key, null))].join()`) === Object.values(tune).join());
+    await t.open('setting/dri/'); await t.loaded(); await sleep(300);
+    await t.set('#reference-diet', 'vegetarian'); await t.set('#reference-smoking', 'yes'); await t.set('#reference-life-stage', 'lactating');
+    await t.eval(`($('#undo-toast-message').textContent = '', true)`);
+    await t.click('#reference-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#reference-save-btn').dataset.busy`);
+    t.check('DRI saves diet, smoking and pregnancy', await t.eval(`['NUTRIENT_DIET', 'NUTRIENT_SMOKING', 'NUTRIENT_LIFE_STAGE'].map((key) => getSettingString(key)).join()`) === 'vegetarian,yes,lactating');
+    t.check('neither swaps the real birth date', await t.eval(`String(${sheet('Setting')}.find((r) => r[0] === 'BIRTH_DATE')[1])`) === '1991-02-12');
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   // Settings' JSON rows: made from a sheet with a row per key, and edited in their tabs.
@@ -773,82 +795,44 @@ const GROUPS = {
     t.check('each category becomes one JSON row', goal.weekly_fat_loss_pct === 1 && !('intake_kcal' in goal) && JSON.parse(rows.TUNE_PARAMETERS_JSON).bmr_formula === 'katch' && JSON.parse(rows.DRI_PARAMETERS_JSON).protein_g_per_kg_lbm.max === 2.2 && rows.DRI_MACRO_JSON === '{"protein":{"min":107,"max":130,"unit":"g"},"fat":{"min":30,"max":53,"unit":"g"}}' || console.log(rows));
     t.check('the macronutrients are not kept twice', !micro.Protein && !micro['Total lipid (fat)'] && micro['Calcium, Ca'].custom.join() === 'amount');
     t.check('an answer and its time are one row, the newest kept', rows.INSIGHT_PLAN_JSON === JSON.stringify({ LAST_GENERATED_AT: old.INSIGHT_PLAN_LAST_GENERATED_AT, LAST_RESULT: old.INSIGHT_PLAN_LAST_RESULT }) && JSON.parse(rows.INSIGHT_PATTERN_JSON).LAST_RESULT === 'new' && JSON.parse(rows.INSIGHT_FOOD_JSON).LAST_RESULT === 'only the old name');
-    t.check('the old rows stay in the sheet, unlisted', Object.keys(old).every((k) => k in rows) && await t.eval(`!/WEEKLY_FAT|_LAST_|DESIRED_G|BMR_/.test([...$('#settings-body').rows].map((r) => r.cells[1].textContent).join())`));
+    t.check('the old rows stay in the sheet', Object.keys(old).every((k) => k in rows));
     await t.shot('merge-all');
     await t.open('chart/'); await t.loaded(); await sleep(300);
     t.check('every figure is the same after', await t.eval(figures) === before || console.log(before, await t.eval(figures)));
 
-    // Tune's boxes.
-    await t.open('setting/tune/'); await t.loaded(); await t.until(`shown('#setting-tune')`);
-    const box = (key) => `#setting-tune [data-key="${key}"]`;
-    t.check('Tune shows the saved values in boxes', await t.eval(`$('${box('WEEKLY_FAT_LOSS_PCT')}').value === '1' && $('${box('BMR_FORMULA')}').value === 'katch' && $('${box('TUNE_SOLVE_FOR')}').value === 'FIXED_PCT' && !$('#setting-tune [data-supplement]') && !shown('#settings-table') && [...document.querySelectorAll('#setting-tune .formula-row')].every((r) => r.title) && !$('#setting-tune').innerText.includes('undefined')`));
-    await t.shot('setting-tune');
-    await t.set(box('CALORIE_DESIRED_FIXED_KCAL'), '1800'); await t.click('#profile-save-btn'); await sleep(200);
-    t.check('two pins at once are refused', await t.eval(`/not both/.test($('#undo-toast-message').textContent)`));
-    await t.click('#profile-reset-btn');
-    await t.set(box('SLEEP_DESIRED_HOURS'), '99'); await t.click('#profile-save-btn'); await sleep(200);
-    t.check('a number out of range is refused', await t.eval(`/1 to 24/.test($('#undo-toast-message').textContent)`));
-    await t.set(box('SLEEP_DESIRED_HOURS'), '8');
-    await t.click('#profile-save-btn');
-    await t.until(`$('#undo-toast-message').textContent.startsWith('Saved') && !$('#profile-save-btn').dataset.busy`);
-    t.check('💾 changes that value and no other', await t.eval(`(() => { const of = (k) => JSON.parse(${sheet('Setting')}.find((r) => r[0] === k)[1]); return JSON.stringify(of('TUNE_GOAL_JSON')) === JSON.stringify({ ...${rows.TUNE_GOAL_JSON}, sleep_desired_h: 8 }) && getSetting('SLEEP_DESIRED_HOURS') === 8 && Number(${sheet('Setting')}.find((r) => r[0] === 'SLEEP_DESIRED_HOURS')[1]) === 7.5; })()`));
-
-    // DRI's boxes.
-    await t.open('setting/dri/'); await t.loaded(); await t.until(`shown('#setting-dri')`);
-    const dri = (name, end) => `#setting-dri [data-nutrient="${name}"][data-end="${end}"]`, macro = (key) => `#setting-dri [data-key="${key}"]`;
-    t.check('DRI shows its saved values in boxes', await t.eval(`$('${macro('PROTEIN_DESIRED_G_MIN')}').value === '107' && $('${macro('PROTEIN_G_PER_KG_LBM_MAX')}').value === '2.2' && $('${macro('NUTRIENT_TEI_KCAL')}').value === '1500' && $('${dri('Calcium, Ca', 'amount')}').value === '1200' && $('${dri('Magnesium, Mg', 'max')}').value === '350' && $('${dri('Sodium, Na', 'amount')}').closest('td').cellIndex === 2 && $('${dri('My own', 'amount')}').value === '5' && $('#setting-supplements [data-supplement]').value === '200' && shown('#profile-save-btn') && !shown('#add-setting-btn')`));
-    await sleep(500); await t.shot('setting-dri');
-    const save = async (said) => { await t.eval(`($('#undo-toast-message').textContent = '', true)`); await t.click('#profile-save-btn'); await t.until(`${said}.test($('#undo-toast-message').textContent) && !$('#profile-save-btn').dataset.busy`); };
-    const driRow = async (key) => JSON.parse(await t.eval(`${sheet('Setting')}.find((r) => r[0] === '${key}')[1]`));
-    await t.set(dri('Calcium, Ca', 'amount'), 'abc'); await save('/Calcium, minimum, mg: enter a number/');
-    await t.set(dri('Calcium, Ca', 'amount'), '3000'); await save('/minimum \\(3000\\) is above/');
-    t.check('a wrong amount is refused', (await driRow('DRI_MICRO_JSON'))['Calcium, Ca'].amount === 1200);
-    await t.set(dri('Calcium, Ca', 'amount'), '1100'); await t.set(dri('Magnesium, Mg', 'amount'), '400'); await t.set(macro('PROTEIN_DESIRED_G_MIN'), '110'); await t.set(macro('PROTEIN_G_PER_KG_LBM_MAX'), '2.4');
-    await save('/^Saved/');
-    const [microRow, macroRow, ruleRow] = [await driRow('DRI_MICRO_JSON'), await driRow('DRI_MACRO_JSON'), await driRow('DRI_PARAMETERS_JSON')];
-    t.check('💾 saves each number where it belongs', microRow['Calcium, Ca'].amount === 1100 && microRow['Magnesium, Mg'].amount === 400 && microRow['Magnesium, Mg'].custom.join() === 'amount' && microRow['Magnesium, Mg'].maxFrom === 'supplements' && !microRow.Protein && macroRow.protein.min === 110 && macroRow.protein.max === 130 && macroRow.fat.min === 30 && ruleRow.protein_g_per_kg_lbm.max === 2.4 && ruleRow.tei_kcal === 1500 || console.log(microRow, macroRow, ruleRow));
-    t.check('and the app uses them', await t.eval(`nutrientDailyDesired().Protein.amount === 110 && getProteinDesiredBandG([]).min === 110 && nutrientDailyDesired()['Calcium, Ca'].amount === 1100`));
-
-    // A new supplement, its name from the nutrient list.
-    await t.set('#setting-supplement-name', 'vit');
-    t.check('a new supplement\'s name is suggested', await t.eval(`(() => { const at = [...document.querySelectorAll('#setting-supplement-suggestions li')].map((li) => li.textContent); return shown('#setting-supplement-suggestions') && at.length > 4 && at.includes('Vitamin D'); })()`) || console.log(await t.eval(`$('#setting-supplement-suggestions').innerHTML`)));
-    await t.eval(`($('#setting-supplement-name').scrollIntoView({ block: 'center' }), true)`); await sleep(400); await t.shot('setting-supplement');
-    await t.eval(`([...document.querySelectorAll('#setting-supplement-suggestions li')].find((li) => li.textContent === 'Vitamin D').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })), true)`);
-    t.check('picking one fills it in with its unit', await t.eval(`$('#setting-supplement-name').value === 'Vitamin D' && $('#setting-supplement-unit').value === 'µg' && !shown('#setting-supplement-suggestions')`));
-    await t.set('#setting-supplement-amount', '25'); await t.click('#setting-supplement-add');
-    t.check('➕ lists it', await t.eval(`$('#setting-supplements [data-supplement="Vitamin D (D2 + D3)"]').value === '25' && $('#setting-supplement-name').value === ''`));
-    const offered = async (id, text) => { await t.set(`#setting-${id}-name`, text); return t.eval(`[...document.querySelectorAll('#setting-${id}-suggestions li')].map((li) => li.textContent).join()`); };
-    t.check('a listed name is suggested too, and points to its box', await offered('supplement', 'magn') === 'Magnesium' && (await t.set('#setting-supplement-name', 'magnesium'), await t.set('#setting-supplement-amount', '5'), await t.click('#setting-supplement-add'), await sleep(200), await t.eval(`/already listed/.test($('#undo-toast-message').textContent) && document.activeElement.dataset.supplement === 'Magnesium, Mg'`)));
-    await t.set('#setting-supplement-name', 'Vitamin C'); await t.eval(`($('#setting-supplement-unit').value = 'IU', true)`); await t.click('#setting-supplement-add'); await sleep(200);
+    // DRI's supplements: a new one's name comes from the nutrient list.
+    await t.open('setting/dri/'); await t.loaded(); await t.until(`shown('#reference-supplements input')`);
+    const kept = () => t.eval(`JSON.parse(${sheet('Setting')}.find((r) => r[0] === 'DAILY_SUPPLEMENTS')[1])`);
+    const save = async (said) => { await t.eval(`($('#undo-toast-message').textContent = '', true)`); await t.click('#reference-save-btn'); await t.until(`${said}.test($('#undo-toast-message').textContent) && !$('#reference-save-btn').dataset.busy`); };
+    t.check('DRI lists the saved supplements', await t.eval(`[...document.querySelectorAll('#reference-supplements input')].map((e) => e.dataset.supplement + e.value).join()`) === 'Magnesium, Mg200');
+    const offered = async (text) => { await t.set('#reference-supplement-name', text); return t.eval(`[...document.querySelectorAll('#reference-supplement-suggestions li')].map((li) => li.textContent).join()`); };
+    t.check('a new supplement\'s name is suggested', (await offered('vit')).split(',').includes('Vitamin D'));
+    await t.eval(`([...document.querySelectorAll('#reference-supplement-suggestions li')].find((li) => li.textContent === 'Vitamin D').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })), true)`);
+    t.check('picking one fills it in with its unit', await t.eval(`$('#reference-supplement-name').value === 'Vitamin D' && $('#reference-supplement-unit').value === 'µg' && !shown('#reference-supplement-suggestions')`));
+    await t.set('#reference-supplement-amount', '25'); await t.click('#reference-supplement-add');
+    t.check('➕ lists it', await t.eval(`$('#reference-supplements [data-supplement="Vitamin D (D2 + D3)"]').value === '25' && $('#reference-supplement-name').value === ''`));
+    t.check('a listed name is suggested too, and points to its box', await offered('magn') === 'Magnesium' && (await t.set('#reference-supplement-name', 'magnesium'), await t.set('#reference-supplement-amount', '5'), await t.click('#reference-supplement-add'), await sleep(200), await t.eval(`/already listed/.test($('#undo-toast-message').textContent) && document.activeElement.dataset.supplement === 'Magnesium, Mg'`)));
+    await t.set('#reference-supplement-name', 'Vitamin C'); await t.eval(`($('#reference-supplement-unit').value = 'IU', true)`); await t.click('#reference-supplement-add'); await sleep(200);
     t.check('a unit that can\'t be counted is refused', await t.eval(`/Vitamin C is counted in mg/.test($('#undo-toast-message').textContent)`));
-    await t.eval(`($('#setting-supplement-name').focus(), true)`); await t.until('nutritionDataLoaded');
+    await t.eval(`($('#reference-supplement-name').focus(), true)`); await t.until('nutritionDataLoaded');
     await t.eval(`(allNutritionEntries[0].micronutrients = JSON.stringify({ Lycopene: { amount: 1, unit: 'µg' } }), true)`);
-    t.check('the foods\' own nutrients are suggested', await offered('supplement', 'lyco') === 'Lycopene' && await offered('nutrient', 'lyco') === 'Lycopene');
-    // A name of your own, then its 🗑️.
-    await t.set('#setting-nutrient-name', '');
-    await t.set('#setting-supplement-name', 'Creatine'); await t.set('#setting-supplement-amount', '5'); await t.eval(`($('#setting-supplement-unit').value = 'g', true)`); await t.click('#setting-supplement-add');
-    await save('/^Saved/');
-    t.check('any other name can be added', (await driRow('DAILY_SUPPLEMENTS')).Creatine.unit === 'g');
-    t.check('every supplement has a 🗑️ on the right', await t.eval(`[...document.querySelectorAll('#setting-supplements .formula-row')].every((r) => r.querySelector('button').textContent === '🗑️') && new Set([...document.querySelectorAll('#setting-supplements button')].map((b) => Math.round(b.getBoundingClientRect().right))).size === 1`));
-    await t.eval(`(window.confirm = () => true, true)`);
-    await t.click('#setting-supplements .formula-row:last-child button');
-    await t.until(`!/Creatine/.test(${sheet('Setting')}.find((r) => r[0] === 'DAILY_SUPPLEMENTS')[1]) && !/Creatine/.test($('#setting-supplements').innerText)`);
-    t.check('🗑️ deletes that one only', Object.keys(await driRow('DAILY_SUPPLEMENTS')).join() === 'Magnesium, Mg,Vitamin D (D2 + D3)');
-    // New micronutrients: one to get, one to stay under.
-    await t.set('#setting-nutrient-name', 'Lycopene'); await t.set('#setting-nutrient-min', '10'); await t.set('#setting-nutrient-max', '20'); await t.click('#setting-nutrient-add');
-    await t.set('#setting-nutrient-name', 'selenium'); await t.set('#setting-nutrient-min', '55'); await t.click('#setting-nutrient-add');
-    await t.set('#setting-nutrient-name', 'Added sugar'); await t.eval(`($('#setting-nutrient-unit').value = 'g', true)`); await t.set('#setting-nutrient-max', '25');
-    t.check('Max is right beside Min', await t.eval(`(() => { const [a, b] = $('#setting-micronutrients [data-nutrient="Calcium, Ca"]').closest('tr').querySelectorAll('input'); return b.getBoundingClientRect().left - a.getBoundingClientRect().right < 20; })()`));
-    t.check('the Min box is right beside the name', await t.eval(`$('#setting-micronutrients [data-nutrient="Calcium, Ca"]').getBoundingClientRect().left - $('#setting-micronutrients').getBoundingClientRect().left < 260`));
-    await t.eval(`($('#setting-nutrient-name').scrollIntoView({ block: 'center' }), true)`); await sleep(300); await t.shot('setting-nutrient');
-    await save('/^Saved/');
-    const added = await driRow('DRI_MICRO_JSON');
-    t.check('new micronutrients are saved with the rest', added.Lycopene.amount === 10 && added.Lycopene.max === 20 && added.Lycopene.unit === 'µg' && added['Selenium, Se'].amount === 55 && added['Added sugar'].kind === 'ceiling' && added['Added sugar'].amount === 25 && added['Calcium, Ca'].amount === 1100 || console.log(added));
-    t.check('only a nutrient DRI doesn\'t work out can be deleted', await t.eval(`[...document.querySelectorAll('#setting-micronutrients tr')].filter((r) => r.querySelector('button')).map((r) => r.cells[0].firstChild.textContent).sort().join()`) === 'Added sugar,Lycopene,My own');
-    // Typed but not added: 💾 takes it too.
-    await t.set('#setting-supplement-name', 'zinc'); await t.set('#setting-supplement-amount', '10');
-    await t.set('#setting-supplements [data-supplement="Magnesium, Mg"]', ''); await save('/^Saved/');
-    t.check('💾 saves the new ones and drops the cleared one', await t.eval(`JSON.stringify(dailySupplements()) === JSON.stringify({ 'Vitamin D (D2 + D3)': { unit: 'µg', amount: 25 }, 'Zinc, Zn': { unit: 'mg', amount: 10 } })`) || console.log(await t.eval('JSON.stringify(dailySupplements())')));
+    t.check('the foods\' own nutrients are suggested', await offered('lyco') === 'Lycopene');
+    await t.set('#reference-supplements [data-supplement="Magnesium, Mg"]', 'abc'); await t.set('#reference-supplement-name', 'Creatine'); await t.set('#reference-supplement-amount', '5'); await t.eval(`($('#reference-supplement-unit').value = 'g', true)`); await t.click('#reference-supplement-add');
+    await save('/Magnesium: enter a number/');
+    t.check('a wrong amount is refused', JSON.stringify(await kept()) === '{"Magnesium, Mg":{"unit":"mg","amount":200}}');
+    await t.set('#reference-supplements [data-supplement="Magnesium, Mg"]', '260'); await save('/^Saved/');
+    t.check('💾 saves them, a name of your own too', JSON.stringify(await kept()) === JSON.stringify({ 'Magnesium, Mg': { unit: 'mg', amount: 260 }, 'Vitamin D (D2 + D3)': { unit: 'µg', amount: 25 }, Creatine: { unit: 'g', amount: 5 } }) || console.log(await kept()));
+    t.check('a nutrient DRI doesn\'t work out keeps its amount', await t.eval(`nutrientDailyDesired()['My own'].amount === 5`));
+    await t.eval(`($('#reference-supplements').scrollIntoView({ block: 'center' }), true)`); await sleep(400); await t.shot('dri-supplements');
+    t.check('every supplement has a 🗑️ on the right', await t.eval(`[...document.querySelectorAll('#reference-supplements .formula-row')].every((r) => r.querySelector('button').textContent === '🗑️') && new Set([...document.querySelectorAll('#reference-supplements button')].map((b) => Math.round(b.getBoundingClientRect().right))).size === 1`));
+    await t.click('#reference-supplements .formula-row:last-child button');
+    await t.until(`!/Creatine/.test(${sheet('Setting')}.find((r) => r[0] === 'DAILY_SUPPLEMENTS')[1]) && !/Creatine/.test($('#reference-supplements').innerText)`);
+    t.check('🗑️ asks first', t.errors.splice(t.errors.indexOf('dialog: Delete Creatine?'), 1)[0] === 'dialog: Delete Creatine?');
+    t.check('and deletes that one only', Object.keys(await kept()).join() === 'Magnesium, Mg,Vitamin D (D2 + D3)');
+    // Typed but not added: 💾 takes it too, and drops a cleared one.
+    await t.set('#reference-supplement-name', 'zinc'); await t.set('#reference-supplement-amount', '10');
+    await t.set('#reference-supplements [data-supplement="Magnesium, Mg"]', ''); await save('/^Saved/');
+    t.check('💾 saves the new ones and drops the cleared one', JSON.stringify(await kept()) === JSON.stringify({ 'Vitamin D (D2 + D3)': { unit: 'µg', amount: 25 }, 'Zinc, Zn': { unit: 'mg', amount: 10 } }) || console.log(await kept()));
 
     // Pressed emoji buttons bounce and glow like the sign-in key: ones that save, and ones that don't.
     const glowing = async (sel) => {
@@ -865,27 +849,55 @@ const GROUPS = {
       })()`);
       return (seen.most === 1 && !seen.left) || console.log(sel, seen);
     };
-    t.check('💾 bounces and glows, then stops', await glowing('#profile-save-btn'));
+    t.check('💾 bounces and glows, then stops', await glowing('#reference-save-btn'));
     // A round copy glows over the page, on the button's own middle, clipped by nothing.
     const round = (sel) => t.eval(`(async () => { const b = [...document.querySelectorAll('${sel}')].find((e) => e.checkVisibility()); Motion.iconBusy(b); await new Promise((r) => setTimeout(r, 550)); const e = document.querySelector('.icon-busy'); return !!e && getComputedStyle(e).borderRadius === '50%' && Math.abs(e.offsetWidth - e.offsetHeight) <= 1 && e.parentElement === document.body && (() => { const [p, q] = [e, b].map((x) => x.getBoundingClientRect()); return Math.abs(p.left + p.width / 2 - q.left - q.width / 2) < 1.5 && Math.abs(p.top + p.height / 2 - q.top - q.height / 2) < 1.5; })(); })()`);
     const settle = async (sel) => { await t.eval(`(Motion.iconSettle([...document.querySelectorAll('${sel}')].find((e) => e.checkVisibility())), true)`); await sleep(1900); };
-    for (const [name, sel] of [['❌', '.action-bar .page-action-close'], ['💾', '#profile-save-btn'], ['🗑️', '#setting-supplements button'], ['➕', '#setting-supplement-add']]) {
+    for (const [name, sel] of [['❌', '.action-bar .page-action-close'], ['💾', '#reference-save-btn'], ['🗑️', '#reference-supplements button'], ['➕', '#reference-supplement-add']]) {
       t.check(`${name}'s glow is round`, await round(sel) || console.log(await t.eval(`(() => { const e = document.querySelector('.icon-busy'); return e && [getComputedStyle(e).borderRadius, e.offsetWidth, e.offsetHeight].join(); })()`)));
       await t.shot(`glow-${name.codePointAt(0).toString(16)}`); await settle(sel);
     }
-    t.check('♻️ does too', await glowing('#profile-reset-btn'));
-    t.check('➕ does too', await glowing('#setting-supplement-add'));
+    t.check('♻️ does too', await glowing('#reference-reset-btn'));
+    t.check('➕ does too', await glowing('#reference-supplement-add'));
 
-    // AI & Keys.
-    await t.open('setting/ai/'); await t.loaded(); await t.until(`shown('#setting-ai')`);
+    // Settings' top card has an icon for each of its pages, and nothing of its own shows on them.
+    for (const [page, panel, tile] of [['tune', '#health-tune-panel', 'Tune'], ['dri', '#reference-intakes-panel', 'DRI']]) {
+      await t.open('setting/'); await t.loaded(); await sleep(300); if (page === 'tune') await t.shot('setting-icons');
+      const icon = `#setting .page-tile[data-route="${page}"]`;
+      t.check(`Settings' top card has an icon for ${tile}, the bottom bar none`, await t.eval(`(() => { const e = $('${icon}'); const cards = [...document.querySelectorAll('#setting .card')].filter((c) => c.checkVisibility()); return e.checkVisibility() && cards[0].contains(e) && e.querySelector('.page-tile-icon').textContent === '${{ tune: '🎛️', dri: '🎯' }[page]}' && e.querySelector('.page-tile-title').textContent === '${tile}' && !$('.action-bar [data-route="${page}"]'); })()`));
+      await t.click(icon); await sleep(900);
+      const alone = `location.pathname === '/setting/${page}/' && shown('${panel}') && !shown('#setting-ai')`;
+      t.check(`it opens ${tile} as a page of its own, filled in`, await t.eval(`${alone} && $('${page === 'tune' ? '#formula-height' : '#reference-height'}').value === '175'`));
+      await t.click(`.action-bar .page-action-close`); await sleep(900);
+      t.check(`${tile}'s ❌ goes back to Settings`, await t.eval(`location.pathname === '/setting/' && shown('#setting-ai') && !shown('${panel}')`));
+      // Every frame of a load, from the first: no other Settings card is ever on screen.
+      const watch = await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.strays = []; window.frames = 0; (function look() { window.frames++; document.querySelectorAll('#setting .card, #setting .page-tiles').forEach((e) => { if (e.checkVisibility({ visibilityProperty: true }) && !e.closest('${panel}')) strays.push(e.textContent.trim().slice(0, 20)); }); requestAnimationFrame(look); })();` });
+      for (const from of [`${page}/`, `setting/${page}/`]) {
+        await t.cdp('Page.navigate', { url: `${SITE}${from}` });
+        await sleep(200); await t.until(`location.pathname === '/setting/${page}/' && document.readyState === 'complete' && shown('${panel}')`);
+        await t.loaded(); await sleep(300);
+        t.check(`/${from} opens ${tile}, and no settings card shows while it loads`, await t.eval(`${alone} && window.frames > 5 && !window.strays.length`) || console.log(await t.eval(`window.frames + ' ' + window.strays.join()`)));
+      }
+      await t.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: (watch.result ?? watch).identifier });
+      await t.loaded(); await t.shot(`page-${page}`);
+    }
+    await t.open(''); await t.loaded();
+    t.check('the home bar\'s icons start at the left, beside the avatar', await t.eval(`(() => { const [bar, first, me] = ['.hub-actions', '.hub-actions > a', '#account-menu-btn'].map((q) => $(q).getBoundingClientRect()); return first.left - me.right < 30 && first.left - bar.left < 90; })()`));
+    await t.shot('home');
+    t.check('neither is on the home page or the sidebar', await t.eval(`!$('#health .page-tile[data-route="tune"], #health .page-tile[data-route="dri"], #side-nav a[data-route="tune"], #side-nav a[data-route="dri"]')`));
+
+    // AI.
+    await t.open('setting/'); await t.loaded(); await t.until(`shown('#setting-ai')`);
+    t.check('every box is in the body text\'s size', await t.eval(`[...document.querySelectorAll('#setting :is(input, select)')].filter((e) => e.checkVisibility()).every((e) => getComputedStyle(e).fontSize === getComputedStyle(document.documentElement).getPropertyValue('--text-body').trim())`));
+    t.check('Settings has the AI card only, under its icons', await t.eval(`[...document.querySelectorAll('#setting h3')].filter((h) => h.checkVisibility()).map((h) => h.textContent).join()`) === 'AI');
     const visible = `[...document.querySelectorAll('#setting-ai .formula-row')].filter((r) => r.checkVisibility()).map((r) => r.querySelector('.formula-name').textContent).join()`;
-    t.check('AI & Keys asks for the chosen provider only', await t.eval(visible) === 'AI provider,API key,text model,vision model,USDA API key');
+    t.check('AI asks for the chosen provider only', await t.eval(visible) === 'AI provider,API key,text model,vision model,USDA API key');
     await t.set('#setting-ai [data-key="GROQ_API_KEY"]', 'test-key');
     await t.set('#setting-ai [data-provider="groq"] [data-role="text"]', 'some/model');
     t.check('a key is hidden until 👁️', await t.eval(`(() => { const i = $('#setting-ai [data-key="GROQ_API_KEY"]'); const hidden = i.type === 'password'; i.parentElement.querySelector('button').click(); return hidden && i.type === 'text'; })()`));
     await sleep(500); await t.shot('setting-ai');
-    await t.click('#profile-save-btn');
-    await t.until(`$('#undo-toast-message').textContent === 'Saved' && !$('#profile-save-btn').dataset.busy`);
+    await t.click('#settings-save-btn');
+    await t.until(`$('#undo-toast-message').textContent === 'Saved' && !$('#settings-save-btn').dataset.busy`);
     t.check('they save under their own names', await t.eval(`aiProvider().name === 'Groq' && getSettingString('GROQ_API_KEY') === 'test-key' && aiModel(aiProvider(), 'text') === 'some/model' && !!${sheet('Setting')}.find((r) => r[0] === 'AI_PROVIDER')`));
     await t.eval(`(() => { const s = $('#setting-ai-provider'); s.value = 'openrouter'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
     t.check('the other provider asks for its own', await t.eval(`$('#setting-ai [data-key="OPENROUTER_API_KEY"]').checkVisibility() && !$('#setting-ai [data-key="GROQ_API_KEY"]').checkVisibility()`));
@@ -895,10 +907,10 @@ const GROUPS = {
 
     // Tune reopens as it was saved.
     const solve = `$('input[name="formula-solve-for"]:checked').value`;
-    await t.open('tune/'); await t.loaded(); await sleep(300);
+    await t.open('setting/tune/'); await t.loaded(); await sleep(300);
     t.check('a pinned % opens Tune on Weekly fat loss %', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '1' && $('input[name="formula-pin-mode"]:checked').value === 'pct'`));
     await t.click('#formula-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#formula-save-btn').disabled`);
-    await t.open('tune/'); await t.loaded(); await sleep(200);
+    await t.open('setting/tune/'); await t.loaded(); await sleep(200);
     t.check('the % itself comes back unchanged', await t.eval(`$('#formula-weekly-loss-pct').value === '1' && getSetting('WEEKLY_FAT_LOSS_PCT', null) === 1`));
     for (const mode of ['EIN', 'HEALTHY_MASS', 'TAU', 'DELTA_M', 'FIXED_PCT']) {
       await t.set('#formula-body-mass-smooth', '80'); await t.set('#formula-healthy', '70');
@@ -908,16 +920,18 @@ const GROUPS = {
       await t.click('#formula-save-btn');
       await t.until(`$('#undo-toast-message').textContent && !$('#formula-save-btn').disabled`);
       const said = await t.eval(`$('#undo-toast-message').textContent`);
-      await t.open('tune/'); await t.loaded(); await sleep(200);
+      await t.open('setting/tune/'); await t.loaded(); await sleep(200);
       t.check(`Solve for ${mode} is still picked after a save and a refresh`, said.startsWith('Saved') && await t.eval(solve) === mode || console.log(said, await t.eval(solve)));
     }
     await t.phone();
-    for (const tab of ['tune', 'dri', 'ai']) {
+    for (const [tab, at] of [['tune', '#health-tune-panel'], ['dri', '#reference-intakes-panel']]) {
       await t.open(`setting/${tab}/`); await t.loaded(); await sleep(300);
-      t.check(`${tab} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('#setting-${tab} .formula-inputs, #setting-${tab}.formula-inputs')].every((f) => f.scrollWidth <= f.clientWidth + 1)`));
-      t.check(`${tab}'s boxes are wide enough to read on a phone`, await t.eval(`[...document.querySelectorAll('#setting-${tab} :is(input, select)')].filter((e) => e.checkVisibility()).every((e) => e.offsetWidth >= 44)`));
-      await t.shot(`setting-${tab}-phone`); if (tab === "dri") { await t.eval(`($("#setting-supplement-name").scrollIntoView({ block: "center" }), true)`); await sleep(300); await t.shot("setting-dri-phone2"); }
+      t.check(`${tab} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('${at}.formula-inputs')].every((f) => f.scrollWidth <= f.clientWidth + 1)`));
+      await t.shot(`setting-${tab}-phone`);
     }
+    await t.open('setting/'); await t.loaded(); await sleep(300); await t.shot('setting-phone');
+    t.check('Settings\' cards fit a phone', await t.eval(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('#setting-ai')].every((f) => f.scrollWidth <= f.clientWidth + 1)`));
+    t.check('every button in Settings\' bottom bar is clear of ❌ on a phone', await t.eval(`(() => { const x = $('.action-bar .page-action-close').getBoundingClientRect().left; return [...document.querySelectorAll('.action-bar > *')].filter((e) => e.checkVisibility() && !e.matches('.page-action-close')).every((e) => e.getBoundingClientRect().right <= x + 1); })()`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   async menu(t) {
@@ -932,7 +946,7 @@ const GROUPS = {
     const system = async (value) => { await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] }); await sleep(300); await t.until(`!document.body.getAnimations().some((a) => a.playState === 'running')`); };
     const theme = `(document.documentElement.dataset.theme || 'light') + ' ' + getComputedStyle(document.body).backgroundColor + ' ' + Chart.defaults.borderColor`;
     t.check('no Dark mode switch', await t.eval(`!$('#theme-toggle') && !/Dark/.test($('#account-menu-dropdown').innerText)`));
-    await t.open('tune/'); await t.loaded();
+    await t.open('setting/tune/'); await t.loaded();
     await t.eval(`(localStorage.health_theme = 'dark', true)`);
     await system('light'); const light = await t.eval(theme);
     await t.set('#formula-body-mass-smooth', '77.7');
@@ -945,26 +959,26 @@ const GROUPS = {
     await system('light');
     t.check('and light again with the system, whatever was saved before', await t.eval(theme) === light);
     for (const path of ['setting/tune/', 'setting/']) {
-      await t.open(path); await t.loaded(); await t.until(`shown('${path === 'setting/' ? '#settings-table' : '#setting-tune'}')`);
-      t.check(`${path} lists no unused display switch, and has no Display tab`, await t.eval(`!/SHOW_|Display/.test($('#dashboard').innerText) && $('#settings-body').rows.length > ${path === 'setting/' ? 1 : -1}`));
+      await t.open(path); await t.loaded(); await t.until(`shown('${path === 'setting/' ? '#setting-ai' : '#health-tune-panel'}')`);
+      t.check(`${path} lists no unused display switch, and has no Display tab`, await t.eval(`!/SHOW_|Display/.test($('#dashboard').innerText)`));
     }
     await t.eval(`(allSettingRows = [...Object.keys(SETTING_DEFAULT_NOTES), ...Object.keys(SETTING_GROUPS), 'INSIGHT_PLAN_LAST_RESULT', 'WEEKLY_FAT_LOSS_KG', 'WELLNESS_INSIGHT_LAST_GENERATED_AT', 'FINANCIAL_INSIGHT_LAST_RESULT', 'FINANCIAL_INSIGHT_LAST_GENERATED_AT', 'INSIGHT_MICRO_LAST_RESULT', 'WIDGET_DEFAULT_CITY', 'FINNHUB_API_KEY', 'RECURRING_EXPENSES', 'SOME_NEW_KEY'].map((key, i) => ({ row: i + 2, key, value: '', notes: '' })), true)`);
-    const keysIn = async (tab) => { await t.click(tab === 'all' ? '#settings-tab-all' : `#settings-tabs [data-route="${tab}"]`); return t.eval(`[...$('#settings-body').rows].map((r) => r.cells[1].textContent)`); };
-    const tabs = {};
-    for (const tab of ['profile', 'tune', 'dri', 'ai', 'responses', 'all']) tabs[tab] = await keysIn(tab);
-    const { all, ...split } = tabs;
-    t.check('Profile holds what you type about yourself', tabs.profile.join() === 'BIRTH_DATE,BODY_MASS_HEALTHY_KG,HEIGHT_CM,HIP_CM,NECK_CM,NUTRIENT_DIET,NUTRIENT_LIFE_STAGE,NUTRIENT_MENSTRUATION,NUTRIENT_SMOKING,SEX,WAIST_CM' || console.log(tabs.profile));
-    t.check('Tune and DRI hold their own', ['TUNE_GOAL_JSON', 'TUNE_PARAMETERS_JSON'].every((k) => tabs.tune.includes(k)) && ['DRI_PARAMETERS_JSON', 'DRI_MACRO_JSON', 'DRI_MICRO_JSON', 'DAILY_SUPPLEMENTS'].every((k) => tabs.dri.includes(k)));
-    t.check('AI Responses holds Health\'s own, not another app\'s', tabs.responses.length === 7 && tabs.responses.every((k) => /^INSIGHT_[A-Z]+_JSON$/.test(k)) && !/WEEKLY_FAT|_LAST_|FINANCIAL|INSIGHT_MICRO_|WIDGET|FINNHUB|RECURRING|SOME_NEW/.test(all.join()) || console.log(tabs.responses));
+    const keys = `allSettingRows.map((s) => s.key).filter(isHealthSettingKey).sort()`;
+    const all = await t.eval(keys);
     const read = [...new Set(readdirSync(join(ROOT, 'assets/script')).flatMap((f) => [...readFileSync(join(ROOT, 'assets/script', f), 'utf8').matchAll(/getSetting(?:String)?\('([A-Z_0-9]+)'/g)].map((m) => m[1])))];
-    t.check('every setting the app reads is listed', read.length > 20 && (await t.eval(`${JSON.stringify(read)}.filter((k) => !${JSON.stringify(all)}.includes(SETTING_GROUP_OF_KEY[k] ?? k)).join()`)) === '');
-    t.check('every setting is in one tab', Object.values(split).flat().sort().join() === [...all].sort().join());
+    t.check('every setting the app reads is known', read.length > 20 && (await t.eval(`${JSON.stringify(read)}.filter((k) => !${JSON.stringify(all)}.includes(SETTING_GROUP_OF_KEY[k] ?? k)).join()`)) === '');
+    await t.open('setting/'); await t.loaded();
+    t.check('Settings lists no saved answers', await t.eval(`shown('#setting-ai') && !$('#settings-table') && !/INSIGHT_/.test($('#setting').innerText) && !shown('#add-setting-btn')`));
     await t.cdp('Page.navigate', { url: `${SITE}setting/health/` });
-    await t.until(`location.pathname === '/setting/profile/' && document.readyState === 'complete' && shown('#profile-form')`);
-    t.check('the old Health address opens Profile', true);
+    await t.until(`location.pathname === '/setting/' && document.readyState === 'complete' && shown('#setting-ai')`);
+    t.check('the old Health address opens Settings', true);
+    for (const old of ['ai', 'responses', 'profile']) {
+      await t.cdp('Page.navigate', { url: `${SITE}setting/${old}/` });
+      await sleep(300); await t.until(`location.pathname === '/setting/' && document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && shown('#setting-ai')`);
+      t.check(`the old /setting/${old}/ address opens Settings`, await t.eval(`document.title === 'Settings — Health'`));
+    }
     await t.cdp('Page.navigate', { url: `${SITE}setting/display/` });
-    await sleep(300); await t.until(`document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && shown('#settings-table')`);
-    t.check('Settings opens on All, its first tab', await t.eval(`$('#settings-tabs button') === $('#settings-tabs .btn-primary') && [...document.querySelectorAll('#settings-tabs button')].map((b) => b.textContent).join() === 'All,Profile,AI & Keys,Tune,DRI,AI Responses' && location.pathname === '/setting/'`));
+    await sleep(300); await t.until(`document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && shown('#setting-ai')`);
     t.check('the old Display address opens Settings', await t.eval(`location.pathname === '/setting/' && !/SHOW_/.test($('#dashboard').innerText)`));
     t.errors.length = 0; // that address's own 404
     t.check('the sheet keeps the row', await t.eval(`${sheet('Setting')}.some((r) => r[0] === 'SHOW_AMOUNTS')`));
@@ -972,6 +986,11 @@ const GROUPS = {
     await t.open(''); await t.loaded(); await t.click('#account-menu-btn');
     t.check('Settings is not in the account menu', await t.eval(`!$('#account-menu-dropdown a[href="setting/"]')`));
     t.check('the account menu opens, with Clear cache and Sign out', await t.eval(`shown('#clear-cache-btn') && shown('#refresh-btn') && shown('#signout-btn')`));
+    t.check('it renames and switches the spreadsheet too, and nothing exports', await t.eval(`shown('#account-menu #rename-sheet-btn') && shown('#account-menu #switch-sheet-btn') && !$('#export-physique-btn')`));
+    await t.eval(`(window.prompt = (said, name) => { window.askedName = name; return 'Renamed by test'; }, window.renamedTo = null, window.renameActiveSpreadsheet = async (name) => { window.renamedTo = name; }, window.picked = false, window.pickAndLoadSpreadsheet = async () => { window.picked = true; }, true)`);
+    await t.click('#rename-sheet-btn'); await t.until(`window.renamedTo === 'Renamed by test' && window.askedName`);
+    await t.click('#account-menu-btn'); await t.click('#switch-sheet-btn'); await t.until(`window.picked`);
+    t.check('and both still work', true);
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
 };

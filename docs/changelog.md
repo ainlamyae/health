@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.17.0** | feat(home): list only pages in the top card |
+| (this commit) | 9.17.1 | test: cover the Settings pages, Micronutrients and the default order |
+| `932fb81` | **9.17.0** | feat(home): list only pages in the top card |
 | `649fe31` | **9.16.0** | feat(micronutrients): move Micronutrients to a page at /micronutrients/ |
 | `10fc473` | 9.15.1 | fix(settings): point hints to the page that holds each value |
 | `b068126` | **9.15.0** | feat(settings): give Tune and DRI pages of their own under Settings |
