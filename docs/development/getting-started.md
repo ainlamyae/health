@@ -42,7 +42,7 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `newuser` | Creating a sheet, logging a day, Food insight |
 | `pages` | Every address opens its page |
 | `phone` | Phone layout |
-| `paper` | The paper and its calculators |
+| `paper` | The paper: its calculators, tables, citations and glossary |
 | `crumb` | Breadcrumb and sidebar |
 | `reference` | DRI |
 | `stale` | Pages after an update |

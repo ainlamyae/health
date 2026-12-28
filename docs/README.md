@@ -24,6 +24,7 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | [Nutrition](guide/nutrition.md) | The ingredient catalogue, USDA lookup and label scan |
 | [Tune](guide/tune.md) | The plan's goal and settings, and the arithmetic behind each desired figure |
 | [DRI](guide/dri.md) | The least and the most of each nutrient a day, and where each figure comes from |
+| [Paper](guide/paper.md) | What the paper holds, its appendices, and how to edit and test it |
 | [Settings](guide/settings.md) | Every key on the Setting tab |
 | [Works offline](guide/offline.md) | Saving a day without internet, sending it later, and choosing between two versions |
 

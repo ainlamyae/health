@@ -60,7 +60,7 @@ flowchart TD
 - **Row addresses:** `/nutrition/<name>/`, `/physique/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
 - **Slugs:** lowercase with hyphens, set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
-- **The paper:** `paper/` is a page of its own; `paper/assets/appendix.js` loads `app.html` and the app's scripts to run Tune, DRI and the Physique log on example figures, without signing in.
+- **The paper:** `paper/` is a page of its own; `paper/assets/appendix.js` loads `app.html` and the app's scripts to run Tune, DRI and the Physique log on example figures, without signing in ([Paper](../guide/paper.md)).
 
 ## Boot and data flow
 
