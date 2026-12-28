@@ -47,9 +47,18 @@ function loadFormulaInputsFromSettings() {
   if (pinnedPct !== null) document.getElementById('formula-weekly-loss-pct').value = pinnedPct;
 }
 
+// What Solve for was at the last save. A sheet without it: the % when that is what's pinned.
+const SOLVE_FOR_KEY = 'TUNE_SOLVE_FOR';
+function savedSolveFor() {
+  const pctPinned = pinnedWeeklyFatLossPct() !== null;
+  const saved = getSettingString(SOLVE_FOR_KEY, pctPinned && bodyMassGoal() === 'fat-loss' ? 'FIXED_PCT' : 'DELTA_M');
+  // The % is only kept while it is pinned.
+  if (saved === 'FIXED_PCT' && !pctPinned) return 'DELTA_M';
+  return FORMULA_COMPUTED_IDS[saved] || isDualSolveMode(saved) ? saved : 'DELTA_M';
+}
+
 function openFormulaPlayground() {
   clearFieldError('formula-status');
-  document.querySelector('input[name="formula-solve-for"][value="DELTA_M"]').checked = true;
   const pctPinned = pinnedWeeklyFatLossPct() !== null;
   // Each open starts fresh: every pair's known is whichever the sheet stores.
   dualKnownField.TAU = 'ein';
@@ -65,9 +74,15 @@ function openFormulaPlayground() {
   check('formula-bmr-formula', BMR_BASIS_RADIO_VALUES.includes(bmrBasis()) ? bmrBasis() : bmrFormula());
   check('formula-lbm-formula', lbmFormula());
   check('formula-goal-mode', bodyMassGoal());
+  const solveFor = savedSolveFor();
+  // Healthy body mass is solved from t, which isn't saved: the saved plan gives it first.
+  const modes = solveFor === 'HEALTHY_MASS' ? ['DELTA_M', solveFor] : [solveFor];
   loadFormulaInputsFromSettings();
-  applySolveForMode('DELTA_M');
-  renderFormulaPreview();
+  modes.forEach((mode) => {
+    check('formula-solve-for', mode);
+    applySolveForMode(mode);
+    renderFormulaPreview();
+  });
 }
 
 // Eᵢₙ as shown, typed or computed, so a pin is exactly the number on screen.
@@ -124,6 +139,8 @@ async function saveFormulaSettings() {
   if (goalMode === 'recomposition' && (goalChanged || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
     overrides[RECOMPOSITION_MASS_KEY] = Math.round(bodyMassKg * 10) / 10;
   }
+
+  overrides[SOLVE_FOR_KEY] = currentSolveFor();
 
   // Activity: pin the burn the typed τ implies, or blank it so τ is held.
   const activityPinned = checkedRadioValue('formula-activity-pin-mode') === 'calorie';
