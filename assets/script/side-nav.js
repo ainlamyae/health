@@ -32,3 +32,24 @@ function initSideNavToggle() {
     toggle.click();
   });
 }
+
+// The app icon leading a breadcrumb: with a sidebar (wide screens) it opens or closes it;
+// without one it is a link to the main page, which `goHome` may handle in place.
+function setupCrumbIcon(link, goHome = null) {
+  const wide = window.matchMedia(SIDE_NAV_WIDE_QUERY);
+  const label = () => {
+    link.title = wide.matches ? 'Show or hide the sidebar' : 'Health';
+    link.setAttribute('aria-label', link.title);
+  };
+  label();
+  wide.addEventListener('change', label);
+  link.addEventListener('click', (event) => {
+    if (!wide.matches) {
+      goHome?.(event);
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    document.getElementById('side-nav-toggle').click();
+  });
+}

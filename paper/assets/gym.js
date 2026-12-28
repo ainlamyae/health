@@ -93,7 +93,7 @@ function renderGym() {
   const list = document.getElementById('gym-activities');
 
   // Breadcrumb: every step a link but the page itself.
-  crumb.innerHTML = '';
+  crumb.innerHTML = '<a class="page-crumb-icon" href="../../" title="Health" aria-label="Health"><img src="../../favicon.svg" alt="" width="20" height="20"></a>';
   const steps = [['Health', '../../'], ['Paper', '../'], ['Gym', group ? './' : null]];
   if (group) steps.push([group.name, null]);
   steps.forEach(([label, href], i) => {

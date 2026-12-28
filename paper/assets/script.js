@@ -494,6 +494,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   buildTableOfContents();
   setupContentsButton();
   initSideNavToggle();
+  setupCrumbIcon(document.querySelector('.page-crumb-icon'));
 
   document.getElementById('footer-year').textContent = new Date().getFullYear();
 

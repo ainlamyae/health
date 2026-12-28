@@ -241,34 +241,17 @@ function createCrumb(className, id = null) {
   return crumb;
 }
 
-// The app icon leading every crumb: with a sidebar (wide screens) it opens or closes
-// it; without one it goes to the main page.
 function crumbIcon() {
   const link = document.createElement('a');
   link.className = 'page-crumb-icon';
   link.href = routerRoot;
-  const wide = window.matchMedia(SIDE_NAV_WIDE_QUERY);
-  const label = () => {
-    link.title = wide.matches ? 'Show or hide the sidebar' : 'Health';
-    link.setAttribute('aria-label', link.title);
-  };
-  label();
-  wide.addEventListener('change', label);
   const icon = document.createElement('img');
   icon.src = 'favicon.svg';
   icon.alt = '';
   icon.width = 20;
   icon.height = 20;
   link.appendChild(icon);
-  link.addEventListener('click', (event) => {
-    if (!wide.matches) {
-      onPageLinkClick(event, 'health', null);
-      return;
-    }
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    document.getElementById('side-nav-toggle').click();
-  });
+  setupCrumbIcon(link, (event) => onPageLinkClick(event, 'health', null));
   return link;
 }
 

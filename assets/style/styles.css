@@ -2702,8 +2702,8 @@ html.section-pages[data-page="block"] .panel.page-active > .panel-header > .pane
     color: var(--color-text-muted);
 }
 
-/* The footer's strip upside down, screen wide: solid at the top edge, see-through
-   by the first card. */
+/* The footer's strip upside down, screen wide: solid behind the breadcrumb, so what
+   scrolls under it never shows through its text, then see-through by the first card. */
 .page-crumb::before {
     content: "";
     position: absolute;
@@ -2711,7 +2711,7 @@ html.section-pages[data-page="block"] .panel.page-active > .panel-header > .pane
     z-index: -1;
     pointer-events: none;
     /* A border image reaches past both sides without widening the page. */
-    border-image: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 96%, transparent) 72%, transparent) fill 0 / 0 / 0 100vw;
+    border-image: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 96%, transparent) calc(100% - var(--space-l)), transparent) fill 0 / 0 / 0 100vw;
 }
 
 html.section-pages .page-crumb:not(.form-crumb) {
