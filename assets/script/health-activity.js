@@ -171,7 +171,7 @@ function initWorkoutPlan() {
   // The button sits beside the <h2>, not in it: the h2 toggles the panel.
   const instructionModal = document.getElementById('activity-instruction-modal');
   document.getElementById('activity-instruction-btn').addEventListener('click', () => {
-    // Opens on the tiles, or on a group when its address was loaded (…/workouts/push-day/).
+    // Opens on the tiles, or on a group when its address was loaded (…/workouts/push/).
     const sub = takeInitialFormSub('workouts');
     guideGroupSlug = sub && guideGroupName(sub) !== null ? sub : null;
     renderInstructionList();

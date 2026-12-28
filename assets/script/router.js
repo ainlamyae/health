@@ -461,7 +461,7 @@ function routeFromLocation() {
   return { panel, button, record, sub };
 }
 
-// A form's own pages (…/activity/workouts/push-day/): `show(slug)` shows one, or the
+// A form's own pages (…/activity/workouts/push/): `show(slug)` shows one, or the
 // top level for null, rewriting the address in place like a view.
 const formSubViews = new Map(); // button slug -> { show(subSlug | null), label(subSlug) }
 // The sub page a direct load asked for, taken by the form as it opens (takeInitialFormSub).
@@ -515,7 +515,7 @@ function routerDataLoaded() {
       if (!routedForms.length && !pendingFormRoute) abandonPendingFormPage();
     });
   } else {
-    // A form page's own page in the address (…/workouts/push-day/): the form opens straight
+    // A form page's own page in the address (…/workouts/push/): the form opens straight
     // onto it, and claims the entry the address is already on.
     const view = sub && formSubViews.get(button.dataset.route);
     if (view) initialFormSub = { button: button.dataset.route, sub };
@@ -602,7 +602,7 @@ function initRouter() {
       pushPageEntry(routeUrl(panel, steps));
       document.title = routeTitle(panel, steps);
     } else {
-      // The address stays on a form's own page (…/workouts/push-day/) while it loads.
+      // The address stays on a form's own page (…/workouts/push/) while it loads.
       const steps = sub ? formSubSteps(button, sub, PENDING_LABEL) : [buttonStep(button)];
       setRoute(panel, steps, { push: true });
       showPendingFormPage(panel, steps);

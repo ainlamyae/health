@@ -6,7 +6,7 @@ const GYM_IMAGE_DIR = '../../assets/images/activities/';
 
 // Group, then its activities: name, load · sets x reps · rest, figure file.
 const GYM_GROUPS = [
-  { name: 'Leg Day', activities: [
+  { name: 'Leg', activities: [
     ['Leg Press', '122kg · 3 x 10 · 90 sec rest', 'leg-press.gif'],
     ['Leg Extension (quads)', '90kg · 3 x 12 · 60 sec rest', 'leg-extension-quads.gif'],
     ['Leg Curl (hamstrings)', '54kg · 3 x 12 · 60 sec rest', 'leg-curl-hamstrings.gif'],
@@ -14,20 +14,20 @@ const GYM_GROUPS = [
     ['Hip Adduction machine', '86kg · 3 x 12 · 60 sec rest', 'hip-adduction-machine.gif'],
     ['Calf Raise machine', '119kg · 3 x 15 · 60 sec rest', 'calf-raise-machine.gif'],
   ] },
-  { name: 'Push Day', activities: [
+  { name: 'Push', activities: [
     ['Chest Press machine', '45kg · 3 x 10 · 90 sec rest', 'chest-press-machine.gif'],
     ['Shoulder Press machine', '70lb · 3 x 10 · 90 sec rest', 'shoulder-press-machine.gif'],
     ['Pec Deck / Chest Fly machine', '54kg · 3 x 10 · 90 sec rest', 'pec-deck-chest-fly-machine.gif'],
     ['Lateral Raise machine (or cable)', '5.7kg · 6 x 10 · 60 sec rest', 'left-lateral-raise-machine-or-cable.gif'],
     ['Cable Tricep Pushdown', '21kg · 3 x 10 · 60 sec rest', 'cable-tricep-pushdown.gif'],
   ] },
-  { name: 'Pull Day', activities: [
+  { name: 'Pull', activities: [
     ['Lat Pulldown', '52kg · 3 x 10 · 90 sec rest', 'lat-pulldown.gif'],
     ['Seated Row machine', '54kg · 3 x 10 · 90 sec rest', 'seated-row-machine.gif'],
     ['Cable Bicep Curl', '19kg · 3 x 10 · 60 sec rest', 'cable-bicep-curl.gif'],
     ['Rear Delt Fly machine (or cable)', '45kg · 3 x 10 · 90 sec rest', 'rear-delt-fly-machine-or-cable.gif'],
   ] },
-  { name: 'Dumbbell Day', activities: [
+  { name: 'Dumbbell', activities: [
     ['Dumbbell Goblet Squat', '3 x 10 · 90 sec rest', 'dumbbell-goblet-squat.gif'],
     ['Dumbbell Bench Press', '35lb · 3 x 10 · 90 sec rest', 'dumbbell-bench-press.gif'],
     ['Dumbbell Row', '30lb · 3 x 10 · 90 sec rest', 'dumbbell-row.gif'],
@@ -36,7 +36,7 @@ const GYM_GROUPS = [
     ['Dumbbell Bicep Curl', '20lb · 3 x 10 · 60 sec rest', 'dumbbell-bicep-curl.gif'],
     ['Dumbbell Tricep Extension', '3 x 12 · 60 sec rest', 'dumbbell-tricep-extension.jpg'],
   ] },
-  { name: 'Bodyweight Day', activities: [
+  { name: 'Bodyweight', activities: [
     ['Crunch', '3 x 20 · 45 sec rest', 'crunch.jpg'],
     ['Plank', '3 x 45 sec · 45 sec rest', 'plank.jpg'],
     ['Side Plank (both sides)', '4 x 30 sec · 30 sec rest', 'side-plank-both-sides.jpg'],
@@ -57,7 +57,7 @@ const GYM_GROUPS = [
   ] },
 ];
 
-// "Leg Day" → "leg-day", the group's address.
+// "Leg" → "leg", the group's address.
 function gymSlug(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
