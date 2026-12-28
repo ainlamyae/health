@@ -38,10 +38,6 @@
     text-decoration: underline;
 }
 
-.sheet > :is(ul, ol) {
-    margin: 0 0 var(--space-m) var(--space-xl);
-}
-
 .sheet :target {
     scroll-margin-top: var(--space-l);
 }
@@ -208,6 +204,29 @@
     border-bottom: 1px solid currentColor;
 }
 
+/* A web address wraps on a phone. */
+.ref-item a {
+    overflow-wrap: anywhere;
+}
+
+/* --- Tables ------------------------------------------------------------------- */
+.tex-table {
+    margin-bottom: var(--space-l);
+}
+
+.tex-table th {
+    white-space: normal;
+    vertical-align: bottom;
+}
+
+.tex-table .tex-right {
+    text-align: right;
+}
+
+.tex-table .tex-right + :not(.tex-right) {
+    padding-left: var(--space-m);
+}
+
 /* --- Figures, glossary, references ---------------------------------- */
 .mtc-figure {
     margin-bottom: var(--space-l);
@@ -231,6 +250,7 @@
 }
 
 .mtc-figure figcaption,
+.tex-table figcaption,
 .sheet .ref-item {
     margin: var(--space-s) 0;
     color: var(--color-text-muted);

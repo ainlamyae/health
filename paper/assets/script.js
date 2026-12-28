@@ -90,45 +90,46 @@ function parseBibtex(text) {
 }
 
 // BibTeX's " and "-separated author list, in IEEE style: "A and B" for two,
-// "A, B, and C" for three or more. Only meant for a genuine list of person
-// names (the `author` field) — an `institution` field is a single
-// organization name and is used verbatim, since an org's own name can
-// legitimately contain the word "and" (e.g. "Health and Human Services").
+// "A, B, and C" up to six, "A et al." beyond. An organization's own name can
+// contain one "and" (e.g. "Sciences, Engineering, and Medicine") and is unchanged.
 function formatAuthorList(author) {
   const names = author.split(' and ');
+  if (names.length > 6) return `${names[0]} <i>et al.</i>`;
   if (names.length <= 2) return author;
   return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }
 
-// Renders one parsed BibTeX entry as an IEEE-style reference string —
-// covering the three entry types this bibliography actually contains
-// (article, book, techreport).
+// Renders one parsed BibTeX entry as an IEEE-style reference string, for the
+// entry types this bibliography contains: article, inproceedings, book, techreport and misc (a web page).
 function formatIeeeReference(entry, number) {
   const f = entry.fields;
-  const doiClause = f.doi
-    ? `, doi: <a href="https://doi.org/${f.doi}" target="_blank" rel="noopener">${f.doi}</a>`
-    : '';
+  const author = f.author ? formatAuthorList(f.author) : f.institution;
+  const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+  const date = [f.month, f.year].filter(Boolean).join(' ');
+  const doi = f.doi ? `, doi: ${link(`https://doi.org/${f.doi}`, f.doi)}` : '';
+  const cite = (text) => `[${number}] ${author}, ${text}`;
 
   if (entry.type === 'article') {
-    const parts = [`vol. ${f.volume}`];
-    if (f.number) parts.push(`no. ${f.number}`);
-    parts.push(f.articleno ? `art. no. ${f.articleno}` : `pp. ${f.pages}`);
-    return `[${number}] ${formatAuthorList(f.author)}, "${f.title}," <i>${f.journal}</i>, ${parts.join(', ')}, ${f.year}${doiClause}.`;
+    const where = [f.note, f.volume && `vol. ${f.volume}`, f.number && `no. ${f.number}`, f.articleno && `Art. no. ${f.articleno}`, f.pages && `pp. ${f.pages}`];
+    return cite(`“${f.title},” ${[`<i>${f.journal}</i>`, ...where, date].filter(Boolean).join(', ')}${doi}.`);
+  }
+
+  if (entry.type === 'inproceedings') {
+    return cite(`“${f.title},” in <i>${f.booktitle}</i>, ${f.address}, ${date}, pp. ${f.pages}${doi}.`);
   }
 
   if (entry.type === 'book') {
-    const authorStr = f.author ? formatAuthorList(f.author) : f.institution;
-    const editionStr = f.edition ? `, ${f.edition} ed` : '';
-    const publisherStr = f.publisher ? `: ${f.publisher}` : '';
-    return `[${number}] ${authorStr}, <i>${f.title}</i>${editionStr}. ${f.address}${publisherStr}, ${f.year}.`;
+    const edition = f.edition ? `, ${f.edition} ed` : '';
+    const publisher = f.publisher ? `: ${f.publisher}` : '';
+    return cite(`<i>${f.title}</i>${edition}. ${f.address}${publisher}, ${date}${doi}.`);
   }
 
   if (entry.type === 'techreport') {
-    const bits = [f.type, f.number, f.address].filter(Boolean);
-    return `[${number}] ${f.institution}, "${f.title}," ${bits.join(', ')}, ${f.year}.`;
+    const report = [f.type, f.number].filter(Boolean).join(' ');
+    return cite(`“${f.title},” ${[f.author && f.institution, f.address, report, date].filter(Boolean).join(', ')}.`);
   }
 
-  return `[${number}] ${f.author || f.institution}, "${f.title}," ${f.year}.`;
+  return `[${number}] ${author}. “${f.title}.” ${f.howpublished}. Accessed: ${f.urldate}. [Online]. Available: ${link(f.url, f.url)}`;
 }
 
 // Index of the '{' at openIndex's own matching '}', accounting for further
@@ -226,18 +227,20 @@ function buildEquationNumberByLabel(texSources) {
   return equationNumberByLabel;
 }
 
-// Same for figures: every \begin{figure} in page order, so \ref{fig_x} in
-// any fragment prints the number its caption shows.
+// Same for figures and tables, each kind numbered on its own in page order, so
+// \ref{fig_x} or \ref{tab_x} in any fragment prints the number its caption shows.
 let figureNumberByLabel = {};
 
 function buildFigureNumberByLabel(texSources) {
   const byLabel = {};
-  let total = 0;
-  texSources.forEach((texSource) => {
-    texSource.split(/\\begin\{figure\}/).slice(1).forEach((block) => {
-      total += 1;
-      const label = block.split(/\\end\{figure\}/)[0].match(/\\label\{([\w-]+)\}/);
-      if (label) byLabel[label[1]] = total;
+  ['figure', 'table'].forEach((kind) => {
+    let total = 0;
+    texSources.forEach((texSource) => {
+      texSource.split(`\\begin{${kind}}`).slice(1).forEach((block) => {
+        total += 1;
+        const label = block.split(`\\end{${kind}}`)[0].match(/\\label\{([\w-]+)\}/);
+        if (label) byLabel[label[1]] = total;
+      });
     });
   });
   return byLabel;
@@ -344,6 +347,23 @@ function renderReadmeLatex(texSource, citationNumberByKey, equationNumberByLabel
       const num = label ? figureNumberByLabel[label] : '';
       const short = (text.match(/^\\caption\[([^\]]*)\]/m) || [])[1] || '';
       htmlParts.push(`<figure class="mtc-figure"${label ? ` id="${label}"` : ''}><img class="case-figure" src="${image[1]}" alt="${stripLatexEscapes(short).replace(/"/g, '&quot;')}" loading="lazy"><figcaption>Fig. ${num}. ${renderMarkdownInline(resolveRefs(caption))}</figcaption></figure>`);
+      continue;
+    }
+
+    // A table: \caption, \label and one tabular whose first row is its heading. An r
+    // column is right-aligned; rows end in \\ and \hline is left to the stylesheet.
+    if (/^\\begin\{table\}/.test(line)) {
+      flushParagraph();
+      const block = [];
+      while (i < lines.length && !/^\\end\{table\}/.test(lines[i].trim())) block.push(lines[i++].trim());
+      const text = block.join('\n');
+      const label = (text.match(/\\label\{([\w-]+)\}/) || [])[1];
+      const caption = (text.match(/^\\caption(?:\[[^\]]*\])?\{(.*)\}$/m) || [])[1] || '';
+      const align = (text.match(/\\begin\{tabular\}\{([lr]+)\}/) || [])[1] || '';
+      const rows = block.filter((row) => row.endsWith('\\\\')).map((row) => row.slice(0, -2).split(/(?<!\\)&/).map((cell) => cell.trim()));
+      // Word joiners keep an age range such as 19–30 on one line.
+      const row = (cells, tag) => `<tr>${cells.map((cell, n) => `<${tag}${align[n] === 'r' ? ' class="tex-right"' : ''}>${resolveRefs(cell).replace(/–/g, '\u2060–\u2060')}</${tag}>`).join('')}</tr>`;
+      htmlParts.push(`<figure class="tex-table"${label ? ` id="${label}"` : ''}><figcaption>Table ${figureNumberByLabel[label] ?? ''}. ${renderMarkdownInline(resolveRefs(caption))}</figcaption><div class="table-responsive"><table class="table-compact"><thead>${row(rows[0], 'th')}</thead><tbody>${rows.slice(1).map((cells) => row(cells, 'td')).join('')}</tbody></table></div></figure>`);
       continue;
     }
 

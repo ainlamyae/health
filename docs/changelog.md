@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.1.1 | refactor(style): remove the rules no page uses and rename the heatmap classes |
+| (this commit) | **8.2.0** | feat(paper): support tables and format the references in IEEE style |
+| `f860897` | 8.1.1 | refactor(style): remove the rules no page uses and rename the heatmap classes |
 | `93a149b` | **8.1.0** | feat(home): show the average body mass with its standard deviation, today included |
 | `c7e369a` | 8.0.6 | fix(motion): run the heart trace beside the breadcrumb at 50 bpm with a fading trail |
 | `972c8bc` | 8.0.5 | fix(offline): shorten the messages and use icons to choose a version |
