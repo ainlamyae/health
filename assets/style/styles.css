@@ -1808,7 +1808,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
 }
 
-/* Progress: full width under Micronutrient Gaps. */
+/* Progress: full width under the icons. */
 .panel-group > .body-mass-progress-meter {
     margin: 0;
 }

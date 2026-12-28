@@ -62,8 +62,8 @@ const QUICK_ACTIONS = {
 
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'settings', 'workouts', 'today'],
-  setting: ['tune', 'dri'],
+  health: ['paper', 'physique', 'chart', 'micronutrients', 'insight', 'activity', 'nutrition', 'settings', 'workouts', 'today'],
+  setting: ['tune', 'dri', 'ai'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
@@ -89,8 +89,8 @@ const TILE_ICONS = {
 // In the hub's bottom bar and the sidebar only: no tile.
 const NO_TILE_KEYS = { health: ['workouts', 'today'] };
 
-// The hub's bottom bar: its quickest pages, by emoji alone.
-const HUB_BAR_KEYS = { health: ['workouts', 'physique', 'today'] };
+// The hub's bottom bar: what has no tile on the page above it, by emoji alone.
+const HUB_BAR_KEYS = NO_TILE_KEYS;
 
 function buildHubBar(section) {
   const keys = HUB_BAR_KEYS[section.id];
@@ -179,7 +179,7 @@ function buildPageTiles(section) {
   // In Settings' own page, so its other pages don't show it.
   const solo = soloPanel(section.id);
   if (solo) solo.querySelector(':scope > .panel-header').after(card);
-  else group.insertBefore(card, group.querySelector(':scope > .cards') || section.panels[0] || null);
+  else group.insertBefore(card, group.querySelector(':scope > :is(.card, .cards)') || section.panels[0] || null);
   renderPageBadges();
 }
 
