@@ -38,10 +38,6 @@
     text-decoration: underline;
 }
 
-.sheet :target {
-    scroll-margin-top: var(--space-l);
-}
-
 /* Section numbers are counters, never typed: moving a section renumbers the rest. */
 .sheet {
     counter-reset: h2num appendixnum;

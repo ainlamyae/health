@@ -109,6 +109,14 @@ textarea {
     --field-pair-gap: var(--space-s);
     /* The copyright strip's height. */
     --phone-footer-height: 1.3rem;
+    /* The breadcrumb's gap from the top edge, at rest and while the page scrolls. */
+    --page-top: var(--space-xxl);
+}
+
+@media (max-width: 1179px) {
+    :root {
+        --page-top: calc(var(--space-l) + env(safe-area-inset-top, 0px));
+    }
 }
 
 /* iOS Safari zooms into any field under 16px on tap. */
@@ -186,6 +194,8 @@ th.sortable:focus-visible {
 html {
     font-size: 15px;
     scroll-behavior: smooth;
+    /* Anything scrolled to stops under the fixed breadcrumb. */
+    scroll-padding-top: calc(var(--page-top) + 2.5rem);
     /* Stops iOS Safari enlarging text in wide blocks. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -786,7 +796,7 @@ body {
     width: 100%;
     max-width: 1000px;
     margin: auto;
-    padding: var(--space-xxl);
+    padding: var(--page-top) var(--space-xxl) var(--space-xxl);
 }
 
 .cards {
@@ -2183,7 +2193,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 
     /* The page clears the bar and the strip under it. */
     .container {
-        padding: var(--space-l) var(--space-l) calc(var(--space-l) + var(--bottom-bar-height) + var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
+        padding: var(--page-top) var(--space-l) calc(var(--space-l) + var(--bottom-bar-height) + var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
     }
 
     .btn {
@@ -2687,14 +2697,30 @@ html.section-pages[data-page="block"] .panel.page-active > .panel-header > .pane
     display: none;
 }
 
-/* One breadcrumb look for hub, page and form page. */
+/* One breadcrumb look for hub, page and form page. It stays at the top while the
+   page scrolls under it: over the content, under the sidebar (7) and the bars (9+). */
 .page-crumb {
+    position: sticky;
+    top: var(--page-top);
+    z-index: 6;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-xs);
     padding: var(--space-xs);
     font-size: var(--text-body);
     color: var(--color-text-muted);
+}
+
+/* The footer's strip upside down, screen wide: solid at the top edge, see-through
+   by the first card. */
+.page-crumb::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--page-top)) 0 calc(-1 * var(--space-s));
+    z-index: -1;
+    pointer-events: none;
+    /* A border image reaches past both sides without widening the page. */
+    border-image: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 96%, transparent) 72%, transparent) fill 0 / 0 / 0 100vw;
 }
 
 html.section-pages .page-crumb:not(.form-crumb) {
@@ -2945,7 +2971,7 @@ html.section-pages[data-page="hub"] .page-tiles.icon-tiles {
         backdrop-filter: var(--glass-blur);
         border-right: 1px solid var(--glass-border);
         box-shadow: var(--glass-highlight);
-        z-index: 5;
+        z-index: 7;
     }
 
     .side-nav-links {
@@ -3009,7 +3035,7 @@ html.section-pages[data-page="hub"] .page-tiles.icon-tiles {
         position: fixed;
         top: 0;
         left: 0;
-        z-index: 6;
+        z-index: 8;
         width: 13rem;
         box-sizing: border-box;
         padding: var(--space-l);
@@ -3103,7 +3129,7 @@ html.section-pages[data-form-page] .modal.form-page {
     gap: var(--space-s);
     box-sizing: border-box;
     width: min(calc(1000px - 2 * var(--form-page-gutter)), calc(100% - 2 * var(--form-page-gutter)));
-    margin: var(--form-page-gutter) auto;
+    margin: var(--page-top) auto var(--form-page-gutter);
     padding: 0;
     background: none;
     /* .modal centers its card as an overlay; a page lines up from the left. */
@@ -3379,6 +3405,15 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
         height: auto !important;
         overflow: visible !important;
         background: #fff !important;
+    }
+
+    /* Once, where it stands, not over every sheet. */
+    .page-crumb {
+        position: static !important;
+    }
+
+    .page-crumb::before {
+        display: none;
     }
 
     /* No room kept for the hidden tab bar. */

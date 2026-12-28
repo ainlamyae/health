@@ -133,9 +133,6 @@ html.section-pages .panel.page-active:hover {
   transition: none;
 }
 
-/* The breadcrumb stays over whatever moves (under the bars, 9+). */
-.page-crumb { position: relative; z-index: 8; }
-
 /* Busy emoji button: bounces and glows like the sign-in key (signin-glow, styles.css),
    then settles (iconBusy/iconSettle) */
 .btn.icon-busy {
@@ -377,7 +374,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   }
 
   const STILL = '.page-crumb, .action-bar';
-  const GHOST_Z = '5'; // over the page, under the breadcrumb (8) and the bars (9+)
+  const GHOST_Z = '5'; // over the page, under the breadcrumb (6), sidebar (7) and bars (9+)
 
   // What moves in root: everything but STILL. Ancestors of a STILL element are
   // split into their children, so no transform ever carries the fixed bar.
