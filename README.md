@@ -15,18 +15,23 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 
 ## Pages
 
+In the order of the home page and the sidebar:
+
 | Page | What it holds |
 |---|---|
 | **Health** | Today's energy budget, macros, activity and sleep, progress toward the healthy body mass, and micronutrient gaps |
+| **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](docs/guide/paper.md)) |
+| **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
+| **Micronutrients** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
+| **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
+| **Activity** | Your exercise catalogue and plan |
 | **Physique** | The daily log: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn |
 | **Nutrition** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
-| **Activity** | Your exercise catalogue and plan, with Workouts, a picture guide for each group |
-| **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
+| **Workouts** | A picture guide to the exercises of each group |
+| **Today** | Today's log: body mass, sleep, food and workout |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/guide/dri.md)) |
-| **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
 | **Settings** | Every preference and API key, by where it comes from: your profile, Tune, DRI and AI. Another app's display switches and AI responses in a shared sheet aren't listed |
-| **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](docs/guide/paper.md)) |
 
 **Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](docs/guide/offline.md)).
 

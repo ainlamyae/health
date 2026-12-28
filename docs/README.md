@@ -16,15 +16,15 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | Page | Covers |
 |---|---|
 | [Navigation](guide/navigation.md) | Home tiles, sidebar, bottom bar, addresses, forms, motion, shortcuts, light and dark |
-| [Today](guide/today.md) | The day's energy budget, macros, activity, sleep, progress and micronutrient gaps |
+| [Paper](guide/paper.md) | What the paper holds, its appendices, and how to edit and test it |
 | [Chart](guide/chart.md) | Every chart on one range, with desired grades |
 | [Insight](guide/insight.md) | Seven AI reads of your data |
 | [Activity](guide/activity.md) | Exercise catalogue, plan and Workouts |
 | [Physique](guide/physique.md) | The daily log, its day form and the Micronutrients views |
 | [Nutrition](guide/nutrition.md) | The ingredient catalogue, USDA lookup and label scan |
 | [Tune](guide/tune.md) | The plan's goal and settings, and the arithmetic behind each desired figure |
+| [Today](guide/today.md) | The day's energy budget, macros, activity, sleep, progress and micronutrient gaps |
 | [DRI](guide/dri.md) | The least and the most of each nutrient a day, and where each figure comes from |
-| [Paper](guide/paper.md) | What the paper holds, its appendices, and how to edit and test it |
 | [Settings](guide/settings.md) | Every key on the Setting tab |
 | [Works offline](guide/offline.md) | Saving a day without internet, sending it later, and choosing between two versions |
 
