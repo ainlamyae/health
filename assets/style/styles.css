@@ -267,12 +267,6 @@ header h1 {
     text-decoration: none;
 }
 
-.logo-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex-shrink: 0;
-}
-
 /* The wide-screen sidebar's toggle (page-nav.js); shown from 1180px. */
 .side-nav-toggle {
     display: none;
@@ -3049,6 +3043,15 @@ html.section-pages .page-tiles.icon-tiles {
         padding-left: var(--space-l) !important;
     }
 
+    /* A page under the one above it. */
+    .side-nav-child {
+        padding-left: calc(var(--space-l) + var(--depth) * 1.1rem) !important;
+    }
+
+    .side-nav-child:not(.active) {
+        color: var(--color-text-muted);
+    }
+
     /* No top bar: Health tops the sidebar, the avatar sits at its foot. */
     header {
         display: contents;
@@ -3087,44 +3090,14 @@ html.section-pages .page-tiles.icon-tiles {
         color: var(--color-text);
     }
 
-    .side-nav-toggle-logo {
-        display: none;
-        width: 1.25rem;
-        height: 1.25rem;
-    }
-
-    /* Closed: the toggle shows the logo until hovered. */
+    /* Closed: gone with its heading; the breadcrumb's icon opens it. */
     html[data-side-nav="closed"] .side-nav {
         transform: translateX(-100%);
         visibility: hidden;
     }
 
     html[data-side-nav="closed"] header h1 {
-        width: auto;
-        padding: var(--space-m);
-    }
-
-    html[data-side-nav="closed"] .logo-link {
         display: none;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle {
-        margin-left: 0;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle-logo {
-        display: block;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle-icon,
-    html[data-side-nav="closed"] .side-nav-toggle:hover .side-nav-toggle-logo,
-    html[data-side-nav="closed"] .side-nav-toggle:focus-visible .side-nav-toggle-logo {
-        display: none;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle:hover .side-nav-toggle-icon,
-    html[data-side-nav="closed"] .side-nav-toggle:focus-visible .side-nav-toggle-icon {
-        display: block;
     }
 
     /* The page clears the tab bar. */

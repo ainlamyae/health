@@ -288,6 +288,25 @@ function buildPageCrumb(section) {
   group.insertBefore(crumb, group.firstChild);
 }
 
+// A block's pages that its own buttons open: Log or Add.
+function buttonEntries(section, panel) {
+  const quick = (QUICK_ACTIONS[section.id] || []).map((action) => action.buttonId);
+  return [...(panel?.querySelectorAll('button[data-route]:not([hidden])') ?? [])]
+    .filter((button) => !quick.includes(button.id))
+    .map((button) => ({ label: buttonStep(button).label, panel, button }));
+}
+
+function setButtonLink(link, section, { panel, button }) {
+  link.href = `${pageHref(section, panel)}${button.dataset.route}/`;
+  link.dataset.button = `${panel.dataset.route}/${button.dataset.route}`;
+  link.addEventListener('click', (event) => {
+    if (window.healthSectionPage?.section !== section.id || !isPlainClick(event)) return;
+    event.preventDefault();
+    if (routedForms.length) closeFormPages(panel, () => button.click());
+    else button.click();
+  });
+}
+
 function buildSideNav(sections) {
   const aside = document.createElement('aside');
   aside.id = 'side-nav';
@@ -297,16 +316,30 @@ function buildSideNav(sections) {
   const links = document.createElement('div');
   links.className = 'side-nav-links';
   aside.appendChild(links);
-  sections.filter((s) => !s.inMenu).forEach((section) => {
-    // Same entries and order as the section's tiles.
-    sectionEntries(section).forEach((entry) => {
-      const link = document.createElement('a');
-      link.className = 'side-nav-page';
-      setEntryLink(link, section, entry);
-      link.textContent = entry.label;
-      links.appendChild(link);
-    });
-  });
+  const add = (section, entry, depth) => {
+    const link = document.createElement('a');
+    link.className = depth ? 'side-nav-page side-nav-child' : 'side-nav-page';
+    link.style.setProperty('--depth', depth);
+    if (entry.button) setButtonLink(link, section, entry);
+    else setEntryLink(link, section, entry);
+    link.textContent = entry.label;
+    links.appendChild(link);
+  };
+  // Same order as the section's tiles, each main page's own pages indented under it, one
+  // level only: what its buttons open (Log, Add), then the pages below it in the address.
+  const parentKey = (entry) => (entry.panel ? blockPath(entry.panel) : entry.action.href()).split('/').filter(Boolean).at(-2);
+  const addUnder = (section, key, depth) => {
+    sectionEntries(section).filter((entry) => parentKey(entry) === key)
+      .sort((a, b) => (depth ? Boolean(a.panel) - Boolean(b.panel) : 0))
+      .forEach((entry) => {
+        add(section, entry, depth);
+        if (depth) return;
+        buttonEntries(section, entry.panel).forEach((child) => add(section, child, depth + 1));
+        addUnder(section, entry.key, depth + 1);
+        if (entry.key === 'settings') sectionEntries(navSection('setting')).forEach((child) => add(navSection('setting'), child, depth + 1));
+      });
+  };
+  sections.filter((s) => !s.inMenu).forEach((section) => addUnder(section, undefined, 0));
   document.body.appendChild(aside);
   document.body.classList.add('with-side-nav');
   initSideNavToggle();
@@ -323,15 +356,23 @@ function parentPanel(panel) {
   return solo !== panel ? solo : null;
 }
 
+// Lights the sidebar's deepest page on the address, as the breadcrumb reads it: a day of
+// Physique lights Physique, a Workouts group lights Workouts.
+function markSideNav() {
+  const links = [...document.querySelectorAll('#side-nav a')];
+  const here = links.filter((link) => location.pathname.startsWith(link.pathname))
+    .sort((a, b) => b.pathname.length - a.pathname.length)[0];
+  links.forEach((link) => {
+    link.classList.toggle('active', link === here);
+    if (link === here) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
 // Marks the current page in the sidebar and fills the breadcrumb.
 function updatePageNav(panel) {
   const sectionId = window.healthSectionPage?.section ?? null;
-  document.querySelectorAll('#side-nav a').forEach((link) => {
-    const current = link.dataset.section === sectionId && Boolean(panel) && panel.dataset.route === link.dataset.route;
-    link.classList.toggle('active', current);
-    if (current) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
+  markSideNav();
   updateActionBar();
   if (sectionId) {
     const section = navSection(sectionId);

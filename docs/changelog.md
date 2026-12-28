@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.24.0** | feat(home): lead with the icons and Progress, and Physique after Paper |
+| (this commit) | **9.25.0** | feat(nav): list child pages in the sidebar and keep one app icon |
+| `00014ba` | **9.24.0** | feat(home): lead with the icons and Progress, and Physique after Paper |
 | `e66b82a` | **9.23.0** | feat(physique): place Chart, Micronutrients and Insight under Physique |
 | `4af877e` | **9.22.0** | feat(settings): move the AI settings to a page of their own |
 | `99c1530` | **9.21.0** | feat(activity): time the rest between sets after logging a workout |

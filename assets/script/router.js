@@ -289,6 +289,7 @@ let formPageReturnScroll = 0;
 
 function updateFormPage() {
   if (!window.healthSectionPage) return;
+  markSideNav();
   const root = document.documentElement;
   const top = routedForms.at(-1);
   const current = document.querySelector('.modal.form-page');
