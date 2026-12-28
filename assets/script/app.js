@@ -518,7 +518,6 @@ function bootDashboard() {
 
   setupAccountMenu();
   setupAuthGatedActions();
-  initCsvControls();
   initInsightPanel();
   initFormulaPlayground();
   initBmrCalibration();
