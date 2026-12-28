@@ -2,7 +2,7 @@
 
 [Docs](../README.md) › Guide
 
-The [Paper](https://ainlamyae.github.io/health/paper/) is the model behind the app, written as a scientific paper. It opens without signing in, and its appendices run the app's own calculators.
+The [Paper](https://ainlamyae.github.io/health/paper/) is the model behind the app, written as a scientific paper: *Engineering Human Metabolism: An Integrated Model of Body Mass Dynamics and Nutrient Requirements*. It opens without signing in, and its appendices run the app's own calculators.
 
 ## What it holds
 

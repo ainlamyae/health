@@ -32,6 +32,15 @@
     }
 }
 
+.paper-title {
+    max-width: 38ch;
+    margin: var(--space-l) auto var(--space-xl);
+    font-size: 1.75em;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+}
+
 .sheet > p {
     margin-bottom: var(--space-m);
 }
