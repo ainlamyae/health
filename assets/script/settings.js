@@ -515,13 +515,14 @@ async function writeSettingValues(values) {
     const existing = existingByKey.get(key);
     const defaultNote = settingDefaultNote(key);
     if (existing) {
-      updates.push(updateValues(settingRange(`A${existing.row}:C${existing.row}`), [[key, value, existing.notes || defaultNote]], 'RAW'));
+      updates.push({ range: settingRange(`A${existing.row}:C${existing.row}`), values: [[key, value, existing.notes || defaultNote]] });
     } else {
       newRows.push([key, value, defaultNote]);
     }
   });
 
-  await Promise.all(updates);
+  // One request, so a save is all written or not at all.
+  if (updates.length) await batchUpdateValues(updates, 'RAW');
   if (newRows.length > 0) await appendValues(SETTINGS_PANEL_RANGE, newRows, 'RAW');
 
   const writtenKeys = new Set(Object.keys(rows));
@@ -541,7 +542,8 @@ async function writeMissingSettingGroups() {
   const rowOf = (key) => allSettingRows.find((setting) => setting.key.trim() === key)?.row;
   const lines = Object.entries(missing).map(([key, json]) => [key, json, SETTING_GROUPS[key].note]);
   if (!lines.length) return;
-  await Promise.all(lines.filter(([key]) => rowOf(key)).map((line) => updateValues(settingRange(`A${rowOf(line[0])}:C${rowOf(line[0])}`), [line], 'RAW')));
+  const kept = lines.filter(([key]) => rowOf(key));
+  if (kept.length) await batchUpdateValues(kept.map((line) => ({ range: settingRange(`A${rowOf(line[0])}:C${rowOf(line[0])}`), values: [line] })), 'RAW');
   const added = lines.filter(([key]) => !rowOf(key));
   if (added.length) await appendValues(SETTINGS_PANEL_RANGE, added, 'RAW');
   await refreshSettingsList(true);
@@ -553,7 +555,7 @@ async function fillBlankSettingNotes() {
     .map((setting) => ({ setting, note: settingDefaultNote(setting.key.trim()) }))
     .filter(({ setting, note }) => note && !String(setting.notes || '').trim());
   if (!blanks.length) return;
-  await Promise.all(blanks.map(({ setting, note }) => updateValues(settingRange(`C${setting.row}`), [[note]], 'RAW')));
+  await batchUpdateValues(blanks.map(({ setting, note }) => ({ range: settingRange(`C${setting.row}`), values: [[note]] })), 'RAW');
   console.info(`[settings] filled blank notes: ${blanks.map(({ setting }) => setting.key).join(', ')}`);
   await refreshSettingsList(true);
 }
