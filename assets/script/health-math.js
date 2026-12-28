@@ -136,16 +136,32 @@ function trailingAverage(byDate, windowDays) {
   return trimmed.size > 0 ? avg(trimmed) : null;
 }
 
-// m̄: a single reading swings with water and glycogen, so plan figures use the L_p-day mean,
-// to 0.1 kg. The window ends at the newest reading before today (not yesterday), so a week
-// off the scale doesn't empty it. Same-day readings count as one day.
-function smoothedBodyMassKg(entries, windowDays = bodyMassSmoothingDays()) {
+// The daily readings m̄ averages. The window ends at the newest reading before today (not
+// yesterday), so a week off the scale doesn't empty it. Same-day readings count as one day.
+function smoothingWindowKg(entries, windowDays) {
   const today = isoFromDate(new Date());
   const byDate = dailyValues(entries, (e) => isBodyMassReading(e) && e.date < today, (e) => e.amount, meanDailyValues);
-  if (byDate.size === 0) return null;
+  if (byDate.size === 0) return [];
   const windowStartMs = parseIsoDateUTC([...byDate.keys()].sort().at(-1)) - (windowDays - 1) * MS_PER_DAY;
-  const inWindow = [...byDate].filter(([date]) => parseIsoDateUTC(date) >= windowStartMs).map(([, kg]) => kg);
-  return Math.round(meanDailyValues(inWindow) * 10) / 10;
+  return [...byDate].filter(([date]) => parseIsoDateUTC(date) >= windowStartMs).map(([, kg]) => kg);
+}
+
+// m̄: a single reading swings with water and glycogen, so plan figures use the L_p-day mean,
+// to 0.1 kg.
+function smoothedBodyMassKg(entries, windowDays = bodyMassSmoothingDays()) {
+  const inWindow = smoothingWindowKg(entries, windowDays);
+  return inWindow.length ? Math.round(meanDailyValues(inWindow) * 10) / 10 : null;
+}
+
+// The sample standard deviation of m̄'s readings and today's, to 0.1 kg; null under two.
+function bodyMassSdKg(entries, windowDays = bodyMassSmoothingDays()) {
+  const today = isoFromDate(new Date());
+  const todays = entries.filter((e) => isBodyMassReading(e) && e.date === today).map((e) => e.amount);
+  const readings = [...smoothingWindowKg(entries, windowDays), ...(todays.length ? [meanDailyValues(todays)] : [])];
+  if (readings.length < 2) return null;
+  const mean = meanDailyValues(readings);
+  const variance = sumDailyValues(readings.map((kg) => (kg - mean) ** 2)) / (readings.length - 1);
+  return Math.round(Math.sqrt(variance) * 10) / 10;
 }
 
 // The mass every PLAN figure uses. Per-day series use that day's own reading instead.

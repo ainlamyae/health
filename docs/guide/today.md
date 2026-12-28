@@ -19,7 +19,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 | Row | Meaning | Example |
 |---|---|---|
-| m | m̄ (L_p-day average), today's body mass in brackets, against the healthy body mass ± the glycogen + water swing | `80.6 (80) / 70 ± 1.9 kg` |
+| m | m̄ (L_p-day average) ± the standard deviation of its daily readings and today's, against the healthy body mass ± the glycogen + water swing | `80.6 ± 0.3 / 70 ± 1.9 kg` |
 | BMI | BMI of m̄ against the BMI of the healthy body mass | `27.9 / 24.2 kg/m²` |
 | Δm | Measured change: the slope of the smoothed body-mass trend, against the desired weekly fat loss ÷ 7 | `-108 / -101 g/day` |
 | TEI | Total Energy Intake against the desired intake | `706 / 1335 kcal` |

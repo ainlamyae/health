@@ -176,7 +176,7 @@ function renderMicronutrientGaps(box, data, emptyText) {
     .forEach(({ n, perDay }) => row(n.displayName, `${fmt(perDay)} / ${n.ideal} ${n.idealUnit}`, 'expense'));
 }
 
-// The Status card: today's energy ledger, summing to the same dailyEnergyBalanceKcal the
+// The Status card: today's energy balance, summing to the same dailyEnergyBalanceKcal the
 // Calorie Balance chart plots. Each row lives only here.
 function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalToday, sleepHoursToday) {
   const todayIso = isoFromDate(new Date());
@@ -189,17 +189,19 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   const isCut = bodyMassHealthyIsDownward(entries);
   const band = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
 
-  // m̄ first (what every plan figure reads), today's m in brackets for comparison, then the
+  // m̄ (what every plan figure reads) ± the standard deviation, today's reading included, then the
   // healthy mass ± the glycogen/water swing, within which a reading is water, not a miss.
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const mBar = stored?.m_avg ?? planMassKg;
   const swingKg = glycogenSwingKg(bodyMassKg, heightCm, getSettingString('SEX', null));
   const swingText = swingKg === null ? '' : ` ± ${Math.round(swingKg * 10) / 10}`;
-  const massText = mBar !== null && bodyMassKg !== null ? `${mBar} (${bodyMassKg})` : (mBar ?? bodyMassKg);
+  const sdKg = bodyMassSdKg(entries);
+  const sdText = mBar === null || sdKg === null ? '' : ` ± ${sdKg}`;
+  const shownKg = mBar ?? bodyMassKg;
   setStatusValue(
     'today-status-m-value',
-    massText !== null ? `${massText} / ${healthyMassKg}${swingText} kg` : '—',
-    massVerdict(bodyMassKg, isCut, band),
+    shownKg !== null ? `${shownKg}${sdText} / ${healthyMassKg}${swingText} kg` : '—',
+    massVerdict(shownKg, isCut, band),
   );
 
   // BMI of m̄ against the healthy mass's BMI; needs only height.
