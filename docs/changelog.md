@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **8.3.0** | feat(paper): add the amino acid, fatty acid, water, vitamin, mineral and upper limit requirements |
+| (this commit) | **8.4.0** | feat(paper): add the literature review and conclusion and extend the introduction |
+| `c8c2b3c` | **8.3.0** | feat(paper): add the amino acid, fatty acid, water, vitamin, mineral and upper limit requirements |
 | `98cd335` | **8.2.0** | feat(paper): support tables and format the references in IEEE style |
 | `f860897` | 8.1.1 | refactor(style): remove the rules no page uses and rename the heatmap classes |
 | `93a149b` | **8.1.0** | feat(home): show the average body mass with its standard deviation, today included |
