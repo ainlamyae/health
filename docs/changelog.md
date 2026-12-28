@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.7.1 | fix(motion): show no scrollbar while a page builds or moves in |
+| (this commit) | **9.8.0** | feat(ui): make every emoji button bounce in a round glow |
+| `16ae4e1` | 9.7.1 | fix(motion): show no scrollbar while a page builds or moves in |
 | `8df2d64` | **9.7.0** | feat(today): rename Intake Macros to Macronutrient |
 | `bbf40ff` | **9.6.0** | feat(chart): fit the Daily Progress card to its squares |
 | `7f4520f` | **9.5.0** | feat(activity): end the page with Activity Rotation |
