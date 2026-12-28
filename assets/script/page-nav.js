@@ -120,11 +120,10 @@ function createTile(className, label, setup) {
   return tile;
 }
 
-// A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER. A page
-// with a long heading gives a short name for them (data-tile-label).
+// A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER.
 function sectionEntries(section) {
   const pages = section.panels.filter((panel) => panel !== soloPanel(section.id))
-    .map((panel) => ({ key: panel.dataset.route, label: panel.dataset.tileLabel || routedHeadingText(panel), panel }));
+    .map((panel) => ({ key: panel.dataset.route, label: routedHeadingText(panel), panel }));
   const quick = (QUICK_ACTIONS[section.id] || []).map((action) => ({ key: action.key, label: action.label, action }));
   const order = TILE_ORDER[section.id] || [];
   const rank = (e) => (order.includes(e.key) ? order.indexOf(e.key) : order.length);

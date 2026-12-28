@@ -217,7 +217,7 @@ function renderFoodInsightPreview(rows, from, to) {
   const dailyDesired = nutrientDailyDesired();
 
   tbody.appendChild(foodTableRow('insight-food-ideal-row', [
-    makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein, fiber, fat and carbohydrate bands — from Tune, DRI and Settings, not this range's data`),
+    makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein, fiber, fat and carbohydrate bands — from Tune and Dietary Reference Intakes, not this range's data`),
     makeCell(''),
     makeCell(formatThousands(calorieDesired.kcal)),
     makeCell(formatProteinDesiredBand(proteinBand)),

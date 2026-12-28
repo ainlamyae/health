@@ -57,7 +57,7 @@ const SETTING_GROUPS = {
   },
   [DRI_PARAMETERS_KEY]: {
     label: 'Parameters',
-    note: 'The rules behind protein, fiber, fat and carbohydrate, saved by DRI',
+    note: 'The rules behind protein, fiber, fat and carbohydrate, saved by Dietary Reference Intakes',
     fields: [
       { key: 'PROTEIN_G_PER_KG_LBM_MIN', path: 'protein_g_per_kg_lbm.min', sym: 'p_min', name: 'protein, minimum', unit: 'g/kg LBM', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_LBM_MIN_DEFAULT, title: 'Grams per kg of lean body mass' },
       { key: 'PROTEIN_G_PER_KG_LBM_MAX', path: 'protein_g_per_kg_lbm.max', sym: 'p_max', name: 'protein, maximum', unit: 'g/kg LBM', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_LBM_MAX_DEFAULT, title: 'Grams per kg of lean body mass' },
@@ -72,14 +72,14 @@ const SETTING_GROUPS = {
     ],
   },
   [DRI_MACRO_KEY]: {
-    note: 'Desired grams a day of protein, fiber, fat and carbohydrate, saved by DRI and Tune',
+    note: 'Desired grams a day of protein, fiber, fat and carbohydrate, saved by Dietary Reference Intakes and Tune',
     fields: ['PROTEIN', 'FIBER', 'FAT', 'CARB'].flatMap((prefix) => ['MIN', 'MAX'].map((end) => (
       { key: `${prefix}_DESIRED_G_${end}`, path: `${prefix.toLowerCase()}.${end.toLowerCase()}` }))),
     finish: (json) => Object.values(json).forEach((band) => { band.unit = 'g'; }),
   },
   // The desired list less the four macronutrients, which are DRI_MACRO_JSON's.
   [DRI_MICRO_KEY]: {
-    note: 'Desired daily amount of each vitamin, mineral and other nutrient, saved by DRI: amount is the minimum (or the limit), max the most a day',
+    note: 'Desired daily amount of each vitamin, mineral and other nutrient, saved by Dietary Reference Intakes: amount is the minimum (or the limit), max the most a day',
     fields: [{ key: DESIRED_LIST_KEY }],
   },
   // Insight's last answer in each mode and its time. `oldName`: what the key was called before.
