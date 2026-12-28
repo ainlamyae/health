@@ -1985,6 +1985,18 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     background: rgba(52, 199, 89, .13);
 }
 
+/* On black that tint is too dark to pick a card out: solid light green, with dark text. */
+:root[data-theme="dark"] .instruction-activities li.instruction-logged {
+    --color-text: #1f2937;
+    --color-text-muted: #374151;
+    background: #a7e8b8;
+    color: var(--color-text);
+}
+
+:root[data-theme="dark"] .instruction-logged .instruction-figure {
+    background: none;
+}
+
 /* Logged but not saved to Nutrition. */
 .nutrition-row-temporary > td {
     background: rgba(255, 149, 0, .13);
@@ -3326,6 +3338,11 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
 .instruction-activities li:has(.instruction-check:checked) {
     outline: 1px solid var(--color-income);
     outline-offset: -1px;
+}
+
+:root[data-theme="dark"] .instruction-activities li:has(.instruction-check:checked) {
+    outline: 3px solid #a7e8b8;
+    outline-offset: -3px;
 }
 
 /* ───────────────────────────── Print ─────────────────────────────

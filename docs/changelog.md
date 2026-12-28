@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.8.5 | fix(activity): mark logged workouts whatever the case of their names |
+| (this commit) | **9.9.0** | feat(activity): mark finished workouts in light green in dark mode |
+| `2de8c87` | 9.8.5 | fix(activity): mark logged workouts whatever the case of their names |
 | `eca3ce8` | 9.8.4 | chore(cache): raise the file version to 50 |
 | `12e5254` | 9.8.3 | docs: update the README, development and reference pages |
 | `8190c64` | 9.8.2 | docs(guide): describe the settings forms, JSON rows and chart headings |
