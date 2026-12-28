@@ -502,9 +502,9 @@ function markOnly(className, el) {
 function updateActionBar() {
   const bar = currentActionBar();
   markOnly('action-bar', bar);
-  // A view hub (Insight before a mode is picked) shows only ❌.
+  // A view hub (Insight before a mode is picked) shows only ❌; Settings' own page is its All tab.
   const panel = bar?.closest('.panel');
-  const onHub = !!panel && !!panel.querySelector('[data-route-view]') && !currentRouteView(panel)
+  const onHub = !!panel && panel.dataset.route !== 'settings' && !!panel.querySelector('[data-route-view]') && !currentRouteView(panel)
     && !bar.closest(SELECTION_BAR_SELECTOR);
   markOnly('action-bar-hub', onHub ? bar : null);
   if (bar) document.documentElement.dataset.actionBar = '1';

@@ -360,9 +360,9 @@ async function saveReferenceIntakes() {
     if (referenceTyped.has(id)) values[key] = formulaNumber(id);
     else if (saved() !== null) values[key] = '';
   });
-  // A choice left at its default adds no row to the sheet.
-  REFERENCE_CHOICES.forEach(({ key, field, fallback }) => {
-    if (profile[field] !== fallback || getSettingString(key, null) !== null) values[key] = profile[field];
+  // Every choice on screen is saved, so Settings lists it; a hidden one only if the sheet has it.
+  REFERENCE_CHOICES.forEach(({ key, id, field }) => {
+    if (!document.getElementById(`${id}-row`).hidden || getSettingString(key, null) !== null) values[key] = profile[field];
   });
 
   clearFieldError('reference-status');

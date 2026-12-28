@@ -43,6 +43,7 @@ async function initSettingsPanel(forceRefresh = false) {
     settingPanelListenersAttached = true;
     document.getElementById('add-setting-btn').addEventListener('click', () => openSettingForm());
     document.getElementById('setting-cancel-btn').addEventListener('click', closeSettingForm);
+    initProfileForm();
     onFormSubmit('setting-form', submitSettingForm);
     // <section>/settings/<key in lowercase>/ opens that setting's Edit.
     registerRecordRoute('settings', (slug, sub) => {
@@ -82,10 +83,10 @@ function settingTabIncludes(slug, key) {
   return slug === (claimed ? claimed.slug : 'tune');
 }
 
-// Current tab is .btn-primary.
+// Current tab is .btn-primary. All has no address of its own, so no data-route.
 function renderSettingTabs() {
-  document.querySelectorAll('#settings-tabs [data-route]').forEach((btn) => {
-    const active = btn.dataset.route === activeSettingTab;
+  document.querySelectorAll('#settings-tabs button').forEach((btn) => {
+    const active = (btn.dataset.route ?? 'all') === activeSettingTab;
     btn.classList.toggle('btn-primary', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -96,7 +97,7 @@ function showSettingTab(slug) {
   renderSettingsList();
 }
 
-// Each tab is at /setting/<tab>/; the bare address is the first tab.
+// Each tab is at /setting/<tab>/, All at the bare address.
 function initSettingTabs() {
   if (settingTabsAttached) return;
   settingTabsAttached = true;
@@ -106,7 +107,8 @@ function initSettingTabs() {
   document.querySelectorAll('#settings-tabs [data-route]').forEach((btn) => {
     btn.addEventListener('click', () => showSettingTab(btn.dataset.route));
   });
-  registerViewReset(panel, () => showSettingTab(SETTING_TABS[0].slug));
+  document.getElementById('settings-tab-all').addEventListener('click', () => { if (activeSettingTab !== 'all') navigateSectionPage(panel); });
+  registerViewReset(panel, () => showSettingTab('all'));
 }
 
 // The key in lowercase, underscores kept (BODY_MASS_HEALTHY_KG -> body_mass_healthy_kg).
@@ -165,6 +167,7 @@ function makeSecretRevealButton(key, revealed) {
 
 function renderSettingsList() {
   renderSettingTabs();
+  renderSettingForms();
   const tbody = document.getElementById('settings-body');
   tbody.innerHTML = '';
 
@@ -203,10 +206,147 @@ function renderSettingsList() {
   });
 }
 
+// --- Profile ------------------------------------------------------------------
+//
+// The Profile tab's boxes, laid out as Tune's and DRI's. The other tabs keep the table,
+// and All lists these keys too.
+
+const PROFILE_NUMBERS = [
+  { key: 'HEIGHT_CM', id: 'profile-height', label: 'height', unit: 'cm', min: 50, max: 250 },
+  { key: 'NECK_CM', id: 'profile-neck', label: 'neck', unit: 'cm', min: 15, max: 100 },
+  { key: 'WAIST_CM', id: 'profile-waist', label: 'waist', unit: 'cm', min: 30, max: 300 },
+  { key: 'HIP_CM', id: 'profile-hip', label: 'hip', unit: 'cm', min: 30, max: 300 },
+  { key: 'BODY_MASS_HEALTHY_KG', id: 'profile-healthy', label: 'healthy body mass', unit: 'kg', min: 10, max: 300 },
+];
+
+// A default stands in for a missing row; sex and birth date are never guessed.
+const PROFILE_CHOICES = [
+  { key: 'SEX', id: 'profile-sex', fallback: '' },
+  { key: 'NUTRIENT_LIFE_STAGE', id: 'profile-life-stage', fallback: 'none' },
+  { key: 'NUTRIENT_MENSTRUATION', id: 'profile-menstruation', fallback: 'auto' },
+  { key: 'NUTRIENT_DIET', id: 'profile-diet', fallback: 'mixed' },
+  { key: 'NUTRIENT_SMOKING', id: 'profile-smoking', fallback: 'no' },
+];
+
+// What DRI's saved daily amounts are worked out from.
+const PROFILE_DRI_KEYS = ['SEX', 'BIRTH_DATE', 'HEIGHT_CM', ...PROFILE_CHOICES.map((choice) => choice.key)];
+
+// The tabs with something typed and not saved: a refresh leaves their boxes alone.
+const editedSettingForms = new Set();
+
+function savedSettingValue(key) {
+  return allSettingRows.find((setting) => setting.key.trim() === key)?.value.trim() ?? null;
+}
+
+// The saved birth date as the date box takes it (YYYY-MM-DD); '' when unset or unreadable.
+function savedBirthDateIso() {
+  const saved = savedSettingValue('BIRTH_DATE') || '';
+  if (!saved || /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+  const date = new Date(saved);
+  return Number.isNaN(date.getTime()) ? '' : isoFromDate(date);
+}
+
+function fillProfileForm() {
+  editedSettingForms.delete('profile');
+  PROFILE_NUMBERS.forEach(({ key, id }) => { document.getElementById(id).value = savedSettingValue(key) ?? ''; });
+  PROFILE_CHOICES.forEach(({ key, id, fallback }) => setReferenceChoice(id, (savedSettingValue(key) ?? fallback).toLowerCase(), fallback));
+  const birthDate = document.getElementById('profile-birth-date');
+  birthDate.max = isoFromDate(new Date());
+  birthDate.value = savedBirthDateIso();
+  showProfileQuestions();
+}
+
+// Pregnancy and periods, only for whom they can change the amounts, as on DRI.
+function showProfileQuestions() {
+  const female = document.getElementById('profile-sex').value === 'female';
+  const age = ageFromBirthDate(document.getElementById('profile-birth-date').value);
+  document.getElementById('profile-life-stage-row').hidden = !female || (age !== null && age < 9);
+  document.getElementById('profile-menstruation-row').hidden = !female || document.getElementById('profile-life-stage').value !== 'none' || !(age >= 19);
+}
+
+// Profile, AI & Keys, Tune and DRI show their boxes, 💾 and ♻️; the others the table and ➕.
+function renderSettingForms() {
+  const tab = settingsSheetMissing ? 'all' : activeSettingTab;
+  const show = (id, shown) => { document.getElementById(id).hidden = !shown; };
+  show('profile-form', tab === 'profile');
+  ['profile-save-btn', 'profile-reset-btn'].forEach((id) => show(id, Object.hasOwn(SETTING_FORMS, tab)));
+  const onTable = !Object.hasOwn(SETTING_FORMS, tab);
+  document.getElementById('settings-table').parentElement.hidden = !onTable;
+  show('add-setting-btn', onTable);
+  clearFieldError('profile-status');
+  Object.entries(SETTING_FORMS).filter(([slug]) => !editedSettingForms.has(slug)).forEach(([, form]) => form.fill());
+}
+
+// The boxes that differ from the sheet, as { values }, or { error }.
+function readProfileForm() {
+  const values = {};
+  const birthDate = document.getElementById('profile-birth-date');
+  if (birthDate.validity.badInput) return { error: 'Enter your whole birth date.' };
+  if (birthDate.value) {
+    const age = ageFromBirthDate(birthDate.value);
+    if (age < 0 || age > 120) return { error: 'Check your birth date.' };
+  }
+  if (birthDate.value !== savedBirthDateIso()) values.BIRTH_DATE = birthDate.value;
+  for (const { key, id, label, unit, min, max } of PROFILE_NUMBERS) {
+    const typed = document.getElementById(id).value.trim();
+    if (typed !== (savedSettingValue(key) ?? '')) {
+      if (typed && !(Number(typed) >= min && Number(typed) <= max)) return { error: `Enter your ${label} in ${unit}, ${min} to ${max}, or leave it blank.` };
+      values[key] = typed ? Number(typed) : '';
+    }
+  }
+  PROFILE_CHOICES.forEach(({ key, id }) => {
+    const { value } = document.getElementById(id);
+    const row = document.getElementById(`${id}-row`);
+    if (value && !row?.hidden && value !== savedSettingValue(key)) values[key] = value;
+  });
+  return { values };
+}
+
+async function saveProfile() {
+  const { values, error } = readProfileForm();
+  if (error) {
+    showFieldError('profile-status', error);
+    return;
+  }
+  clearFieldError('profile-status');
+  try {
+    // A default written for the first time changes no amount.
+    const changesDri = Object.keys(values).some((key) => PROFILE_DRI_KEYS.includes(key)
+      && String(values[key]) !== (savedSettingValue(key) ?? PROFILE_CHOICES.find((choice) => choice.key === key)?.fallback ?? ''));
+    if (Object.keys(values).length) {
+      await saveSettingValues(values);
+      renderHealthCharts(physiqueAsHealthEntries());
+    }
+    fillProfileForm();
+    showToast(changesDri && getSettingString(DESIRED_LIST_KEY, null)
+      ? 'Saved — open DRI and press 💾 to update your daily amounts' : 'Saved');
+  } catch (err) {
+    showFieldError('profile-status', err.message);
+  }
+}
+
+function initProfileForm() {
+  const form = document.getElementById('profile-form');
+  ['input', 'change'].forEach((type) => form.addEventListener(type, () => {
+    editedSettingForms.add('profile');
+    showProfileQuestions();
+  }));
+  document.getElementById('profile-reset-btn').addEventListener('click', () => {
+    clearFieldError('profile-status');
+    SETTING_FORMS[activeSettingTab].fill();
+  });
+  onAsyncClick('profile-save-btn', () => SETTING_FORMS[activeSettingTab].save());
+}
+
 // Every setting by key, from the rows on hand.
 function savedSettings() {
   return expandSettingGroups(parseSettings(allSettingRows.map(({ key, value }) => [key, value])));
 }
+
+// The tabs with boxes to save.
+const SETTING_FORMS = {
+  profile: { fill: fillProfileForm, save: saveProfile },
+};
 
 function openSettingForm(setting) {
   editingSettingRow = setting ? setting.row : null;

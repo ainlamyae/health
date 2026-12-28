@@ -1323,19 +1323,109 @@
                 <h2>Settings</h2>
                 <button type="button" id="export-physique-btn" class="btn panel-header-btn" title="Download every Physique day as CSV">Export Physique</button>
                 <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add">➕</button>
+                <button type="button" id="profile-reset-btn" class="btn btn-icon panel-header-btn" title="Reset" aria-label="Reset" hidden>♻️</button>
+                <button type="button" id="profile-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
             <div class="panel-section card">
                 <h3>Settings</h3>
-                <!-- Tabs: range buttons, each an address. -->
+                <!-- Tabs: range buttons, each an address; All is the page's own. -->
                 <div class="pagination panel-range" id="settings-tabs">
+                    <button type="button" id="settings-tab-all" class="btn" aria-pressed="false">All</button>
                     <button type="button" class="btn" data-route="profile" data-route-view aria-pressed="false">Profile</button>
+                    <button type="button" class="btn" data-route="ai" data-route-view aria-pressed="false">AI &amp; Keys</button>
                     <button type="button" class="btn" data-route="tune" data-route-view aria-pressed="false">Tune</button>
                     <button type="button" class="btn" data-route="dri" data-route-view aria-pressed="false">DRI</button>
-                    <button type="button" class="btn" data-route="ai" data-route-view aria-pressed="false">AI &amp; Keys</button>
                     <button type="button" class="btn" data-route="responses" data-route-view aria-pressed="false">AI Responses</button>
-                    <button type="button" class="btn" data-route="all" data-route-view aria-pressed="false">All</button>
                 </div>
+                <!-- Profile: a box per setting instead of the table. -->
+                <div class="formula-inputs" id="profile-form" hidden>
+                    <label class="formula-row" title="Sets the basal metabolic rate, lean body mass and your daily nutrient amounts">
+                        <span class="formula-sym">σ</span>
+                        <span class="formula-name">sex</span>
+                        <select id="profile-sex">
+                            <option value="">choose</option>
+                            <option value="male">male</option>
+                            <option value="female">female</option>
+                        </select>
+                        <span class="formula-unit"></span>
+                    </label>
+                    <label class="formula-row" title="Gives your age, for the basal metabolic rate and your daily nutrient amounts">
+                        <span class="formula-sym"></span>
+                        <span class="formula-name">birth date</span>
+                        <input type="date" id="profile-birth-date">
+                        <span class="formula-unit"></span>
+                    </label>
+                    <label class="formula-row" title="Sets your BMI, lean body mass and basal metabolic rate">
+                        <span class="formula-sym">h</span>
+                        <span class="formula-name">height</span>
+                        <input type="text" id="profile-height" inputmode="decimal">
+                        <span class="formula-unit">cm</span>
+                    </label>
+                    <label class="formula-row" title="Neck circumference, just below the larynx with the tape sloping slightly down at the front. For body fat by the U.S. Navy formula">
+                        <span class="formula-sym">C_neck</span>
+                        <span class="formula-name">neck</span>
+                        <input type="text" id="profile-neck" inputmode="decimal">
+                        <span class="formula-unit">cm</span>
+                    </label>
+                    <label class="formula-row" title="Waist circumference: at the navel for men, at the narrowest point for women. For body fat and the waist ratios">
+                        <span class="formula-sym">C_waist</span>
+                        <span class="formula-name">waist</span>
+                        <input type="text" id="profile-waist" inputmode="decimal">
+                        <span class="formula-unit">cm</span>
+                    </label>
+                    <label class="formula-row" title="Hip circumference at the widest part of the buttocks. For women's body fat, and the waist-to-hip ratio">
+                        <span class="formula-sym">C_hip</span>
+                        <span class="formula-name">hip</span>
+                        <input type="text" id="profile-hip" inputmode="decimal">
+                        <span class="formula-unit">cm</span>
+                    </label>
+                    <label class="formula-row" title="The body mass your plan and progress aim for">
+                        <span class="formula-sym">m_des</span>
+                        <span class="formula-name">healthy body mass</span>
+                        <input type="text" id="profile-healthy" inputmode="decimal">
+                        <span class="formula-unit">kg</span>
+                    </label>
+                    <label class="formula-row" id="profile-life-stage-row" title="Pregnancy raises folate, iron, iodine and others; breastfeeding raises vitamin A, C, iodine, choline and others">
+                        <span class="formula-sym"></span>
+                        <span class="formula-name">pregnancy</span>
+                        <select id="profile-life-stage">
+                            <option value="none">neither</option>
+                            <option value="pregnant">pregnant</option>
+                            <option value="lactating">breastfeeding</option>
+                        </select>
+                        <span class="formula-unit"></span>
+                    </label>
+                    <label class="formula-row" id="profile-menstruation-row" title="Sets iron. By age: periods assumed up to 50, none from 51">
+                        <span class="formula-sym"></span>
+                        <span class="formula-name">menstrual periods</span>
+                        <select id="profile-menstruation">
+                            <option value="auto">by age</option>
+                            <option value="yes">yes</option>
+                            <option value="no">no</option>
+                        </select>
+                        <span class="formula-unit"></span>
+                    </label>
+                    <label class="formula-row" title="Sets iron and zinc. Vegetarian or vegan: iron × 1.8 and zinc × 1.5, as both are absorbed less from plants">
+                        <span class="formula-sym"></span>
+                        <span class="formula-name">diet</span>
+                        <select id="profile-diet">
+                            <option value="mixed">omnivore</option>
+                            <option value="vegetarian">vegetarian</option>
+                        </select>
+                        <span class="formula-unit"></span>
+                    </label>
+                    <label class="formula-row" title="Sets vitamin C. A smoker needs 35 mg more a day">
+                        <span class="formula-sym"></span>
+                        <span class="formula-name">smoking</span>
+                        <select id="profile-smoking">
+                            <option value="no">non-smoker</option>
+                            <option value="yes">smoker</option>
+                        </select>
+                        <span class="formula-unit"></span>
+                    </label>
+                </div>
+                <p id="profile-status" class="status" hidden></p>
                 <div class="table-responsive">
                     <table id="settings-table" class="table-compact">
                         <thead>

@@ -2468,6 +2468,9 @@ html.section-pages[data-page="hub"] .page-tiles,
 #health-tune-panel .formula-row select,
 #reference-intakes-panel .formula-row input,
 #reference-intakes-panel .formula-row select,
+:is(#profile-form, #setting-ai, #setting-tune, #setting-dri) .formula-row input,
+.setting-adder :is(input, select, .btn),
+:is(#profile-form, #setting-ai, #setting-tune, #setting-dri) .formula-row select,
 #health-tune-panel .formula-fixed {
     height: 21px;
     min-height: 0;
@@ -2475,7 +2478,9 @@ html.section-pages[data-page="hub"] .page-tiles,
 
 /* No native look: it sets the text lower than the number boxes', cut at the bottom. */
 #health-tune-panel .formula-row select,
-#reference-intakes-panel .formula-row select {
+#reference-intakes-panel .formula-row select,
+:is(#profile-form, #setting-ai, #setting-tune, #setting-dri) .formula-row select,
+.setting-adder select {
     -webkit-appearance: none;
     appearance: none;
     padding-right: 1.1rem;
@@ -2516,12 +2521,15 @@ html.section-pages[data-page="hub"] .page-tiles,
         line-height: 1.2;
     }
 
-    /* DRI's names and units wrap, so every box is in sight. */
-    #reference-intakes-panel .formula-inputs {
+    /* DRI's and Profile's names and units wrap, so every box is in sight. */
+    #reference-intakes-panel .formula-inputs,
+    :is(#setting-tune, #setting-dri) .formula-inputs,
+    #profile-form {
         grid-template-columns: max-content minmax(0, 1fr) 8.1rem min-content;
     }
 
-    #reference-intakes-panel :is(.formula-name, .formula-unit) {
+    #reference-intakes-panel :is(.formula-name, .formula-unit),
+    :is(#profile-form, #setting-ai, #setting-tune, #setting-dri) :is(.formula-name, .formula-unit) {
         white-space: normal;
     }
 
