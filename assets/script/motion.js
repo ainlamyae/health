@@ -927,6 +927,10 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const BEAT_START_PX = 8; // after the breadcrumb's text
   const BEAT_SHORTEST_PX = 60; // less room than this shows none
   const BEAT_MIDDLE_PX = 24; // .heartbeat's half height
+  // It never stops while connected, so it is drawn no oftener than it needs to look
+  // smooth, and the breadcrumb is measured only now and then.
+  const BEAT_FRAME_MS = 50;
+  const BEAT_PLACE_MS = 500;
   // One pulse, P to T: px along the line, px above it.
   const PULSE = [[0, 0], [6, 2.5], [12, 0], [18, 0], [21, -3], [27, 14], [33, -7], [37, 0], [47, 0], [55, 4], [63, 0]];
   const PULSE_PEAK_PX = 27;
@@ -949,6 +953,9 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     let head = 0; // px swept so far, over every line
     let beats = 0;
     let last = null;
+    let width = 0;
+    let placedAt = -Infinity;
+    let colour = '';
 
     // On the open form's breadcrumb, else the page's; its line's width, 0 if none shows.
     function place() {
@@ -975,8 +982,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       return width;
     }
 
-    function draw(width) {
-      const colour = getComputedStyle(html).getPropertyValue('--color-danger');
+    function draw() {
       const point = (d) => [d % width, BEAT_MIDDLE_PX - pulseHeight(d)];
       ctx.clearRect(0, 0, width, BEAT_MIDDLE_PX * 2);
       ctx.strokeStyle = colour;
@@ -1000,29 +1006,36 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = colour;
-      ctx.shadowColor = colour;
-      ctx.shadowBlur = 8 * (window.devicePixelRatio || 1);
-      ctx.beginPath();
-      ctx.arc(...point(head), 3, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      // The dot in its glow: faint rings, as a blur costs far more.
+      [[7, .12], [5, .25], [3, 1]].forEach(([radius, alpha]) => {
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(...point(head), radius, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
     }
 
     function frame(now) {
-      const width = connected() ? place() : 0;
+      if (now - placedAt >= BEAT_PLACE_MS || !canvas.checkVisibility()) {
+        width = connected() ? place() : 0;
+        colour = getComputedStyle(html).getPropertyValue('--color-danger');
+        placedAt = now;
+      }
       if (width) {
         // A tab left in the background goes on where it was.
         head += Math.min(now - (last ?? now), 100) * BEAT_SPEED;
         last = now;
-        draw(width);
+        draw();
         const pulses = Math.floor((head + BEAT_PX / 2 - PULSE_PEAK_PX) / BEAT_PX);
         const icon = canvas.parentElement.querySelector('.page-crumb-icon img');
         if (pulses > beats && icon) playClass(icon, 'heartbeat-icon');
         beats = pulses;
-        requestAnimationFrame(frame);
+        setTimeout(() => requestAnimationFrame(frame), BEAT_FRAME_MS);
       } else {
         canvas.remove();
         last = null;
+        placedAt = -Infinity;
         setTimeout(() => requestAnimationFrame(frame), 500);
       }
     }
