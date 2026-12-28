@@ -297,7 +297,7 @@ function showPhysiquePage(page) {
   renderPhysiqueList();
 }
 
-async function initPhysique(forceRefresh = false) {
+async function initPhysique(forceRefresh = false, read = undefined) {
   if (!physiqueListenersAttached) {
     physiqueListenersAttached = true;
 
@@ -357,7 +357,7 @@ async function initPhysique(forceRefresh = false) {
     onAsyncClick('physique-bulk-calc-btn', bulkCalculatePhysique);
   }
 
-  await refreshPhysique(forceRefresh);
+  await refreshPhysique(forceRefresh, read);
 }
 
 // Entry key -> cell parser, in the entry's own key order.
@@ -382,12 +382,18 @@ const PHYSIQUE_CELL_PARSERS = {
   caloriesOut: physiqueNumber,
 };
 
-async function refreshPhysique(forceRefresh = false) {
+// The tab's read, with how many rows had been deleted when it went out.
+function readPhysique() {
+  const read = { deletes: physiqueRowDeletes, values: getValues(PHYSIQUE_RANGE, VALUE_PARAMS) };
+  read.values.catch(() => {}); // refreshPhysique reports it
+  return read;
+}
+
+async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
   // Re-resolved on use, so a spreadsheet switch can't keep the old tab's id.
   physiqueSheetId = null;
-  const deletesAtRead = physiqueRowDeletes;
-  const resp = await getValues(PHYSIQUE_RANGE, VALUE_PARAMS);
-  physiqueRowDeletesAtRead = deletesAtRead;
+  const resp = await read.values;
+  physiqueRowDeletesAtRead = read.deletes;
   const values = resp.values || [];
 
   // Row 1 is always the header.
@@ -1220,6 +1226,10 @@ function getPhysiquePageEntries() {
 }
 
 function renderPhysiqueList() {
+  renderInBlock('physique', 'list', drawPhysiqueList);
+}
+
+function drawPhysiqueList() {
   const tbody = document.getElementById('physique-body');
   tbody.innerHTML = '';
 

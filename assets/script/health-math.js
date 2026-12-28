@@ -138,8 +138,19 @@ function trailingAverage(byDate, windowDays) {
 
 // The daily readings m̄ averages. The window ends at the newest reading before today (not
 // yesterday), so a week off the scale doesn't empty it. Same-day readings count as one day.
+// Every plan figure asks for it, so the last answer for the same days is kept.
+let smoothingWindowCache = {};
+
 function smoothingWindowKg(entries, windowDays) {
   const today = isoFromDate(new Date());
+  const last = smoothingWindowCache;
+  if (last.entries === entries && last.count === entries.length && last.windowDays === windowDays && last.today === today) return last.window;
+  const window = readSmoothingWindowKg(entries, windowDays, today);
+  smoothingWindowCache = { entries, count: entries.length, windowDays, today, window };
+  return window;
+}
+
+function readSmoothingWindowKg(entries, windowDays, today) {
   const byDate = dailyValues(entries, (e) => isBodyMassReading(e) && e.date < today, (e) => e.amount, meanDailyValues);
   if (byDate.size === 0) return [];
   const windowStartMs = parseIsoDateUTC([...byDate.keys()].sort().at(-1)) - (windowDays - 1) * MS_PER_DAY;

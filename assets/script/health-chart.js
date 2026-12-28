@@ -29,19 +29,27 @@ function datesInRange(fromIso, toIso) {
 }
 
 function renderHealthCharts(entries) {
+  // These two fill Home's cards.
   renderTodayGlanceCards(entries);
-  renderHealthHeatmap(entries);
-  renderHealthBodyMassChart(entries);
-  renderHealthSafePaceChart(entries);
-  renderHealthIntakeChart(entries);
-  renderHealthProteinChart(entries);
-  renderHealthFiberChart(entries);
-  renderHealthFatChart(entries);
-  renderHealthCarbChart(entries);
-  renderHealthActivityChart(entries);
-  renderHealthSleepChart(entries);
   renderHealthProjectionChart(entries);
-  renderHealthEnergyBalanceChart(entries);
+  [
+    renderHealthHeatmap, renderHealthBodyMassChart, renderHealthSafePaceChart, renderHealthIntakeChart,
+    renderHealthProteinChart, renderHealthFiberChart, renderHealthFatChart, renderHealthCarbChart,
+    renderHealthActivityChart, renderHealthSleepChart, renderHealthEnergyBalanceChart,
+  ].forEach((render) => renderInBlock('chart', render.name, () => render(entries)));
+}
+
+// Each Rotation chart and its copies, on the pages they sit on.
+function renderProteinRotations() {
+  renderInBlock('chart', 'protein rotation', () => renderProteinRotationChart(healthDateRange()));
+  renderInBlock('nutrition', 'protein rotation', () => renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS));
+}
+
+function renderActivityRotations() {
+  renderInBlock('chart', 'activity rotation', () => renderActivityRotationChart(healthDateRange()));
+  // Workouts opens over any page.
+  renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
+  renderInBlock('activity', 'activity rotation', () => renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS));
 }
 
 const isCalorieEntry = (e) => e.category === 'Calories' || e.category === 'Calories; Protein';
@@ -364,11 +372,8 @@ function healthDateRange() {
 // Every chart, Rotations included.
 function redrawHealthCharts() {
   renderHealthCharts(physiqueAsHealthEntries());
-  renderProteinRotationChart(healthDateRange());
-  renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS);
-  renderActivityRotationChart(healthDateRange());
-  renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
-  renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS);
+  renderProteinRotations();
+  renderActivityRotations();
 }
 
 // One range control for the panel; a change redraws every chart.

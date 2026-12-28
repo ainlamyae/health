@@ -129,7 +129,8 @@
 
   async function build() {
     // Relative to the stub's <base>, so this is the one app.html at the root.
-    const response = await fetch('app.html', { cache: 'no-store' });
+    // Always checked with the server, but sent again only if it changed.
+    const response = await fetch('app.html', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`app.html returned ${response.status}`);
     const source = new DOMParser().parseFromString(await response.text(), 'text/html');
 

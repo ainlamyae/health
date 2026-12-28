@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.27.0** | feat(settings): name Dietary Reference Intakes in full |
+| (this commit) | 9.27.1 | perf: build each page when it opens and read the sheet in one request |
+| `1a592b3` | **9.27.0** | feat(settings): name Dietary Reference Intakes in full |
 | `f94aa43` | **9.26.0** | feat(ui): show every message in one place under the breadcrumb |
 | `ef550c4` | 9.25.1 | fix(home): keep the Progress bubble inside its card |
 | `559c354` | **9.25.0** | feat(nav): list child pages in the sidebar and keep one app icon |

@@ -256,9 +256,35 @@ function showSectionPage(panel, view) {
     const heading = p.querySelector('h2');
     if (heading) setPanelCollapsed(p, heading, !active);
   });
+  renderMissed(panel);
   updatePageNav(panel);
   Motion.playPage(panel, section, motion);
   runPageShow(panel);
+}
+
+// A block's lists and charts are built while its page is open; a hidden page only
+// remembers the latest build it missed, and does it when it shows.
+const missedRenders = new Map(); // block slug -> Map(name -> render)
+
+function renderInBlock(blockSlug, name, render) {
+  const panel = document.querySelector(`.panel[data-route="${blockSlug}"]`);
+  if (!panel || !window.healthSectionPage || panel === currentRoutedPanel()) {
+    missedRenders.get(blockSlug)?.delete(name);
+    render();
+    return;
+  }
+  if (!missedRenders.has(blockSlug)) missedRenders.set(blockSlug, new Map());
+  missedRenders.get(blockSlug).set(name, render);
+}
+
+// One at a time, so a page of charts opens at the tap; the rest wait if it closes.
+function renderMissed(panel) {
+  const renders = missedRenders.get(panel?.dataset.route);
+  if (!renders?.size || panel !== currentRoutedPanel()) return;
+  const [name, render] = renders.entries().next().value;
+  renders.delete(name);
+  setTimeout(() => renderMissed(panel));
+  render();
 }
 
 // A block's on-open work, run when its page shows, not on load.

@@ -348,6 +348,5 @@ function renderProteinRotationChart({ from, to }, slot = 'chart', ids = PROTEIN_
 
 // healthDateRange() is the window; initHealthRangeControl() redraws on change.
 function initProteinRotationPanel() {
-  renderProteinRotationChart(healthDateRange());
-  renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS);
+  renderProteinRotations();
 }

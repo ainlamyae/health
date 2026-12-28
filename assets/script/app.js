@@ -318,11 +318,14 @@ async function loadDashboard(forceRefresh = false) {
     const readsLog = onHealth || section === 'setting';
     const done = Promise.resolve();
 
+    // Asked for now, so it shares the others' request rather than following it.
+    const physiqueRead = readsLog ? readPhysique() : null;
+
     // Activities lands BEFORE Physique, which memoizes each workout's category
     // from it. allSettled: a bad Activities tab costs that split, not Physique.
     const activitiesPromise = readsLog ? initActivities(forceRefresh) : done;
     const physiquePromise = readsLog
-      ? Promise.allSettled([settingsPromise, activitiesPromise]).then(() => initPhysique(forceRefresh))
+      ? Promise.allSettled([settingsPromise, activitiesPromise]).then(() => initPhysique(forceRefresh, physiqueRead))
       : done;
     const nutritionPromise = onHealth ? initNutrition(forceRefresh) : done;
     const detailPromises = [
@@ -332,17 +335,13 @@ async function loadDashboard(forceRefresh = false) {
         physiquePromise.then(() => (usingOfflineCopy() ? undefined : seedGlycogenSwingSetting())).catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err)),
         // Protein Rotation needs Physique (servings), Nutrition (per serving) and settings.
         Promise.all([physiquePromise, nutritionPromise]).then(() => {
-          renderProteinRotationChart(healthDateRange());
-          renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS);
+          renderProteinRotations();
           // Needs both tabs: the grams come from each food's Nutrition row.
           convertPhysiqueBreakdownAmountsToGrams().then(fillPhysiqueMissingTef);
         }),
         // Activity Rotation needs Physique (Workout notes) and Activities (Group, Weekly Desired).
         Promise.all([physiquePromise, activitiesPromise]).then(() => {
-          renderActivityRotationChart(healthDateRange());
-          // The GYM and Activity modals' copies rendered at boot, before this data.
-          renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
-          renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS);
+          renderActivityRotations();
           renderActivityPlanTables();
           renderInstructionList();
         }),

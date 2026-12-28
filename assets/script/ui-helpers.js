@@ -157,8 +157,11 @@ function shortYearDate(text) {
 }
 
 // Display only, where a word month fits better: "17 Aug" (day) or "Aug 26" (month).
+let shortMonth = null; // made on first use: making one is slow
+
 function wordDate(d, withDay = true) {
-  const month = d.toLocaleString('en', { month: 'short' });
+  shortMonth ??= new Intl.DateTimeFormat('en', { month: 'short' });
+  const month = shortMonth.format(d);
   return withDay ? `${d.getDate()} ${month}` : `${month} ${String(d.getFullYear()).slice(2)}`;
 }
 

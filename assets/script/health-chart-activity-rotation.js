@@ -127,7 +127,5 @@ function renderActivityRotationChart({ from, to }, slot = 'chart', ids = ACTIVIT
 // Boot-time render, before data loads; app.js re-renders every copy once
 // Physique and Activities are in.
 function initActivityRotationPanel() {
-  renderActivityRotationChart(healthDateRange());
-  renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
-  renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS);
+  renderActivityRotations();
 }

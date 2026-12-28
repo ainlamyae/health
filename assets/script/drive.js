@@ -42,12 +42,20 @@ async function createSpreadsheet() {
   setActiveSpreadsheetId(body.spreadsheetId);
 }
 
-// gapi's 'picker' module, loaded once.
+// Google's picker, loaded the first time it is needed.
 function loadGapiPicker() {
   if (gapiReadyPromise) return gapiReadyPromise;
 
   gapiReadyPromise = new Promise((resolve, reject) => {
-    gapi.load('picker', { callback: resolve, onerror: reject });
+    const script = document.createElement('script');
+    script.src = 'https://apis.google.com/js/api.js';
+    script.onload = () => gapi.load('picker', { callback: resolve, onerror: reject });
+    script.onerror = () => {
+      gapiReadyPromise = null; // the next try loads it again
+      script.remove();
+      reject(new Error("Couldn't load Google's file picker. Check your connection."));
+    };
+    document.head.appendChild(script);
   });
 
   return gapiReadyPromise;

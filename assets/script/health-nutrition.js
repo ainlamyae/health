@@ -376,6 +376,13 @@ function nutritionEatenCell(n) {
   return makeCell(text || '—', count > 0 ? 'Add a gram figure to Amount, e.g. "50g (1x)", to count these servings in grams' : undefined);
 }
 
+// Made once, on first use: localeCompare with options makes a new one each time.
+let nameCollator = null;
+function compareNames(a, b) {
+  nameCollator ??= new Intl.Collator(undefined, { sensitivity: 'base' });
+  return nameCollator.compare(a, b);
+}
+
 function getFilteredNutritionEntries() {
   const search = document.getElementById('nutrition-search').value.trim().toLowerCase();
   // Group too, so "dairy" pulls up the whole group.
@@ -384,19 +391,17 @@ function getFilteredNutritionEntries() {
     || n.group.toLowerCase().includes(search));
 
   const { key, dir } = nSort;
-  return [...filtered].sort((a, b) => {
-    if (key === 'eaten') {
-      const [x, y] = [nutritionEatenOf(a), nutritionEatenOf(b)];
-      // Never eaten: by name.
-      return ((x.grams - y.grams) || (x.count - y.count)) * dir
-        || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-    }
-    if (key === 'calories' || key === 'protein' || key === 'proteinPercent') return ((a[key] ?? 0) - (b[key] ?? 0)) * dir;
-    if (NUTRITION_MACRO_KEYS.includes(key)) {
-      return ((resolvedNutritionMacros(a)[key] ?? 0) - (resolvedNutritionMacros(b)[key] ?? 0)) * dir;
-    }
-    return String(a[key] || '').localeCompare(String(b[key] || ''), undefined, { sensitivity: 'base' }) * dir;
-  });
+  // Each entry's sort value once, not at every comparison.
+  const valueOf = key === 'eaten' ? nutritionEatenOf
+    : NUTRITION_MACRO_KEYS.includes(key) ? (n) => resolvedNutritionMacros(n)[key] ?? 0
+      : ['calories', 'protein', 'proteinPercent'].includes(key) ? (n) => n[key] ?? 0
+        : (n) => String(n[key] || '');
+  const compare = key === 'eaten' ? (x, y) => (x.grams - y.grams) || (x.count - y.count)
+    : (x, y) => (typeof x === 'string' ? compareNames(x, y) : x - y);
+  return filtered.map((n) => ({ n, value: valueOf(n) }))
+    // Never eaten: by name.
+    .sort((a, b) => compare(a.value, b.value) * dir || (key === 'eaten' ? compareNames(a.n.name, b.n.name) : 0))
+    .map(({ n }) => n);
 }
 
 // The Micronutrients cell keyed by USDA name: top rows under their panel name (Calories
@@ -481,6 +486,10 @@ function nutritionColumnL(top, panel, locked) {
 }
 
 function renderNutritionList() {
+  renderInBlock('nutrition', 'list', drawNutritionList);
+}
+
+function drawNutritionList() {
   const tbody = document.getElementById('nutrition-body');
   tbody.innerHTML = '';
 
