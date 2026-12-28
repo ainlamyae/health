@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.17.5 | fix(activity): order workouts by the sessions still owed |
+| (this commit) | 9.17.6 | test(activity): check the order of the workout groups |
+| `cd862ea` | 9.17.5 | fix(activity): order workouts by the sessions still owed |
 | `3b0e66a` | 9.17.4 | chore(cache): raise the file version to 59 |
 | `d05c60c` | 9.17.3 | docs: update the README, development and reference pages |
 | `b1dc3db` | 9.17.2 | docs(guide): describe the new Settings, Tune, DRI and Micronutrients pages |

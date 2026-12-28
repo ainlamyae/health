@@ -172,6 +172,15 @@ const GROUPS = {
     await t.until(`${sheet('Physique')}.length > 1`);
     const row = await t.eval(`${sheet('Physique')}[1]`);
     t.check('a day is logged to the sheet, with its sleep and BMR', row[1] === 82.4 && Number(row[5]) === 8 && /BMR_mif/.test(row[2]));
+    // Pull and Cardio are owed most; Leg, logged once, is owed less than Push; two Groups have no Weekly Desired.
+    await t.eval(`(() => { const b = JSON.parse(localStorage.__fake_sheet); const { rows } = b.sheets.find((x) => x.title === 'Activity');
+      const [group, weekly] = ['Group', 'Weekly Desired'].map((h) => rows[0].indexOf(h)); const desired = { Leg: 2, Push: 2, Pull: 3, Bodyweight: 1, Cardio: 4 };
+      rows.slice(1).forEach((r) => { while (r.length <= weekly) r.push(''); r[weekly] = desired[r[group]] ?? ''; });
+      localStorage.__fake_sheet = JSON.stringify(b); return group >= 0 && weekly >= 0; })()`);
+    await t.open('activity/workouts/'); await t.loaded(); await t.until(`document.querySelectorAll('#instruction-groups .page-tile').length > 3`);
+    const tiles = await t.eval(`[...document.querySelectorAll('#instruction-groups .page-tile')].map((x) => x.textContent).join()`);
+    t.check('Workouts puts the group most behind first', tiles === 'Cardio,Pull,Push,Leg,Bodyweight,Dumbbell,NEAT' || console.log(tiles));
+    await t.shot('workouts-order');
     await t.open('nutrition/'); await t.loaded(); await sleep(300);
     t.check('Nutrition opens on Eaten, high to low', await t.eval(`(() => { const all = getFilteredNutritionEntries().map((n) => nutritionEatenOf(n)); return all[0].grams === 100 && all[1].grams === 50 && all.every((e, i) => !i || all[i - 1].grams >= e.grams) && $('#nutrition-table th[data-sort="eaten"]').textContent.includes('▼'); })()`));
     await t.open('chart/'); await t.loaded();
