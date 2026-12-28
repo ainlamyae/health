@@ -71,8 +71,8 @@ function loadAppScript(src) {
 
 async function buildAppendix() {
   const [app, tabs] = await Promise.all([
-    fetch('../app.html').then((res) => res.text()).then((html) => new DOMParser().parseFromString(html, 'text/html')),
-    fetch('../assets/data/starter.json').then((res) => res.json()),
+    fetch('../app.html', { cache: 'no-store' }).then((res) => res.text()).then((html) => new DOMParser().parseFromString(html, 'text/html')),
+    fetch('../assets/data/starter.json', { cache: 'no-store' }).then((res) => res.json()),
   ]);
   const take = (selector) => document.importNode(app.querySelector(selector), true);
   const hide = (root, selectors) => root.querySelectorAll(selectors).forEach((el) => { el.hidden = true; });
@@ -103,6 +103,12 @@ async function buildAppendix() {
   const rows = (tab) => tabs.find((t) => t.tab === tab).rows;
   window.getValues = async () => ({ values: rows('NUTRITION') });
   window.renderNutritionList = () => {};
+  // No AI here: a food or exercise outside the starter sheet is named, not looked up.
+  window.aiExtractIngredients = async (notes) => {
+    const unknown = splitNotesIntoSegments(notes).filter((line) => !extractKnownIngredients(line));
+    throw new Error(`not in this sample's foods: ${unknown.join(', ')}. The Health app can look it up.`);
+  };
+  window.guessUnknownActivities = async () => [];
   await refreshNutrition();
   allActivities = rows('ACTIVITIES').slice(1).map(activityFromSheetRow).filter((a) => a.name);
   activitiesByName = new Map(allActivities.map((a) => [a.name.toLowerCase(), a]));

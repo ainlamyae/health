@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.5.3 | chore(cache): raise the file version to 48 |
+| (this commit) | 8.5.4 | fix(paper): load the current food list and name foods outside the sample |
+| `093f931` | 8.5.3 | chore(cache): raise the file version to 48 |
 | `f87ec8d` | 8.5.2 | test: cover the paper, the DRI boxes and the body mass deviation |
 | `6bb4cb3` | 8.5.1 | docs(paper): add a guide to the paper and update the README |
 | `643a446` | **8.5.0** | feat(paper): split the calculators into three appendices and show micronutrient gaps |
