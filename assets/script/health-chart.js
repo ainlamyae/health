@@ -335,12 +335,12 @@ function setTodayGlanceTile(idPrefix, value, desired, unit, tone) {
 // Fixed lengths ending today (rangeStartDate, shared.js).
 // Shared by Chart and Insight.
 const HEALTH_RANGES = [
-  { slug: '1w', label: '1w', days: 7 },
-  { slug: '1m', label: '1m', months: 1 },
-  { slug: '3m', label: '3m', months: 3 },
-  { slug: '6m', label: '6m', months: 6 },
-  { slug: '1y', label: '1y', months: 12 },
-  { slug: 'all', label: 'All' },
+  { slug: '1w', label: '1w', name: 'Week', days: 7 },
+  { slug: '1m', label: '1m', name: 'Month', months: 1 },
+  { slug: '3m', label: '3m', name: '3 Months', months: 3 },
+  { slug: '6m', label: '6m', name: '6 Months', months: 6 },
+  { slug: '1y', label: '1y', name: 'Year', months: 12 },
+  { slug: 'all', label: 'All', name: 'All' },
 ];
 let healthRangeSlug = '1m';
 
@@ -373,12 +373,18 @@ function redrawHealthCharts() {
 
 // One range control for the panel; a change redraws every chart.
 function initHealthRangeControl() {
+  // The Rotation cards name the range, as their copies sit on pages without its buttons.
+  const show = () => {
+    renderRangeButtons('health-range', HEALTH_RANGES, healthRangeSlug, pick);
+    const { name } = HEALTH_RANGES.find((r) => r.slug === healthRangeSlug);
+    document.querySelectorAll('[data-health-range]').forEach((el) => { el.textContent = name; });
+  };
   const pick = (slug) => {
     healthRangeSlug = slug;
-    renderRangeButtons('health-range', HEALTH_RANGES, healthRangeSlug, pick);
+    show();
     redrawHealthCharts();
   };
-  renderRangeButtons('health-range', HEALTH_RANGES, healthRangeSlug, pick);
+  show();
 }
 
 // The range's dates, clipped forward to this metric's first logged day so a chart doesn't
