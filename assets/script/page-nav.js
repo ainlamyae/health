@@ -62,7 +62,7 @@ const QUICK_ACTIONS = {
 
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'workouts', 'today', 'settings'],
+  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'settings', 'workouts', 'today'],
   setting: ['tune', 'dri'],
 };
 
@@ -85,7 +85,10 @@ const TILE_ICONS = {
   setting: { tune: '🎛️', dri: '🎯' },
 };
 
-// The hub's bottom bar, beside the account avatar: these tiles again, by emoji alone.
+// In the hub's bottom bar and the sidebar only: no tile.
+const NO_TILE_KEYS = { health: ['workouts', 'today'] };
+
+// The hub's bottom bar: its quickest pages, by emoji alone.
 const HUB_BAR_KEYS = { health: ['workouts', 'physique', 'today'] };
 
 function buildHubBar(section) {
@@ -152,7 +155,7 @@ function buildPageTiles(section) {
   const grid = document.createElement('nav');
   grid.className = 'page-tiles';
   grid.setAttribute('aria-label', `${section.label} pages`);
-  sectionEntries(section).forEach((entry) => {
+  sectionEntries(section).filter((entry) => !NO_TILE_KEYS[section.id]?.includes(entry.key)).forEach((entry) => {
     const tile = createTile(entry.panel ? 'page-tile' : 'page-tile quick-tile', entry.label, (el) => {
       const kind = entry.panel ? TILE_KINDS[`${section.id}/${entry.key}`] : (entry.action.kind || 'form');
       if (kind) el.dataset.kind = kind;

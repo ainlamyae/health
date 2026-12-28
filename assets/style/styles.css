@@ -3290,6 +3290,11 @@ html[data-action-bar] .action-bar > .panel-actions > span {
     white-space: nowrap;
 }
 
+/* The home page's own links start at the left, as every page's buttons do. */
+.hub-actions {
+    justify-content: flex-start;
+}
+
 /* ❌ round, pinned at the bar's right end. */
 html[data-action-bar] .action-bar > .modal-close {
     position: sticky;
