@@ -1,10 +1,10 @@
 // The Gym pages (gym/index.html): one tile per group, then a group's own page
 // (gym/?group=<slug>) with each activity's name, load · sets x reps · rest and its
-// movement figure. A copy of the ledger's Health → Activity → Workouts, read only.
+// movement figure. The app's Activity → Workouts, read only.
 
 const GYM_IMAGE_DIR = '../../assets/images/activities/';
 
-// Group, then its activities: name, the ledger's prescription line, figure file.
+// Group, then its activities: name, load · sets x reps · rest, figure file.
 const GYM_GROUPS = [
   { name: 'Leg Day', activities: [
     ['Leg Press', '122kg · 3 x 10 · 90 sec rest', 'leg-press.gif'],

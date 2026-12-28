@@ -436,11 +436,6 @@ function physiqueColumnsFromHeader(headerRow) {
   return index.date === undefined ? PHYSIQUE_DEFAULT_COLUMNS : index;
 }
 
-// Kept for track-leetcode.js.
-function physiqueColumnLetter(i) {
-  return sheetColumnLetter(i);
-}
-
 // --- Stored body mass --------------------------------------------------------
 //
 // Each Derived cell also holds {"m","BMI","m_avg","m_d"} as of that day: reading,

@@ -1,4 +1,4 @@
-// Health Chart's heatmap over the range's days (healthDateRange), laid out like LeetCode's:
+// Health Chart's heatmap over the range's days (healthDateRange):
 // rows are weekdays (Monday first), columns weeks, each month its own block starting in
 // the next column, so a week spanning two months splits. A day's colour is its
 // Calorie Balance bar's; a day with no food logged is an empty square.
