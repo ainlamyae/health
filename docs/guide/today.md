@@ -7,7 +7,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## At a glance
 
 - **Where:** on the home page (`/`), under the tiles.
-- **Cards:** Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, then Progress, full width below them.
+- **Cards:** Progress, full width under the icons; Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, and muted when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Physique tile shows a **Log** badge until today has a Physique row, every day of the week.

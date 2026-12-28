@@ -20,26 +20,26 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
 | Health | Home | `/` | App icon, breadcrumb |
-| Chart | Page | `/chart/` | Tile |
-| Insight | Page | `/insight/` | Tile |
-| Plan | View | `/insight/plan/` | Mode tile |
-| Wellness | View | `/insight/wellness/` | Mode tile |
-| Food | View | `/insight/food/` | Mode tile |
-| Micronutrient | View | `/insight/micronutrient/` | Mode tile |
-| Activity | View | `/insight/activity/` | Mode tile |
-| Protein | View | `/insight/protein/` | Mode tile |
-| Pattern | View | `/insight/pattern/` | Mode tile |
+| Chart | Page, under Physique | `/physique/chart/` | Tile |
+| Insight | Page, under Physique | `/physique/insight/` | Tile |
+| Plan | View | `/physique/insight/plan/` | Mode tile |
+| Wellness | View | `/physique/insight/wellness/` | Mode tile |
+| Food | View | `/physique/insight/food/` | Mode tile |
+| Micronutrient | View | `/physique/insight/micronutrient/` | Mode tile |
+| Activity | View | `/physique/insight/activity/` | Mode tile |
+| Protein | View | `/physique/insight/protein/` | Mode tile |
+| Pattern | View | `/physique/insight/pattern/` | Mode tile |
 | Activity | Page | `/activity/` | Tile |
 | Workouts | Form | `/activity/workouts/` | 💪 |
 | `<group>` | Sub-page | `/activity/workouts/<group>/` | Group |
 | Add | Form | `/activity/add/` | ➕ |
 | `<activity>` | Row | `/activity/<activity>/` | Row ✏️ |
 | Duplicate | Sub-page | `/activity/<activity>/duplicate/` | Row 📋 |
-| Micronutrients | Page | `/micronutrients/` | Tile |
+| Micronutrients | Page, under Physique | `/physique/micronutrients/` | Tile |
 | Physique | Page | `/physique/` | Tile |
 | Log | Form | `/physique/log/` | 📝 |
 | `<date>` or `pattern-<n>` | Row | `/physique/<date>/` | Row ✏️; 📍 Today opens today's |
-| Micronutrients | Sub-page | `/physique/<date>/micronutrients/` | Row 🧬 |
+| Micronutrients | Sub-page | `/physique/micronutrients/<date>/` | Row 🧬 |
 | Duplicate | Sub-page | `/physique/<date>/duplicate/` | Row 📋 |
 | Nutrition | Page | `/nutrition/` | Tile |
 | Add | Form | `/nutrition/add/` | ➕ |
@@ -54,6 +54,7 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Settings | Page | `/setting/` | Tile |
 | Tune | Page | `/setting/tune/` | 🎛️ |
 | Dietary Reference Intakes | Page | `/setting/dri/` | 🎯 |
+| AI | Page | `/setting/ai/` | 🤖 |
 | Add | Form | `/setting/add/` | Its address only |
 | `<key>` | Row | `/setting/<key>/` | Its address only; key in lowercase |
 
@@ -62,7 +63,6 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Address | What it is |
 |---|---|
 | `/paper/` | The paper, with the app's calculators as its appendices |
-| `/paper/gym/` | The Gym page: each workout group's exercises, open to anyone |
 | `/privacy/` | What the app reads, keeps and sends |
 
 ## Adding a page

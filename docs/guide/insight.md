@@ -6,7 +6,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 
 ## At a glance
 
-- **Address:** `/insight/`; each mode is its own page (`/insight/plan/`).
+- **Address:** `/physique/insight/`; each mode is its own page (`/physique/insight/plan/`).
 - **Seven modes:** Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern.
 - **Preview first:** a mode shows exactly what would be sent; 🤖 Send to AI sends that same data.
 - **Your own key:** uses Groq or OpenRouter, whichever `AI_PROVIDER` names.

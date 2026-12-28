@@ -17,9 +17,9 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `app.html` | Every page, form and dialog, the CSP and the script order |
 | `index.html` | The home page's stub |
-| `activity/`, `chart/`, `insight/`, `micronutrients/`, `nutrition/`, `physique/`, `setting/` | Page folders; every one below holds a stub `index.html` |
+| `activity/`, `nutrition/`, `physique/`, `setting/` | Page folders; every one below holds a stub `index.html` |
 | `404.html` | Serves row addresses (`/nutrition/<name>/`); one inline script, allowed by hash |
-| `paper/` | The paper, the author's own work and not open for changes; `gym/` holds the public workout guides |
+| `paper/` | The paper, the author's own work and not open for changes |
 | `privacy/` | What the app reads, keeps and sends |
 | `assets/style/styles.css` | All styling |
 | `assets/data/starter.json` | The tabs, foods, exercises and settings a new sheet starts with |
@@ -51,7 +51,9 @@ Every folder and file in the repository, one line each.
 | `version.js` | `APP_VERSION`, written by `scripts/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, account menu, theme change, shortcuts |
 | `router.js` | Page, form and row addresses, history steps |
+| `rest-timer.js` | Workouts: the rest countdown and its beep |
 | `side-nav.js` | Showing and hiding the sidebar |
+| `plain-page.js` | Paper and Privacy: the account circle in their bottom bar |
 | `page-nav.js` | Tiles, breadcrumb, sidebar links, bottom bar and badges |
 | `section-page.js` | Rebuilds `app.html` in each stub |
 | `setting-groups.js` | Tune, DRI and Insight settings as JSON rows |

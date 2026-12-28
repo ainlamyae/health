@@ -40,6 +40,7 @@ Every formula the app computes, with its constants, defaults and source file.
 | λ | Metabolic adaptation per week, % | `BMR_ADAPT_PCT_PER_WEEK` | 1 |
 | λt_max | Adaptation cap, % | `BMR_ADAPT_PCT_CAP` | 12 |
 | n_p | Calibration periods | `BMR_CALIBRATION_PERIOD_COUNT` | 4 |
+| lim | Calibration limit, % | `BMR_CAL_LIMIT_PCT` | 10 |
 | L_p | Period length, days (also every average and trend window) | `BMR_CALIBRATION_PERIOD_DAYS` | 7 |
 
 ## Population constants
@@ -216,7 +217,7 @@ Every formula the app computes, with its constants, defaults and source file.
 | BMR_cal | BMR + offset |
 
 - **Ramp-up:** a day uses the full periods it has so far, up to n_p; in the first period BMR_cal is the mean of the day's equations.
-- **Clamp:** a stored BMR_cal stays within the day's lowest equation − 10% and highest + 10%.
+- **Clamp:** (1 − lim) × min(BMR_mif, BMR_kat) ≤ BMR_cal ≤ (1 + lim) × max(BMR_mif, BMR_kat), wherever it is worked out or read from the sheet.
 - **Missing data:** a period with no D or no mass at both ends gets no offset.
 - **Profile needed:** height, sex, and age unless Katch-McArdle.
 

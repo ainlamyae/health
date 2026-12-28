@@ -6,7 +6,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 
 ## At a glance
 
-- **Address:** `/chart/`; every chart reads the Physique tab, one row per day.
+- **Address:** `/physique/chart/`, a page under Physique; the old `/chart/` still opens it. ❌ goes to Physique, and every chart reads the Physique tab, one row per day.
 - **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Nutrition, Activity and Workouts: `Activity Rotation (Month)`.
 - **Graded colours:** bars and dots are coloured by how close the day came to its desired figure, in five grades.
 - **Averages:** each average line smooths over Tune's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).

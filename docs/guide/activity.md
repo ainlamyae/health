@@ -32,6 +32,9 @@ Activity is your exercise catalogue and plan, with Workouts, a picture guide for
 - **💪 Workouts:** opens the Workouts tiles.
 - **Workouts quick log:** tap cards (or their corner tick) to pick them, then 📝 saves them straight into today's Physique row, with an undo toast.
   - Needs a body mass on record; cards already logged today are green and can't be picked again.
+  - **Rest timer:** after logging one card (its first set done), the bottom bar counts the rest down (⏱️), beeps at zero, waits out the next set (💪, sets × reps at the usual seconds per rep), then rests again, up to the last set. Tap it to stop.
+    - It follows you between the app's pages and keeps the screen on; a reload, Paper or Privacy ends it.
+    - Several cards logged together, or one with no sets or no rest, start none.
   - **✏️** on a card opens that activity's Edit page; closing it returns to the group.
 - **Activity form:** Category, Weekly Desired, Group, Name, Muscle Group, Unit, Sets x Reps, Rest, Load, MET, Image.
   - **Image:** a path or URL, previewed under the field.
@@ -64,12 +67,13 @@ Activity is your exercise catalogue and plan, with Workouts, a picture guide for
 |---|---|
 | `assets/script/health-activity-catalogue.js` | Plan table, activity form, Workouts tiles and cards |
 | `assets/script/health-activity.js` | Log and Workouts quick log (`applyWorkoutLines`, `quickLogWorkoutLines`) |
+| `assets/script/rest-timer.js` | Rest timer: countdown and beep |
 | `assets/script/health-activity-estimator.js` | Active time per line and AI exercise estimates |
 | `assets/script/health-chart-activity-rotation.js` | Activity Rotation card |
 
 ## Related
 
-- [Navigation](navigation.md): the paper's own Gym page shows the same guides without signing in.
+- [Navigation](navigation.md): the bottom bar, sidebar and addresses.
 - [Physique](physique.md): where workouts are logged and priced.
 - [Chart](chart.md): Physical Activity and Activity Rotation.
 - [Insight](insight.md): the Activity mode.

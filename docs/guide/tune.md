@@ -70,7 +70,7 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
   - **Daily intake:** holds TEI; the deficit shrinks and loss slows.
   - **Fat-loss %:** holds a share of body mass; the gentlest journey, and the only one with no plateau.
 - **BMR_cal:** the active equation plus a measured offset (D − ΔM per period, recency-weighted).
-  - Kept within 10 % of BMR_mif, BMR_kat and BMR_adp, so a thin window can't swing it.
+  - Never more than **lim** (the box above it, 10 % by default) under the lower of BMR_mif and BMR_kat, or over the higher, so a thin window can't swing it.
   - Before a full period is logged, it is the average of the other BMRs.
 - **BMR_adp:** BMR × (1 − λt), metabolic adaptation growing about 1 % per week up to a ceiling.
 - **Red boxes:** a warning only; they never block Save.

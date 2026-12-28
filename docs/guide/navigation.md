@@ -8,7 +8,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 - **Home (`/`):** a tile for every page, then today's cards.
 - **Breadcrumb:** the only heading (`Health / Physique / Log`); every step is a link.
-- **Wide screens (≥1180px):** also a left sidebar listing every page.
+- **Wide screens (≥1180px):** also a left sidebar listing every page, each page's own pages indented under it.
 - **Forms are pages:** Log, Add, Edit and views replace the page under their own address; ❌ closes them.
 - **Every view has an address:** reload, Back, Forward or a shared link land on the same page, form or row.
 
@@ -16,8 +16,8 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Home tiles
 
-- **Look:** home screen icons, six a row, four on a phone. Settings opens with a card of them too, for Tune and DRI.
-- **Order:** Paper, Chart, Micronutrients, Insight, Activity, Physique, Nutrition, Settings (`TILE_ORDER`). The sidebar uses the same, then Workouts and Today.
+- **Look:** home screen icons, six a row, four on a phone. Settings opens with a card of them too, for Tune, Dietary Reference Intakes and AI.
+- **Order:** Paper, Physique, Chart, Micronutrients, Insight, Activity, Nutrition, Settings (`TILE_ORDER`). The sidebar uses the same, each main page's own pages under it, one level only: Log, Today, Chart, Micronutrients and Insight under Physique; Add and Workouts under Activity; Add under Nutrition; Tune, Dietary Reference Intakes and AI under Settings.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |
@@ -25,7 +25,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 | Gray | A sheet's rows | Activity, Physique, Nutrition |
 | Green | A form | Settings |
 | Orange | Charts and reading | Chart, Micronutrients, Paper |
-| Purple | An AI read | Insight and its mode tiles |
+| Purple | An AI read | Insight and its mode tiles; AI in Settings |
 
 - **Workouts and Today**, in the sidebar and the bottom bar, open their form directly.
 - **Paper** opens without signing in, and glows until you do.
@@ -33,13 +33,14 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Sidebar and bottom bar
 
-- **Sidebar (wide screens):** the tiles' pages in the same order, then Workouts and Today; the current one is white on blue.
+- **Sidebar (wide screens):** every page, by the breadcrumb's levels; the current one is white on blue.
   - **Hide it:** the button at its top, the app icon in the breadcrumb, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
 - **App icon in the breadcrumb:** on a narrower screen it goes to the home page.
 - **Breadcrumb:** stays at the top while the page scrolls under it, fading from solid at the screen's edge to see-through, the footer's reverse.
 - **Bottom bar:** your avatar (or 🔑 sign-in) at the left opens the account menu.
-  - **On the home page:** 💪 Workouts, 🧍 Physique and 📍 Today, from the left.
+  - **On the home page:** 💪 Workouts and 📍 Today, from the left; every other page has its tile.
   - **On a page or form:** that page's own buttons, ❌ last; it scrolls sideways when long.
+  - **On Paper and Privacy:** ❌, and 📑 on Paper, which opens its contents above the bar, or hides and shows the sidebar on a wide screen. Their account menu holds Open in Google Sheets and Sign out.
 - **Footer:** `© ALI — Health v… — Paper — Privacy`.
 
 ### Account menu
@@ -80,7 +81,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 - **Stacked forms:** a form opened from another (a day's 🧬 view from its Edit) shows on top; closing returns to the first.
 - **Slow actions:** the button shows it is busy and ignores clicks until done (saves, deletes, AI and USDA calls).
 - **Deletes:** many show an Undo toast (↩️); yes/no questions use the browser's confirm box.
-- **Messages:** results, progress and errors appear as a toast just above the bottom bar; errors are red and stay longer.
+- **Messages:** results, progress and errors appear in one box, centred right under the breadcrumb, on every page; errors are red and stay longer.
 
 ## Rules & calculations
 
@@ -89,7 +90,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 | Kind | Example |
 |---|---|
 | Page / form | `/setting/tune/`, `/physique/log/` |
-| View | `/insight/plan/` |
+| View | `/physique/insight/plan/` |
 | Row Edit | `/nutrition/chicken-breast/`, `/physique/2026-10-03/` |
 | Row duplicate | `/physique/2026-10-03/duplicate/` |
 
@@ -101,7 +102,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ### Motion
 
 - **Down / up:** going a level deeper (home → page → form) slides the old screen up and the new one in from below; back up reverses it.
-- **Sideways:** moving on the same level (next page, Tune to DRI) slides left or right in menu order.
+- **Sideways:** moving on the same level (next page, Tune to DRI, Paper to Privacy) slides left or right in menu order.
 - **What moves:** only cards and fields; the breadcrumb, bars, sidebar and background stay put.
 
 ### Layout and accessibility
@@ -118,6 +119,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 |---|---|
 | `assets/script/page-nav.js` | Tiles, breadcrumb, bottom bar and badges |
 | `assets/script/side-nav.js` | Showing and hiding the sidebar |
+| `assets/script/plain-page.js` | The account circle on Paper and Privacy |
 | `assets/script/router.js` | Addresses, history and forms as pages |
 | `assets/script/section-page.js` | Builds each page from `app.html` |
 | `assets/script/motion.js` | Every slide, the toast and confetti |

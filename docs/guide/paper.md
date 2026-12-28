@@ -16,6 +16,11 @@ The [Paper](https://ainlamyae.github.io/health/paper/) is the model behind the a
 | 6 Case Study | 181 days of one person's logged data |
 | 7–9 | Conclusion, glossary, references |
 
+## Getting around
+
+- **Contents:** 📑 in the bottom bar lists every section, wherever you have scrolled to; pick one to jump there. On a wide screen the list is the sidebar, and 📑 hides or shows it.
+- **Close:** ❌ goes back to the app.
+
 ## Appendices
 
 | Appendix | The app's own | On the paper |
