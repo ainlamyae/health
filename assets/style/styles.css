@@ -1095,7 +1095,6 @@ td:has(.btn) {
 #physique-micro-table thead th,
 #physique-micro-range-table thead th,
 #insight-micro-table thead th,
-#settings-table thead th,
 #physique-table thead th,
 #nutrition-table thead th,
 #insight-pattern-table thead th,
@@ -1152,7 +1151,6 @@ td:has(.btn) {
 #physique-activity-breakdown td:not(:first-child),
 #physique-derived-table th:not(:first-child),
 #physique-derived-table td:not(:first-child),
-#settings-table td,
 #physique-table th,
 #physique-table td {
     white-space: nowrap;
@@ -2084,6 +2082,11 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     color: var(--color-text);
 }
 
+/* Settings' own page has its tiles in it. */
+html.section-pages .panel > .card > .page-tiles.icon-tiles {
+    display: grid;
+}
+
 /* Insight's modes as hub tiles, each opening its own page (data-insight-mode). */
 #insight-mode-actions,
 html.section-pages[data-page="hub"] .page-tiles,
@@ -2364,7 +2367,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 }
 
 /* DRI's amounts: a compact box each, the read-only bands plain. */
-:is(#reference-table, #setting-dri) td input {
+#reference-table td input {
     width: 5.5em;
     min-width: 0;
     height: 21px;
@@ -2375,7 +2378,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 }
 
 /* DRI: a group's heading row between two rules, and an amount Save would change. */
-:is(#reference-table, #setting-dri) .reference-group-row td {
+#reference-table .reference-group-row td {
     font-weight: 600;
     color: var(--color-text-muted);
     border-top: 1px solid var(--color-border);
@@ -2503,9 +2506,9 @@ html.section-pages[data-page="hub"] .page-tiles,
 #health-tune-panel .formula-row select,
 #reference-intakes-panel .formula-row input,
 #reference-intakes-panel .formula-row select,
-:is(#profile-form, #setting-ai, #setting-tune, #setting-dri) .formula-row input,
+#setting-ai .formula-row input,
 .setting-adder :is(input, select, .btn),
-:is(#profile-form, #setting-ai, #setting-tune, #setting-dri) .formula-row select,
+#setting-ai .formula-row select,
 #health-tune-panel .formula-fixed {
     height: 21px;
     min-height: 0;
@@ -2514,7 +2517,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 /* No native look: it sets the text lower than the number boxes', cut at the bottom. */
 #health-tune-panel .formula-row select,
 #reference-intakes-panel .formula-row select,
-:is(#profile-form, #setting-ai, #setting-tune, #setting-dri) .formula-row select,
+#setting-ai .formula-row select,
 .setting-adder select {
     -webkit-appearance: none;
     appearance: none;
@@ -2525,28 +2528,18 @@ html.section-pages[data-page="hub"] .page-tiles,
     background-repeat: no-repeat;
 }
 
-/* Settings → AI & Keys: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. */
+/* Settings → AI: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. */
 #setting-ai {
     grid-template-columns: max-content max-content minmax(0, 22rem) max-content;
 }
 
-:is(#setting-ai, #setting-supplements, #setting-micronutrients) .btn {
+:is(#setting-ai, #reference-supplements) .btn {
     min-height: 0;
     height: 21px;
     padding: 0 var(--space-xs);
 }
 
-/* Settings → DRI: the boxes right beside the names. */
-#setting-dri table {
-    min-width: 0;
-    margin-bottom: var(--space-l);
-}
-
-#setting-dri table td {
-    width: auto;
-}
-
-/* Settings → DRI: a new nutrient's or supplement's name, amounts, unit and ➕ on one line. */
+/* DRI: a new supplement's name, amount, unit and ➕ on one line. */
 .setting-adder {
     display: flex;
     align-items: center;
@@ -2571,7 +2564,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 }
 
 /* 🗑️ at the right edge of every line, whatever its unit. */
-#setting-supplements .formula-unit {
+#reference-supplements .formula-unit {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2609,15 +2602,13 @@ html.section-pages[data-page="hub"] .page-tiles,
         line-height: 1.2;
     }
 
-    /* DRI's and Profile's names and units wrap, so every box is in sight. */
-    #reference-intakes-panel .formula-inputs,
-    :is(#setting-tune, #setting-dri) .formula-inputs,
-    #profile-form {
+    /* DRI's names and units wrap, so every box is in sight. */
+    #reference-intakes-panel .formula-inputs {
         grid-template-columns: max-content minmax(0, 1fr) 8.1rem min-content;
     }
 
     #reference-intakes-panel :is(.formula-name, .formula-unit),
-    :is(#profile-form, #setting-ai, #setting-tune, #setting-dri) :is(.formula-name, .formula-unit) {
+    #setting-ai :is(.formula-name, .formula-unit) {
         white-space: normal;
     }
 
@@ -2895,7 +2886,7 @@ html.section-pages .panel.page-active .panel-toggle-icon {
 
 /* A tile with an emoji (TILE_ICONS) is a home screen icon: a flat tinted square, its name
    under it. :root outweighs the glass capsule above, dark theme included. */
-html.section-pages[data-page="hub"] .page-tiles.icon-tiles {
+html.section-pages .page-tiles.icon-tiles {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-m) var(--space-xs);
 }
@@ -2944,7 +2935,7 @@ html.section-pages[data-page="hub"] .page-tiles.icon-tiles {
 }
 
 @media (max-width: 820px) {
-    html.section-pages[data-page="hub"] .page-tiles.icon-tiles {
+    html.section-pages .page-tiles.icon-tiles {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }

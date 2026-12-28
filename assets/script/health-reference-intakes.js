@@ -116,6 +116,31 @@ function setReferenceChoice(id, value, fallback) {
   select.value = [...select.options].some((option) => option.value === value) ? value : fallback;
 }
 
+// The daily supplements; 💾 saves them with the amounts.
+const referenceSupplementAdder = createSupplementAdder({
+  id: 'reference-supplement', list: 'reference-supplements', statusId: 'reference-status',
+});
+
+const savedSupplements = () => parseJsonObject(getSettingString(DAILY_SUPPLEMENTS_KEY, null)) ?? {};
+
+function fillReferenceSupplements() {
+  document.getElementById('reference-supplements').replaceChildren(
+    ...Object.entries(savedSupplements()).map(([name, { unit, amount }]) => supplementRow(name, unit, amount)),
+  );
+  referenceSupplementAdder.clear();
+}
+
+// The changed supplements, as { values }, or { error }.
+function readReferenceSupplements() {
+  const changed = changedSettingBoxes('#reference-supplements [data-supplement]');
+  const invalid = changed.find((box) => box.value.trim() && !(Number(box.value) >= 0));
+  if (invalid) return { error: `${nutrientLabel(invalid.dataset.supplement)}: enter a number, 0 or more.` };
+  if (!changed.length) return { values: {} };
+  const supplements = savedSupplements();
+  changed.forEach((box) => setSupplement(supplements, box));
+  return { values: { [DAILY_SUPPLEMENTS_KEY]: supplementsValue(supplements) } };
+}
+
 // Fills the profile from Settings. Sex and age stay blank when unset: a guess here would
 // be someone else's requirements.
 function openReferenceIntakes() {
@@ -134,6 +159,7 @@ function openReferenceIntakes() {
     setComputedField(id, saved() ?? '');
     if (saved() !== null) referenceTyped.add(id);
   });
+  fillReferenceSupplements();
   renderReferenceIntakes();
 }
 
@@ -347,9 +373,16 @@ async function saveReferenceIntakes() {
     showFieldError('reference-status', editsError);
     return;
   }
+  // One typed but not yet added goes in too.
+  if (!referenceSupplementAdder.submit()) return;
+  const supplements = readReferenceSupplements();
+  if (supplements.error) {
+    showFieldError('reference-status', supplements.error);
+    return;
+  }
   const { bands, rules, rows } = renderReferenceMacros(profile);
   const all = referenceSections(rows, sections);
-  const values = { SEX: profile.sex, ...macroBandSettings(bands, rules), MICRONUTRIENT_DAILY_DESIRED_JSON: referenceDesiredJson(all) };
+  const values = { SEX: profile.sex, ...macroBandSettings(bands, rules), MICRONUTRIENT_DAILY_DESIRED_JSON: referenceDesiredJson(all), ...supplements.values };
   if (profile.heightCm !== null) values.HEIGHT_CM = profile.heightCm;
   // As in Tune: a real birth date isn't swapped for one made from the same age.
   if (Math.floor(profile.age) !== ageFromBirthDate(getSettingString('BIRTH_DATE', null))) {
@@ -371,6 +404,7 @@ async function saveReferenceIntakes() {
     // Settings are already refreshed; Micronutrient Gaps and the charts follow them. The
     // boxes stay as typed: a body mass tried here is no reading.
     renderHealthCharts(physiqueAsHealthEntries());
+    fillReferenceSupplements();
     renderReferenceIntakes();
     const count = all.flatMap((s) => s.rows).filter((row) => referenceRowInForce(row).amount !== null).length;
     showToast(`Saved — ${count} desired daily amounts · ${group.label}`);
@@ -415,6 +449,7 @@ function initReferenceIntakes() {
   ['reference-sex', ...REFERENCE_CHOICES.map((choice) => choice.id)].forEach((id) => {
     document.getElementById(id).addEventListener('change', renderReferenceIntakes);
   });
+  referenceSupplementAdder.setup();
   document.getElementById('reference-reset-btn').addEventListener('click', openReferenceIntakes);
   onAsyncClick('reference-save-btn', saveReferenceIntakes);
 }

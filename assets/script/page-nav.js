@@ -19,7 +19,7 @@ function navSection(id) {
 }
 
 function pageHref(section, panel) {
-  return `${section.href}${panel.dataset.route}/`;
+  return panel === soloPanel(section.id) ? section.href : `${section.href}${panel.dataset.route}/`;
 }
 
 // A tile or sidebar link to a block's page.
@@ -63,15 +63,16 @@ const QUICK_ACTIONS = {
 
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'tune', 'workouts', 'today', 'dri', 'settings'],
+  health: ['paper', 'chart', 'micronutrients', 'insight', 'activity', 'physique', 'nutrition', 'workouts', 'today', 'settings'],
+  setting: ['tune', 'dri'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
 const TILE_KINDS = {
   'health/chart': 'chart',
   'health/insight': 'ai',
-  'health/tune': 'form',
-  'health/dri': 'form',
+  'setting/tune': 'form',
+  'setting/dri': 'form',
 };
 
 // Each tile's emoji, by the same keys; Today, Workouts, Micronutrients and Insight take the
@@ -79,8 +80,9 @@ const TILE_KINDS = {
 const TILE_ICONS = {
   health: {
     paper: '📄', chart: '📈', micronutrients: '🧬', activity: '🗂️', physique: '🧍', nutrition: '🥗',
-    workouts: '💪', tune: '🎛️', dri: '🎯', settings: '⚙️', today: '📍', insight: '🤖',
+    workouts: '💪', settings: '⚙️', today: '📍', insight: '🤖',
   },
+  setting: { tune: '🎛️', dri: '🎯' },
 };
 
 // The hub's bottom bar, beside the account avatar: these tiles again, by emoji alone.
@@ -117,7 +119,7 @@ function createTile(className, label, setup) {
 // A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER. A page
 // with a long heading gives a short name for them (data-tile-label).
 function sectionEntries(section) {
-  const pages = section.panels
+  const pages = section.panels.filter((panel) => panel !== soloPanel(section.id))
     .map((panel) => ({ key: panel.dataset.route, label: panel.dataset.tileLabel || routedHeadingText(panel), panel }));
   const quick = (QUICK_ACTIONS[section.id] || []).map((action) => ({ key: action.key, label: action.label, action }));
   const order = TILE_ORDER[section.id] || [];
@@ -170,7 +172,10 @@ function buildPageTiles(section) {
   const card = document.createElement('div');
   card.className = 'card';
   card.append(grid);
-  group.insertBefore(card, group.querySelector(':scope > .cards') || section.panels[0] || null);
+  // In Settings' own page, so its other pages don't show it.
+  const solo = soloPanel(section.id);
+  if (solo) solo.querySelector(':scope > .panel-header').after(card);
+  else group.insertBefore(card, group.querySelector(':scope > .cards') || section.panels[0] || null);
   renderPageBadges();
 }
 
@@ -296,7 +301,7 @@ function buildPageCrumb(section) {
   blockSeparator.hidden = true;
   const current = document.createElement('span');
   current.className = 'page-crumb-current';
-  // A solo section's block is the section, so it isn't named twice.
+  // A solo section's own page is the section, so it isn't named twice.
   if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
   else crumb.append(back, crumbSeparator('page-crumb-back'), block, blockSeparator, current);
   crumb.prepend(crumbIcon());
@@ -327,6 +332,15 @@ function buildSideNav(sections) {
   initSideNavToggle();
 }
 
+// The block a page closes to: a view's own, or a solo section's page for its other blocks.
+// Null: the hub, or home for a solo section's page.
+function parentPanel(panel) {
+  if (!panel) return null;
+  if (currentRouteView(panel)) return panel;
+  const solo = soloPanel(routedSectionId(panel));
+  return solo !== panel ? solo : null;
+}
+
 // Marks the current page in the sidebar and fills the breadcrumb.
 function updatePageNav(panel) {
   const sectionId = window.healthSectionPage?.section ?? null;
@@ -340,13 +354,15 @@ function updatePageNav(panel) {
   if (sectionId) {
     const section = navSection(sectionId);
     const view = panel && currentRouteView(panel);
+    // The page above this one, between the section's and its own name.
+    const parent = parentPanel(panel);
     const crumb = document.querySelector(`#${sectionId} > .page-crumb`);
-    crumb.querySelectorAll('.page-crumb-block').forEach((el) => { el.hidden = !view; });
+    crumb.querySelectorAll('.page-crumb-block').forEach((el) => { el.hidden = !parent; });
     const block = crumb.querySelector('a.page-crumb-block');
-    if (view) {
-      block.textContent = routedHeadingText(panel);
-      block.href = pageHref(section, panel);
-      block.dataset.route = panel.dataset.route;
+    if (parent) {
+      block.textContent = routedHeadingText(parent);
+      block.href = pageHref(section, parent);
+      block.dataset.route = parent.dataset.route;
     }
     document.querySelector(`#${sectionId} .page-crumb-current`).textContent = view
       ? view.textContent.trim()
@@ -502,9 +518,9 @@ function markOnly(className, el) {
 function updateActionBar() {
   const bar = currentActionBar();
   markOnly('action-bar', bar);
-  // A view hub (Insight before a mode is picked) shows only ❌; Settings' own page is its All tab.
+  // A view hub (Insight before a mode is picked) shows only ❌.
   const panel = bar?.closest('.panel');
-  const onHub = !!panel && panel.dataset.route !== 'settings' && !!panel.querySelector('[data-route-view]') && !currentRouteView(panel)
+  const onHub = !!panel && !!panel.querySelector('[data-route-view]') && !currentRouteView(panel)
     && !bar.closest(SELECTION_BAR_SELECTOR);
   markOnly('action-bar-hub', onHub ? bar : null);
   if (bar) document.documentElement.dataset.actionBar = '1';
@@ -523,15 +539,13 @@ function onPageActionClose(event) {
     panel.querySelectorAll('tbody input[type="checkbox"]:checked').forEach((box) => box.click());
     return;
   }
-  // A view's page closes to its block's; a block's to the hub, or home when solo.
   if (!window.healthSectionPage) return;
-  const panel = currentRoutedPanel();
-  const blockPanel = panel && currentRouteView(panel) ? panel : null;
-  if (!blockPanel && soloPanel(window.healthSectionPage.section)) {
+  const parent = parentPanel(currentRoutedPanel());
+  if (!parent && soloPanel(window.healthSectionPage.section)) {
     location.href = routerRoot;
     return;
   }
-  navigateSectionPage(blockPanel);
+  navigateSectionPage(parent);
 }
 
 function initActionBars() {

@@ -604,6 +604,29 @@
             <p id="insight-status" class="status" hidden></p>
         </div>
 
+    </section>
+
+    <!-- data-solo: its first block is the section's own page, at /setting/ (router.js). -->
+    <section id="setting" class="panel-group" data-solo>
+        <h2 class="panel-group-title"><a href="setting/">Settings</a></h2>
+
+        <div class="panel" data-route="settings">
+            <div class="panel-header">
+                <h2>Settings</h2>
+                <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
+                <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
+                <button type="button" id="settings-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+            </div>
+
+            <!-- A box per saved value (settings.js). -->
+            <div class="panel-section card">
+                <h3>AI</h3>
+                <div class="formula-inputs" id="setting-ai" hidden></div>
+                <p id="settings-status" class="status" hidden></p>
+            </div>
+        </div>
+
+        <!-- Pages of their own, at /setting/tune/ and /setting/dri/. -->
         <div class="panel" id="health-tune-panel" data-route="tune">
             <div class="panel-header">
                 <h2>Tune</h2>
@@ -1285,6 +1308,18 @@
                     </div>
                 </div>
 
+                <div class="card formula-card">
+                    <h3>Supplements</h3>
+                    <div id="reference-supplements" class="formula-inputs"></div>
+                    <div class="autocomplete-anchor setting-adder">
+                        <input type="text" id="reference-supplement-name" placeholder="New supplement" aria-label="New supplement" autocomplete="off">
+                        <input type="text" id="reference-supplement-amount" inputmode="decimal" placeholder="Amount" aria-label="Amount a day">
+                        <select id="reference-supplement-unit" aria-label="Unit"></select>
+                        <button type="button" id="reference-supplement-add" class="btn" title="Add supplement" aria-label="Add supplement">➕</button>
+                        <ul id="reference-supplement-suggestions" class="autocomplete-suggestions" hidden></ul>
+                    </div>
+                </div>
+
                 <!-- REFERENCE_EXPRESSION. -->
                 <div class="card formula-card">
                     <h3>Equations</h3>
@@ -1307,157 +1342,6 @@
                     <button type="button" id="reference-reset-btn" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
                     <button type="button" id="reference-save-btn" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                     <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
-                </div>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- data-solo: its one block is the section's page, at /setting/ (router.js). -->
-    <section id="setting" class="panel-group" data-solo>
-        <h2 class="panel-group-title"><a href="setting/">Settings</a></h2>
-
-        <div class="panel" data-route="settings">
-            <div class="panel-header">
-                <h2>Settings</h2>
-                <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add">➕</button>
-                <button type="button" id="profile-reset-btn" class="btn btn-icon panel-header-btn" title="Reset" aria-label="Reset" hidden>♻️</button>
-                <button type="button" id="profile-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
-            </div>
-
-            <div class="panel-section card">
-                <h3>Settings</h3>
-                <!-- Tabs: range buttons, each an address; All is the page's own. -->
-                <div class="pagination panel-range" id="settings-tabs">
-                    <button type="button" id="settings-tab-all" class="btn" aria-pressed="false">All</button>
-                    <button type="button" class="btn" data-route="profile" data-route-view aria-pressed="false">Profile</button>
-                    <button type="button" class="btn" data-route="ai" data-route-view aria-pressed="false">AI &amp; Keys</button>
-                    <button type="button" class="btn" data-route="tune" data-route-view aria-pressed="false">Tune</button>
-                    <button type="button" class="btn" data-route="dri" data-route-view aria-pressed="false">DRI</button>
-                    <button type="button" class="btn" data-route="responses" data-route-view aria-pressed="false">AI Responses</button>
-                </div>
-                <!-- Profile: a box per setting instead of the table. -->
-                <div class="formula-inputs" id="profile-form" hidden>
-                    <label class="formula-row" title="Sets the basal metabolic rate, lean body mass and your daily nutrient amounts">
-                        <span class="formula-sym">σ</span>
-                        <span class="formula-name">sex</span>
-                        <select id="profile-sex">
-                            <option value="">choose</option>
-                            <option value="male">male</option>
-                            <option value="female">female</option>
-                        </select>
-                        <span class="formula-unit"></span>
-                    </label>
-                    <label class="formula-row" title="Gives your age, for the basal metabolic rate and your daily nutrient amounts">
-                        <span class="formula-sym"></span>
-                        <span class="formula-name">birth date</span>
-                        <input type="date" id="profile-birth-date">
-                        <span class="formula-unit"></span>
-                    </label>
-                    <label class="formula-row" title="Sets your BMI, lean body mass and basal metabolic rate">
-                        <span class="formula-sym">h</span>
-                        <span class="formula-name">height</span>
-                        <input type="text" id="profile-height" inputmode="decimal">
-                        <span class="formula-unit">cm</span>
-                    </label>
-                    <label class="formula-row" title="Neck circumference, just below the larynx with the tape sloping slightly down at the front. For body fat by the U.S. Navy formula">
-                        <span class="formula-sym">C_neck</span>
-                        <span class="formula-name">neck</span>
-                        <input type="text" id="profile-neck" inputmode="decimal">
-                        <span class="formula-unit">cm</span>
-                    </label>
-                    <label class="formula-row" title="Waist circumference: at the navel for men, at the narrowest point for women. For body fat and the waist ratios">
-                        <span class="formula-sym">C_waist</span>
-                        <span class="formula-name">waist</span>
-                        <input type="text" id="profile-waist" inputmode="decimal">
-                        <span class="formula-unit">cm</span>
-                    </label>
-                    <label class="formula-row" title="Hip circumference at the widest part of the buttocks. For women's body fat, and the waist-to-hip ratio">
-                        <span class="formula-sym">C_hip</span>
-                        <span class="formula-name">hip</span>
-                        <input type="text" id="profile-hip" inputmode="decimal">
-                        <span class="formula-unit">cm</span>
-                    </label>
-                    <label class="formula-row" title="The body mass your plan and progress aim for">
-                        <span class="formula-sym">m_des</span>
-                        <span class="formula-name">healthy body mass</span>
-                        <input type="text" id="profile-healthy" inputmode="decimal">
-                        <span class="formula-unit">kg</span>
-                    </label>
-                    <label class="formula-row" id="profile-life-stage-row" title="Pregnancy raises folate, iron, iodine and others; breastfeeding raises vitamin A, C, iodine, choline and others">
-                        <span class="formula-sym"></span>
-                        <span class="formula-name">pregnancy</span>
-                        <select id="profile-life-stage">
-                            <option value="none">neither</option>
-                            <option value="pregnant">pregnant</option>
-                            <option value="lactating">breastfeeding</option>
-                        </select>
-                        <span class="formula-unit"></span>
-                    </label>
-                    <label class="formula-row" id="profile-menstruation-row" title="Sets iron. By age: periods assumed up to 50, none from 51">
-                        <span class="formula-sym"></span>
-                        <span class="formula-name">menstrual periods</span>
-                        <select id="profile-menstruation">
-                            <option value="auto">by age</option>
-                            <option value="yes">yes</option>
-                            <option value="no">no</option>
-                        </select>
-                        <span class="formula-unit"></span>
-                    </label>
-                    <label class="formula-row" title="Sets iron and zinc. Vegetarian or vegan: iron × 1.8 and zinc × 1.5, as both are absorbed less from plants">
-                        <span class="formula-sym"></span>
-                        <span class="formula-name">diet</span>
-                        <select id="profile-diet">
-                            <option value="mixed">omnivore</option>
-                            <option value="vegetarian">vegetarian</option>
-                        </select>
-                        <span class="formula-unit"></span>
-                    </label>
-                    <label class="formula-row" title="Sets vitamin C. A smoker needs 35 mg more a day">
-                        <span class="formula-sym"></span>
-                        <span class="formula-name">smoking</span>
-                        <select id="profile-smoking">
-                            <option value="no">non-smoker</option>
-                            <option value="yes">smoker</option>
-                        </select>
-                        <span class="formula-unit"></span>
-                    </label>
-                </div>
-                <!-- AI & Keys, Tune, DRI: a box per saved value (settings.js). -->
-                <div class="formula-inputs" id="setting-ai" hidden></div>
-                <div id="setting-tune" hidden></div>
-                <div id="setting-dri" hidden>
-                    <div id="setting-dri-boxes"></div>
-                    <div class="autocomplete-anchor setting-adder">
-                        <input type="text" id="setting-nutrient-name" placeholder="New nutrient" aria-label="New nutrient" autocomplete="off">
-                        <input type="text" id="setting-nutrient-min" inputmode="decimal" placeholder="Min" aria-label="Min a day">
-                        <input type="text" id="setting-nutrient-max" inputmode="decimal" placeholder="Max" aria-label="Max a day">
-                        <select id="setting-nutrient-unit" aria-label="Unit"></select>
-                        <button type="button" id="setting-nutrient-add" class="btn" title="Add nutrient" aria-label="Add nutrient">➕</button>
-                        <ul id="setting-nutrient-suggestions" class="autocomplete-suggestions" hidden></ul>
-                    </div>
-                    <div id="setting-supplement-boxes"></div>
-                    <div class="autocomplete-anchor setting-adder">
-                        <input type="text" id="setting-supplement-name" placeholder="New supplement" aria-label="New supplement" autocomplete="off">
-                        <input type="text" id="setting-supplement-amount" inputmode="decimal" placeholder="Amount" aria-label="Amount a day">
-                        <select id="setting-supplement-unit" aria-label="Unit"></select>
-                        <button type="button" id="setting-supplement-add" class="btn" title="Add supplement" aria-label="Add supplement">➕</button>
-                        <ul id="setting-supplement-suggestions" class="autocomplete-suggestions" hidden></ul>
-                    </div>
-                </div>
-                <p id="profile-status" class="status" hidden></p>
-                <div class="table-responsive">
-                    <table id="settings-table" class="table-compact">
-                        <thead>
-                            <tr>
-                                <th>Note</th>
-                                <th>Key</th>
-                                <th>Value</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="settings-body"></tbody>
-                    </table>
                 </div>
             </div>
         </div>

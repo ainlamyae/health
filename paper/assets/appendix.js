@@ -127,7 +127,7 @@ async function buildAppendix() {
   initReferenceIntakes();
   linkDriToPlan(plan, dri);
   // The paper cites its sources in the text and lists them in References.
-  hide(dri, '.panel-header, #reference-save-btn, .page-action-close, .formula-card:has(#reference-sources)');
+  hide(dri, '.panel-header, #reference-save-btn, .page-action-close, .formula-card:has(#reference-sources), .formula-card:has(#reference-supplements)');
 
   setupConsumptionAutocomplete();
   setupWorkoutAutocomplete();

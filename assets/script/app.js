@@ -1,10 +1,5 @@
 const SETTINGS_RANGE = sheetRange(CONFIG.SHEETS.SETTINGS, 'A2:C');
 
-// Every character hidden: API keys and tokens on the Settings page.
-function maskText(str) {
-  return String(str).replace(/\S/g, '*');
-}
-
 // A table's "no rows to show" row, so an empty table isn't just blank.
 function renderEmptyRow(colspan, message) {
   const tr = document.createElement('tr');
@@ -319,12 +314,14 @@ async function loadDashboard(forceRefresh = false) {
 
     const section = window.healthSectionPage.section;
     const onHealth = section === 'health';
+    // Settings' Tune and DRI pages work from the log too.
+    const readsLog = onHealth || section === 'setting';
     const done = Promise.resolve();
 
     // Activities lands BEFORE Physique, which memoizes each workout's category
     // from it. allSettled: a bad Activities tab costs that split, not Physique.
-    const activitiesPromise = onHealth ? initActivities(forceRefresh) : done;
-    const physiquePromise = onHealth
+    const activitiesPromise = readsLog ? initActivities(forceRefresh) : done;
+    const physiquePromise = readsLog
       ? Promise.allSettled([settingsPromise, activitiesPromise]).then(() => initPhysique(forceRefresh))
       : done;
     const nutritionPromise = onHealth ? initNutrition(forceRefresh) : done;

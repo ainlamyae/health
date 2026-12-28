@@ -5,7 +5,8 @@
 //
 // A row's Edit is <block>/<record>/[<view>/]: no stub, so 404.html loads
 // the section page and the block's registerRecordRoute opens the row.
-// A data-solo section (Settings) is its one block: setting/<button>/, no block slug.
+// A data-solo section's (Settings) first block is its own page: setting/<button>/, no block
+// slug. Its other blocks are pages under it: setting/tune/.
 // Forms can stack; history.state.depth counts the ones open at each step.
 
 const routerRoot = new URL('.', document.baseURI).href;
@@ -142,7 +143,7 @@ function routedSectionId(panel) {
   return panel ? panel.closest('.panel-group').id : window.healthSectionPage.section;
 }
 
-// A data-solo section's one block, or null.
+// A data-solo section's own page: its first block. Null for any other section.
 function soloPanel(sectionId) {
   return document.querySelector(`#${sectionId}[data-solo] > .panel[data-route]`);
 }
@@ -165,7 +166,7 @@ function routeUrl(panel = null, steps = []) {
   const wrapper = document
     .querySelector(`#main-nav a[data-section="${sectionId}"]`)
     .getAttribute('href');
-  const blockSlug = soloPanel(sectionId) ? null : panel?.dataset.route;
+  const blockSlug = panel && panel === soloPanel(sectionId) ? null : panel?.dataset.route;
   const parts = [blockSlug, ...steps.map((step) => step.slug)]
     .filter(Boolean).map((slug) => `${slug}/`).join('');
   const hash = panel && !steps.length ? routeHash(panel.dataset.route) : '';
@@ -184,7 +185,7 @@ function routedHeadingText(panel) {
 function routeTitle(panel = null, steps = []) {
   const sectionId = routedSectionId(panel);
   const wrapper = sectionId === 'health' ? null : document.querySelector(`#${sectionId} .panel-group-title`);
-  const block = panel && !soloPanel(sectionId) ? routedHeadingText(panel) : null;
+  const block = panel && panel !== soloPanel(sectionId) ? routedHeadingText(panel) : null;
   return ['Health', wrapper?.textContent.trim(), block, ...steps.map((step) => step.label)]
     .filter(Boolean)
     .reverse()
@@ -449,10 +450,10 @@ function routeFromLocation() {
   const solo = soloPanel(routedSectionId(null));
   // Health's pages sit right under the root, so its address names no section.
   if (!solo) parts.unshift('');
-  // A solo section's address has no block slug: its block is implied.
-  if (solo) parts.splice(1, 0, solo.dataset.route);
+  // An address that names none of a solo section's other blocks is its own page's.
+  else if (!parts[1] || !routedPanel(parts[1])) parts.splice(1, 0, solo.dataset.route);
   const [, blockSlug, buttonSlug, subSlug] = parts;
-  const panel = solo || (blockSlug ? routedPanel(blockSlug) : null);
+  const panel = blockSlug ? routedPanel(blockSlug) : null;
   const button = panel && buttonSlug ? panel.querySelector(`button[data-route="${buttonSlug}"]`) : null;
   // Any other slug under a block is one of its rows, optionally with a view below it;
   // under a form's button, one of that form's own pages (registerFormSubView).

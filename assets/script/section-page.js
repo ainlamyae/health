@@ -1,6 +1,6 @@
 // Every page of the app is a stub that loads this file, which fetches app.html (the
 // only copy of the markup), rebuilds it here and shows one section: Health, whose hub
-// is the app root and whose pages sit right under it (physique/, tune/), or Settings
+// is the app root and whose pages sit right under it (physique/, chart/), or Settings
 // (setting/).
 
 (function () {
