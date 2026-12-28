@@ -19,7 +19,7 @@ Activity is your exercise catalogue and plan, with Workouts, a picture guide for
   - **Amount:** sets × reps (`3 x 10`) or a single amount (`10000 step`, `30 min`).
   - **Row actions:** ✏️ Edit, 📋 Duplicate, 🗑️ Delete.
 - **Logged today:** rows already in today's Workout are ticked and tinted green; the marks survive a reload and clear at midnight.
-- **Workouts tiles:** one per Group (strength days, Cardio, NEAT), in a card titled **Workouts**, with Activity Rotation below.
+- **Workouts tiles:** one per Group (strength days, Cardio, NEAT), in a card titled **Workouts**, with Activity Rotation below. The Group with the most sessions still owed in Activity Rotation's range comes first; Groups with no Weekly Desired come last.
 - **Group page** (`/activity/workouts/<group>/`): one card per exercise.
   - **Card:** the name, then `Load · 3 x 10 · 90 sec rest`, then its figure with the muscle worked marked in red.
   - **Figure:** an animated loop or a start-and-finish still; an activity with no image keeps an empty box.
