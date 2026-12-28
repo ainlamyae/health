@@ -16,7 +16,7 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | Page | Covers |
 |---|---|
 | [Navigation](guide/navigation.md) | Home tiles, sidebar, bottom bar, addresses, forms, motion, shortcuts, light and dark |
-| [Paper](guide/paper.md) | What the paper holds, its appendices, and how to edit and test it |
+| [Paper](guide/paper.md) | What the paper holds, and its appendices |
 | [Chart](guide/chart.md) | Every chart on one range, with desired grades |
 | [Insight](guide/insight.md) | Seven AI reads of your data |
 | [Activity](guide/activity.md) | Exercise catalogue, plan and Workouts |

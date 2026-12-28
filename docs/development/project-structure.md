@@ -20,7 +20,7 @@ Every folder and file in the repository, one line each.
 | `activity/`, `chart/`, `dri/`, `insight/`, `nutrition/`, `physique/`, `setting/`, `tune/` | Page folders; every one below holds a stub `index.html` |
 | `gym/`, `setting/health/` | Old addresses, forwarded |
 | `404.html` | Serves row addresses (`/nutrition/<name>/`); one inline script, allowed by hash |
-| `paper/` | The paper: `content/` holds its sections, `assets/` its scripts, style and figures; `gym/` the public workout guides |
+| `paper/` | The paper, the author's own work and not open for changes; `gym/` holds the public workout guides |
 | `privacy/` | What the app reads, keeps and sends |
 | `assets/style/styles.css` | All styling |
 | `assets/data/starter.json` | The tabs, foods, exercises and settings a new sheet starts with |
