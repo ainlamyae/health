@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.28.2 | docs: describe the new pages, navigation, messages and BMR limit |
+| (this commit) | 9.28.3 | chore(cache): raise the file version to 64 |
+| `73e301f` | 9.28.2 | docs: describe the new pages, navigation, messages and BMR limit |
 | `5e66fad` | 9.28.1 | test: cover the new pages, sidebar, rest timer, BMR limit and load cost |
 | `e654d15` | **9.28.0** | feat(tune): add a limit on the calibrated BMR |
 | `3ec0846` | 9.27.2 | perf(settings): write a save in a single request |

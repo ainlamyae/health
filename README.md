@@ -31,7 +31,7 @@ In the order of the home page and the sidebar:
 | **Workouts** | A picture guide to the exercises of each group |
 | **Today** | Today's log: body mass, sleep, food and workout |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/guide/dri.md)) |
-| **Settings** | The AI provider and your API keys, with Tune and DRI, which hold every other preference, a tap away |
+| **Settings** | Three pages: Tune, DRI, and AI for the provider and your API keys |
 
 **Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](docs/guide/offline.md)).
 
@@ -42,7 +42,7 @@ This model is provided for educational and informational purposes only and is no
 ## Using it
 
 1. Press the glowing 🔑 to sign in with Google, then **Create my Health sheet**. It makes one spreadsheet in your Drive with four tabs (Physique, Nutrition, Activity, Setting), starter foods and starter exercises. The app can open only that file.
-2. In **Settings**, enter your keys under **AI** (step 4) and save; in **Tune** (🎛️), fill in your sex, age and height and choose a plan; in **DRI** (🎯), check your daily amounts and Save.
+2. In **Settings**, enter your keys in **AI** (🤖, step 4) and save; in **Tune** (🎛️), fill in your sex, age and height and choose a plan; in **DRI** (🎯), check your daily amounts and Save.
 3. **Today** logs the day. Foods and exercises already in your tables need nothing else.
 4. Optional: add your own Groq or OpenRouter key in **Settings → AI** for foods not in your table, photo scan and Insight, and a USDA key for micronutrients.
 
@@ -63,7 +63,7 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 
 ## Files
 
-Own scripts and stylesheets are linked with a version (`?v=health-62`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-62"/?v=health-63"/' $(git ls-files '*.html')`.
+Own scripts and stylesheets are linked with a version (`?v=health-64`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-64"/?v=health-64"/' $(git ls-files '*.html')`.
 
 - `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `setting/tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
 - `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/guide/dri.md)).
