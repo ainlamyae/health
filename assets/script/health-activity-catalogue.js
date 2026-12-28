@@ -289,7 +289,8 @@ function makeActivityTable(rows, columnVisibility) {
 // Least-done Group (biggest rotation gap) first; untracked Groups last, in
 // sheet order. Shared by the plan table and Workouts.
 function sortActivitiesByRotation(activities) {
-  const rotationRows = computeActivityRotationRows(healthDateRange());
+  const { from, to } = healthDateRange();
+  const rotationRows = computeActivityRotationRows(from, to);
   const groupRank = new Map(rotationRows.map((r, i) => [r.name, i]));
   return [...activities].sort((a, b) => {
     const ra = groupRank.has(a.group) ? groupRank.get(a.group) : Infinity;
