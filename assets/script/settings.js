@@ -269,6 +269,9 @@ function renderSettingForms() {
   const tab = settingsSheetMissing ? 'all' : activeSettingTab;
   const show = (id, shown) => { document.getElementById(id).hidden = !shown; };
   show('profile-form', tab === 'profile');
+  show('setting-ai', tab === 'ai');
+  show('setting-tune', tab === 'tune');
+  show('setting-dri', tab === 'dri');
   ['profile-save-btn', 'profile-reset-btn'].forEach((id) => show(id, Object.hasOwn(SETTING_FORMS, tab)));
   const onTable = !Object.hasOwn(SETTING_FORMS, tab);
   document.getElementById('settings-table').parentElement.hidden = !onTable;
@@ -331,6 +334,9 @@ function initProfileForm() {
     editedSettingForms.add('profile');
     showProfileQuestions();
   }));
+  ['tune', 'dri', 'ai'].forEach((slug) => document.getElementById(`setting-${slug}`).addEventListener('input', () => editedSettingForms.add(slug)));
+  nutrientAdder.setup();
+  supplementAdder.setup();
   document.getElementById('profile-reset-btn').addEventListener('click', () => {
     clearFieldError('profile-status');
     SETTING_FORMS[activeSettingTab].fill();
@@ -338,14 +344,482 @@ function initProfileForm() {
   onAsyncClick('profile-save-btn', () => SETTING_FORMS[activeSettingTab].save());
 }
 
+// --- Tune and DRI -------------------------------------------------------------
+//
+// The saved values in boxes. Nothing is worked out here.
+
 // Every setting by key, from the rows on hand.
 function savedSettings() {
   return expandSettingGroups(parseSettings(allSettingRows.map(({ key, value }) => [key, value])));
 }
 
+// A line as on Tune: symbol, name, value, unit (text or elements).
+function settingFormRow({ sym = '', name, unit = '', title }, control) {
+  const row = document.createElement(control.matches('input, select') ? 'label' : 'div');
+  row.className = 'formula-row';
+  if (title) row.title = title;
+  const span = (className, text) => Object.assign(document.createElement('span'), { className, textContent: text });
+  row.append(span('formula-sym', sym), span('formula-name', name), control, span('formula-unit', ''));
+  row.lastChild.append(...[unit].flat());
+  return row;
+}
+
+function settingFormSection(label, content) {
+  return [Object.assign(document.createElement('h4'), { textContent: label }), content];
+}
+
+function settingFormRows(rows) {
+  const box = document.createElement('div');
+  box.className = 'formula-inputs';
+  box.append(...rows);
+  return box;
+}
+
+// `dataset.saved` is what the box opened with, so only what was changed is written.
+function settingFormInput(value, { choices, fallback }) {
+  const input = document.createElement(choices ? 'select' : 'input');
+  if (choices) {
+    input.append(...Object.entries(choices).map(([choice, label]) => new Option(label, choice)));
+    input.value = Object.hasOwn(choices, value) ? value : fallback();
+  } else {
+    Object.assign(input, { type: 'text', inputMode: 'decimal', value: isBlankSetting(value) ? '' : String(value) });
+    if (fallback) input.placeholder = fallback();
+  }
+  input.dataset.saved = input.value;
+  return input;
+}
+
+function fillTuneSettings() {
+  editedSettingForms.delete('tune');
+  const saved = savedSettings();
+  document.getElementById('setting-tune').replaceChildren(...[TUNE_GOAL_KEY, TUNE_PARAMETERS_KEY]
+    .flatMap((groupKey) => settingFormSection(SETTING_GROUPS[groupKey].label, settingGroupRows(groupKey, saved))));
+}
+
+function settingGroupRows(groupKey, saved) {
+  return settingFormRows(SETTING_GROUPS[groupKey].fields.map((field) => {
+    const input = settingFormInput(saved[field.key], field);
+    input.dataset.key = field.key;
+    return settingFormRow(field, input);
+  }));
+}
+
+const changedSettingBoxes = (selector) => [...document.querySelectorAll(selector)].filter((box) => box.value.trim() !== box.dataset.saved);
+
+// The changed boxes of settings kept by key, as { values }, or { error }.
+function readSettingBoxes(selector) {
+  const values = {};
+  for (const box of changedSettingBoxes(selector)) {
+    const typed = box.value.trim();
+    const { key } = box.dataset;
+    const { name = box.getAttribute('aria-label'), unit = '', min = 0, max = 10000, choices } = SETTING_GROUPS[SETTING_GROUP_OF_KEY[key]].fields.find((field) => field.key === key);
+    if (!choices && typed && !(Number(typed) >= min && Number(typed) <= max)) return { error: `${name}: enter a number from ${min} to ${max}${unit ? ` ${unit}` : ''}, or leave it blank.` };
+    values[key] = choices || !typed ? typed : Number(typed);
+  }
+  return { values };
+}
+
+// Writes what a tab's boxes gave and fills them again. `changesDri`: the keys DRI's saved
+// amounts are worked out from.
+async function saveSettingBoxes({ values, error }, fill, changesDri) {
+  if (error) {
+    showFieldError('profile-status', error);
+    return;
+  }
+  clearFieldError('profile-status');
+  try {
+    if (Object.keys(values).length) {
+      await saveSettingValues(values);
+      renderHealthCharts(physiqueAsHealthEntries());
+    }
+    fill();
+    showToast(Object.keys(values).some(changesDri) && getSettingString(DESIRED_LIST_KEY, null)
+      ? 'Saved — open DRI and press 💾 to update your daily amounts' : 'Saved');
+  } catch (err) {
+    showFieldError('profile-status', err.message);
+  }
+}
+
+// The boxes that were changed, as { values }, or { error }.
+function readTuneSettings() {
+  const saved = savedSettings();
+  const { values, error } = readSettingBoxes('#setting-tune [data-key]');
+  if (error) return { error };
+  const next = { ...saved, ...values };
+  const isSet = (key) => !isBlankSetting(next[key]);
+  if (isSet('WEEKLY_FAT_LOSS_PCT') && isSet('CALORIE_DESIRED_FIXED_KCAL')) return { error: 'Pin the weekly fat loss or the daily intake, not both: clear one.' };
+  if (next.TUNE_SOLVE_FOR === 'FIXED_PCT' && !isSet('WEEKLY_FAT_LOSS_PCT')) return { error: 'Solving for weekly fat loss % needs a pinned weekly fat loss.' };
+  if ((next.BODY_MASS_GOAL_MODE || 'fat-loss') === 'fat-loss' && isSet('WEEKLY_FAT_LOSS_KG') && !(Number(next.WEEKLY_FAT_LOSS_KG) > 0)) return { error: 'Fat loss needs a weekly fat loss above 0: pick lean gain for a surplus.' };
+  return { values };
+}
+
+// What the four macronutrient bands don't follow.
+const TUNE_KEYS_OUTSIDE_DRI = /^(TUNE_SOLVE_FOR|WORKOUT_.*|TEF_(PROTEIN|CARB|FAT)_PERCENT|GLYCOGEN_SWING_KG|INTAKE_TOLERANCE_KCAL)$/;
+
+async function saveTuneSettings() {
+  await saveSettingBoxes(readTuneSettings(), fillTuneSettings, (key) => !TUNE_KEYS_OUTSIDE_DRI.test(key));
+}
+
+// --- DRI ----------------------------------------------------------------------
+
+// A saved amount's box in the tables below; `data` says what it is.
+function driAmountCell(value, label, data) {
+  const td = document.createElement('td');
+  const input = settingFormInput(value, {});
+  Object.assign(input.dataset, data);
+  input.setAttribute('aria-label', label);
+  td.appendChild(input);
+  return td;
+}
+
+// 🗑️ only for a nutrient DRI doesn't work out: its next save would bring the others back.
+function driTableRow({ name, label, min, max, unit, removable }) {
+  const row = document.createElement('tr');
+  const actions = makeCell('');
+  if (removable) actions.appendChild(makeRowActionButton({ emoji: '🗑️', title: `Delete ${label}`, onClick: () => deleteDriEntry(row, DESIRED_LIST_KEY, name) }));
+  row.append(hoverNameCell(label, REFERENCE_NUTRIENT_NOTES[name] ?? []), min, max, makeCell(unit), actions);
+  return row;
+}
+
+// A nutrient to stay under has no minimum: its amount is the maximum.
+function driNutrientLine(name, label, { amount, max, unit, kind, maxFrom }) {
+  const cell = (end, text) => driAmountCell(end === 'max' ? max : amount, `${label}, ${text}, ${unit}`, { nutrient: name, end, unit, kind });
+  return {
+    name, label, unit: maxFrom ? `${unit}, max ${DESIRED_MAX_FROM_LABELS[maxFrom]}` : unit,
+    removable: !REFERENCE_NUTRIENTS.some((section) => section.rows.some((row) => row.name === name)),
+    ...(kind === 'ceiling' ? { min: makeCell(''), max: cell('amount', 'maximum') } : { min: cell('amount', 'minimum'), max: cell('max', 'maximum') }),
+  };
+}
+
+// Nutrient | Min | Max | Unit | 🗑️, a heading row per group when there is one.
+function driSettingsTable(groups) {
+  const table = document.createElement('table');
+  table.className = 'table-compact';
+  const head = table.createTHead().insertRow();
+  ['Nutrient', 'Min', 'Max', '', ''].forEach((text) => head.appendChild(Object.assign(document.createElement('th'), { textContent: text })));
+  const body = table.createTBody();
+  groups.forEach(({ group, rows }) => {
+    if (group) {
+      const cell = makeCell(group);
+      cell.colSpan = 5;
+      const heading = body.insertRow();
+      heading.className = 'reference-group-row';
+      heading.appendChild(cell);
+    }
+    body.append(...rows.map(driTableRow));
+  });
+  const wrap = document.createElement('div');
+  wrap.className = 'table-responsive';
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function fillDriSettings() {
+  editedSettingForms.delete('dri');
+  const saved = savedSettings();
+  const list = parseJsonObject(saved[DESIRED_LIST_KEY]) ?? {};
+  const macroRows = MACRO_BANDS.map(({ nutrient, label, prefix }) => {
+    const [min, max] = [['MIN', 'minimum'], ['MAX', 'maximum']].map(([end, text]) => {
+      const key = `${prefix}_DESIRED_G_${end}`;
+      return driAmountCell(saved[key], `${label}, ${text}, g`, { key });
+    });
+    return { name: nutrient, label, min, max, unit: 'g' };
+  });
+
+  // DRI's groups and names; a nutrient DRI doesn't work out comes last.
+  const groups = REFERENCE_NUTRIENTS
+    .map(({ group, rows }) => ({ group, rows: rows.filter(({ name }) => list[name]).map(({ name, label }) => driNutrientLine(name, label, list[name])) }))
+    .sort((a, b) => REFERENCE_GROUP_ORDER.indexOf(a.group) - REFERENCE_GROUP_ORDER.indexOf(b.group));
+  const grouped = [...REFERENCE_NUTRIENTS.flatMap((section) => section.rows.map((row) => row.name)), ...MACRO_BANDS.map((band) => band.nutrient)];
+  groups.push({ group: 'Other', rows: Object.keys(list).filter((name) => !grouped.includes(name)).map((name) => driNutrientLine(name, name, list[name])) });
+  const micronutrients = driSettingsTable(groups.filter(({ rows }) => rows.length));
+  micronutrients.id = 'setting-micronutrients';
+
+  const supplements = settingFormRows(Object.entries(parseJsonObject(saved[DAILY_SUPPLEMENTS_KEY]) ?? {})
+    .map(([name, { unit, amount }]) => supplementRow(name, unit, amount)));
+  supplements.id = 'setting-supplements';
+
+  document.getElementById('setting-dri-boxes').replaceChildren(
+    ...settingFormSection('Parameters', settingGroupRows(DRI_PARAMETERS_KEY, saved)),
+    ...settingFormSection('Macronutrients', driSettingsTable([{ rows: macroRows }])),
+    ...settingFormSection('Micronutrients', micronutrients),
+  );
+  document.getElementById('setting-supplement-boxes').replaceChildren(...settingFormSection('Supplements', supplements));
+  nutrientAdder.clear();
+  supplementAdder.clear();
+}
+
+// The boxes that were changed, as { values }, or { error }.
+function readDriSettings() {
+  const saved = savedSettings();
+  const { values, error } = readSettingBoxes('#setting-dri-boxes [data-key]');
+  if (error) return { error };
+  // Nothing saved by DRI yet: a first nutrient joins the app's own list, not replaces it.
+  const list = parseJsonObject(saved[DESIRED_LIST_KEY]) ?? structuredClone(nutrientDailyDesired());
+  const supplements = parseJsonObject(saved[DAILY_SUPPLEMENTS_KEY]) ?? {};
+  const changed = changedSettingBoxes('#setting-dri :is([data-nutrient], [data-supplement])');
+  const invalid = changed.find((box) => (box.value.trim() ? !(Number(box.value) >= 0) : box.dataset.end === 'amount'));
+  if (invalid) return { error: `${invalid.getAttribute('aria-label') ?? nutrientLabel(invalid.dataset.supplement)}: enter a number, 0 or more.` };
+
+  changed.forEach((box) => {
+    const { nutrient, end, supplement, unit, kind } = box.dataset;
+    const typed = box.value.trim();
+    if (supplement) {
+      if (typed) supplements[supplement] = { unit, ...supplements[supplement], amount: Number(typed) };
+      else delete supplements[supplement];
+      values[DAILY_SUPPLEMENTS_KEY] = Object.keys(supplements).length ? JSON.stringify(supplements) : '';
+      return;
+    }
+    // Marked as typed, as on DRI, so its next 💾 keeps it.
+    const { [end]: old, custom = [], ...entry } = list[nutrient] ?? { unit, kind };
+    const typedEnds = custom.filter((each) => each !== end).concat(typed ? end : []);
+    list[nutrient] = { ...entry, ...(typed ? { [end]: Number(typed) } : {}), ...(typedEnds.length ? { custom: typedEnds } : {}) };
+    values[DESIRED_LIST_KEY] = '';
+  });
+
+  // A macronutrient is in the list too.
+  const next = { ...saved, ...values };
+  const macros = MACRO_BANDS.map((band) => ({ ...band, entry: macroDesiredEntry(band, next) })).filter(({ entry }) => entry);
+  macros.filter(({ prefix }) => ['MIN', 'MAX'].some((end) => `${prefix}_DESIRED_G_${end}` in values)).forEach(({ nutrient, entry }) => {
+    if (!parseJsonObject(saved[DESIRED_LIST_KEY]) && !(DESIRED_LIST_KEY in values)) return;
+    list[nutrient] = { ...entry, ...(list[nutrient]?.kind ? { kind: list[nutrient].kind } : {}) };
+    values[DESIRED_LIST_KEY] = '';
+  });
+  const crossed = [...macros.map(({ nutrient, entry }) => [nutrient, entry]), ...Object.entries(list)]
+    .find(([, { amount, max, kind, maxFrom }]) => kind !== 'ceiling' && !maxFrom && max !== undefined && amount > max);
+  if (crossed) return { error: `${nutrientLabel(crossed[0])}: the minimum (${crossed[1].amount}) is above the maximum (${crossed[1].max}).` };
+  if (DESIRED_LIST_KEY in values) values[DESIRED_LIST_KEY] = JSON.stringify(list);
+  return { values };
+}
+
+async function saveDriSettings() {
+  if (!nutrientAdder.submit() || !supplementAdder.submit()) return;
+  await saveSettingBoxes(readDriSettings(), fillDriSettings, (key) => SETTING_GROUP_OF_KEY[key] === DRI_PARAMETERS_KEY);
+}
+
+// --- Supplements and new nutrients --------------------------------------------
+
+// Every nutrient the app knows, as { name, label, unit }: DRI's by the names shown there,
+// then the saved lists' and the foods' own.
+function nutrientChoices() {
+  const choices = new Map();
+  const offer = (name, label, unit) => {
+    if (!choices.has(name) && NUTRIENT_UNITS.includes(standardUnit(unit))) choices.set(name, { name, label, unit: standardUnit(unit) });
+  };
+  REFERENCE_NUTRIENTS.forEach((section) => section.rows.forEach(({ name, label, unit }) => offer(name, label, unit)));
+  MACRO_BANDS.forEach(({ nutrient, label }) => offer(nutrient, label, 'g'));
+  [nutrientDailyDesired(), dailySupplements(), ...allNutritionEntries.map((entry) => parseMicronutrients(entry.micronutrients) ?? {})]
+    .forEach((list) => Object.entries(list).forEach(([name, entry]) => offer(name, name, entry?.unit)));
+  return [...choices.values()];
+}
+
+const NUTRIENT_UNITS = ['g', 'mg', 'µg', 'IU'];
+const nutrientLabel = (name) => nutrientChoices().find((choice) => choice.name === name)?.label ?? name;
+
+function supplementRow(name, unit, amount) {
+  const input = settingFormInput(amount, {});
+  Object.assign(input.dataset, { supplement: name, unit });
+  const remove = makeRowActionButton({ emoji: '🗑️', title: `Delete ${nutrientLabel(name)}`, onClick: () => deleteDriEntry(row, DAILY_SUPPLEMENTS_KEY, name) });
+  const row = settingFormRow({ name: nutrientLabel(name), unit: [unit, remove], title: 'Taken every day beside your food' }, input);
+  return row;
+}
+
+// Takes a supplement or a nutrient out of its saved list; one only just added has no saved one.
+async function deleteDriEntry(row, listKey, name) {
+  const saved = () => parseJsonObject(savedSettings()[listKey]) ?? {};
+  if (!saved()[name]) {
+    row.remove();
+    return;
+  }
+  await confirmAndDelete(`Delete ${nutrientLabel(name)}?`, async () => {
+    const { [name]: dropped, ...rest } = saved();
+    await saveSettingValues({ [listKey]: Object.keys(rest).length ? JSON.stringify(rest) : '' });
+    row.remove();
+  });
+}
+
+// The line that adds one: a name suggested as you type, or any other, its amounts and unit.
+// `selector` finds a listed one's box; add(name, unit, amounts) lists it, or says what's wrong.
+function createNutrientAdder({ id, parts, selector, add }) {
+  const box = (part) => document.getElementById(`setting-${id}-${part}`);
+  const choice = () => {
+    const typed = box('name').value.trim().toLowerCase();
+    return nutrientChoices().find(({ name, label }) => [name, label].some((text) => text.toLowerCase() === typed)) ?? null;
+  };
+  const clear = () => ['name', ...parts].forEach((part) => { box(part).value = ''; });
+
+  // False when what's typed can't be added.
+  function submit() {
+    const typed = box('name').value.trim();
+    const amounts = Object.fromEntries(parts.map((part) => [part, box(part).value.trim()]));
+    if (!typed && Object.values(amounts).every((amount) => !amount)) return true;
+    const known = choice();
+    const name = known?.name ?? typed;
+    const unit = box('unit').value;
+    const listed = document.querySelector(selector(name));
+    const wrong = Object.values(amounts).some((amount) => amount && !(Number(amount) >= 0)) || Object.values(amounts).every((amount) => !amount);
+    const error = !typed ? 'Type its name.'
+      : listed ? `${nutrientLabel(name)} is already listed: change its amount.`
+        : wrong ? `Enter how much ${known?.label ?? typed} a day.`
+          : known && convertNutrientAmount(name, 1, unit, known.unit) === null ? `${known.label} is counted in ${known.unit}.`
+            : add(name, unit, amounts);
+    if (error) {
+      showFieldError('profile-status', error);
+      listed?.focus();
+      return false;
+    }
+    clearFieldError('profile-status');
+    clear();
+    editedSettingForms.add('dri');
+    return true;
+  }
+
+  const autocomplete = createLineAutocomplete({
+    field: () => box('name'),
+    listId: `setting-${id}-suggestions`,
+    currentLine: () => ({ nameStart: 0, query: box('name').value.trim().toLowerCase() }),
+    suggest: (query) => [...new Set(rankSuggestionNames(nutrientChoices().map(({ label }) => label), query))].slice(0, SUGGESTION_LIMIT),
+  });
+
+  function setup() {
+    autocomplete.setup();
+    box('unit').append(...NUTRIENT_UNITS.map((unit) => new Option(unit)));
+    box('name').addEventListener('input', () => { box('unit').value = choice()?.unit ?? box('unit').value; });
+    // The foods' nutrients, which this page doesn't load by itself.
+    box('name').addEventListener('focus', () => {
+      if (!nutritionDataLoaded) refreshNutrition().catch((err) => console.error('Reading the foods\' nutrients failed:', err));
+    }, { once: true });
+    box('add').addEventListener('click', submit);
+    parts.forEach((part) => box(part).addEventListener('keydown', (event) => { if (event.key === 'Enter') submit(); }));
+  }
+
+  return { setup, submit, clear };
+}
+
+const supplementAdder = createNutrientAdder({
+  id: 'supplement',
+  parts: ['amount'],
+  selector: (name) => `#setting-supplements [data-supplement="${CSS.escape(name)}"]`,
+  add(name, unit, { amount }) {
+    const row = supplementRow(name, unit, amount);
+    row.querySelector('input').dataset.saved = '';
+    document.getElementById('setting-supplements').appendChild(row);
+    return null;
+  },
+});
+
+const nutrientAdder = createNutrientAdder({
+  id: 'nutrient',
+  parts: ['min', 'max'],
+  selector: (name) => {
+    const band = MACRO_BANDS.find(({ nutrient }) => nutrient === name);
+    return `#setting-dri-boxes ${band ? `[data-key="${band.prefix}_DESIRED_G_MIN"]` : `[data-nutrient="${CSS.escape(name)}"]`}`;
+  },
+  // Only a maximum: something to stay under.
+  add(name, unit, { min, max }) {
+    if (min && max && Number(min) > Number(max)) return 'The minimum is above the maximum.';
+    const entry = min ? { unit, amount: min, max: max || undefined, kind: 'floor' } : { unit, amount: max, kind: 'ceiling' };
+    const row = driTableRow(driNutrientLine(name, nutrientLabel(name), entry));
+    row.querySelectorAll('input').forEach((input) => { input.dataset.saved = ''; });
+    document.querySelector('#setting-micronutrients tbody').appendChild(row);
+    return null;
+  },
+});
+
+// --- AI & Keys ----------------------------------------------------------------
+
+const AI_KEY_LINKS = {
+  GROQ_API_KEY: 'https://console.groq.com/keys',
+  OPENROUTER_API_KEY: 'https://openrouter.ai/keys',
+  USDA_FDC_API_KEY: 'https://fdc.nal.usda.gov/api-key-signup',
+};
+
+// A key's box, hidden until 👁️, with where to get one.
+function secretKeyRow(key, name, title, saved) {
+  const input = settingFormInput(saved[key], {});
+  Object.assign(input, { type: 'password', inputMode: 'text', autocomplete: 'off', spellcheck: false });
+  input.dataset.key = key;
+  const reveal = Object.assign(document.createElement('button'), { type: 'button', className: 'btn' });
+  const show = (shown) => {
+    input.type = shown ? 'text' : 'password';
+    reveal.textContent = shown ? '🙈' : '👁️';
+    reveal.title = shown ? 'Hide' : 'Show';
+    reveal.setAttribute('aria-label', `${reveal.title} ${name}`);
+  };
+  show(false);
+  reveal.addEventListener('click', () => show(input.type === 'password'));
+  const link = Object.assign(document.createElement('a'), { href: AI_KEY_LINKS[key], target: '_blank', rel: 'noopener', textContent: 'get a key' });
+  return settingFormRow({ name, title, unit: [reveal, ' ', link] }, input);
+}
+
+// Only the chosen provider's boxes show; the other's stay as saved.
+function showAiProviderRows() {
+  const chosen = document.getElementById('setting-ai-provider').value;
+  document.querySelectorAll('#setting-ai [data-provider]').forEach((row) => { row.hidden = row.dataset.provider !== chosen; });
+}
+
+function fillAiSettings() {
+  editedSettingForms.delete('ai');
+  const saved = savedSettings();
+  const provider = settingFormInput(String(saved.AI_PROVIDER ?? '').trim().toLowerCase(), {
+    choices: Object.fromEntries(Object.entries(AI_PROVIDERS).map(([id, { name }]) => [id, name])), fallback: () => 'groq',
+  });
+  provider.id = 'setting-ai-provider';
+  provider.dataset.key = 'AI_PROVIDER';
+  provider.addEventListener('change', showAiProviderRows);
+  const rows = Object.entries(AI_PROVIDERS).flatMap(([id, { name, keySetting, modelsSetting }]) => {
+    const models = parseJsonObject(saved[modelsSetting]) ?? {};
+    const lines = [
+      secretKeyRow(keySetting, 'API key', 'For foods not in your table, photo scan and Insight', saved),
+      ...[['text', 'Reads what you type, and writes Insight\'s answers'], ['vision', 'Reads your photos']].map(([role, title]) => {
+        const input = settingFormInput(models[role], {});
+        Object.assign(input, { inputMode: 'text', spellcheck: false });
+        Object.assign(input.dataset, { models: modelsSetting, role });
+        return settingFormRow({ name: `${role} model`, title: `${title}. The model's id, as ${name} lists it` }, input);
+      }),
+    ];
+    lines.forEach((row) => { row.dataset.provider = id; });
+    return lines;
+  });
+  document.getElementById('setting-ai').replaceChildren(
+    settingFormRow({ name: 'AI provider', title: 'Who answers Calculate, Scan and Insight' }, provider), ...rows,
+    secretKeyRow('USDA_FDC_API_KEY', 'USDA API key', 'For each food\'s calories, protein, vitamins and minerals', saved),
+  );
+  showAiProviderRows();
+}
+
+async function saveAiSettings() {
+  const saved = savedSettings();
+  const values = {};
+  document.querySelectorAll('#setting-ai :is(input, select)').forEach((box) => {
+    const typed = box.value.trim();
+    const { key, models, role } = box.dataset;
+    // The provider is written even at its default, so All lists it.
+    if (typed === box.dataset.saved && !(key === 'AI_PROVIDER' && isBlankSetting(saved[key]))) return;
+    if (key) {
+      values[key] = typed;
+      return;
+    }
+    const { [role]: dropped, ...others } = parseJsonObject(values[models] ?? saved[models]) ?? {};
+    const next = typed ? { ...others, [role]: typed } : others;
+    values[models] = Object.keys(next).length ? JSON.stringify(next) : '';
+  });
+  clearFieldError('profile-status');
+  try {
+    if (Object.keys(values).length) await saveSettingValues(values);
+    fillAiSettings();
+    showToast('Saved');
+  } catch (err) {
+    showFieldError('profile-status', err.message);
+  }
+}
+
 // The tabs with boxes to save.
 const SETTING_FORMS = {
   profile: { fill: fillProfileForm, save: saveProfile },
+  ai: { fill: fillAiSettings, save: saveAiSettings },
+  tune: { fill: fillTuneSettings, save: saveTuneSettings },
+  dri: { fill: fillDriSettings, save: saveDriSettings },
 };
 
 function openSettingForm(setting) {

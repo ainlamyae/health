@@ -1185,7 +1185,7 @@ td:has(.btn) {
 #insight-micro-table .nutrient-sources,
 #physique-micro-table .nutrient-sources,
 #physique-micro-range-table .nutrient-sources,
-#reference-table .nutrient-sources {
+:is(#reference-table, #setting-dri) .nutrient-sources {
     display: none;
     margin-top: var(--space-xs);
     font-size: var(--card-text-size);
@@ -1197,7 +1197,7 @@ td:has(.btn) {
     #insight-micro-table td.nutrient-name-cell,
     #physique-micro-table td.nutrient-name-cell,
     #physique-micro-range-table td.nutrient-name-cell,
-    #reference-table td.nutrient-name-cell {
+    :is(#reference-table, #setting-dri) td.nutrient-name-cell {
         cursor: pointer;
         text-decoration: underline dotted;
         text-decoration-color: var(--color-text-muted);
@@ -1207,7 +1207,7 @@ td:has(.btn) {
     #insight-micro-table td.nutrient-sources-open .nutrient-sources,
     #physique-micro-table td.nutrient-sources-open .nutrient-sources,
     #physique-micro-range-table td.nutrient-sources-open .nutrient-sources,
-    #reference-table td.nutrient-sources-open .nutrient-sources {
+    :is(#reference-table, #setting-dri) td.nutrient-sources-open .nutrient-sources {
         display: block;
     }
 }
@@ -1281,7 +1281,6 @@ th.sortable:hover {
 }
 
 .health-heatmap-box > .table-responsive {
-    height: 100%;
     overflow-y: hidden;
 }
 
@@ -2315,6 +2314,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 
 .site-footer a,
 #reference-table a,
+#setting-ai a,
 #reference-sources a,
 .hint a {
     color: var(--color-primary);
@@ -2323,13 +2323,14 @@ html.section-pages[data-page="hub"] .page-tiles,
 
 .site-footer a:hover,
 #reference-table a:hover,
+#setting-ai a:hover,
 #reference-sources a:hover,
 .hint a:hover {
     text-decoration: underline;
 }
 
 /* DRI's amounts: a compact box each, the read-only bands plain. */
-#reference-table td input {
+:is(#reference-table, #setting-dri) td input {
     width: 5.5em;
     min-width: 0;
     height: 21px;
@@ -2340,7 +2341,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 }
 
 /* DRI: a group's heading row between two rules, and an amount Save would change. */
-#reference-table .reference-group-row td {
+:is(#reference-table, #setting-dri) .reference-group-row td {
     font-weight: 600;
     color: var(--color-text-muted);
     border-top: 1px solid var(--color-border);
@@ -2488,6 +2489,59 @@ html.section-pages[data-page="hub"] .page-tiles,
     background-position: right 5px center;
     background-size: 9px;
     background-repeat: no-repeat;
+}
+
+/* Settings → AI & Keys: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. */
+#setting-ai {
+    grid-template-columns: max-content max-content minmax(0, 22rem) max-content;
+}
+
+:is(#setting-ai, #setting-supplements, #setting-micronutrients) .btn {
+    min-height: 0;
+    height: 21px;
+    padding: 0 var(--space-xs);
+}
+
+/* Settings → DRI: the boxes right beside the names. */
+#setting-dri table {
+    min-width: 0;
+    margin-bottom: var(--space-l);
+}
+
+#setting-dri table td {
+    width: auto;
+}
+
+/* Settings → DRI: a new nutrient's or supplement's name, amounts, unit and ➕ on one line. */
+.setting-adder {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-xs);
+    max-width: 34rem;
+    margin-bottom: var(--space-l);
+}
+
+.setting-adder :is(input, select) {
+    flex: 0 1 5rem;
+    min-width: 0;
+    padding: 0 var(--space-s);
+    line-height: 1;
+}
+
+.setting-adder .btn {
+    padding: 0 var(--space-xs);
+}
+
+.setting-adder input:first-child {
+    flex: 1 1 8rem;
+}
+
+/* 🗑️ at the right edge of every line, whatever its unit. */
+#setting-supplements .formula-unit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-s);
 }
 
 /* The read-only figure has no border; its text is centred in the 21px box. */

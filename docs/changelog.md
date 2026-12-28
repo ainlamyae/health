@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.2.0** | feat(settings): show Profile as a form and All at /setting/ |
+| (this commit) | **9.3.0** | feat(settings): edit Tune, DRI, supplements and AI keys in boxes |
+| `79e9ec2` | **9.2.0** | feat(settings): show Profile as a form and All at /setting/ |
 | `fdd0662` | **9.1.0** | feat(tune): reopen on the value last solved for |
 | `54de392` | **9.0.0** | feat(settings)!: keep Tune, DRI and Insight settings in JSON rows |
 | `a438465` | 8.7.4 | chore(cache): raise the file version to 49 |

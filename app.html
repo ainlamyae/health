@@ -1425,6 +1425,28 @@
                         <span class="formula-unit"></span>
                     </label>
                 </div>
+                <!-- AI & Keys, Tune, DRI: a box per saved value (settings.js). -->
+                <div class="formula-inputs" id="setting-ai" hidden></div>
+                <div id="setting-tune" hidden></div>
+                <div id="setting-dri" hidden>
+                    <div id="setting-dri-boxes"></div>
+                    <div class="autocomplete-anchor setting-adder">
+                        <input type="text" id="setting-nutrient-name" placeholder="New nutrient" aria-label="New nutrient" autocomplete="off">
+                        <input type="text" id="setting-nutrient-min" inputmode="decimal" placeholder="Min" aria-label="Min a day">
+                        <input type="text" id="setting-nutrient-max" inputmode="decimal" placeholder="Max" aria-label="Max a day">
+                        <select id="setting-nutrient-unit" aria-label="Unit"></select>
+                        <button type="button" id="setting-nutrient-add" class="btn" title="Add nutrient" aria-label="Add nutrient">➕</button>
+                        <ul id="setting-nutrient-suggestions" class="autocomplete-suggestions" hidden></ul>
+                    </div>
+                    <div id="setting-supplement-boxes"></div>
+                    <div class="autocomplete-anchor setting-adder">
+                        <input type="text" id="setting-supplement-name" placeholder="New supplement" aria-label="New supplement" autocomplete="off">
+                        <input type="text" id="setting-supplement-amount" inputmode="decimal" placeholder="Amount" aria-label="Amount a day">
+                        <select id="setting-supplement-unit" aria-label="Unit"></select>
+                        <button type="button" id="setting-supplement-add" class="btn" title="Add supplement" aria-label="Add supplement">➕</button>
+                        <ul id="setting-supplement-suggestions" class="autocomplete-suggestions" hidden></ul>
+                    </div>
+                </div>
                 <p id="profile-status" class="status" hidden></p>
                 <div class="table-responsive">
                     <table id="settings-table" class="table-compact">

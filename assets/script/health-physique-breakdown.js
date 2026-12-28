@@ -521,12 +521,11 @@ function rankSuggestionNames(names, query) {
   return [...starts, ...contains];
 }
 
-// One textarea's dropdown. currentLine() gives the caret line's {nameStart,
+// One text box's dropdown. currentLine() gives the caret line's {nameStart,
 // query}; suggest(query) the names to offer. Accepting replaces only the name.
-function createLineAutocomplete({ fieldId, listId, currentLine, suggest }) {
+function createLineAutocomplete({ fieldId, field = () => physiqueField(fieldId), listId, currentLine, suggest }) {
   let matches = [];
   let activeIndex = -1;
-  const field = () => physiqueField(fieldId);
   const list = () => document.getElementById(listId);
   const position = () => positionPinnedSuggestions(list(), field());
 
@@ -567,6 +566,7 @@ function createLineAutocomplete({ fieldId, listId, currentLine, suggest }) {
     const caret = before.length + name.length;
     input.setSelectionRange(caret, caret);
     input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     hide();
   }
 
