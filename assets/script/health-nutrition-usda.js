@@ -22,7 +22,7 @@ async function fetchUsda(url) {
 // The form's picker passes a wider search (pageSize 10, branded foods too).
 async function usdaLookupKcalCandidates(query, { pageSize = 5, dataType = 'Foundation,SR Legacy' } = {}) {
   const apiKey = getSettingString('USDA_FDC_API_KEY', null);
-  if (!apiKey) throw new Error('Add your USDA API key in Settings → AI & Keys first.');
+  if (!apiKey) throw new Error('Add your USDA API key in Settings → AI first.');
 
   const params = new URLSearchParams({
     api_key: apiKey,

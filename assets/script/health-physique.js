@@ -1255,7 +1255,7 @@ function renderPhysiqueList() {
     const deprivationKcal = p.deprivation ?? physiqueDeprivationKcal(p, sleepHours, p.date ? bmrFiguresForDate(p.date) : {});
     const deprivationTitle = deprivationKcal !== null
       ? `Sleep Deprivation Effect: ${deprivationKcal} kcal`
-      : 'Not calculable — needs a profile (Settings), this day\'s Body Mass and Calories In';
+      : 'Not calculable — needs a profile (Tune), this day\'s Body Mass and Calories In';
 
     const checkboxCell = document.createElement('td');
     const checkbox = document.createElement('input');

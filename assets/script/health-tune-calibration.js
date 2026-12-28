@@ -171,7 +171,7 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
       (sex !== 'male' && sex !== 'female') ? 'Sex' : null,
       (bmrNeedsAge(formula) && age === null) ? 'Birth Date' : null,
     ].filter(Boolean).join(', ');
-    return fail(`Needs ${missing} filled in under Settings first — the offset is measured against the equation's own figure.`);
+    return fail(`Needs ${missing} filled in and saved here first — the offset is measured against the equation's own figure.`);
   }
 
   const offsetKcal = weighted((w) => w.offset);
