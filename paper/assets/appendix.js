@@ -21,6 +21,17 @@ const SHARED_BOXES = {
   'reference-body-mass': 'formula-body-mass-smooth',
 };
 
+// The day's Micronutrient Gaps against the DRI amounts on screen, as if they had been saved.
+// Unmarked as typed over, or Reset would bring them back.
+function measureDayAgainstDri() {
+  const { profile, error } = readReferenceProfile();
+  if (error) return;
+  const desired = JSON.parse(referenceDesiredJson(computeReferenceIntakes(profile).sections));
+  Object.values(desired).forEach((entry) => { delete entry.custom; });
+  currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON = JSON.stringify(desired);
+  updatePhysiqueSleepDuration();
+}
+
 // The DRI calculator on the plan calculator's person, lean mass and intake: a change to a
 // shared box in either shows in both.
 function linkDriToPlan(plan, dri) {
@@ -32,10 +43,12 @@ function linkDriToPlan(plan, dri) {
       if (box !== document.activeElement) box.value = document.getElementById(planId).value;
     });
     renderReferenceIntakes();
+    measureDayAgainstDri();
   };
   // Bubbled here, so the app's own listeners have run.
   ['input', 'change', 'click'].forEach((type) => plan.addEventListener(type, fromPlan));
   ['input', 'change'].forEach((type) => dri.addEventListener(type, ({ target }) => {
+    measureDayAgainstDri();
     if (!SHARED_BOXES[target.id] || !target.value) return;
     const box = document.getElementById(SHARED_BOXES[target.id]);
     box.value = target.value;
@@ -107,7 +120,8 @@ async function buildAppendix() {
 
   initReferenceIntakes();
   linkDriToPlan(plan, dri);
-  hide(dri, '.panel-header, #reference-save-btn, .page-action-close');
+  // The paper cites its sources in the text and lists them in References.
+  hide(dri, '.panel-header, #reference-save-btn, .page-action-close, .formula-card:has(#reference-sources)');
 
   setupConsumptionAutocomplete();
   setupWorkoutAutocomplete();
@@ -115,7 +129,7 @@ async function buildAppendix() {
   ['bedtime', 'wake-time', 'date', 'body-mass'].forEach((id) => physiqueField(id).addEventListener('input', updatePhysiqueSleepDuration));
   day.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
   openPhysiqueForm(null);
-  hide(day, '.modal-actions > :not(#physique-calc-btn), .micro-gaps-card');
+  hide(day, '.modal-actions > :not(#physique-calc-btn)');
   Object.entries(EXAMPLE_DAY).forEach(([id, value]) => { physiqueField(id).value = value; });
   updatePhysiqueSleepDuration();
   await calculatePhysiqueDay();
