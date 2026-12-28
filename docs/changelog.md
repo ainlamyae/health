@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.5.1 | docs(paper): add a guide to the paper and update the README |
+| (this commit) | 8.5.2 | test: cover the paper, the DRI boxes and the body mass deviation |
+| `6bb4cb3` | 8.5.1 | docs(paper): add a guide to the paper and update the README |
 | `643a446` | **8.5.0** | feat(paper): split the calculators into three appendices and show micronutrient gaps |
 | `c212c07` | **8.4.0** | feat(paper): add the literature review and conclusion and extend the introduction |
 | `c8c2b3c` | **8.3.0** | feat(paper): add the amino acid, fatty acid, water, vitamin, mineral and upper limit requirements |

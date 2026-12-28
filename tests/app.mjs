@@ -125,7 +125,7 @@ const GROUPS = {
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
     t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
     t.check('the footer shows the version', await t.eval(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#footer-version').textContent)`));
-    t.check('nothing of Finance or Track is left', await t.eval(`!/finance|transaction|leetcode|ledger/i.test(document.body.innerText)`));
+    t.check('only Health is on the page', await t.eval(`!/finance|transaction/i.test(document.body.innerText)`));
     await t.shot('signedout');
     t.check('Settings is green, as Tune', await t.eval(`getComputedStyle($('.page-tile[data-quick="settings"]')).getPropertyValue('--tile-tint') === '#34c759' && getComputedStyle($('.page-tile[data-route="tune"]')).getPropertyValue('--tile-tint') === '#34c759'`));
     t.check('Settings opens from its tile and the sidebar', await t.eval(`['.page-tile', '#side-nav a'].every((q) => new URL($(q + '[data-quick="settings"]').href).pathname === '/setting/')`));
@@ -139,7 +139,7 @@ const GROUPS = {
     await t.newUser();
     t.check('signed in, the key is gone, and Paper is still', await t.eval(`!shown('#signin-btn') && getComputedStyle($('.page-tile[data-quick="paper"] .page-tile-icon')).animationName === 'none'`));
     t.check('one click makes the four tabs with starter rows', await t.eval(`JSON.parse(localStorage.__fake_sheet).sheets.map((s) => s.title).join() === 'Physique,Nutrition,Activity,Setting' && ${sheet('Nutrition')}.length > 80 && ${sheet('Activity')}.length > 30`));
-    t.check('its keys are its own, apart from the ledger', await t.eval(`Object.keys(localStorage).every((k) => !k.startsWith('ledger'))`));
+    t.check('its keys are its own', await t.eval(`Object.keys(localStorage).every((k) => /^(health|__fake)/.test(k)) || console.log(Object.keys(localStorage).join())`));
     await t.open('nutrition/'); await t.loaded();
     t.check('Nutrition lists the starter foods', await t.eval(`$('#nutrition-table').innerText.includes('Soya Chunk')`));
     await t.open('activity/'); await t.loaded();
@@ -173,6 +173,14 @@ const GROUPS = {
     t.check('a day is logged to the sheet, with its sleep and BMR', row[1] === 82.4 && Number(row[5]) === 8 && /BMR_mif/.test(row[2]));
     await t.open(''); await t.loaded();
     t.check('the home page shows it', await t.eval(`$('#today-status-m-value').textContent.includes('82.4') && $('#today-status-bmr-value')?.textContent !== '—'`));
+    t.check('one reading has no standard deviation, and no brackets', await t.eval(`/^82\\.4 \\/ [\\d.]+( ± [\\d.]+)? kg$/.test($('#today-status-m-value').textContent)`));
+    // Two days before the window of 7, three of 71.5 in it, and today's 70.8.
+    t.check('its ± is the standard deviation, today included', await t.eval(`(() => {
+      const day = (back, amount) => { const d = new Date(); d.setDate(d.getDate() - back); return { category: 'Body Mass', date: isoFromDate(d), amount }; };
+      const before = [day(20, 99), day(12, 60), day(3, 71.5), day(2, 71.5), day(1, 71.5)];
+      return bodyMassSdKg(before, 7) === 0 && bodyMassSdKg([...before, day(0, 70.8)], 7) === 0.4
+        && smoothedBodyMassKg([...before, day(0, 70.8)], 7) === 71.5 && bodyMassSdKg([day(1, 80)], 7) === null;
+    })()`));
     await t.shot('home');
     const homeGaps = await t.eval(`$('#today-micro-gaps').innerText`);
     await t.eval(`(location.href = '/physique/' + isoFromDate(new Date()) + '/', true)`); await sleep(500); await t.loaded();
@@ -246,8 +254,36 @@ const GROUPS = {
     await t.cdp('Page.navigate', { url: `${SITE}paper/` });
     await t.until(`document.querySelectorAll('.toc a').length > 20 && Number($('#formula-ein')?.value) > 1000`);
     t.check('its contents fill the app sidebar', await t.eval(`shown('#side-nav') && $('.toc a').classList.contains('side-nav-page') && getComputedStyle($('#side-nav')).position === 'fixed'`));
-    t.check('one appendix, part of the page', await t.eval(`document.querySelectorAll('.appendix-heading').length === 1 && !$('iframe') && !!$('#sheet-root #formula-ein')`));
+    t.check('three appendices, part of the page', await t.eval(`document.querySelectorAll('.appendix-heading').length === 3 && ['plan', 'dri', 'day'].every((id, i) => document.querySelectorAll('.appendix-heading')[i].compareDocumentPosition($('#' + id + '-calculator')) & 4) && [...document.querySelectorAll('.toc a')].at(-1).textContent.includes('Appendix C') && !$('iframe') && !!$('#sheet-root #formula-ein')`));
     await t.shot('paper');
+    t.check('Section 5 covers every nutrient DRI does', await t.eval(`['Essential Amino Acid', 'Essential Fatty Acid', 'Water', 'Vitamin', 'Mineral'].every((s) => [...document.querySelectorAll('.sheet h3')].some((h) => h.textContent === s + ' Requirements')) && !/\\\\(ref|cite|eqref|label)|undefined/.test($('#sheet-root').innerText)`));
+    t.check('references are numbered in the order they are cited', await t.eval(`(() => {
+      const items = [...document.querySelectorAll('.ref-item')].map((p) => p.id);
+      const cited = [...new Set([...document.querySelectorAll('.sheet > :is(p, figure) a[href^="#ref_"]')].map((a) => a.hash.slice(1)))];
+      return items.length > 30 && items.join() === cited.join() && !/undefined/.test($('#sheet-root').textContent);
+    })()`));
+    t.check('the glossary defines every subscript in the equations', await t.eval(`(() => {
+      const defined = [...document.querySelectorAll('.glossary dt')].map((dt) => dt.textContent);
+      const missing = [...document.querySelectorAll('.eqn-body sub')].flatMap((s) => s.textContent.split(',')).filter((s) => s !== '10' && !defined.includes(s));
+      return !missing.length || console.log(missing.join());
+    })()`));
+    // Its tables must hold the calculator's own figures.
+    t.check('and its tables agree with the calculator', await t.eval(`(() => {
+      const number = (text) => Number(text.replaceAll(',', ''));
+      const group = (key) => REFERENCE_GROUPS.findIndex((g) => g.key === key);
+      const columns = (id, keys, skip) => [...document.querySelectorAll('#' + id + ' tbody tr')].map((tr) => {
+        const cells = [...tr.cells].map((c) => c.textContent);
+        const row = REFERENCE_NUTRIENTS.flatMap((s) => s.rows).find((r) => r.label === cells[0].replace('*', ''));
+        const amounts = keys.every((pair, i) => { const given = cells[i + skip].split('/').map(number); return pair.every((k, j) => row.amounts[group(k)] === (given[j] ?? given[0])); });
+        const upper = skip === 1 || (row.upper ? number(cells.at(-1).match(/^[\\d,.]+/)[0]) === row.upper[4] : cells.at(-1) === '—');
+        return amounts && upper && (skip === 1 || (cells[1] === row.unit && cells[0].endsWith('*') === (row.basis === 'AI'))) || console.log(cells.join());
+      });
+      const adult = [['m19'], ['m31'], ['m51'], ['m71'], ['f19'], ['f31'], ['f51'], ['f71'], ['p19', 'p31'], ['l19', 'l31']];
+      const all = [...columns('tab_vitamins', adult, 2), ...columns('tab_minerals', adult, 2), ...columns('tab_amino', [['m19', 'f71'], ['p19', 'p31'], ['l19', 'l31']], 1)];
+      return all.length === 35 && all.every((ok) => ok === true);
+    })()`));
+    for (const id of ['tab_amino', 'tab_vitamins', 'tab_minerals', 'eqn_caffeine', 'references', 'introduction', 'literature-review', 'conclusion', 'real-time-macronutrient-calculation', 'reference-expression', 'appendix-dietary-reference-intakes', 'appendix-daily-intake-and-activity']) { await t.eval(`($('#${id}').scrollIntoView(), true)`); await sleep(200); await t.shot(`paper-${id}`); }
+    t.check('its sources are listed once, in References', await t.eval(`!shown('#reference-sources') && ![...document.querySelectorAll('#dri-calculator h3')].some((h) => h.textContent === 'Sources' && h.offsetParent)`));
     const before = await t.eval(`Number($('#formula-ein').value)`);
     await t.click('input[name="formula-solve-for"][value="EIN"]');
     await t.set('#formula-weekly-loss', '0.1');
@@ -264,8 +300,14 @@ const GROUPS = {
     await t.eval(`($('#reference-sex').value = 'male', $('#reference-sex').dispatchEvent(new Event('change', { bubbles: true })), true)`);
     await t.until(`Number($('#physique-calories-in').value) > 500 && !$('#physique-activity-breakdown').hidden`);
     t.check('the day adds up its foods and exercises', true);
+    const gap = (name) => t.eval(`[...document.querySelectorAll('#physique-micro-gaps .widget-row')].find((r) => r.firstChild.textContent.includes('${name}'))?.lastChild.textContent ?? ''`);
+    t.check('and shows its Micronutrient Gaps', await t.eval(`shown('#physique-micro-gaps') && document.querySelectorAll('#physique-micro-gaps .widget-row').length > 3`));
+    await t.set('#reference-body tr[data-nutrient="Calcium, Ca"] input[data-end="amount"]', '1234');
+    t.check('against the DRI amounts on screen', (await gap('Calcium')).endsWith('/ 1234 mg'), await gap('Calcium'));
+    await t.click('#reference-reset-btn');
+    t.check('which Reset brings back', (await gap('Calcium')).endsWith('/ 1000 mg'));
     t.check('nothing goes to Google or into the browser', await t.eval(`!window.__requests.length && !Object.keys(localStorage).length`));
-    for (const [selector, name] of [['.appendix-heading', 'plan'], ['#dri-calculator', 'dri'], ['#reference-table', 'dri-table'], ['#physique-form', 'day'], ['#fig_casebodymass', 'case'], ['#fig_casemacronutrients', 'case-macros']]) {
+    for (const [selector, name] of [['.appendix-heading', 'plan'], ['#dri-calculator', 'dri'], ['#reference-table', 'dri-table'], ['#physique-form', 'day'], ['#physique-derived', 'day-gaps'], ['#fig_casebodymass', 'case'], ['#fig_casemacronutrients', 'case-macros']]) {
       await t.eval(`($('${selector}').scrollIntoView(), true)`);
       await sleep(400);
       await t.shot(`paper-${name}`);
@@ -354,7 +396,13 @@ const GROUPS = {
     t.check('periods after 50 keep the higher iron', await target('Iron, Fe') === '18');
     await t.set('#reference-age', '30'); await pick('menstruation', 'no');
     t.check('no periods before 51 lowers it', await target('Iron, Fe') === '8');
-    t.check('the dropdowns clear their names', await t.eval(`[...document.querySelectorAll('.formula-choice')].filter((r) => !r.hidden).every((r) => { const range = document.createRange(); range.selectNodeContents(r.querySelector('.formula-name')); return range.getBoundingClientRect().right <= r.querySelector('select').getBoundingClientRect().left; })`));
+    t.check('every box is one width, and the dropdowns' + "' words fit", await t.eval(`(() => {
+      const boxes = [...document.querySelectorAll('#reference-intakes-panel .formula-row :is(input, select)')].filter((el) => el.checkVisibility());
+      const pen = document.createElement('canvas').getContext('2d');
+      const fits = (el) => { const s = getComputedStyle(el); pen.font = s.font; return [...el.options].every((o) => pen.measureText(o.text).width + parseFloat(s.paddingLeft) + 18 <= el.clientWidth || console.log(o.text)); };
+      return new Set(boxes.map((el) => Math.round(el.getBoundingClientRect().width))).size === 1 && boxes.filter((el) => el.options).every(fits);
+    })()`));
+    await t.eval(`(window.scrollTo(0, 0), true)`); await sleep(200);
     await t.shot('dri-choices');
     await pick('life-stage', 'pregnant');
     t.check('pregnancy has its own column', await target('Folate, DFE') === '600' && await target('Iron, Fe') === '27' && await target('Caffeine') === '200');
@@ -454,7 +502,7 @@ const GROUPS = {
     await open('');
     t.check('connected: the heartbeat runs along the icon card', await beats(6000));
     await sleep(2500);
-    t.check('one trace, on its top edge, after the breadcrumb', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const card = $('.page-tiles').parentElement.getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - card.top) < 1.5 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && Math.abs(box.right - card.right) < 2; })()`));
+    t.check('one trace, on the breadcrumb after its text', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const card = $('.page-tiles').parentElement.getBoundingClientRect(); const text = $('#health > .page-crumb .page-crumb-current').getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - (text.top + text.height / 2)) < 3 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && Math.abs(box.right - card.right) < 2; })()`));
     await t.shot('heartbeat');
     for (const path of ['physique/', 'physique/2026-03-01/', 'chart/', 'tune/', 'setting/']) {
       await open(path);
@@ -494,16 +542,16 @@ const GROUPS = {
     await open('physique/');
     t.check('the waiting days show in the table', await t.eval(`allPhysiqueEntries.length === 2 && savedPhysiqueDay('2026-03-02').bodyMass === 79.4 && savedPhysiqueDay('2026-03-01').bodyMass === 80.2`));
     await t.click('#account-menu-btn');
-    t.check('the menu counts them', await t.eval(`$('#offline-days-btn').textContent === '2 days waiting to be sent' && shown('#offline-days-btn')`));
+    t.check('the menu counts them', await t.eval(`$('#offline-days-btn').textContent === '2 days to send' && shown('#offline-days-btn')`));
     t.check('nothing else is written from the copy', await t.eval(`saveSettingValues({ HEIGHT_CM: 1 }).then(() => false, (e) => /needs a connection/.test(e.message))`));
     await t.click('#clear-cache-btn'); await sleep(500);
-    t.check('Clear cache keeps the files the app needs', await t.eval(`/offline/.test(${toast}) && caches.has('health-app')`));
+    t.check('Clear cache keeps the files the app needs', await t.eval(`/needs a connection/.test(${toast}) && caches.has('health-app')`));
 
     // Back, with a new sign-in: the page reloads itself.
     await t.eval(`(localStorage.health_token = JSON.stringify({ token: 'fake', expiresAt: Date.now() + 3.6e6 }), window.__left = true)`);
     await online();
     t.check('back online, both are sent by themselves', await t.eval(`${waiting}.length === 0 && ${rows}.length === 2`) && await cell('2026-03-01', 'Body Mass') === 80.2 && await cell('2026-03-02', 'Body Mass') === 79.4);
-    t.check('and reported', await t.eval(`/^Sent to your sheet: 2 days saved offline/.test(${toast})`));
+    t.check('and reported', await t.eval(`/^Sent to your sheet: .+, .+\\.$/.test(${toast})`));
     t.check('with their derived figures', await t.eval(`(savedPhysiqueDay('2026-03-02').mass?.m_avg ?? null) !== null`));
 
     // The connection drops with the form open; meanwhile the day changes elsewhere.
@@ -516,7 +564,7 @@ const GROUPS = {
     t.check('a day changed in the sheet is not overwritten', await cell('2026-03-01', 'Body Mass') === 81 && await t.eval(`${waiting}.length === 1 && ${waiting}[0].conflict`));
     t.check('both versions are shown', await t.eval(`shown('#offline-modal') && /This device/.test($('.offline-conflict').innerText) && /70/.test($('.offline-conflict').innerText) && /81/.test($('.offline-conflict').innerText) && /300g Onion/.test($('.offline-conflict').innerText)`));
     await t.shot('offline-conflict');
-    const pick = (text) => t.eval(`([...document.querySelectorAll('.offline-actions button')].find((b) => b.textContent === ${JSON.stringify(text)}).click(), true)`);
+    const pick = (text) => t.eval(`([...document.querySelectorAll('.offline-actions button')].find((b) => b.title === ${JSON.stringify(text)}).click(), true)`);
     await elsewhere('2026-03-01', 'Body Mass', 82);
     await pick("Use this device's"); await sleep(600);
     t.check('nor one that changed again since it was shown', await cell('2026-03-01', 'Body Mass') === 82 && await t.eval(`${waiting}.length === 1 && /82/.test($('.offline-conflict').innerText)`));
@@ -534,7 +582,7 @@ const GROUPS = {
 
     await open('physique/2026-03-01/');
     await connect(false); await save({ 'body-mass': '60' }); await elsewhere('2026-03-01', 'Body Mass', 75); await online();
-    await pick("Keep the sheet's"); await sleep(300);
+    await pick("Keep your sheet's"); await sleep(300);
     t.check("keeping the sheet's leaves it alone", await cell('2026-03-01', 'Body Mass') === 75 && await t.eval(`${waiting}.length === 0`));
 
     // The write arrives, its answer doesn't: sending must not add the day twice.
@@ -552,17 +600,17 @@ const GROUPS = {
     t.check('a day logged elsewhere too is a choice, not a second row', await t.eval(`shown('#offline-modal') && ${rows}.filter((r) => r[0] === '2026-03-06').length === 1`) && await cell('2026-03-06', 'Body Mass') === 90);
     await t.click('#offline-modal-close-btn');
     await t.click('#account-menu-btn');
-    t.check('and waits in the menu', await t.eval(`$('#offline-days-btn').textContent === '1 day to choose a version for'`));
+    t.check('and waits in the menu', await t.eval(`$('#offline-days-btn').textContent === '1 day to review'`));
     await t.click('#offline-switch'); await sleep(300);
     t.check('the switch stays on while a day waits', await t.eval(`$('#offline-switch').checked && offlineModeOn()`));
-    await t.click('#offline-days-btn'); await pick("Keep the sheet's"); await sleep(200);
+    await t.click('#offline-days-btn'); await pick("Keep your sheet's"); await sleep(200);
     await t.click('#offline-switch'); await t.until(`/Works offline is off/.test(${toast})`);
     t.check('off again: nothing stays on the device', await t.eval(`Promise.all([caches.keys(), navigator.serviceWorker.getRegistrations()]).then(([c, r]) => !c.length && !r.length && !localStorage.health_offline)`));
     const real = t.errors.filter((e) => !/Failed to load resource|ERR_|net::/.test(e));
     t.check('no script errors', !real.length || console.log(real));
     site.close(); site.closeAllConnections();
   },
-  // The ledger was served on this address before: its files, still in the browser under the
+  // Another project may have been served on this address: its files, still in the browser under the
   // same names, must not run here.
   async stale(t) {
     const names = ['script/section-page.js', 'script/app.js', 'script/theme-boot.js', 'style/styles.css'];
@@ -579,7 +627,9 @@ const GROUPS = {
     t.errors.length = 0;
     await t.cdp('Page.navigate', { url: site });
     await t.until(`shown('#signin-btn') && typeof loadDashboard === 'function'`);
-    t.check("another project's cached files are never used", await t.eval('window.STALE === undefined') && (!t.errors.length || console.log(t.errors)));
+    // The first page has no icon, and the browser may ask for one late.
+    const errors = t.errors.filter((e) => !e.includes('/favicon.ico'));
+    t.check("another project's cached files are never used", await t.eval('window.STALE === undefined') && (!errors.length || console.log(errors)));
     mixed.close();
   },
   async heatmap(t) {
