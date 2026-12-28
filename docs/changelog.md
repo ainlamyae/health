@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.19.0** | feat(paper): write the abstract |
+| (this commit) | 9.19.1 | fix(paper): describe the body-mass model as single-output throughout |
+| `10fb684` | **9.19.0** | feat(paper): write the abstract |
 | `b6212c1` | **9.18.0** | feat(paper): add the title |
 | `fc2a74f` | 9.17.10 | fix(paper): restore the size of the body text |
 | `cdfd516` | 9.17.9 | refactor(site): remove the folders that only redirected old addresses |
