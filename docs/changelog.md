@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.6.0** | feat(chart): fit the Daily Progress card to its squares |
+| (this commit) | **9.7.0** | feat(today): rename Intake Macros to Macronutrient |
+| `bbf40ff` | **9.6.0** | feat(chart): fit the Daily Progress card to its squares |
 | `7f4520f` | **9.5.0** | feat(activity): end the page with Activity Rotation |
 | `7bcab97` | **9.4.0** | feat(chart): name the range on the Rotation cards |
 | `69f8eab` | 9.3.1 | fix(ai): point missing-key messages to the Settings tab that fixes them |

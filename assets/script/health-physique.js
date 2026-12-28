@@ -167,7 +167,7 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
   const maintenanceKcal = bmrShown !== undefined ? -Math.round(bmrShown + day.caloriesOut) : null;
   show('physique-maintenance', maintenanceKcal);
 
-  // The day's macros off its breakdown, floored as the Intake Macros card does.
+  // The day's macros off its breakdown, floored as the Macronutrient card does.
   const breakdown = parsePhysiqueBreakdown(document.getElementById('physique-breakdown').value);
   // This day's own Micronutrient Gaps, off the breakdown as it stands in the form.
   renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown]), 'no foods calculated yet');
@@ -245,7 +245,7 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
     show(`physique-${id}-remain`, remains ? Math.round((desire - amount) * scale) / scale : null);
   });
 
-  // Amount green/red by the Status and Intake Macros cards' rules (health-chart.js).
+  // Amount green/red by the Status and Macronutrient cards' rules (health-chart.js).
   const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
   const bandTone = (g, band, within) => (within(g, band) || g > band.max ? 'income' : 'expense');
   const carbTone = (g) => (withinCarbBand(g, bands.carb) ? 'income' : g > bands.carb.max ? 'expense' : 'neutral');
