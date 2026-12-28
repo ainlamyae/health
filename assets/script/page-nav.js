@@ -19,7 +19,7 @@ function navSection(id) {
 }
 
 function pageHref(section, panel) {
-  return panel === soloPanel(section.id) ? section.href : `${section.href}${panel.dataset.route}/`;
+  return panel === soloPanel(section.id) ? section.href : `${section.href}${blockPath(panel)}/`;
 }
 
 // A tile or sidebar link to a block's page.
@@ -279,18 +279,11 @@ function buildPageCrumb(section) {
   back.href = section.href;
   back.textContent = section.label;
   back.addEventListener('click', (event) => onPageLinkClick(event, section.id, null));
-  // On a view's page (Insight's Plan) the block is a link too, back to its page.
-  const block = document.createElement('a');
-  block.className = 'page-crumb-block';
-  block.hidden = true;
-  block.addEventListener('click', (event) => onPageLinkClick(event, section.id, section.panels.find((p) => p.dataset.route === block.dataset.route)));
-  const blockSeparator = crumbSeparator('page-crumb-block');
-  blockSeparator.hidden = true;
   const current = document.createElement('span');
   current.className = 'page-crumb-current';
   // A solo section's own page is the section, so it isn't named twice.
-  if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
-  else crumb.append(back, crumbSeparator('page-crumb-back'), block, blockSeparator, current);
+  if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), current);
+  else crumb.append(back, crumbSeparator('page-crumb-back'), current);
   crumb.prepend(crumbIcon());
   group.insertBefore(crumb, group.firstChild);
 }
@@ -319,11 +312,13 @@ function buildSideNav(sections) {
   initSideNavToggle();
 }
 
-// The block a page closes to: a view's own, or a solo section's page for its other blocks.
+// The block a page closes to: a view's own, the one it sits under (Chart's Physique), or a
+// solo section's page for its other blocks.
 // Null: the hub, or home for a solo section's page.
 function parentPanel(panel) {
   if (!panel) return null;
   if (currentRouteView(panel)) return panel;
+  if (parentBlock(panel)) return parentBlock(panel);
   const solo = soloPanel(routedSectionId(panel));
   return solo !== panel ? solo : null;
 }
@@ -341,16 +336,15 @@ function updatePageNav(panel) {
   if (sectionId) {
     const section = navSection(sectionId);
     const view = panel && currentRouteView(panel);
-    // The page above this one, between the section's and its own name.
-    const parent = parentPanel(panel);
+    // The pages above this one, each a link, between the section's and its own name.
     const crumb = document.querySelector(`#${sectionId} > .page-crumb`);
-    crumb.querySelectorAll('.page-crumb-block').forEach((el) => { el.hidden = !parent; });
-    const block = crumb.querySelector('a.page-crumb-block');
-    if (parent) {
-      block.textContent = routedHeadingText(parent);
-      block.href = pageHref(section, parent);
-      block.dataset.route = parent.dataset.route;
-    }
+    crumb.querySelectorAll('.page-crumb-block').forEach((el) => el.remove());
+    const above = parentPanel(panel);
+    [parentBlock(above), above].filter(Boolean).forEach((block) => {
+      const link = Object.assign(document.createElement('a'), { className: 'page-crumb-block', href: pageHref(section, block), textContent: routedHeadingText(block) });
+      link.addEventListener('click', (event) => onPageLinkClick(event, section.id, block));
+      crumb.querySelector('.page-crumb-current').before(link, crumbSeparator('page-crumb-block'));
+    });
     document.querySelector(`#${sectionId} .page-crumb-current`).textContent = view
       ? view.textContent.trim()
       : (panel ? routedHeadingText(panel) : section.label);
@@ -400,9 +394,11 @@ function updateFormCrumb(panel, steps) {
   if (section.id !== 'health') crumb.append(crumbHomeLink(), crumbSeparator());
   crumb.append(formCrumbLink(section.label, section.href, () => closeFormPages(null)));
   const blockHref = panel && pageHref(section, panel);
-  if (panel) {
-    crumb.append(crumbSeparator(), formCrumbLink(routedHeadingText(panel), blockHref, () => closeFormPages(panel)));
-  }
+  // The block, under its parent's (Physique / Micronutrients); the form may be over another page.
+  [parentBlock(panel), panel].filter(Boolean).forEach((block) => {
+    const close = () => closeFormPages(block, block === currentRoutedPanel() ? null : () => navigateSectionPage(block));
+    crumb.append(crumbSeparator(), formCrumbLink(routedHeadingText(block), pageHref(section, block), close));
+  });
   // Levels between the block and the current one link too.
   steps.forEach((step, i) => {
     if (i < steps.length - 1 && panel) {

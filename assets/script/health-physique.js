@@ -307,7 +307,7 @@ async function initPhysique(forceRefresh = false) {
       routeRecordEdit('physique', todayPhysiqueRouteStep());
       openPhysiqueForm(todaysPhysiqueDay());
     });
-    // health/physique/<date or pattern-N>/[micronutrients|duplicate]/; today's date
+    // health/physique/<date or pattern-N>/[duplicate]/; today's date
     // (or the old …/today/) opens a new Log while today isn't logged.
     registerRecordRoute('physique', (slug, sub) => {
       const today = todayPhysiqueRouteStep();
@@ -316,9 +316,15 @@ async function initPhysique(forceRefresh = false) {
         return today;
       }
       const p = allPhysiqueEntries.find((e) => physiqueRouteStep(e).slug === slug);
-      if (!p || (sub && sub !== 'micronutrients' && sub !== 'duplicate')) return null;
-      if (sub === 'micronutrients') openPhysiqueMicronutrients(p);
-      else openPhysiqueForm(p, sub === 'duplicate');
+      if (!p || (sub && sub !== 'duplicate')) return null;
+      openPhysiqueForm(p, sub === 'duplicate');
+      return physiqueRouteStep(p).label;
+    });
+    // physique/micronutrients/<date or pattern-N>/: one day's 🧬.
+    registerRecordRoute('micronutrients', (slug) => {
+      const p = allPhysiqueEntries.find((e) => physiqueRouteStep(e).slug === slug);
+      if (!p) return null;
+      openPhysiqueMicronutrients(p);
       return physiqueRouteStep(p).label;
     });
     document.getElementById('physique-cancel-btn').addEventListener('click', closePhysiqueForm);
@@ -1357,9 +1363,9 @@ function renderPhysiqueNutrientRows(tbodyId, nutrients, withPerDay, columns, emp
 }
 
 // The 🧬 row action: Health Insight's Micronutrients table for this one day (no
-// per-day column, as it equals the total). `routed`: open at …/<date>/micronutrients/.
+// per-day column, as it equals the total). `routed`: open at …/micronutrients/<date>/.
 function openPhysiqueMicronutrients(p, routed = false) {
-  if (routed) routeRecordEdit('physique', physiqueRouteStep(p), { slug: 'micronutrients', label: 'Micronutrients' });
+  if (routed) routeRecordEdit('micronutrients', physiqueRouteStep(p));
 
   // A Pattern has no date to look up, so it reads its own Breakdown.
   const data = p.date
@@ -1370,7 +1376,7 @@ function openPhysiqueMicronutrients(p, routed = false) {
   document.getElementById('physique-micro-modal').hidden = false;
 }
 
-// The Micronutrients page (/micronutrients/): the same table over a picked
+// The Micronutrients page (/physique/micronutrients/): the same table over a picked
 // range, with a per-day average beside each total.
 let micronutrientsRangeSlug = '1w';
 // Health Chart's ranges with 1d (today alone) in front.
