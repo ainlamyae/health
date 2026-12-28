@@ -109,6 +109,7 @@ Every tab of the Google Sheet behind Health, column by column.
 - **Columns:** A Key, B Value, C Notes (Notes is never read), data from row 2 (`A2:C`).
 - **Optional:** a missing tab or row falls back to the built-in default.
 - **Written `RAW`:** a computed value round-trips exactly.
+- **JSON rows:** Tune, DRI, supplements and Insight each keep their settings in a few JSON values.
 - **Keys:** every key, its default and its page are listed in [Configuration](../development/configuration.md).
 
 ## Related

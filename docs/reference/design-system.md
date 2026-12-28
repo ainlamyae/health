@@ -116,13 +116,14 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Fold and unfold | .3s on `--ease-spring` `cubic-bezier(.2, .8, .2, 1)` |
 | Page leaving | .35s, `cubic-bezier(.4, 0, 1, 1)` |
 | Page arriving | .55s, `cubic-bezier(.2, .8, .2, 1)` |
+| Emoji button at work | 1.1s a bounce, amber glow (`signin-glow`), at least one whole bounce |
 | Heartbeat | 50 beats a minute, a pulse every 190px, along the breadcrumb's line; only while connected |
 | Moves | Slides only (`down`, `up`, `sideways`), never a fade; all in `motion.js` |
 
 ## Tables
 
 - **Width:** sized to their text (`width: fit-content`), scrolling sideways past the card.
-- **In a card past 820px:** the table fills the card; only data columns grow, button and checkbox columns stay tight.
+- **In a card past 820px:** the table fills the card; only data columns grow, button and checkbox columns stay tight. **Settings → DRI** keeps its boxes beside the names.
 - **Cells:** 2.5px side padding, so columns sit 5px apart in every table at every width.
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
 - **Dashed line:** 1px dashed above a Desire or Ideal/day row.
@@ -150,7 +151,8 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 - **Square emoji:** emoji buttons are square and always white, whatever role class they carry.
 - **Alignment:** field text left-aligned, button text centred; the account menu is the one left-aligned list.
-- **Busy:** a slow action blocks re-clicks until it settles; a word button dims and shows `…`, an emoji button keeps full colour and only its emoji grows and pulses (the square stays put), then bounces back.
+- **Busy:** a slow action blocks re-clicks until it settles; a word button dims and shows `…`, an emoji button bounces in a round glow like the sign-in 🔑, then settles. Only the emoji moves; the button stays put.
+- **Pressed:** every other emoji button bounces and glows once.
 - **Names:** the word shows on hover, to screen readers and in the breadcrumb (`… / Add`).
 
 | Role | Class | Colour | Examples |
@@ -173,6 +175,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | 🗑️ | Delete | 🔗 | Merge Selected |
 | ↩️ | Undo | 📝 | Log ticked |
 | 🔁 | Make Pattern (day → Pattern) | 📅 | Make Day (Pattern → day) |
+| 👁️ | Show a key | 🙈 | Hide it |
 
 - **Selection bars:** 🧮 Calculate on Physique; 🔗 Merge, 🔠 Capitalize and 🧲 Complete on Nutrition.
   - **Placement:** the count and buttons lead the page's own in the bottom bar; ❌ still closes, so untick rows to clear.

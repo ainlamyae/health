@@ -121,7 +121,7 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `offline.js`, `shared.js`, `ui-helpers.js`, `ai.js` |
 | Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Charts | `charts-base.js`, `health-math.js`, `health-chart.js`, `health-chart-*.js` |
-| Pages | `csv.js`, `health-activity*.js`, `health-physique*.js`, `settings.js` |
+| Pages | `csv.js`, `health-activity*.js`, `health-physique*.js`, `setting-groups.js`, `settings.js` |
 | Insight, Tune and DRI | `health-insight-*.js`, `health-insight.js`, `health-tune*.js`, `health-reference-*.js`, the two rotation charts |
 | Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `side-nav.js`, `page-nav.js` |
 | Stubs only | `section-page.js` |

@@ -31,7 +31,7 @@ In the order of the home page and the sidebar:
 | **Workouts** | A picture guide to the exercises of each group |
 | **Today** | Today's log: body mass, sleep, food and workout |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/guide/dri.md)) |
-| **Settings** | Every preference and API key, by where it comes from: your profile, Tune, DRI and AI. Another app's display switches and AI responses in a shared sheet aren't listed |
+| **Settings** | Every preference and API key, by where it comes from: your profile, AI and keys, Tune and DRI. Only settings the app uses are listed |
 
 **Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](docs/guide/offline.md)).
 
@@ -42,7 +42,7 @@ This model is provided for educational and informational purposes only and is no
 ## Using it
 
 1. Press the glowing 🔑 to sign in with Google, then **Create my Health sheet**. It makes one spreadsheet in your Drive with four tabs (Physique, Nutrition, Activity, Setting), starter foods and starter exercises. The app can open only that file.
-2. In **Settings**, set `HEIGHT_CM`, `BIRTH_DATE` and `SEX`; in **Tune**, choose a plan; in **DRI**, check your daily amounts and Save.
+2. In **Settings → Profile**, fill in your sex, birth date and height, then your keys in **AI & Keys** (step 4); in **Tune**, choose a plan; in **DRI**, check your daily amounts and Save.
 3. **Today** logs the day. Foods and exercises already in your tables need nothing else.
 4. Optional: add your own Groq or OpenRouter key in **Settings → AI & Keys** for foods not in your table, photo scan and Insight, and a USDA key for micronutrients.
 

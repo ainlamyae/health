@@ -53,13 +53,13 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Settings | Page | `/setting/` | Tile; opens on Profile |
+| Settings | Page | `/setting/` | Tile; opens on All |
+| All | View | `/setting/` | Tab, Settings' own page |
 | Profile | View | `/setting/profile/` | Tab |
+| AI & Keys | View | `/setting/ai/` | Tab |
 | Tune | View | `/setting/tune/` | Tab |
 | DRI | View | `/setting/dri/` | Tab |
-| AI & Keys | View | `/setting/ai/` | Tab |
 | AI Responses | View | `/setting/responses/` | Tab |
-| All | View | `/setting/all/` | Tab |
 | Add | Form | `/setting/add/` | ➕ |
 | `<key>` | Row | `/setting/<key>/` | Row ✏️; key in lowercase |
 

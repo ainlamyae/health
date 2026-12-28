@@ -35,7 +35,7 @@ Every folder and file in the repository, one line each.
 
 | File | Role |
 |---|---|
-| `motion.js` | Page and form moves, toast, confetti and the heartbeat, behind `window.Motion` |
+| `motion.js` | Page and form moves, emoji buttons at work, toast, confetti and the heartbeat, behind `window.Motion` |
 | `theme-boot.js` | Before first paint on every page: the device's light or dark, and the sidebar |
 | `page-boot.js` | Before first paint: hub/page classes; registers `sw.js` with **Works offline** on, else removes any service worker |
 | `config.js` | `CONFIG`: Client ID, Picker key, tab names |
@@ -56,6 +56,7 @@ Every folder and file in the repository, one line each.
 | `side-nav.js` | Showing and hiding the sidebar |
 | `page-nav.js` | Tiles, breadcrumb, sidebar links, bottom bar and badges |
 | `section-page.js` | Rebuilds `app.html` in each stub |
+| `setting-groups.js` | Tune, DRI and Insight settings as JSON rows |
 | `settings.js` | Settings page, default notes, masking, `saveSettingValues` |
 
 ## Health scripts

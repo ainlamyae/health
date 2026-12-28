@@ -42,16 +42,20 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `newuser` | Creating a sheet, logging a day, Food insight |
 | `pages` | Every address opens its page |
 | `phone` | Phone layout |
+| `paper` | The paper: sections, tables, sample day |
 | `crumb` | Breadcrumb and sidebar |
 | `reference` | DRI |
 | `stale` | Pages after an update |
-| `heatmap`, `layout` | Daily Progress and page width |
+| `heatmap` | Daily Progress |
+| `layout` | Page width, no needless scrollbar, the Rotation cards' range |
 | `menu` | Account menu, Settings tabs, light and dark |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
+| `profile` | Settings → Profile |
+| `merge` | Settings' JSON rows; the Tune, DRI and AI & Keys tabs; emoji buttons at work |
 
 ## API keys
 
-Each key is added as a row in **Settings → ➕**; it is masked in the table.
+Each key goes in **Settings → AI & Keys**, hidden until 👁️.
 
 | Setting key | Service | Used for |
 |---|---|---|

@@ -31,7 +31,8 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 | `USDA_FDC_API_KEY` | — | USDA FoodData Central lookups |
 
 - **Masking:** any key ending `API_KEY`, `_TOKEN` or `_SECRET` is masked in Settings, with a per-row reveal.
-- **A new key:** give it a note in `SETTING_DEFAULT_NOTES` (`settings.js`) and check which Settings tab claims it (`SETTING_TABS`).
+- **JSON rows:** Tune, DRI and Insight settings live in a few JSON rows; the code reads each by its own key (`setting-groups.js`).
+- **A new key:** add it to its group in `SETTING_GROUPS` (`setting-groups.js`), or give it a note in `SETTING_DEFAULT_NOTES` (`settings.js`) and check which Settings tab claims it (`SETTING_TABS`).
 
 ## Browser storage
 

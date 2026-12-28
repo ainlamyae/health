@@ -9,7 +9,7 @@ Every formula the app computes, with its constants, defaults and source file.
 - **One source of truth:** Tune, the charts, the tiles and the AI Plan prompt all call the same functions in `health-math.js` and `health-chart.js`.
 - **Plan figures use m̄:** the L_p-day average body mass, never a single reading.
 - **Maintenance is BMR + activity:** no lifestyle multiplier; TEF divides the intake rather than adding to it.
-- **Settings override defaults:** every key below falls back to its default when the `Setting` row is blank.
+- **Settings override defaults:** every key below falls back to its default when unset. The sheet keeps Tune's and DRI's in JSON rows (see [Settings](../guide/settings.md)).
 - **Population constants:** literature values, not personal parameters; none is read from `Setting` unless marked.
 
 ## Symbols
