@@ -17,8 +17,7 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `app.html` | Every page, form and dialog, the CSP and the script order |
 | `index.html` | The home page's stub |
-| `activity/`, `chart/`, `dri/`, `insight/`, `nutrition/`, `physique/`, `setting/`, `tune/` | Page folders; every one below holds a stub `index.html` |
-| `gym/`, `setting/health/` | Old addresses, forwarded |
+| `activity/`, `chart/`, `insight/`, `micronutrients/`, `nutrition/`, `physique/`, `setting/` | Page folders; every one below holds a stub `index.html` |
 | `404.html` | Serves row addresses (`/nutrition/<name>/`); one inline script, allowed by hash |
 | `paper/` | The paper, the author's own work and not open for changes; `gym/` holds the public workout guides |
 | `privacy/` | What the app reads, keeps and sends |

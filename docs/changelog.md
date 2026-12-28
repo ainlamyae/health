@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.17.8 | chore(cache): raise the file version to 60 |
+| (this commit) | 9.17.9 | refactor(site): remove the folders that only redirected old addresses |
+| `d0a2af9` | 9.17.8 | chore(cache): raise the file version to 60 |
 | `869e965` | 9.17.7 | docs(guide): describe the order of the workout groups |
 | `48db35d` | 9.17.6 | test(activity): check the order of the workout groups |
 | `cd862ea` | 9.17.5 | fix(activity): order workouts by the sessions still owed |

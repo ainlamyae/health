@@ -59,7 +59,7 @@ GitHub Pages can't send headers, so every page (`app.html`, each stub, `404.html
 - **`404.html`'s inline script:** sets `<base>` before any relative URL resolves; it is allowed by its SHA-256 hash.
 - **Keep the hash valid:** `.gitattributes` keeps `404.html` LF; after editing that script, recompute the hash in its meta.
 - **New host or page:** add it to the policy on every page (see [Deployment](deployment.md)).
-- **Without a policy:** the pages of their own, `paper/`, `paper/gym/` and `privacy/`, and the forwarding stubs.
+- **Without a policy:** the pages of their own, `paper/`, `paper/gym/` and `privacy/`.
 
 ## Pinned libraries
 

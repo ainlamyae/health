@@ -65,12 +65,12 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 
 Own scripts and stylesheets are linked with a version (`?v=health-60`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-60"/?v=health-61"/' $(git ls-files '*.html')`.
 
-- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
+- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `setting/tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
 - `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/guide/dri.md)).
 - `assets/style/styles.css` — the look, shared by the app and the paper.
 - `assets/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
 - `assets/images/activities/` — the exercises' movement guides.
-- `privacy/` — what the app reads, keeps and sends. `gym/` and `setting/health/` — redirect old addresses.
+- `privacy/` — what the app reads, keeps and sends.
 - `paper/` — the paper. It is the author's own work and isn't open for changes.
 
 ## License

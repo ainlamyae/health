@@ -64,7 +64,6 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | `/paper/` | The paper, with the app's calculators as its appendices |
 | `/paper/gym/` | The Gym page: each workout group's exercises, open to anyone |
 | `/privacy/` | What the app reads, keeps and sends |
-| `/gym/`, `/physique/micronutrients/`, `/tune/`, `/dri/`, `/setting/health/` | Old addresses, forwarded to `/paper/gym/`, `/micronutrients/`, `/setting/tune/`, `/setting/dri/` and `/setting/` |
 
 ## Adding a page
 
