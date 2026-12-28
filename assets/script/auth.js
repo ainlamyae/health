@@ -35,7 +35,7 @@ const MOBILE_SILENT_RETRY_LIMIT = 3;
 const OAUTH_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 // The one redirect URI, registered on the OAuth client: the app root. The page
 // the user was on comes back through the pending record, not the URI.
-const APP_ROOT_URL = new URL('.', document.baseURI).href;
+const APP_ROOT_URL = new URL('../../', document.currentScript.src).href;
 // The signed-in email, passed as login_hint so Google picks the right account
 // without asking when the browser holds several. Cleared on sign-out.
 const ACCOUNT_HINT_STORAGE_KEY = 'health_account_hint';

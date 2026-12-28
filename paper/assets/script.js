@@ -42,15 +42,23 @@ function buildTableOfContents() {
   markCurrent();
 }
 
-// Below the sidebar's width: the Contents button shows the list in the page.
+// The bottom bar's 📑: opens the list above the bar, at the section being read. With a
+// sidebar (wide screens) the list is there, so it shows or hides that instead.
 function setupContentsButton() {
   const sidebar = document.getElementById('side-nav');
   const button = document.getElementById('contents-btn');
-  const setOpen = (open) => {
+  const wide = window.matchMedia(SIDE_NAV_WIDE_QUERY);
+  button.addEventListener('click', (event) => {
+    if (!wide.matches) return;
+    event.stopImmediatePropagation();
+    document.getElementById('side-nav-toggle').click();
+  });
+  const setOpen = setupPopup(button, sidebar, () => sidebar.classList.contains('open'), (open) => {
     sidebar.classList.toggle('open', open);
-    button.setAttribute('aria-expanded', String(open));
-  };
-  button.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+    const list = sidebar.querySelector('.toc');
+    const current = list.querySelector('a.active');
+    if (open && current) list.scrollTop = current.offsetTop - list.clientHeight / 2;
+  });
   sidebar.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
 }
 
@@ -490,13 +498,15 @@ async function loadSheet() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await loadSheet();
-  buildTableOfContents();
+  // The bars work while the text is still loading.
   setupContentsButton();
   initSideNavToggle();
   setupCrumbIcon(document.querySelector('.page-crumb-icon'));
-
   document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+  // Arriving from another page, the paper comes in with its text, not before it.
+  await loadSheet().finally(() => Motion.enterPage());
+  buildTableOfContents();
 
   // Every section is injected by loadSheet() above, which finishes long after
   // the browser has already tried (and failed) to resolve any #hash in the URL

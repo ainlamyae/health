@@ -123,33 +123,53 @@
     padding-left: var(--space-m);
 }
 
-#contents-btn {
-    margin-left: auto;
-}
-
-/* Below the sidebar's width, the button opens the same list in the page. */
+/* Below the sidebar's width, the bar's 📑 opens the same list above it, as the account
+   menu opens. */
 @media (max-width: 1179px) {
     .side-nav.open {
-        display: block;
-        margin-bottom: var(--space-s);
+        display: flex;
+        position: fixed;
+        left: var(--bottom-bar-inset);
+        right: var(--bottom-bar-inset);
+        bottom: calc(var(--bottom-bar-bottom) + var(--bottom-bar-height) + var(--space-s) + env(safe-area-inset-bottom, 0px));
+        z-index: 20;
+        max-height: 60dvh;
+        box-sizing: border-box;
         padding: var(--space-m);
+        border: 1px solid var(--glass-border);
         border-radius: var(--radius-md);
-        background: var(--color-surface);
-        box-shadow: var(--shadow-card);
+        background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: var(--glass-highlight), var(--shadow-dropdown);
+    }
+
+    .toc {
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .toc a {
         display: block;
-        padding: var(--space-xs) 0;
+        padding: var(--space-xs) var(--space-s);
+        border-radius: var(--radius-md);
         color: var(--color-text);
         font-size: var(--text-body);
         text-decoration: none;
     }
+
+    .toc a.active {
+        background: var(--color-primary);
+        color: #fff;
+    }
 }
 
-@media (min-width: 1180px) {
-    #contents-btn {
-        display: none;
+@media (min-width: 821px) and (max-width: 1179px) {
+    .side-nav.open {
+        left: var(--content-left);
+        right: auto;
+        width: var(--content-width);
     }
 }
 

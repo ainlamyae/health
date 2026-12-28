@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="section-pages">
+<html lang="en" class="section-pages" data-action-bar="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -9,10 +9,18 @@
 <!-- The Health app's own look and sidebar. -->
 <link rel="stylesheet" href="../assets/style/styles.css?v=health-62">
 <script src="../assets/script/theme-boot.js?v=health-62"></script>
+<script src="../assets/script/motion.js?v=health-62"></script>
+<script src="../assets/script/config.js?v=health-62"></script>
+<script src="../assets/script/auth.js?v=health-62"></script>
+<script src="../assets/script/drive.js?v=health-62" defer></script>
+<script src="../assets/script/offline.js?v=health-62" defer></script>
 </head>
 <body>
 
 <div id="app-backdrop" aria-hidden="true"></div>
+
+<header></header>
+<script src="../assets/script/plain-page.js?v=health-62"></script>
 
 <main class="container">
     <nav class="page-crumb" aria-label="Breadcrumb"><a class="page-crumb-icon" href="../" title="Health" aria-label="Health"><img src="../favicon.svg" alt="" width="20" height="20"></a><a href="../">Health</a><span>/</span><span class="page-crumb-current" aria-current="page">Privacy</span></nav>
@@ -29,6 +37,11 @@
         <p>Delete the sheet from your Drive to delete your log, and remove the app's access in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google Account</a>.</p>
     </div>
 </main>
+
+<!-- The app's bottom bar: the account circle (plain-page.js) sits at its left end. -->
+<div class="action-bar" role="toolbar" aria-label="Page actions">
+    <a class="btn modal-close" href="../" title="Close" aria-label="Close">❌</a>
+</div>
 
 <footer class="site-footer">
     <p>

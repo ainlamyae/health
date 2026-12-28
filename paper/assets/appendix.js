@@ -97,6 +97,8 @@ async function buildAppendix() {
   await Promise.all([...app.querySelectorAll('script[src^="assets/"]')]
     .map((script) => script.getAttribute('src'))
     .filter((src) => !APPENDIX_SKIPS.test(src) && !/(theme|page)-boot\.js/.test(src))
+    // The page's own head already ran it (motion.js, config.js, offline.js).
+    .filter((src) => !document.querySelector(`script[src="../${src}"]`))
     .map((src) => loadAppScript(`../${src}`)));
 
   // The starter foods and exercises, read as the app reads its sheet.
