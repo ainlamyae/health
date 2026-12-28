@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.7.3 | docs(paper): replace the internal notes with a rights notice |
+| (this commit) | 8.7.4 | chore(cache): raise the file version to 49 |
+| `1c3190d` | 8.7.3 | docs(paper): replace the internal notes with a rights notice |
 | `a6e4c4d` | 8.7.2 | docs: list the pages in the order the app shows them |
 | `da134a3` | 8.7.1 | test(paper): check the sample day and foods outside the sample |
 | `71432cf` | **8.7.0** | feat(paper): show a balanced diet as the sample day |
