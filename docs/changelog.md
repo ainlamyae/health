@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **8.7.0** | feat(paper): show a balanced diet as the sample day |
+| (this commit) | 8.7.1 | test(paper): check the sample day and foods outside the sample |
+| `71432cf` | **8.7.0** | feat(paper): show a balanced diet as the sample day |
 | `1319860` | **8.6.0** | feat(data): add foods and complete the nutrient values of the starter list |
 | `398887e` | 8.5.4 | fix(paper): load the current food list and name foods outside the sample |
 | `093f931` | 8.5.3 | chore(cache): raise the file version to 48 |

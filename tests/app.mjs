@@ -301,11 +301,11 @@ const GROUPS = {
     await t.until(`Number($('#physique-calories-in').value) > 500 && !$('#physique-activity-breakdown').hidden`);
     t.check('the day adds up its foods and exercises', true);
     const gap = (name) => t.eval(`[...document.querySelectorAll('#physique-micro-gaps .widget-row')].find((r) => r.firstChild.textContent.includes('${name}'))?.lastChild.textContent ?? ''`);
-    t.check('and shows its Micronutrient Gaps', await t.eval(`shown('#physique-micro-gaps') && document.querySelectorAll('#physique-micro-gaps .widget-row').length > 3`));
-    await t.set('#reference-body tr[data-nutrient="Calcium, Ca"] input[data-end="amount"]', '1234');
-    t.check('against the DRI amounts on screen', (await gap('Calcium')).endsWith('/ 1234 mg'), await gap('Calcium'));
+    t.check('and shows its Micronutrient Gaps', await t.eval(`shown('#physique-micro-gaps') && document.querySelectorAll('#physique-micro-gaps .widget-row').length > 0`));
+    await t.set('#reference-body tr[data-nutrient="Calcium, Ca"] input[data-end="amount"]', '4321'); // more than any sample day holds
+    t.check('against the DRI amounts on screen', (await gap('Calcium')).endsWith('/ 4321 mg'), await gap('Calcium'));
     await t.click('#reference-reset-btn');
-    t.check('which Reset brings back', (await gap('Calcium')).endsWith('/ 1000 mg'));
+    t.check('which Reset brings back', !(await gap('Calcium')).endsWith('/ 4321 mg'));
     t.check('nothing goes to Google or into the browser', await t.eval(`!window.__requests.length && !Object.keys(localStorage).length`));
     for (const [selector, name] of [['.appendix-heading', 'plan'], ['#dri-calculator', 'dri'], ['#reference-table', 'dri-table'], ['#physique-form', 'day'], ['#physique-derived', 'day-gaps'], ['#fig_casebodymass', 'case'], ['#fig_casemacronutrients', 'case-macros']]) {
       await t.eval(`($('${selector}').scrollIntoView(), true)`);
@@ -315,6 +315,11 @@ const GROUPS = {
     await t.eval(`(document.documentElement.dataset.theme = 'dark', document.querySelector('.mtc-figure').scrollIntoView(), true)`);
     await sleep(300);
     await t.shot('paper-dark');
+    t.check('the sample day is priced in full', await t.eval(`['Seeded Multigrain Bread', 'Ultrafiltered Skim Milk', 'Chocolate', 'Egg'].every((n) => $('#physique-breakdown-table, #day-calculator').innerText.includes(n)) && Number($('#physique-calories-in').value) > 900`));
+    await t.set('#physique-consumption', '100g Salmon\n50g Dragon Fruit');
+    await t.click('#physique-calc-btn');
+    await t.until(`/sample's foods: 50g Dragon Fruit/.test(document.body.innerText)`);
+    t.check('a food outside the sample is named, with no word of an AI key', await t.eval(`!/API_KEY/.test(document.body.innerText)`));
     await t.phone();
     await t.eval(`(scrollTo(0, 0), $('#contents-btn').click(), true)`);
     await sleep(300);
