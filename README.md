@@ -63,7 +63,7 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 
 ## Files
 
-Own scripts and stylesheets are linked with a version (`?v=health-50`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-50"/?v=health-51"/' $(git ls-files '*.html')`.
+Own scripts and stylesheets are linked with a version (`?v=health-59`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-59"/?v=health-60"/' $(git ls-files '*.html')`.
 
 - `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
 - `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/guide/dri.md)).

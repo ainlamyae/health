@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.17.3 | docs: update the README, development and reference pages |
+| (this commit) | 9.17.4 | chore(cache): raise the file version to 59 |
+| `d05c60c` | 9.17.3 | docs: update the README, development and reference pages |
 | `b1dc3db` | 9.17.2 | docs(guide): describe the new Settings, Tune, DRI and Micronutrients pages |
 | `868724f` | 9.17.1 | test: cover the Settings pages, Micronutrients and the default order |
 | `932fb81` | **9.17.0** | feat(home): list only pages in the top card |
