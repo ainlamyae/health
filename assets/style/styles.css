@@ -1093,7 +1093,7 @@ td:has(.btn) {
 
 /* A line under header rows, closing a table, or ending a group of rows. */
 #physique-micro-table thead th,
-#physique-micro-range-table thead th,
+#micronutrients-table thead th,
 #insight-micro-table thead th,
 #physique-table thead th,
 #nutrition-table thead th,
@@ -1106,7 +1106,7 @@ td:has(.btn) {
 #physique-derived-table tr.physique-derived-group-end td,
 #insight-micro-table tr.nutrient-facts-end td,
 #physique-micro-table tr.nutrient-facts-end td,
-#physique-micro-range-table tr.nutrient-facts-end td {
+#micronutrients-table tr.nutrient-facts-end td {
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -1184,21 +1184,21 @@ td:has(.btn) {
 /* A nutrient short of its daily desired value: a red edge (numbers stay legible). */
 #insight-micro-table tr.nutrient-gap td,
 #physique-micro-table tr.nutrient-gap td,
-#physique-micro-range-table tr.nutrient-gap td {
+#micronutrients-table tr.nutrient-gap td {
     border-left: 2px solid var(--color-danger);
 }
 
 #insight-micro-table tr.nutrient-gap td:first-child,
 #physique-micro-table tr.nutrient-gap td:first-child,
-#physique-micro-range-table tr.nutrient-gap td:first-child {
+#micronutrients-table tr.nutrient-gap td:first-child {
     color: var(--color-danger);
 }
 
 /* A nutrient's sources: opened by a tap on a phone only (below). */
 #insight-micro-table .nutrient-sources,
 #physique-micro-table .nutrient-sources,
-#physique-micro-range-table .nutrient-sources,
-:is(#reference-table, #setting-dri) .nutrient-sources {
+#micronutrients-table .nutrient-sources,
+#reference-table .nutrient-sources {
     display: none;
     margin-top: var(--space-xs);
     font-size: var(--card-text-size);
@@ -1209,8 +1209,8 @@ td:has(.btn) {
 @media (max-width: 640px) {
     #insight-micro-table td.nutrient-name-cell,
     #physique-micro-table td.nutrient-name-cell,
-    #physique-micro-range-table td.nutrient-name-cell,
-    :is(#reference-table, #setting-dri) td.nutrient-name-cell {
+    #micronutrients-table td.nutrient-name-cell,
+    #reference-table td.nutrient-name-cell {
         cursor: pointer;
         text-decoration: underline dotted;
         text-decoration-color: var(--color-text-muted);
@@ -1219,8 +1219,8 @@ td:has(.btn) {
 
     #insight-micro-table td.nutrient-sources-open .nutrient-sources,
     #physique-micro-table td.nutrient-sources-open .nutrient-sources,
-    #physique-micro-range-table td.nutrient-sources-open .nutrient-sources,
-    :is(#reference-table, #setting-dri) td.nutrient-sources-open .nutrient-sources {
+    #micronutrients-table td.nutrient-sources-open .nutrient-sources,
+    #reference-table td.nutrient-sources-open .nutrient-sources {
         display: block;
     }
 }

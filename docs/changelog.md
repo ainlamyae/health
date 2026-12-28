@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.15.1 | fix(settings): point hints to the page that holds each value |
+| (this commit) | **9.16.0** | feat(micronutrients): move Micronutrients to a page at /micronutrients/ |
+| `10fc473` | 9.15.1 | fix(settings): point hints to the page that holds each value |
 | `b068126` | **9.15.0** | feat(settings): give Tune and DRI pages of their own under Settings |
 | `fee5bd2` | **9.14.0** | feat(nutrition): sort by Eaten, high to low, by default |
 | `deb1e14` | **9.13.0** | feat(chart): remove the page screenshot |

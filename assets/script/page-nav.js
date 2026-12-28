@@ -54,7 +54,6 @@ const QUICK_ACTIONS = {
   health: [
     { key: 'today', label: 'Today', buttonId: 'today-physique-btn', href: () => `physique/${isoFromDate(new Date())}/` },
     { key: 'workouts', label: 'Workouts', buttonId: 'activity-instruction-btn', href: () => 'activity/workouts/' },
-    { key: 'micronutrients', label: 'Micronutrients', buttonId: 'physique-micro-range-btn', href: () => 'physique/micronutrients/', kind: 'chart' },
     { key: 'settings', label: 'Settings', href: () => 'setting/' },
     // The model behind the app: a page of its own, open without signing in.
     { key: 'paper', label: 'Paper', href: () => 'paper/', kind: 'chart' },
@@ -70,12 +69,13 @@ const TILE_ORDER = {
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
 const TILE_KINDS = {
   'health/chart': 'chart',
+  'health/micronutrients': 'chart',
   'health/insight': 'ai',
   'setting/tune': 'form',
   'setting/dri': 'form',
 };
 
-// Each tile's emoji, by the same keys; Today, Workouts, Micronutrients and Insight take the
+// Each tile's emoji, by the same keys; Today, Workouts and Insight take the
 // ones their own buttons use.
 const TILE_ICONS = {
   health: {

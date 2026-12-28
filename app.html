@@ -316,7 +316,6 @@
         <div class="panel" data-route="physique">
             <div class="panel-header">
                 <h2>Physique</h2>
-                <button id="physique-micro-range-btn" data-route="micronutrients" class="btn btn-icon panel-header-btn" title="Real, measured nutrient totals over a range of days, from each day's pulled 🧬 Micronutrients" aria-label="Micronutrients">🧬</button>
                 <button id="today-physique-btn" class="btn btn-icon panel-header-btn" title="Open today's entry, or start one if today isn't logged yet" aria-label="Today">📍</button>
                 <button id="add-physique-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a day's body mass, consumption and workout" aria-label="Log">📝</button>
             </div>
@@ -451,6 +450,37 @@
                 </div>
 
                 <div class="donut-legend" id="activity-rotation-legend-activity"></div>
+            </div>
+        </div>
+
+        <!-- Nutrient totals over a range of days (health-physique.js). -->
+        <div class="panel" data-route="micronutrients">
+            <div class="panel-header">
+                <h2>Micronutrients</h2>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Range</h3>
+                <div class="pagination panel-range" id="micronutrients-range"></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Micronutrients</h3>
+                <div class="table-responsive">
+                    <table id="micronutrients-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>Nutrient</th>
+                                <th>Total (period)</th>
+                                <th>Avg / day</th>
+                                <th>Supp / day</th>
+                                <th>Ideal / day</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="micronutrients-body"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -1607,39 +1637,6 @@
 
         <div class="modal-actions">
             <button type="button" id="physique-micro-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-        </div>
-    </div>
-</div>
-
-<!-- Physique's 🧬 page: range table (health-physique.js). -->
-<div id="physique-micro-range-modal" class="modal" role="dialog" aria-modal="true" aria-label="Micronutrients" hidden>
-    <div class="modal-card">
-        <div class="panel-section card">
-            <h3>Range</h3>
-            <div class="pagination panel-range" id="physique-micro-range"></div>
-        </div>
-
-        <div class="panel-section card">
-            <h3>Micronutrients</h3>
-            <div class="table-responsive">
-                <table id="physique-micro-range-table" class="table-compact">
-                    <thead>
-                        <tr>
-                            <th>Nutrient</th>
-                            <th>Total (period)</th>
-                            <th>Avg / day</th>
-                            <th>Supp / day</th>
-                            <th>Ideal / day</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="physique-micro-range-body"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="modal-actions">
-            <button type="button" id="physique-micro-range-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
         </div>
     </div>
 </div>

@@ -326,8 +326,7 @@ async function initPhysique(forceRefresh = false) {
       document.getElementById(modalId).hidden = true;
     });
     closeOnClick('physique-micro-close-btn', 'physique-micro-modal');
-    document.getElementById('physique-micro-range-btn').addEventListener('click', openPhysiqueMicronutrientsRange);
-    closeOnClick('physique-micro-range-close-btn', 'physique-micro-range-modal');
+    registerPageShow('micronutrients', renderMicronutrientsRange);
     document.getElementById('physique-calc-btn').addEventListener('click', calculatePhysiqueDay);
     document.getElementById('physique-scan-btn').addEventListener('click', () => document.getElementById('physique-scan-input').click());
     document.getElementById('physique-scan-input').addEventListener('change', handlePhysiqueScanInput);
@@ -1371,27 +1370,22 @@ function openPhysiqueMicronutrients(p, routed = false) {
   document.getElementById('physique-micro-modal').hidden = false;
 }
 
-// 🧬 in the header (…/physique/micronutrients/): the same table over a picked
+// The Micronutrients page (/micronutrients/): the same table over a picked
 // range, with a per-day average beside each total.
-let physiqueMicroRangeSlug = '1w';
+let micronutrientsRangeSlug = '1w';
 // Health Chart's ranges with 1d (today alone) in front.
-const PHYSIQUE_MICRO_RANGES = [{ slug: '1d', label: '1d' }, ...HEALTH_RANGES];
+const MICRONUTRIENTS_RANGES = [{ slug: '1d', label: '1d' }, ...HEALTH_RANGES];
 
-function openPhysiqueMicronutrientsRange() {
-  renderPhysiqueMicronutrientsRange();
-  document.getElementById('physique-micro-range-modal').hidden = false;
-}
-
-function renderPhysiqueMicronutrientsRange() {
-  renderRangeButtons('physique-micro-range', PHYSIQUE_MICRO_RANGES, physiqueMicroRangeSlug, (slug) => {
-    physiqueMicroRangeSlug = slug;
-    renderPhysiqueMicronutrientsRange();
+function renderMicronutrientsRange() {
+  renderRangeButtons('micronutrients-range', MICRONUTRIENTS_RANGES, micronutrientsRangeSlug, (slug) => {
+    micronutrientsRangeSlug = slug;
+    renderMicronutrientsRange();
   });
-  const { from, to } = physiqueMicroRangeSlug === '1d'
+  const { from, to } = micronutrientsRangeSlug === '1d'
     ? { from: localIso(), to: localIso() }
-    : healthRangeDates(physiqueMicroRangeSlug);
+    : healthRangeDates(micronutrientsRangeSlug);
   const { nutrients } = aggregateMicronutrientIntake(from, to);
-  renderPhysiqueNutrientRows('physique-micro-range-body', nutrients, true, 6, 'No day in this range has 🧬 Micronutrients pulled.');
+  renderPhysiqueNutrientRows('micronutrients-body', nutrients, true, 6, 'No day in this range has 🧬 Micronutrients pulled.');
 }
 
 // Form field id suffix → entry property (sheet placement is PHYSIQUE_COLUMNS' job).
