@@ -1762,6 +1762,11 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     margin: 0 0 var(--space-s);
 }
 
+/* Ending its page, the gap goes above. */
+#activity-plan-tables + .page-rotation-card {
+    margin: var(--space-s) 0 0;
+}
+
 /* A field row ending its card (nothing shown after it) adds no space under it. */
 .card > :is(.panel-range, .filters, .insight-question-label, details):not(:has(~ :not([hidden]))) {
     margin-bottom: 0;

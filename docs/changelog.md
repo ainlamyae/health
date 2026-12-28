@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.4.0** | feat(chart): name the range on the Rotation cards |
+| (this commit) | **9.5.0** | feat(activity): end the page with Activity Rotation |
+| `7bcab97` | **9.4.0** | feat(chart): name the range on the Rotation cards |
 | `69f8eab` | 9.3.1 | fix(ai): point missing-key messages to the Settings tab that fixes them |
 | `3c018dc` | **9.3.0** | feat(settings): edit Tune, DRI, supplements and AI keys in boxes |
 | `79e9ec2` | **9.2.0** | feat(settings): show Profile as a form and All at /setting/ |
