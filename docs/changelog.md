@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.11.0** | feat(ui): keep the breadcrumb at the top while the page scrolls |
+| (this commit) | 9.11.1 | style(ui): set fields in the body text size |
+| `c21d50e` | **9.11.0** | feat(ui): keep the breadcrumb at the top while the page scrolls |
 | `69795f8` | **9.10.0** | feat(activity): drop "Day" from the workout group names |
 | `c784121` | **9.9.0** | feat(activity): mark finished workouts in light green in dark mode |
 | `2de8c87` | 9.8.5 | fix(activity): mark logged workouts whatever the case of their names |

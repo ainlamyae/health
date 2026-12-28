@@ -51,7 +51,7 @@ textarea {
     --shadow-dropdown: 0 4px 16px rgba(0, 0, 0, .15);
     /* A hovered tile or panel's lift, darker than a dropdown's. */
     --shadow-hover: 0 6px 20px rgba(0, 0, 0, .32);
-    --input-font-size: 15px;
+    --input-font-size: 13px;
     /* The six spacing steps every margin, padding and gap uses. */
     --space-xs: .2rem;
     --space-s: .5rem;
