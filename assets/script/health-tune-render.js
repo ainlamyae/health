@@ -591,7 +591,7 @@ let tuneBmrAverage = null;
 function tuneClampedBmrCal(bmr, calibration, parts) {
   if (!calibration?.result.ok) return null;
   const figures = Object.fromEntries(parts.map(([key, v]) => [key, Math.round(v)]));
-  return clampBmrCal(Math.round(bmr + calibration.result.offsetKcal), figures);
+  return withFormulaOverrides(tuneBmrCalLimit(), () => clampBmrCal(Math.round(bmr + calibration.result.offsetKcal), figures));
 }
 
 function computeTuneBmrAverage({ bodyMassKg, heightCm, age, sex, bmr, calibration }) {

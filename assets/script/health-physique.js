@@ -580,10 +580,20 @@ function parsePhysiqueBmr(raw) {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : null;
+    return parsed && typeof parsed === 'object' ? withinBmrCalLimits(parsed) : null;
   } catch {
     return null;
   }
+}
+
+// A stored day's figures, its BMR_cal brought inside the limits (a day saved before
+// they applied) and its average with it.
+function withinBmrCalLimits(figures) {
+  if (!Number.isFinite(figures.BMR_cal)) return figures;
+  const BMR_cal = clampBmrCal(figures.BMR_cal, figures);
+  if (BMR_cal === figures.BMR_cal) return figures;
+  const limited = { ...figures, BMR_cal };
+  return { ...limited, BMR_avg: bmrAverageOf(limited) };
 }
 
 function physiqueDatedAscending() {
@@ -640,8 +650,7 @@ function physiqueBaseBmrFigures(date, bodyMassKg) {
   return figures;
 }
 
-// Whichever of BMR_mif, BMR_kat and BMR_adp the day has: what BMR_cal is clamped to,
-// and averaged before there's an offset to measure (physiqueCalibratedBmr).
+// Whichever of BMR_mif, BMR_kat and BMR_adp the day has: averaged before there's an offset to measure (physiqueCalibratedBmr).
 function physiqueBmrEquationValues(figures) {
   return [figures.BMR_mif, figures.BMR_kat, figures.BMR_adp].filter((v) => v !== undefined);
 }
@@ -660,17 +669,17 @@ function physiqueCalibratedBmr(date, plainBmr, figures) {
     return equations.length ? Math.round(equations.reduce((sum, v) => sum + v, 0) / equations.length) : undefined;
   }
   const result = computeBmrCalibration(null, periodDays, isoDatePlusDays(date, -1), availablePeriods);
-  return result.ok ? Math.round(plainBmr + result.offsetKcal) : undefined;
+  return result.ok ? clampBmrCal(Math.round(plainBmr + result.offsetKcal), figures) : undefined;
 }
 
 // BMR_cal comes from measured data, so a thin or noisy window can swing it far.
-// Clamped to the day's equations, min − 10% to max + 10%.
-const BMR_CAL_CLAMP_PCT = 0.10;
+// Never more than Tune's limit % under the lower of BMR_mif and BMR_kat, or over the higher.
 function clampBmrCal(bmrCal, figures) {
-  const equations = physiqueBmrEquationValues(figures);
+  const equations = [figures.BMR_mif, figures.BMR_kat].filter(Number.isFinite);
+  const limit = Math.min(100, Math.max(0, getSetting(BMR_CAL_LIMIT_PCT_KEY, BMR_CAL_LIMIT_PCT_DEFAULT))) / 100;
   if (!equations.length) return bmrCal;
-  const lower = Math.round(Math.min(...equations) * (1 - BMR_CAL_CLAMP_PCT));
-  const upper = Math.round(Math.max(...equations) * (1 + BMR_CAL_CLAMP_PCT));
+  const lower = Math.round(Math.min(...equations) * (1 - limit));
+  const upper = Math.round(Math.max(...equations) * (1 + limit));
   return Math.min(upper, Math.max(lower, bmrCal));
 }
 
@@ -679,7 +688,7 @@ function clampBmrCal(bmrCal, figures) {
 function computePhysiqueBmrFigures(date, bodyMassKg = physiqueBodyMassAsOf(date)) {
   const figures = physiqueBaseBmrFigures(date, bodyMassKg);
   const calibrated = physiqueCalibratedBmr(date, plainBmrOf(figures), figures);
-  if (calibrated !== undefined) figures.BMR_cal = clampBmrCal(calibrated, figures);
+  if (calibrated !== undefined) figures.BMR_cal = calibrated;
   const avg = bmrAverageOf(figures);
   if (avg !== null) figures.BMR_avg = avg;
   return figures;
@@ -965,7 +974,7 @@ async function fillPhysiqueMissingTef() {
 // Settings that change a stored BMR or Deprivation.
 const PHYSIQUE_BMR_SETTING_KEYS = ['HEIGHT_CM', 'BIRTH_DATE', 'SEX', BMR_FORMULA_KEY, BMR_BASIS_KEY,
   ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_CAP_KEY, BMR_CALIBRATION_PERIOD_COUNT_KEY,
-  BMR_CALIBRATION_PERIOD_DAYS_KEY, 'SLEEP_DESIRED_HOURS', TEF_PERCENT_KEY];
+  BMR_CALIBRATION_PERIOD_DAYS_KEY, BMR_CAL_LIMIT_PCT_KEY, 'SLEEP_DESIRED_HOURS', TEF_PERCENT_KEY];
 
 // Rewrites every day's BMR, Mass and Deprivation in one request when a setting they
 // depend on changed. `force` skips that check (Calibrate's Update). Resolves to the

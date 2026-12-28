@@ -907,6 +907,12 @@
                             <input type="text" id="formula-cal-period-count" inputmode="numeric">
                             <span class="formula-unit">periods</span>
                         </label>
+                        <label class="formula-row" title="BMR_cal never goes more than this under the lower of BMR_mif and BMR_kat, or over the higher.">
+                            <span class="formula-sym">lim</span>
+                            <span class="formula-name">calibration limit</span>
+                            <input type="text" id="formula-cal-limit" inputmode="decimal">
+                            <span class="formula-unit">%</span>
+                        </label>
                         <label class="formula-row" title="BMR (whichever equation is active below) plus the offset Calibrate measures over the n_p × L_p days ending yesterday — recalculated live from your logged data, and saved with Save. Blank when that window doesn't have enough logged to measure.">
                             <span class="formula-sym">BMR_cal</span>
                             <span class="formula-name">calibrated basal metabolic rate</span>

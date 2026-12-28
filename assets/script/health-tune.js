@@ -177,6 +177,7 @@ async function saveFormulaSettings() {
     overrides[BMR_CALIBRATION_PERIOD_COUNT_KEY] = calibration.periodCount;
     overrides[BMR_CALIBRATION_PERIOD_DAYS_KEY] = calibration.periodDays;
   }
+  Object.assign(overrides, tuneBmrCalLimit());
 
   const saveBtn = document.getElementById('formula-save-btn');
   const statusEl = document.getElementById('formula-status');

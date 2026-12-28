@@ -44,6 +44,7 @@ const NAVY_FORMULA_FIELDS = [
 const CALIBRATION_FORMULA_FIELDS = [
   { key: BMR_CALIBRATION_PERIOD_COUNT_KEY, inputId: 'formula-cal-period-count', fallback: () => BMR_CALIBRATION_PERIOD_COUNT_DEFAULT },
   { key: BMR_CALIBRATION_PERIOD_DAYS_KEY, inputId: 'formula-cal-period-days', fallback: () => BMR_CALIBRATION_PERIOD_DAYS_DEFAULT },
+  { key: BMR_CAL_LIMIT_PCT_KEY, inputId: 'formula-cal-limit', fallback: () => BMR_CAL_LIMIT_PCT_DEFAULT },
 ];
 
 // Every settings-backed Tune field, for loading and live re-rendering.
@@ -199,7 +200,7 @@ Calibrated basal metabolic rate — offset measured over n_p periods of L_p days
     D_i     =  TEI − BMR − AEE − TEF + SD,  averaged over period i
     ΔM_i    =  (m̄_end,i − m̄_start,i) × ρ / L_p
     w_i     =  0.1 + 0.9 × i / (n_p − 1),  oldest period 0.1 → newest 1.0
-    BMR_cal =  BMR  +  Σ w_i × (D_i − ΔM_i) / Σ w_i
+    BMR_cal =  BMR  +  Σ w_i × (D_i − ΔM_i) / Σ w_i,  from (1 − lim) × min(BMR_mif, BMR_kat) to (1 + lim) × max(BMR_mif, BMR_kat)
 Maintenance is affine in body mass — M(m) = A + B×m
     A     =  (6.25×h  −  5×a  +  σ) / (1 − f)           under Mifflin
     B     =  (10  +  MET × τ × κ / ε) / (1 − f)         under Mifflin
@@ -269,6 +270,12 @@ function formulaNumber(inputId) {
   return (raw === '' || Number.isNaN(num)) ? null : num;
 }
 
+// The limit box's setting, to preview or save; empty while the box isn't 0–100.
+function tuneBmrCalLimit() {
+  const pct = formulaNumber('formula-cal-limit');
+  return pct !== null && pct >= 0 && pct <= 100 ? { [BMR_CAL_LIMIT_PCT_KEY]: pct } : {};
+}
+
 // Tune's n_p × L_p window and what Calibrate measures over it; null while either box is invalid.
 function tuneBmrCalibration() {
   const periodCount = formulaNumber('formula-cal-period-count');
@@ -276,7 +283,7 @@ function tuneBmrCalibration() {
   if (!(periodCount >= 1) || !(periodDays >= 1)) return null;
   const n = Math.round(periodCount);
   const d = Math.round(periodDays);
-  return { periodCount: n, periodDays: d, result: bmrCalibrationForWindow(n, d) };
+  return { periodCount: n, periodDays: d, result: withFormulaOverrides(tuneBmrCalLimit(), () => bmrCalibrationForWindow(n, d)) };
 }
 
 // Writes a computed answer into a box. Never for a typed box.

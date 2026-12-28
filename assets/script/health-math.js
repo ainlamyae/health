@@ -89,6 +89,9 @@ function latestBodyMassKg(entries) {
 // The calibration window: n_p periods of L_p days, ending yesterday.
 const BMR_CALIBRATION_PERIOD_COUNT_KEY = 'BMR_CALIBRATION_PERIOD_COUNT';
 const BMR_CALIBRATION_PERIOD_DAYS_KEY = 'BMR_CALIBRATION_PERIOD_DAYS';
+// How far, in %, BMR_cal may go past BMR_mif and BMR_kat (clampBmrCal).
+const BMR_CAL_LIMIT_PCT_KEY = 'BMR_CAL_LIMIT_PCT';
+const BMR_CAL_LIMIT_PCT_DEFAULT = 10;
 
 // m̄'s window is the SAVED L_p, so one setting decides how much the scale is smoothed.
 // Tune passes its typed (unsaved) L_p in itself.

@@ -181,13 +181,17 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
 
   const bodyMassNowKg = planBodyMassKg(healthEntries);
   const equationBmrNow = bmrKcal(bodyMassNowKg, heightCm, age, sex, formula);
-  const bmrCal = equationBmrNow + offsetKcal;
+  const measuredBmr = Math.round(equationBmrNow + offsetKcal);
+  const bmrCal = clampBmrCal(measuredBmr, {
+    BMR_mif: age === null ? undefined : bmrKcal(bodyMassNowKg, heightCm, age, sex, 'mifflin'),
+    BMR_kat: bmrKcal(bodyMassNowKg, heightCm, age, sex, 'katch'),
+  });
 
   return {
     ok: true,
     windowDays, numWeeks, chunkDays, windowStart, windowEnd, days, weeks, eligibleCount,
     avgIntake, avgActivity, deficitActual, deltaMActual,
-    tefPct, divisor, bmrCal: Math.round(bmrCal),
+    tefPct, divisor, bmrCal, measuredBmr,
     equationBmrNow: Math.round(equationBmrNow), offsetKcal: Math.round(offsetKcal),
   };
 }
@@ -224,11 +228,13 @@ function renderBmrCalibrationSubstituted(result, elId) {
   if (!result.ok) return;
 
   const offsetSign = result.offsetKcal >= 0 ? '+' : '−';
+  const limited = result.bmrCal === result.measuredBmr ? ''
+    : `, limited to ${result.bmrCal} (${result.bmrCal < result.measuredBmr ? 'the higher of BMR_mif and BMR_kat, plus the limit' : 'the lower of BMR_mif and BMR_kat, less the limit'})`;
   appendLabelledRows(el, [
     ['D', `${Math.round(result.deficitActual)} kcal/day — equation-implied`],
     ['ΔM', `${Math.round(result.deltaMActual)} kcal/day — measured, from mass change`],
     ['Offset', `D − ΔM = ${withExplicitSign(result.offsetKcal)} kcal/day`],
-    ['BMR_cal', `${result.equationBmrNow} ${offsetSign} ${Math.abs(result.offsetKcal)} = ${result.bmrCal} kcal/day`],
+    ['BMR_cal', `${result.equationBmrNow} ${offsetSign} ${Math.abs(result.offsetKcal)} = ${result.measuredBmr} kcal/day${limited}`],
   ]);
 }
 
