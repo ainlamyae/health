@@ -1275,9 +1275,11 @@ th.sortable:hover {
     font-variant-numeric: tabular-nums;
 }
 
-/* Health Chart's copy: the largest square cells that fit, scrolling below 11px. */
-.health-heatmap-box {
-    container-type: size;
+/* Health Chart's copy: the largest square cells that fit its width, up to 23px, scrolling
+   below 11px. The box is as tall as they are. */
+.chart-box.health-heatmap-box {
+    container-type: inline-size;
+    height: auto;
 }
 
 .health-heatmap-box > .table-responsive {
@@ -1287,7 +1289,7 @@ th.sortable:hover {
 .health-heatmap-box .day-heatmap,
 .health-heatmap-box .day-heatmap-months {
     --cell: max(11px, min(
-        calc((100cqh - 1.2rem - var(--space-xs) - 18px) / 7),
+        23px,
         calc((100cqw - (var(--weeks, 53) - 1) * 3px) / var(--weeks, 53))
     ));
     grid-template-columns: repeat(var(--weeks, 53), var(--cell));
