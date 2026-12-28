@@ -92,7 +92,7 @@ function renderSettingsList() {
 // Typed and not saved: a refresh leaves the boxes alone.
 let aiSettingsEdited = false;
 
-// The AI card's boxes and 💾; none without a Setting tab in the sheet.
+// The AI page's boxes and 💾; none without a Setting tab in the sheet.
 function renderSettingForms() {
   ['setting-ai', 'settings-save-btn'].forEach((id) => { document.getElementById(id).hidden = settingsSheetMissing; });
   if (!aiSettingsEdited) fillAiSettings();
@@ -310,7 +310,7 @@ function fillAiSettings() {
         const input = settingFormInput(models[role], {});
         Object.assign(input, { inputMode: 'text', spellcheck: false });
         Object.assign(input.dataset, { models: modelsSetting, role });
-        return settingFormRow({ name: `${role} model`, title: `${title}. The model's id, as ${name} lists it` }, input);
+        return settingFormRow({ name: `${role[0].toUpperCase()}${role.slice(1)} model`, title: `${title}. The model's id, as ${name} lists it` }, input);
       }),
     ];
     lines.forEach((row) => { row.dataset.provider = id; });

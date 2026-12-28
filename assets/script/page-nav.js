@@ -73,6 +73,7 @@ const TILE_KINDS = {
   'health/insight': 'ai',
   'setting/tune': 'form',
   'setting/dri': 'form',
+  'setting/ai': 'ai',
 };
 
 // Each tile's emoji, by the same keys; Today, Workouts and Insight take the
@@ -82,7 +83,7 @@ const TILE_ICONS = {
     paper: '📄', chart: '📈', micronutrients: '🧬', activity: '🗂️', physique: '🧍', nutrition: '🥗',
     workouts: '💪', settings: '⚙️', today: '📍', insight: '🤖',
   },
-  setting: { tune: '🎛️', dri: '🎯' },
+  setting: { tune: '🎛️', dri: '🎯', ai: '🤖' },
 };
 
 // In the hub's bottom bar and the sidebar only: no tile.

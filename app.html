@@ -645,18 +645,23 @@
                 <h2>Settings</h2>
                 <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
                 <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
+            </div>
+        </div>
+
+        <!-- Pages of their own, at /setting/ai/, /setting/tune/ and /setting/dri/. -->
+        <div class="panel" id="setting-ai-panel" data-route="ai">
+            <div class="panel-header">
+                <h2>AI</h2>
                 <button type="button" id="settings-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
             <!-- A box per saved value (settings.js). -->
             <div class="panel-section card">
-                <h3>AI</h3>
                 <div class="formula-inputs" id="setting-ai" hidden></div>
                 <p id="settings-status" class="status" hidden></p>
             </div>
         </div>
 
-        <!-- Pages of their own, at /setting/tune/ and /setting/dri/. -->
         <div class="panel" id="health-tune-panel" data-route="tune">
             <div class="panel-header">
                 <h2>Tune</h2>

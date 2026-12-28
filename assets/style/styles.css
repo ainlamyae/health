@@ -2528,9 +2528,15 @@ html.section-pages[data-page="hub"] .page-tiles,
     background-repeat: no-repeat;
 }
 
-/* Settings → AI: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. */
+/* Settings → AI: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. Names,
+   boxes and links are all one size, the boxes' own (16px on a phone). */
 #setting-ai {
     grid-template-columns: max-content max-content minmax(0, 22rem) max-content;
+    margin-bottom: 0;
+}
+
+#setting-ai :is(.formula-name, .formula-unit, .btn) {
+    font-size: var(--input-font-size);
 }
 
 :is(#setting-ai, #reference-supplements) .btn {
@@ -2607,9 +2613,35 @@ html.section-pages[data-page="hub"] .page-tiles,
         grid-template-columns: max-content minmax(0, 1fr) 8.1rem min-content;
     }
 
-    #reference-intakes-panel :is(.formula-name, .formula-unit),
-    #setting-ai :is(.formula-name, .formula-unit) {
+    #reference-intakes-panel :is(.formula-name, .formula-unit) {
         white-space: normal;
+    }
+
+    /* AI: a name and its link over a box as wide as the card. */
+    #setting-ai {
+        grid-template-columns: minmax(0, 1fr) max-content;
+        row-gap: var(--space-m);
+    }
+
+    #setting-ai .formula-row {
+        row-gap: var(--space-xs);
+    }
+
+    #setting-ai .formula-sym {
+        display: none;
+    }
+
+    #setting-ai .formula-unit {
+        grid-area: 1 / 2;
+    }
+
+    #setting-ai .formula-row :is(input, select) {
+        grid-area: 2 / 1 / auto / -1;
+        height: 2.2rem;
+    }
+
+    #setting-ai .btn {
+        height: 1.7rem;
     }
 
     .formula-row input:not([type="checkbox"]),
