@@ -35,8 +35,8 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Add | Form | `/activity/add/` | ➕ |
 | `<activity>` | Row | `/activity/<activity>/` | Row ✏️ |
 | Duplicate | Sub-page | `/activity/<activity>/duplicate/` | Row 📋 |
+| Micronutrients | Page | `/micronutrients/` | Tile |
 | Physique | Page | `/physique/` | Tile |
-| Micronutrients | Form | `/physique/micronutrients/` | 🧬 |
 | Log | Form | `/physique/log/` | 📝 |
 | `<date>` or `pattern-<n>` | Row | `/physique/<date>/` | Row ✏️; 📍 Today opens today's |
 | Micronutrients | Sub-page | `/physique/<date>/micronutrients/` | Row 🧬 |
@@ -44,8 +44,6 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Nutrition | Page | `/nutrition/` | Tile |
 | Add | Form | `/nutrition/add/` | ➕ |
 | `<ingredient>` | Row | `/nutrition/<ingredient>/` | Row ✏️ |
-| Tune | Page | `/tune/` | Tile |
-| DRI | Page | `/dri/` | Tile |
 
 - **Today:** `/physique/today/`, or today's date before today is logged, opens a new Log.
 
@@ -53,15 +51,11 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Settings | Page | `/setting/` | Tile; opens on All |
-| All | View | `/setting/` | Tab, Settings' own page |
-| Profile | View | `/setting/profile/` | Tab |
-| AI & Keys | View | `/setting/ai/` | Tab |
-| Tune | View | `/setting/tune/` | Tab |
-| DRI | View | `/setting/dri/` | Tab |
-| AI Responses | View | `/setting/responses/` | Tab |
-| Add | Form | `/setting/add/` | ➕ |
-| `<key>` | Row | `/setting/<key>/` | Row ✏️; key in lowercase |
+| Settings | Page | `/setting/` | Tile |
+| Tune | Page | `/setting/tune/` | 🎛️ |
+| Dietary Reference Intakes | Page | `/setting/dri/` | 🎯 |
+| Add | Form | `/setting/add/` | Its address only |
+| `<key>` | Row | `/setting/<key>/` | Its address only; key in lowercase |
 
 ## Pages of their own
 
@@ -70,7 +64,7 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | `/paper/` | The paper, with the app's calculators as its appendices |
 | `/paper/gym/` | The Gym page: each workout group's exercises, open to anyone |
 | `/privacy/` | What the app reads, keeps and sends |
-| `/gym/`, `/setting/health/` | Old addresses, forwarded to `/paper/gym/` and `/setting/profile/` |
+| `/gym/`, `/physique/micronutrients/`, `/tune/`, `/dri/`, `/setting/health/` | Old addresses, forwarded to `/paper/gym/`, `/micronutrients/`, `/setting/tune/`, `/setting/dri/` and `/setting/` |
 
 ## Adding a page
 

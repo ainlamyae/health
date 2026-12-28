@@ -18,7 +18,6 @@ How Health is put together: a static site that talks to Google's APIs straight f
 |---|---|
 | Frontend | HTML5, CSS3, vanilla JavaScript (ES6+); no framework, no bundler |
 | Charts | [Chart.js](https://www.chartjs.org/) |
-| Chart export | [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro), loaded on the first 📤 |
 | Sign-in | [Google Identity Services](https://developers.google.com/identity) OAuth 2.0 token client (popup); OAuth 2.0 browser redirect for renewal and phone sign-in |
 | File choice | [Google Picker API](https://developers.google.com/drive/picker) |
 | Data | Google Sheets API v4; Google Drive API v3 for the file name |
@@ -52,7 +51,7 @@ flowchart TD
 
 ## Pages
 
-- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/physique/`, `/tune/`), and Settings (`/setting/`), a one-block section (`data-solo`): `/setting/ai/`.
+- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/physique/`), and Settings (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/tune/`, `/setting/dri/`.
 - **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ.
 - **Loader:** `section-page.js` fetches `app.html`, replays its head, body and scripts into the stub, and hides the other section.
 - **Hidden, not removed:** the rest stays in the DOM, so every renderer finds its elements.
@@ -121,7 +120,7 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `offline.js`, `shared.js`, `ui-helpers.js`, `ai.js` |
 | Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Charts | `charts-base.js`, `health-math.js`, `health-chart.js`, `health-chart-*.js` |
-| Pages | `csv.js`, `health-activity*.js`, `health-physique*.js`, `setting-groups.js`, `settings.js` |
+| Pages | `health-activity*.js`, `health-physique*.js`, `setting-groups.js`, `settings.js` |
 | Insight, Tune and DRI | `health-insight-*.js`, `health-insight.js`, `health-tune*.js`, `health-reference-*.js`, the two rotation charts |
 | Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `side-nav.js`, `page-nav.js` |
 | Stubs only | `section-page.js` |

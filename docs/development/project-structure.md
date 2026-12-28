@@ -48,7 +48,6 @@ Every folder and file in the repository, one line each.
 | `ui-helpers.js` | Table, modal, row-button, busy-button and number helpers |
 | `ai.js` | Chat client for Groq or OpenRouter, including photo scans |
 | `charts-base.js` | Chart theme, axes, legends, hovers, lazy `upsertChart`, 📤 export |
-| `csv.js` | Export Physique |
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `scripts/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, account menu, theme change, shortcuts |

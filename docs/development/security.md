@@ -66,7 +66,6 @@ GitHub Pages can't send headers, so every page (`app.html`, each stub, `404.html
 | File | Version | Loaded by |
 |---|---|---|
 | Chart.js | 4.6.1 (`dist/chart.umd.min.js`) | `app.html` |
-| html2canvas-pro | 1.5.8 (`dist/html2canvas-pro.min.js`) | `charts-base.js`, on the first 📤 |
 
 - **Why:** a new release or a changed file at the same URL fails its hash and is refused instead of run.
 - **Upgrade:** change the version, then replace the hash with `sha384-` plus the output of `curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A`.

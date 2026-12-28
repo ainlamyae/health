@@ -89,7 +89,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--text-body` | 13px | Body text, breadcrumb, sidebar links, status lines |
 | `--text-title` | 1.1rem | Every heading (`h1`–`h4`), emoji buttons |
 | `--text-display` | 1.4rem | Landing title |
-| `--input-font-size` | 15px (16px on touch) | Every input, select and textarea |
+| `--input-font-size` | 13px, as body text (16px on touch) | Every input, select and textarea |
 
 - **Family:** `system-ui` for pages, fields, Tune's formulas and charts.
 - **Weight:** 600 for bold; 400 otherwise.
@@ -123,7 +123,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 ## Tables
 
 - **Width:** sized to their text (`width: fit-content`), scrolling sideways past the card.
-- **In a card past 820px:** the table fills the card; only data columns grow, button and checkbox columns stay tight. **Settings → DRI** keeps its boxes beside the names.
+- **In a card past 820px:** the table fills the card; only data columns grow, button and checkbox columns stay tight.
 - **Cells:** 2.5px side padding, so columns sit 5px apart in every table at every width.
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
 - **Dashed line:** 1px dashed above a Desire or Ideal/day row.
@@ -170,7 +170,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | 🧮 | Calculate | 📍 | Today |
 | 🧬 | Micronutrients | ❌ | Close |
 | 🔀 | Swap | 🔠 | Capitalize Names |
-| 📤 | Screenshot | 🔑 | Sign in |
+| 🔑 | Sign in | | |
 | ✏️ | Edit | 📋 | Duplicate |
 | 🗑️ | Delete | 🔗 | Merge Selected |
 | ↩️ | Undo | 📝 | Log ticked |
@@ -193,7 +193,6 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Health y axes:** one fixed width on every dated chart so plot areas line up.
 - **Hovers:** drawn over the page, beside the pointer and kept on screen; format in [Conventions](conventions.md).
 - **Flush:** every chart sits directly under its card heading.
-- **Screenshot:** 📤 on Chart saves the page as a PNG.
 
 ## Responsive breakpoints
 

@@ -50,12 +50,12 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `layout` | Page width, no needless scrollbar, the Rotation cards' range |
 | `menu` | Account menu, Settings tabs, light and dark |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
-| `profile` | Settings → Profile |
-| `merge` | Settings' JSON rows; the Tune, DRI and AI & Keys tabs; emoji buttons at work |
+| `profile` | Settings, and what about you Tune and DRI save |
+| `merge` | Settings' JSON rows; the Settings, Tune and DRI pages; emoji buttons at work |
 
 ## API keys
 
-Each key goes in **Settings → AI & Keys**, hidden until 👁️.
+Each key goes in **Settings → AI**, hidden until 👁️.
 
 | Setting key | Service | Used for |
 |---|---|---|
