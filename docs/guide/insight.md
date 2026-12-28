@@ -49,7 +49,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 - **Food:** groups sorted by calories, `Unclassified` last; the table ends with Total, Avg/day and Ideal/day rows, thousands separated by commas.
   - **Avg/day:** divides by the days that have calculated data, not the range's calendar length.
 - **Micronutrient:** sums real panel data only, so coverage is partial; the AI is told a missing nutrient is not a zero.
-  - **Daily supplements:** each nutrient in `DAILY_SUPPLEMENTS` is added once per logged day, shown as **Supp / day**.
+  - **Daily supplements:** each nutrient in `DAILY_SUPPLEMENTS` is added once per logged day, shown as **Supp / day**. List them in **Settings → DRI**.
   - **Gaps:** a nutrient well under its Ideal / day is flagged red (mild or severe); running over is never flagged.
   - **Order:** red rows (short of their ideal) first, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrients views on Physique use the same order.
   - **Hidden:** a nutrient at 0 with no ideal figure is left out.
@@ -64,8 +64,8 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 
 - **Physique, Nutrition and Activity tabs:** the logged days, ingredients and exercises for the range.
 - **Setting tab:**
-  - read: the plan, `DAILY_SUPPLEMENTS`, `MICRONUTRIENT_DAILY_DESIRED_JSON` and `AI_PROVIDER`;
-  - written: each mode's last answer and time (`INSIGHT_<MODE>_LAST_RESULT`, `INSIGHT_<MODE>_LAST_GENERATED_AT`).
+  - read: the plan, `DAILY_SUPPLEMENTS`, the DRI amounts and `AI_PROVIDER`;
+  - written: each mode's last answer and time (`INSIGHT_<MODE>_JSON`, with `LAST_RESULT` and `LAST_GENERATED_AT`).
 - **Columns and keys in full:** see [Data model](../reference/data-model.md) and [Configuration](../development/configuration.md).
 
 ## Code

@@ -10,7 +10,7 @@ Activity is your exercise catalogue and plan, with Workouts, a picture guide for
 - **One table:** every activity on the Activity tab, grouped by Category then Group.
 - **📝 Log:** sends ticked activities to today's Physique Workout, priced like Calculate.
 - **💪 Workouts:** one tile per Group; each group page shows a card per exercise with its figure.
-- **Activity Rotation:** a copy of the Chart page's card sits at the top of Activity and on the Workouts tiles page.
+- **Activity Rotation:** a copy of the Chart page's card ends the Activity page and the Workouts tiles page.
 
 ## What it shows
 

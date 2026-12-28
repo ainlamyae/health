@@ -7,7 +7,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## At a glance
 
 - **Where:** on the home page (`/`), under the tiles.
-- **Cards:** Status, Intake Macros, Physical Activity and Sleep side by side; Micronutrient Gaps, then Progress, full width below them.
+- **Cards:** Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, then Progress, full width below them.
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, and muted when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Physique tile shows a **Log** badge until today has a Physique row, every day of the week.
@@ -34,7 +34,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`.
 - **Row hovers:** each row's tooltip spells out its short label.
-- **Intake Macros:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`).
+- **Macronutrient:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`).
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
 - **Progress:** two bars from the first body-mass reading.

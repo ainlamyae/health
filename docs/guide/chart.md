@@ -7,14 +7,14 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 ## At a glance
 
 - **Address:** `/chart/`; every chart reads the Physique tab, one row per day.
-- **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together.
+- **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Nutrition, Activity and Workouts: `Activity Rotation (Month)`.
 - **Graded colours:** bars and dots are coloured by how close the day came to its desired figure, in five grades.
 - **Averages:** each average line smooths over Tune's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).
 - **📤 Screenshot:** saves a PNG of the whole page (share sheet on a phone, a download on a laptop).
 
 ## What it shows
 
-- **Daily Progress:** a calendar heatmap (rows Monday to Sunday, one block per month), each day coloured as its Calorie Balance bar.
+- **Daily Progress:** a calendar heatmap (rows Monday to Sunday, one block per month), each day coloured as its Calorie Balance bar. The card is as tall as its squares, which shrink over a longer range.
   - **Hover:** `2026-10-04: -450 kcal · Near desired`; a day with no calories logged is an empty square.
 - **Body Mass:** one dot per reading joined by a thin grey line, with the L_p-Day Trend over them.
   - **Axes:** kg on the left, BMI (kg/m²) on the right.

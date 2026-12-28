@@ -46,9 +46,13 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 - **Ref**: links to the report behind the figure. *RDA* covers 97–98% of healthy people. *Adequate Intake* is the same reports' figure where there are too few studies for an RDA.
 - **Name**: hover (tap on a phone) for what the nutrient is and which foods are high in it.
 
+## Your own nutrients and supplements
+
+Add, change or delete them in **Settings → DRI**. A nutrient this page doesn't work out keeps its amounts when you Save here.
+
 ## What it saves
 
-`MICRONUTRIENT_DAILY_DESIRED_JSON` in the Setting tab holds one entry per nutrient, keyed by its USDA FoodData Central name:
+`DRI_MICRO_JSON` in the Setting tab holds one entry per nutrient, keyed by its USDA FoodData Central name:
 
 ```json
 { "Magnesium, Mg": { "unit": "mg", "amount": 420, "max": 350, "maxFrom": "supplements", "kind": "floor" } }
@@ -62,7 +66,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 | `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged) |
 | `custom` | Which of `amount` and `max` you typed yourself |
 
-The rules and their gram bands go in `PROTEIN_*`, `FIBER_*`, `FAT_*` and `CARB_*`; the conditions, and your own LBM and TEI, in `NUTRIENT_*`. Saving a plan in Tune recalculates the four bands on these rules. In **Settings**, sex, height, birth date and the conditions are under **Profile**, everything else here under **DRI**.
+The rules, with your own LBM and TEI, go in `DRI_PARAMETERS_JSON`, their gram bands in `DRI_MACRO_JSON`, and the conditions in `NUTRIENT_*`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. In **Settings**, sex, height, birth date and the conditions are under **Profile**, everything else here under **DRI**.
 
 ## Sources
 

@@ -100,10 +100,10 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 ## Data
 
 - **Setting tab (written by Save):**
-  - the profile girths, healthy body mass, weekly fat loss and the active pin;
-  - the BMR and lean-mass choices, adaptation, sleep and TEF settings;
-  - `GLYCOGEN_SWING_KG`;
-  - each macro band's grams and its entry in `MICRONUTRIENT_DAILY_DESIRED_JSON`, recalculated on DRI's rules.
+  - the profile girths and healthy body mass;
+  - `TUNE_GOAL_JSON`: the goal, Solve for, weekly fat loss, activity, sleep and the active pin;
+  - `TUNE_PARAMETERS_JSON`: the BMR and lean-mass choices, adaptation, sleep deprivation, TEF and the glycogen swing;
+  - `DRI_MACRO_JSON`: each macro band's grams, recalculated on DRI's rules.
 - **Physique tab:** body-mass history; 🔄 Update rewrites each day's Derived cell.
 - **Keys in full:** see [Configuration](../development/configuration.md) and [Data model](../reference/data-model.md).
 

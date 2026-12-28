@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.8.1 | test: cover the settings forms, button glow, scrollbar and heatmap height |
+| (this commit) | 9.8.2 | docs(guide): describe the settings forms, JSON rows and chart headings |
+| `0266f3a` | 9.8.1 | test: cover the settings forms, button glow, scrollbar and heatmap height |
 | `3cb32a1` | **9.8.0** | feat(ui): make every emoji button bounce in a round glow |
 | `16ae4e1` | 9.7.1 | fix(motion): show no scrollbar while a page builds or moves in |
 | `8df2d64` | **9.7.0** | feat(today): rename Intake Macros to Macronutrient |
