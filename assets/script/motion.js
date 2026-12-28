@@ -20,6 +20,7 @@
   'use strict';
 
   const html = document.documentElement;
+  const APP_ROOT = new URL('../../', document.currentScript.src).pathname;
 
   // ── 1. Timing ─────────────────────────────────────────────────────────────
 
@@ -59,9 +60,11 @@
   const POP = spring(0.38, 0.28); // toast in
   const SINK = { duration: 260, easing: EASE_AWAY }; // toast out
 
-  // Same-rank sections, left to right: the nav's order, Settings last.
-  // Listed here because a section page has no nav yet when it's revealed.
-  const SECTION_ORDER = ['health', 'setting'];
+  // Pages on one level, left to right: Paper leads the tiles, Settings ends them, Privacy
+  // ends the footer; the rest lie between. Listed here because a page has no nav yet when
+  // it's revealed.
+  const PAGE_RANK = { paper: 0, setting: 2, privacy: 3 };
+  const OTHER_PAGE_RANK = 1;
 
   // ── 2. Stylesheet ─────────────────────────────────────────────────────────
 
@@ -242,19 +245,17 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
 
   // Address parts under the app root: ['health', 'physique'], [] for home.
   function addressParts(url) {
-    const root = new URL('.', document.baseURI).pathname;
     const path = new URL(url, location.href).pathname;
-    return (path.startsWith(root) ? path.slice(root.length) : path).split('/').filter(Boolean);
+    return (path.startsWith(APP_ROOT) ? path.slice(APP_ROOT.length) : path).split('/').filter(Boolean);
   }
 
-  // The move between two addresses: sideways between sections (menu order),
-  // else down to a deeper address or up to a shorter one.
+  // The move between two addresses: sideways between two pages under the home page (menu
+  // order), else down to a deeper address or up to a shorter one.
   function moveBetween(fromUrl, toUrl) {
     const from = addressParts(fromUrl);
     const to = addressParts(toUrl);
-    const a = SECTION_ORDER.indexOf(from[0]);
-    const b = SECTION_ORDER.indexOf(to[0]);
-    if (a !== -1 && b !== -1 && a !== b) return { move: 'sideways', side: b > a ? 1 : -1 };
+    const rank = ([page]) => PAGE_RANK[page] ?? OTHER_PAGE_RANK;
+    if (from.length && to.length && from[0] !== to[0]) return { move: 'sideways', side: rank(to) >= rank(from) ? 1 : -1 };
     return { move: to.length < from.length ? 'up' : 'down', side: 1 };
   }
 
@@ -277,9 +278,10 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const cameFrom = arrivedFrom();
   let loadMove = cameFrom && moveBetween(cameFrom.url, location.href);
   let leftAtY = cameFrom?.y || 0;
-  const isSectionPage = SECTION_ORDER.includes(addressParts(location.href)[0]);
-  let pendingMove = loadMove && isSectionPage ? loadMove : null;
-  // A section page builds itself after load, before or after the reveal.
+  // Every page but Privacy builds itself after load, before or after the reveal, and says
+  // when it's done (enterPage): the app's from app.html, the paper from its text.
+  const buildsItself = addressParts(location.href)[0] !== 'privacy';
+  let pendingMove = loadMove && buildsItself ? loadMove : null;
   let revealed = !('onpagereveal' in window); // no reveal event coming: act on build
   let built = false;
   let viewMoving = false; // a page transition is carrying this load
@@ -326,7 +328,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     else {
       viewMoving = true;
       pendingMove = null;
-      if (isSectionPage && !built) {
+      if (buildsItself && !built) {
         html.dataset.moveWait = '';
         setTimeout(() => delete html.dataset.moveWait, MOVE_WAIT_MAX_MS);
       }
@@ -335,7 +337,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     if (built) moveBuiltPage();
   }
 
-  // Called by section-page.js once the page is built.
+  // Called by section-page.js and the paper's script.js once the page is built.
   function enterPage() {
     built = true;
     delete html.dataset.moveWait;
