@@ -87,8 +87,8 @@ let allNutritionEntries = [];
 // Tells "still loading" apart from an empty catalogue.
 let nutritionDataLoaded = false;
 let nutritionListenersAttached = false;
-// Default: temporary rows, then used today, then protein high to low, then name A–Z.
-let nSort = { key: 'today', dir: 1 };
+// Default: the most eaten first.
+let nSort = { key: 'eaten', dir: -1 };
 let nCurrentPage = 1;
 let nutritionSheetId = null;
 let editingNutritionRow = null;
@@ -384,17 +384,12 @@ function getFilteredNutritionEntries() {
     || n.group.toLowerCase().includes(search));
 
   const { key, dir } = nSort;
-  const usedToday = key === 'today' ? todaysUsedNutritionRows() : null;
   return [...filtered].sort((a, b) => {
-    if (key === 'today') {
-      return (Boolean(b.temporary) - Boolean(a.temporary))
-        || (usedToday.has(b.row) - usedToday.has(a.row))
-        || ((b.protein ?? 0) - (a.protein ?? 0))
-        || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-    }
     if (key === 'eaten') {
       const [x, y] = [nutritionEatenOf(a), nutritionEatenOf(b)];
-      return ((x.grams - y.grams) || (x.count - y.count)) * dir;
+      // Never eaten: by name.
+      return ((x.grams - y.grams) || (x.count - y.count)) * dir
+        || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
     }
     if (key === 'calories' || key === 'protein' || key === 'proteinPercent') return ((a[key] ?? 0) - (b[key] ?? 0)) * dir;
     if (NUTRITION_MACRO_KEYS.includes(key)) {

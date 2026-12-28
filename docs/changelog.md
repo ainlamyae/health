@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.13.0** | feat(chart): remove the page screenshot |
+| (this commit) | **9.14.0** | feat(nutrition): sort by Eaten, high to low, by default |
+| `deb1e14` | **9.13.0** | feat(chart): remove the page screenshot |
 | `b02af91` | **9.12.0** | feat(settings): remove Export Physique |
 | `559a4d6` | 9.11.1 | style(ui): set fields in the body text size |
 | `c21d50e` | **9.11.0** | feat(ui): keep the breadcrumb at the top while the page scrolls |
