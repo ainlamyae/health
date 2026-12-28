@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.20.2 | perf(motion): draw the heartbeat and sign-in glow at a lower cost |
+| (this commit) | **9.21.0** | feat(activity): time the rest between sets after logging a workout |
+| `536f3d7` | 9.20.2 | perf(motion): draw the heartbeat and sign-in glow at a lower cost |
 | `f904757` | 9.20.1 | fix(motion): hold the old page until the next one is built |
 | `970623b` | **9.20.0** | feat(paper): give Paper and Privacy the bottom bar and account menu |
 | `08f661b` | 9.19.5 | refactor(paper): remove the standalone gym page |

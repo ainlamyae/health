@@ -3196,7 +3196,7 @@ html.section-pages[data-form-page] body.modal-open {
 }
 
 /* A view hub (Insight with no mode open): only ❌, no 🤖. */
-.action-bar-hub > :not(.page-action-close):not(.header-action-close) {
+.action-bar-hub > :not(.page-action-close):not(.header-action-close):not(.rest-timer) {
     display: none !important;
 }
 
@@ -3280,6 +3280,25 @@ html[data-action-bar] .action-bar .btn-icon,
 html[data-action-bar] .action-bar .modal-close {
     width: 42px;
     font-size: var(--text-display);
+}
+
+/* The rest timer (rest-timer.js): the seconds left over the set they lead to. */
+html[data-action-bar] .action-bar .rest-timer {
+    flex-direction: column;
+    min-width: 5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.rest-timer strong {
+    font-size: var(--text-title);
+}
+
+.rest-timer[data-kind="rest"] {
+    border-color: var(--chart-warn);
+}
+
+.rest-timer[data-kind="set"] {
+    border-color: var(--color-income);
 }
 
 /* A selection bar's count. */

@@ -813,16 +813,19 @@ function updateGuideLogButton() {
   btn.title = ticked ? `Log ${ticked} ticked to today's workout` : 'Tick activities to log them';
 }
 
-// Saves the ticked activities straight into today's workout; the page stays put.
+// Saves the ticked activities straight into today's workout; the page stays put. One
+// alone was just begun, so its rest timer starts; several are a session already done.
 async function logGuideTicks() {
   const btn = document.getElementById('guide-log-btn');
-  const lines = [...document.querySelectorAll(GUIDE_TICKED_SELECTOR)]
+  const activities = [...document.querySelectorAll(GUIDE_TICKED_SELECTOR)]
     .map((box) => activityByName(box.dataset.name))
-    .filter(Boolean)
-    .map((a) => `${workoutNoteQuantityForForm(a.unit, a.amount)} ${a.name}`);
+    .filter(Boolean);
+  const lines = activities.map((a) => `${workoutNoteQuantityForForm(a.unit, a.amount)} ${a.name}`);
   if (!lines.length) return;
+  prepareRestBeep();
   try {
     await withButtonBusy(btn, () => quickLogWorkoutLines(lines));
+    if (activities.length === 1) startRestTimer(activities[0]);
   } catch (err) {
     alert(`Not logged: ${err.message}`);
   } finally {
