@@ -9,7 +9,7 @@ const EXAMPLE_DAY = {
   'body-mass': '78.9',
   bedtime: '23:00',
   'wake-time': '07:00',
-  consumption: '150g Chicken Breast\n100g Brown Lentils\n150g Onion\n30g Almond',
+  consumption: '150g Chicken Breast\n200g Salmon\n100g Greek Yogurt\n50g Brown Lentils\n1x Seeded Multigrain Bread\n2x Egg\n10g Almond\n100g Ultrafiltered Skim Milk\n1x Chocolate\n100g Egg White\n20g Wheat Bran\n5g Flaxseed\n20g Whey Protein\n100g Broccoli\n100g Blueberry\n100g Carrot\n100g Tomato\n300g Almond Milk\n5g Walnut\n2000g Water',
   workout: '30x Leg Press\n36x Leg Extension (quads)\n10000 step Walk',
 };
 
