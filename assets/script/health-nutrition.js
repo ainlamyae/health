@@ -616,7 +616,7 @@ function logToTodaysConsumption(lines, beforeOpen = () => {}) {
 function logSelectedNutrition() {
   const selected = selectedNutritionEntries();
   if (selected.length === 0) {
-    alert('Tick at least one ingredient before logging it to Consumption.');
+    showToast('Tick at least one ingredient before logging it to Consumption.');
     return;
   }
 
@@ -1410,7 +1410,7 @@ async function updateNutritionEntryAndPropagate() {
   if (!edits.length) {
     closeNutritionForm();
     await refreshNutrition(true);
-    alert(`Saved "${updatedEntry.name}" — no Physique day mentions "${oldName}" yet.`);
+    showToast(`Saved "${updatedEntry.name}" — no Physique day mentions "${oldName}" yet.`);
     return;
   }
 

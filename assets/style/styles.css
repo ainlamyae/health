@@ -656,8 +656,9 @@ header .btn:hover {
 
 .toast {
     position: fixed;
+    /* Every message shows here: centred, right under the breadcrumb. */
     left: 50%;
-    bottom: var(--space-xl);
+    top: calc(var(--page-top) + 2.5rem);
     transform: translateX(-50%);
     display: flex;
     align-items: center;
@@ -681,9 +682,11 @@ header .btn:hover {
     border-color: var(--color-danger);
 }
 
-/* Above the bottom tab/action bar, not over it. */
-.toast {
-    bottom: calc(var(--bottom-bar-bottom) + var(--bottom-bar-height) + var(--space-m) + env(safe-area-inset-bottom, 0px));
+/* Beside a sidebar, the middle of the cards rather than of the window. */
+@media (min-width: 821px) {
+    .toast {
+        left: calc(var(--content-left) + var(--content-width) / 2);
+    }
 }
 
 /* htmlTooltip (charts-base.js): Chart.js's default tooltip look, over the page. */

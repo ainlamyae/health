@@ -600,12 +600,12 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     return () => closeCard(modal, g);
   }
 
-  // ── 6. Toast: springs up from the bottom, sinks away ──────────────────────
+  // ── 6. Toast: springs down from under the breadcrumb, rises away ──────────────────────
 
   function beforeToast(toast, show) {
     if (show) {
       return () => toast.animate([
-        { transform: 'translate(-50%, 140%) scale(.9)', opacity: 0 },
+        { transform: 'translate(-50%, -140%) scale(.9)', opacity: 0 },
         { opacity: 1, offset: .3 },
         { transform: 'translate(-50%, 0) scale(1)', opacity: 1 },
       ], POP);
@@ -613,11 +613,11 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     if (!toast.getBoundingClientRect().width) return null;
     const ghost = inertCopy(toast);
     ghost.hidden = false;
-    Object.assign(ghost.style, { pointerEvents: 'none', bottom: getComputedStyle(toast).bottom });
+    Object.assign(ghost.style, { pointerEvents: 'none', top: getComputedStyle(toast).top });
     document.body.appendChild(ghost);
     return () => removeOnFinish(ghost.animate([
       { transform: 'translate(-50%, 0) scale(1)', opacity: 1 },
-      { transform: 'translate(-50%, 60%) scale(.94)', opacity: 0 },
+      { transform: 'translate(-50%, -60%) scale(.94)', opacity: 0 },
     ], { ...SINK, fill: 'forwards' }), ghost);
   }
 

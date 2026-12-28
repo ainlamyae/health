@@ -1712,7 +1712,7 @@ async function bulkCalculatePhysique() {
   const skipped = selected.length - eligible.length;
 
   if (!eligible.length) {
-    alert('None of the selected days have a Consumption or Workout to recalculate.');
+    showToast('None of the selected days have a Consumption or Workout to recalculate.');
     return;
   }
 
@@ -1757,7 +1757,7 @@ async function restorePhysiqueSnapshots(snapshots) {
     await Promise.all(snapshots.map((s) => writePhysiqueRow(s.row, s.values)));
     await refreshPhysique(true);
   } catch (err) {
-    alert(`Failed to restore: ${err.message}`);
+    showToast(`Failed to restore: ${err.message}`, true);
   }
 }
 

@@ -16,7 +16,7 @@ async function confirmAndDelete(message, deleteFn, errorPrefix = 'Failed to dele
   try {
     await deleteFn();
   } catch (err) {
-    alert(`${errorPrefix}: ${err.message}`);
+    showToast(`${errorPrefix}: ${err.message}`, true);
   }
 }
 

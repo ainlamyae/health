@@ -156,7 +156,7 @@ async function linkSavedTemporary(oldName, savedName) {
     });
     if (failed) throw new Error(`${failed} day${nutritionPluralS(failed)} not written`);
   } catch (err) {
-    alert(`"${entry.name}" is in Nutrition, but Physique wasn't fully updated: ${err.message}`);
+    showToast(`"${entry.name}" is in Nutrition, but Physique wasn't fully updated: ${err.message}`, true);
   }
 }
 

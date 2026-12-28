@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.25.1 | fix(home): keep the Progress bubble inside its card |
+| (this commit) | **9.26.0** | feat(ui): show every message in one place under the breadcrumb |
+| `ef550c4` | 9.25.1 | fix(home): keep the Progress bubble inside its card |
 | `559c354` | **9.25.0** | feat(nav): list child pages in the sidebar and keep one app icon |
 | `00014ba` | **9.24.0** | feat(home): lead with the icons and Progress, and Physique after Paper |
 | `e66b82a` | **9.23.0** | feat(physique): place Chart, Micronutrients and Insight under Physique |

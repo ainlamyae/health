@@ -211,7 +211,7 @@ function setupAccountMenu() {
     try {
       await pickAndLoadSpreadsheet();
     } catch (err) {
-      if (err.message !== 'cancelled') alert(`Couldn't switch spreadsheet: ${err.message}`);
+      if (err.message !== 'cancelled') showToast(`Couldn't switch spreadsheet: ${err.message}`, true);
     }
   });
 
@@ -222,7 +222,7 @@ function setupAccountMenu() {
       if (!newName || newName === currentName) return;
       await renameActiveSpreadsheet(newName);
     } catch (err) {
-      alert(`Couldn't rename the spreadsheet: ${err.message}`);
+      showToast(`Couldn't rename the spreadsheet: ${err.message}`, true);
     }
   });
 }

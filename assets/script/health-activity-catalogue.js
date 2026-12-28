@@ -399,7 +399,7 @@ function logActivityFromForm() {
   }
 
   if (loggedWorkoutQuantities().has(name)) {
-    alert(`"${name}" is already in today's workout — edit that line from the Physique panel to change it.`);
+    showToast(`"${name}" is already in today's workout — edit that line from the Physique panel to change it.`);
     return;
   }
 
@@ -627,7 +627,7 @@ async function updateActivityAndPropagate() {
 
   if (!edits.length) {
     closeActivityForm();
-    alert(`Saved "${newName}" — no Physique day mentions "${oldName}" yet.`);
+    showToast(`Saved "${newName}" — no Physique day mentions "${oldName}" yet.`);
     return;
   }
 
@@ -827,7 +827,7 @@ async function logGuideTicks() {
     await withButtonBusy(btn, () => quickLogWorkoutLines(lines));
     if (activities.length === 1) startRestTimer(activities[0]);
   } catch (err) {
-    alert(`Not logged: ${err.message}`);
+    showToast(`Not logged: ${err.message}`, true);
   } finally {
     renderInstructionList();
   }

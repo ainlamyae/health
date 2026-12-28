@@ -128,7 +128,7 @@ function logWorkout() {
     .map(({ name, box }) => `${workoutNoteQuantityForBox(box)} ${name}`);
 
   if (added.length === 0) {
-    alert(logged.size
+    showToast(logged.size
       ? "Everything ticked is already in today's workout — tick another exercise to add it."
       : 'Tick at least one exercise before logging a workout.');
     return;
