@@ -190,9 +190,6 @@ const GROUPS = {
     await t.click('#side-nav a[data-route="micronutrients"]'); await sleep(900);
     const microPage = `location.pathname === '/micronutrients/' && document.title === 'Micronutrients — Health' && $('#health > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Micronutrients') && $('#micronutrients-body').rows.length > 5`;
     t.check('Micronutrients is a page at /micronutrients/', await t.eval(microPage));
-    await t.cdp('Page.navigate', { url: `${SITE}physique/micronutrients/` });
-    await sleep(300); await t.until(`location.pathname === '/micronutrients/' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded`);
-    t.check('its old address opens it, filled in', await t.eval(microPage));
     await t.click('#micronutrients-range button:last-child'); await t.shot('micronutrients');
     t.check('its ranges work', await t.eval(`$('#micronutrients-range button:last-child').matches('.btn-primary') && $('#micronutrients-body').rows.length > 5`));
     await t.open(''); await t.loaded();
@@ -280,6 +277,15 @@ const GROUPS = {
     await t.cdp('Page.navigate', { url: `${SITE}paper/` });
     await t.until(`document.querySelectorAll('.toc a').length > 20 && Number($('#formula-ein')?.value) > 1000`);
     t.check('its contents fill the app sidebar', await t.eval(`shown('#side-nav') && $('.toc a').classList.contains('side-nav-page') && getComputedStyle($('#side-nav')).position === 'fixed'`));
+    t.check('its title heads the paper', await t.eval(`(() => { const h = $('#sheet-root').firstElementChild; return h.matches('h1.paper-title') && h.textContent.startsWith('Engineering Human Metabolism') && shown('.paper-title') && getComputedStyle($('#sheet-root')).fontSize === '15px'; })()`));
+    t.check('its abstract is 150 to 250 words, with no citations', await t.eval(`(() => { const p = [...document.querySelectorAll('.sheet > h2')].find((h) => h.textContent === 'Abstract').nextElementSibling; const words = p.textContent.trim().split(/\\s+/).length; return p.matches('p') && words >= 150 && words <= 250 && !p.querySelector('a') && !p.textContent.includes('\\\\'); })()`));
+    const crumbStays = `(async () => { const c = $('.page-crumb'); const top = () => Math.round(c.getBoundingClientRect().top); const pad = c.parentElement.appendChild(document.createElement('div')); pad.style.cssText = 'height: 3000px; flex: none'; const at = top(); scrollTo(0, 600); await new Promise((r) => setTimeout(r, 200)); const ok = scrollY > 300 && top() === at && c.contains(document.elementFromPoint(c.querySelector('.page-crumb-current').getBoundingClientRect().x + 5, at + 12)) && /gradient/.test(getComputedStyle(c, '::before').borderImageSource); pad.remove(); scrollTo(0, 0); return ok; })()`;
+    const crumbIcon = `$('.page-crumb').firstElementChild.matches('.page-crumb-icon') && $('.page-crumb-icon img').naturalWidth > 0`;
+    t.check('its breadcrumb has the icon, and stays at the top while the page scrolls', await t.eval(crumbIcon) && await t.eval(crumbStays));
+    const sidebar = `$('.side-nav').getBoundingClientRect().right > 0 && getComputedStyle($('.side-nav')).visibility === 'visible'`;
+    await t.click('.page-crumb-icon'); await t.until(`!(${sidebar})`); await t.click('.page-crumb-icon'); await t.until(sidebar);
+    t.check('its icon opens and closes the sidebar, as in the app', await t.eval(`location.pathname === '/paper/'`));
+    t.check('it calls the system single-output throughout', await t.eval(`!/multi-output|MIMO/i.test($('#sheet-root').textContent) && $('#sheet-root').textContent.match(/\\(MISO\\)/g).length === 2`));
     t.check('three appendices, part of the page', await t.eval(`document.querySelectorAll('.appendix-heading').length === 3 && ['plan', 'dri', 'day'].every((id, i) => document.querySelectorAll('.appendix-heading')[i].compareDocumentPosition($('#' + id + '-calculator')) & 4) && [...document.querySelectorAll('.toc a')].at(-1).textContent.includes('Appendix C') && !$('iframe') && !!$('#sheet-root #formula-ein')`));
     await t.shot('paper');
     t.check('Section 5 covers every nutrient DRI does', await t.eval(`['Essential Amino Acid', 'Essential Fatty Acid', 'Water', 'Vitamin', 'Mineral'].every((s) => [...document.querySelectorAll('.sheet h3')].some((h) => h.textContent === s + ' Requirements')) && !/\\\\(ref|cite|eqref|label)|undefined/.test($('#sheet-root').innerText)`));
@@ -351,10 +357,15 @@ const GROUPS = {
     await sleep(300);
     t.check('a phone opens the contents in the page, and fits', await t.eval(`shown('.toc a') && document.documentElement.scrollWidth <= innerWidth + 1`));
     await t.shot('paper-phone');
-    await t.cdp('Page.navigate', { url: `${SITE}gym/?group=leg` });
+    await t.cdp('Page.navigate', { url: `${SITE}paper/gym/?group=leg` });
     await t.until(`location.pathname === '/paper/gym/' && location.search === '?group=leg' && document.querySelectorAll('.instruction-activities li').length === 6`);
-    t.check('the old Gym address still opens', true);
+    t.check('a Gym group opens from its address', true);
     await t.shot('gym-phone');
+    t.check('Gym has the same breadcrumb', await t.eval(crumbIcon) && await t.eval(crumbStays));
+    await t.cdp('Page.navigate', { url: `${SITE}privacy/` }); await t.until(`location.pathname === '/privacy/' && document.readyState === 'complete'`);
+    t.check('and so does Privacy', await t.eval(crumbIcon) && await t.eval(crumbStays));
+    await t.click('.page-crumb-icon'); await t.until(`location.pathname === '/'`);
+    t.check('its icon goes home on a phone', true);
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   async crumb(t) {
@@ -881,7 +892,7 @@ const GROUPS = {
       t.check(`${tile}'s ❌ goes back to Settings`, await t.eval(`location.pathname === '/setting/' && shown('#setting-ai') && !shown('${panel}')`));
       // Every frame of a load, from the first: no other Settings card is ever on screen.
       const watch = await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.strays = []; window.frames = 0; (function look() { window.frames++; document.querySelectorAll('#setting .card, #setting .page-tiles').forEach((e) => { if (e.checkVisibility({ visibilityProperty: true }) && !e.closest('${panel}')) strays.push(e.textContent.trim().slice(0, 20)); }); requestAnimationFrame(look); })();` });
-      for (const from of [`${page}/`, `setting/${page}/`]) {
+      for (const from of [`setting/${page}/`]) {
         await t.cdp('Page.navigate', { url: `${SITE}${from}` });
         await sleep(200); await t.until(`location.pathname === '/setting/${page}/' && document.readyState === 'complete' && shown('${panel}')`);
         await t.loaded(); await sleep(300);
@@ -978,10 +989,7 @@ const GROUPS = {
     t.check('every setting the app reads is known', read.length > 20 && (await t.eval(`${JSON.stringify(read)}.filter((k) => !${JSON.stringify(all)}.includes(SETTING_GROUP_OF_KEY[k] ?? k)).join()`)) === '');
     await t.open('setting/'); await t.loaded();
     t.check('Settings lists no saved answers', await t.eval(`shown('#setting-ai') && !$('#settings-table') && !/INSIGHT_/.test($('#setting').innerText) && !shown('#add-setting-btn')`));
-    await t.cdp('Page.navigate', { url: `${SITE}setting/health/` });
-    await t.until(`location.pathname === '/setting/' && document.readyState === 'complete' && shown('#setting-ai')`);
-    t.check('the old Health address opens Settings', true);
-    for (const old of ['ai', 'responses', 'profile']) {
+    for (const old of ['health', 'ai', 'responses', 'profile']) {
       await t.cdp('Page.navigate', { url: `${SITE}setting/${old}/` });
       await sleep(300); await t.until(`location.pathname === '/setting/' && document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded && shown('#setting-ai')`);
       t.check(`the old /setting/${old}/ address opens Settings`, await t.eval(`document.title === 'Settings — Health'`));

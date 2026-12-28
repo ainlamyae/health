@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.19.2 | fix(ui): give Paper, Gym and Privacy the app's breadcrumb |
+| (this commit) | 9.19.3 | test: cover the paper's title and abstract, and every page's breadcrumb |
+| `3858310` | 9.19.2 | fix(ui): give Paper, Gym and Privacy the app's breadcrumb |
 | `a0bd295` | 9.19.1 | fix(paper): describe the body-mass model as single-output throughout |
 | `10fb684` | **9.19.0** | feat(paper): write the abstract |
 | `b6212c1` | **9.18.0** | feat(paper): add the title |
