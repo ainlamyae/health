@@ -137,11 +137,12 @@ function logWorkout() {
   applyWorkoutLines(added);
 }
 
-// Exercise name -> today's logged quantity ("30x", "6000step"), read off today's row.
+// Exercise name -> today's logged quantity ("30x", "6000step"), read off today's row. By the
+// Activity list's own spelling: Calculate writes a day's names in title case.
 function loggedWorkoutQuantities() {
   const byName = new Map();
   parseWorkoutNoteLines(todaysLoggedWorkoutText())
-    .forEach((line) => byName.set(line.name, workoutNoteQuantityForLine(line)));
+    .forEach((line) => byName.set(activityByName(line.name)?.name ?? line.name, workoutNoteQuantityForLine(line)));
   return byName;
 }
 

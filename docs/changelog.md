@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.8.4 | chore(cache): raise the file version to 50 |
+| (this commit) | 9.8.5 | fix(activity): mark logged workouts whatever the case of their names |
+| `eca3ce8` | 9.8.4 | chore(cache): raise the file version to 50 |
 | `12e5254` | 9.8.3 | docs: update the README, development and reference pages |
 | `8190c64` | 9.8.2 | docs(guide): describe the settings forms, JSON rows and chart headings |
 | `0266f3a` | 9.8.1 | test: cover the settings forms, button glow, scrollbar and heatmap height |
