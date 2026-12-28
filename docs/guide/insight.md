@@ -49,7 +49,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 - **Food:** groups sorted by calories, `Unclassified` last; the table ends with Total, Avg/day and Ideal/day rows, thousands separated by commas.
   - **Avg/day:** divides by the days that have calculated data, not the range's calendar length.
 - **Micronutrient:** sums real panel data only, so coverage is partial; the AI is told a missing nutrient is not a zero.
-  - **Daily supplements:** each nutrient in `DAILY_SUPPLEMENTS` is added once per logged day, shown as **Supp / day**. List them in **Settings → DRI**.
+  - **Daily supplements:** each nutrient in `DAILY_SUPPLEMENTS` is added once per logged day, shown as **Supp / day**. List them in [DRI](dri.md).
   - **Gaps:** a nutrient well under its Ideal / day is flagged red (mild or severe); running over is never flagged.
   - **Order:** red rows (short of their ideal) first, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrients views on Physique use the same order.
   - **Hidden:** a nutrient at 0 with no ideal figure is left out.

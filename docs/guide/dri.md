@@ -2,7 +2,7 @@
 
 [Docs](../README.md) › Guide
 
-The [DRI page](https://ainlamyae.github.io/health/dri/) works out how much of each nutrient one person needs a day, and the most they should have. Every figure recalculates as you type. **Save** writes them to your sheet, where the micronutrient tables, Micronutrient Gaps and Insight read them.
+The [DRI page](https://ainlamyae.github.io/health/setting/dri/) works out how much of each nutrient one person needs a day, and the most they should have. Every figure recalculates as you type. **Save** writes them to your sheet, where the micronutrient tables, Micronutrient Gaps and Insight read them.
 
 ## What it reads
 
@@ -48,7 +48,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 
 ## Your own nutrients and supplements
 
-Add, change or delete them in **Settings → DRI**. A nutrient this page doesn't work out keeps its amounts when you Save here.
+**Supplements**, under the table, lists what you take every day: change an amount, ➕ adds one (names are suggested as you type), 🗑️ asks, then deletes it at once. 💾 saves the list with the rest. A nutrient this page doesn't work out keeps its saved amounts when you Save; change them in `DRI_MICRO_JSON`, at `/setting/dri_micro_json/`.
 
 ## What it saves
 
@@ -66,7 +66,7 @@ Add, change or delete them in **Settings → DRI**. A nutrient this page doesn't
 | `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged) |
 | `custom` | Which of `amount` and `max` you typed yourself |
 
-The rules, with your own LBM and TEI, go in `DRI_PARAMETERS_JSON`, their gram bands in `DRI_MACRO_JSON`, and the conditions in `NUTRIENT_*`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. In **Settings**, sex, height, birth date and the conditions are under **Profile**, everything else here under **DRI**.
+The rules, with your own LBM and TEI, go in `DRI_PARAMETERS_JSON`, their gram bands in `DRI_MACRO_JSON`, and the conditions in `NUTRIENT_*`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
 
 ## Sources
 

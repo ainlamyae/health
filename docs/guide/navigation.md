@@ -16,28 +16,29 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Home tiles
 
-- **Look:** home screen icons, six a row, four on a phone.
-- **Order:** Paper, Chart, Micronutrients, Insight, Activity, Physique, Nutrition, Tune, Workouts, Today, DRI, Settings (`TILE_ORDER`); the sidebar uses the same.
+- **Look:** home screen icons, six a row, four on a phone. Settings opens with a card of them too, for Tune and DRI.
+- **Order:** Paper, Chart, Micronutrients, Insight, Activity, Physique, Nutrition, Settings (`TILE_ORDER`). The sidebar uses the same, then Workouts and Today.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |
 |---|---|---|
 | Gray | A sheet's rows | Activity, Physique, Nutrition |
-| Green | A form | Tune, DRI, Workouts, Today, Settings |
+| Green | A form | Settings |
 | Orange | Charts and reading | Chart, Micronutrients, Paper |
 | Purple | An AI read | Insight and its mode tiles |
 
-- **Today, Workouts and Micronutrients** open their form or view directly.
+- **Workouts and Today**, in the sidebar and the bottom bar, open their form directly.
 - **Paper** opens without signing in, and glows until you do.
 - **Badges:** a red pill on a tile's corner and after its breadcrumb: **Log** or **Weigh** on Physique, `45d` on an Insight mode; see [Today](today.md) and [Insight](insight.md).
 
 ### Sidebar and bottom bar
 
-- **Sidebar (wide screens):** the tiles' pages in the same order; the current one is white on blue.
+- **Sidebar (wide screens):** the tiles' pages in the same order, then Workouts and Today; the current one is white on blue.
   - **Hide it:** the button at its top, the app icon in the breadcrumb, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
 - **App icon in the breadcrumb:** on a narrower screen it goes to the home page.
+- **Breadcrumb:** stays at the top while the page scrolls under it, fading from solid at the screen's edge to see-through, the footer's reverse.
 - **Bottom bar:** your avatar (or 🔑 sign-in) at the left opens the account menu.
-  - **On the home page:** 💪 Workouts, 🧍 Physique and 📍 Today.
+  - **On the home page:** 💪 Workouts, 🧍 Physique and 📍 Today, from the left.
   - **On a page or form:** that page's own buttons, ❌ last; it scrolls sideways when long.
 - **Footer:** `© ALI — Health v… — Paper — Privacy`.
 
@@ -87,8 +88,8 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 | Kind | Example |
 |---|---|
-| Page / form | `/tune/`, `/physique/log/` |
-| View | `/insight/plan/`, `/setting/profile/` |
+| Page / form | `/setting/tune/`, `/physique/log/` |
+| View | `/insight/plan/` |
 | Row Edit | `/nutrition/chicken-breast/`, `/physique/2026-10-03/` |
 | Row duplicate | `/physique/2026-10-03/duplicate/` |
 
@@ -100,7 +101,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ### Motion
 
 - **Down / up:** going a level deeper (home → page → form) slides the old screen up and the new one in from below; back up reverses it.
-- **Sideways:** moving on the same level (next page, next Settings tab) slides left or right in menu order.
+- **Sideways:** moving on the same level (next page, Tune to DRI) slides left or right in menu order.
 - **What moves:** only cards and fields; the breadcrumb, bars, sidebar and background stay put.
 
 ### Layout and accessibility

@@ -6,7 +6,7 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 
 ## At a glance
 
-- **Address:** `/tune/`; it reloads its boxes from the sheet every time it opens.
+- **Address:** `/setting/tune/`, 🎛️ on Settings; it reloads its boxes from the sheet every time it opens.
 - **Four cards:** Plan Choices, Variables, Equations and Calculations.
 - **Live preview:** typing changes nothing in the app until 💾 Save writes the plan to the Setting tab.
 - **One plan everywhere:** Today, Chart, Physique and Insight's Plan mode read the same saved figures through the same functions.

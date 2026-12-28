@@ -10,7 +10,6 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 - **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Nutrition, Activity and Workouts: `Activity Rotation (Month)`.
 - **Graded colours:** bars and dots are coloured by how close the day came to its desired figure, in five grades.
 - **Averages:** each average line smooths over Tune's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).
-- **📤 Screenshot:** saves a PNG of the whole page (share sheet on a phone, a download on a laptop).
 
 ## What it shows
 
@@ -46,7 +45,6 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 - **Legend switches:** click any legend entry to hide that series; click again to bring it back.
   - **One entry per graded series:** its grades (Beat, Met, Near, Short, Missed desired; Within, Over, Under desired; Toward, Away from desired) share one entry with a swatch of all their colours, and hide together.
   - The axes refit to what is still shown, and hidden entries stay hidden across range changes until reload.
-- **📤 Screenshot:** draws every chart first, then shares or downloads `health-chart-<date>.png`.
 
 ## Rules & calculations
 
@@ -98,7 +96,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 | `assets/script/health-chart-activity.js`, `health-chart-sleep.js` | Physical Activity and Sleep |
 | `assets/script/health-chart-heatmap.js` | Daily Progress |
 | `assets/script/health-chart-protein-rotation.js`, `health-chart-activity-rotation.js` | The two Rotation charts |
-| `assets/script/charts-base.js` | Shared chart helpers, legend switches, screenshot |
+| `assets/script/charts-base.js` | Shared chart helpers, legend switches |
 
 ## Related
 
