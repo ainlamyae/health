@@ -163,6 +163,11 @@ html[data-routing] .site-footer {
     visibility: hidden;
 }
 
+/* Every panel is still on it, so it is far taller than the page will be: no scrollbar yet. */
+html[data-routing] {
+    overflow: hidden;
+}
+
 /* The message shown when the page can't run. */
 .page-note {
     margin: var(--space-xxl);

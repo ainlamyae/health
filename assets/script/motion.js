@@ -111,6 +111,10 @@ body, .card, .modal-card, .side-nav-toggle, .account-avatar-btn { transition: va
     padding .3s ${EASE}, border-width .3s ${EASE};
 }
 
+/* On a page of its own nothing folds: the other panels shut at once, or the page
+   would arrive too tall and show a scrollbar while they shrink. */
+html.section-pages .panel > *:not(h2):not(.panel-header) { transition: none; }
+
 /* Panels fade in one after another (enterPanel) */
 .panel.panel-enter {
   animation: panel-enter .3s ${EASE} both;
@@ -402,8 +406,19 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     return { axis: 'X', d: side > 0 ? innerWidth - Math.max(rect.left, 0) : -Math.max(rect.right, 0) };
   }
 
+  // Content still below the window makes the page taller than it will be: no scrollbar for
+  // that, unless the page at rest needs one. Called before the move starts.
+  let scrollHolds = 0;
+  function scrollHold() {
+    if (!scrollHolds && html.scrollHeight > innerHeight) return () => {};
+    scrollHolds++;
+    html.style.overflow = 'hidden';
+    return () => { if (!--scrollHolds) html.style.overflow = ''; };
+  }
+
   // New content in. A form card moves by top/left, not transform, so its fixed bar stays.
   function moveIn(root, move, side = 1) {
+    const release = scrollHold();
     const { axis, d } = startOffset(move, side, root.getBoundingClientRect());
     if (root.matches('.modal-card')) {
       const prop = axis === 'Y' ? 'top' : 'left';
@@ -412,11 +427,11 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       const wasStatic = cs.position === 'static';
       if (wasStatic) root.style.position = 'relative';
       const anim = root.animate([{ [prop]: `${base + d}px` }, { [prop]: `${base}px` }], swipe(SWIPE_IN, move));
-      whenDone(anim, () => { if (wasStatic) root.style.position = ''; });
+      whenDone(anim, () => { if (wasStatic) root.style.position = ''; release(); });
       return;
     }
     const frames = [{ transform: `translate${axis}(${d}px)` }, { transform: 'none' }];
-    movers(root).forEach((el) => el.animate(frames, swipe(SWIPE_IN, move)));
+    Promise.allSettled(movers(root).map((el) => el.animate(frames, swipe(SWIPE_IN, move)).finished)).then(release);
   }
 
   // The old screen's copy out: down, off the top under the new one; up, off the
