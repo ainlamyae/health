@@ -6,8 +6,8 @@
 // Wellness, Activity, Protein and Plan preview their prompt text as lines here.
 const INSIGHT_TEXT_PREVIEW_ID = 'insight-preview-text';
 
-// Every per-mode difference. resultKeys[0]/generatedAtKeys[0] are what a save
-// writes; the rest are older names still read as fallbacks.
+// Every per-mode difference. resultKey and generatedAtKey share one JSON row in
+// the sheet (setting-groups.js).
 // A mode without renderPreview shows its own prompt in INSIGHT_TEXT_PREVIEW_ID.
 // appendQuestion false: the mode inlines the question (with its own default) itself.
 const INSIGHT_MODES = {
@@ -20,8 +20,8 @@ const INSIGHT_MODES = {
     // Fat/fiber/carbohydrate come from aggregateMicronutrientIntake.
     needsNutrition: true,
     systemPrompt: INSIGHT_SYSTEM_PROMPT,
-    resultKeys: ['INSIGHT_WELLNESS_LAST_RESULT', 'WELLNESS_INSIGHT_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_WELLNESS_LAST_GENERATED_AT', 'WELLNESS_INSIGHT_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_WELLNESS_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_WELLNESS_LAST_GENERATED_AT',
   },
   food: {
     label: 'Food',
@@ -35,8 +35,8 @@ const INSIGHT_MODES = {
     appendQuestion: false,
     needsNutrition: true,
     systemPrompt: FOOD_INSIGHT_SYSTEM_PROMPT,
-    resultKeys: ['INSIGHT_FOOD_LAST_RESULT', 'FOOD_INSIGHT_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_FOOD_LAST_GENERATED_AT', 'FOOD_INSIGHT_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_FOOD_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_FOOD_LAST_GENERATED_AT',
   },
   micronutrient: {
     label: 'Micronutrient',
@@ -49,8 +49,8 @@ const INSIGHT_MODES = {
     appendQuestion: false,
     needsNutrition: true,
     systemPrompt: MICRONUTRIENT_INSIGHT_SYSTEM_PROMPT,
-    resultKeys: ['INSIGHT_MICRONUTRIENT_LAST_RESULT', 'INSIGHT_MICRONUTRIENTS_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_MICRONUTRIENT_LAST_GENERATED_AT', 'INSIGHT_MICRONUTRIENTS_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_MICRONUTRIENT_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_MICRONUTRIENT_LAST_GENERATED_AT',
   },
   activity: {
     label: 'Activity',
@@ -60,8 +60,8 @@ const INSIGHT_MODES = {
     appendQuestion: true,
     needsNutrition: false,
     systemPrompt: ACTIVITY_INSIGHT_SYSTEM_PROMPT,
-    resultKeys: ['INSIGHT_ACTIVITY_LAST_RESULT', 'ACTIVITY_INSIGHT_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_ACTIVITY_LAST_GENERATED_AT', 'ACTIVITY_INSIGHT_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_ACTIVITY_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_ACTIVITY_LAST_GENERATED_AT',
   },
   protein: {
     label: 'Protein',
@@ -72,8 +72,8 @@ const INSIGHT_MODES = {
     appendQuestion: true,
     needsNutrition: true,
     systemPrompt: PROTEIN_ROTATION_INSIGHT_SYSTEM_PROMPT,
-    resultKeys: ['INSIGHT_PROTEIN_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_PROTEIN_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_PROTEIN_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_PROTEIN_LAST_GENERATED_AT',
   },
   plan: {
     label: 'Plan',
@@ -84,8 +84,8 @@ const INSIGHT_MODES = {
     appendQuestion: true,
     needsNutrition: false,
     systemPrompt: PLAN_INSIGHT_SYSTEM_PROMPT,
-    resultKeys: ['INSIGHT_PLAN_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_PLAN_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_PLAN_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_PLAN_LAST_GENERATED_AT',
   },
   pattern: {
     label: 'Pattern',
@@ -98,8 +98,8 @@ const INSIGHT_MODES = {
     appendQuestion: true,
     needsNutrition: false,
     systemPrompt: (data) => formatFatLossPatternSystemPrompt(data.chunkDays),
-    resultKeys: ['INSIGHT_PATTERN_LAST_RESULT', 'INSIGHT_PATTERNS_LAST_RESULT'],
-    generatedAtKeys: ['INSIGHT_PATTERN_LAST_GENERATED_AT', 'INSIGHT_PATTERNS_LAST_GENERATED_AT'],
+    resultKey: 'INSIGHT_PATTERN_LAST_RESULT',
+    generatedAtKey: 'INSIGHT_PATTERN_LAST_GENERATED_AT',
   },
 };
 
@@ -310,8 +310,8 @@ async function runInsightGeneration() {
       const ctx = { from, to, question: textarea.value };
       return [insightSystemPrompt(mode, insightLoaded.data), insightUserMessage(mode, insightLoaded.data, ctx)];
     },
-    resultKey: mode.resultKeys[0],
-    generatedAtKey: mode.generatedAtKeys[0],
+    resultKey: mode.resultKey,
+    generatedAtKey: mode.generatedAtKey,
   });
 }
 
@@ -374,7 +374,7 @@ function placeInsightAgeBadge(btn, stamp) {
 
 function renderInsightAgeBadges() {
   insightModeButtons().forEach((btn) => {
-    placeInsightAgeBadge(btn, getSettingStringAny(INSIGHT_MODES[btn.dataset.insightMode].generatedAtKeys, null));
+    placeInsightAgeBadge(btn, getSettingString(INSIGHT_MODES[btn.dataset.insightMode].generatedAtKey, null));
   });
 }
 
@@ -390,7 +390,7 @@ function renderInsightGeneratedAt(page, timestamp) {
 
 // The mode's last AI result from the in-memory Settings; no sheet read.
 function renderSavedInsight(mode) {
-  renderSavedInsightBody(HEALTH_INSIGHT_PAGE, getSettingStringAny(mode.resultKeys, null), getSettingStringAny(mode.generatedAtKeys, null));
+  renderSavedInsightBody(HEALTH_INSIGHT_PAGE, getSettingString(mode.resultKey, null), getSettingString(mode.generatedAtKey, null));
 }
 
 // A page's last saved result, so a fresh load isn't blank.

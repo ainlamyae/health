@@ -251,10 +251,11 @@ async function loadSettings() {
 }
 
 // Column A is the key, B its value; C (Notes) is never read. A later duplicate wins.
+// Tune's and DRI's JSON rows are spread over their keys (setting-groups.js).
 function parseSettings(settingsRows) {
   const settings = {};
   settingsRows.forEach((row) => { if (row[0]) settings[row[0]] = row[1]; });
-  return settings;
+  return expandSettingGroups(settings);
 }
 
 // A numeric setting, or `fallback` if it's missing, blank or not a number.
@@ -268,15 +269,6 @@ function getSetting(key, fallback) {
 function getSettingString(key, fallback) {
   const raw = currentSettings[key];
   return raw !== undefined && raw !== '' ? raw : fallback;
-}
-
-// First of `keys` that's set: a renamed setting's current name, then its old ones.
-function getSettingStringAny(keys, fallback) {
-  for (const key of keys) {
-    const value = getSettingString(key, null);
-    if (value !== null) return value;
-  }
-  return fallback;
 }
 
 function clearDashboardError() {

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 8.7.4 | chore(cache): raise the file version to 49 |
+| (this commit) | **9.0.0** | feat(settings)!: keep Tune, DRI and Insight settings in JSON rows |
+| `a438465` | 8.7.4 | chore(cache): raise the file version to 49 |
 | `1c3190d` | 8.7.3 | docs(paper): replace the internal notes with a rights notice |
 | `a6e4c4d` | 8.7.2 | docs: list the pages in the order the app shows them |
 | `da134a3` | 8.7.1 | test(paper): check the sample day and foods outside the sample |
