@@ -101,10 +101,10 @@ function currentPinMode() {
   return checkedRadioValue('formula-pin-mode');
 }
 
-// The equation (mifflin/katch) under a BMR_cal/adp/avg pick, which layers on it.
+// The equation (mifflin/katch) under a BMR_cal/adp pick, which layers on it.
 let lastExplicitBmrFormula = 'mifflin';
 
-const BMR_BASIS_RADIO_VALUES = ['bmr_cal', 'bmr_adp', 'bmr_avg'];
+const BMR_BASIS_RADIO_VALUES = ['bmr_cal', 'bmr_adp'];
 
 // The equation the preview runs on; never a basis value.
 function currentBmrFormula() {
@@ -212,7 +212,6 @@ Body mass at which TEI becomes maintenance
 Metabolic adaptation — BMR sags faster than the lost mass alone predicts
     BMR_adp(t) = BMR × (1 − λt),  λt capped at λt_max ≈ 10–15% by week 10–12
     m∞_adp =  (TEI − A_adp) / B_adp,  the BMR half of A and B scaled by (1 − λt)
-    BMR_avg =  (BMR_mif + BMR_kat + BMR_cal + BMR_adp) / n,  over the n known, BMR_adp as of today
 Activity energy expenditure at the desired daily activity — ACSM metabolic equation
     AEE   =  MET × m × τ × κ / ε
 Sleep efficiency — from sleep length s and sleep deprivation rate γ, per hour below the desired sleep s_des

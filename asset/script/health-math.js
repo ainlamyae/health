@@ -432,31 +432,7 @@ const BMR_BASIS_DEFAULT = 'bmr';
 
 function bmrBasis() {
   const raw = getSettingString(BMR_BASIS_KEY, BMR_BASIS_DEFAULT);
-  return (raw === 'bmr_adp' || raw === 'bmr_cal' || raw === 'bmr_avg') ? raw : BMR_BASIS_DEFAULT;
-}
-
-// BMR_avg: the mean of a day's known equation/calibrated/adapted figures. The plan runs it
-// as the active equation scaled by BMR_avg / equation (today at m̄, or Tune's preview), so
-// the affine model keeps the equation's shape.
-const BMR_AVG_RATIO_PREVIEW_KEY = 'BMR_AVG_RATIO_PREVIEW';
-const BMR_AVERAGED_KEYS = ['BMR_mif', 'BMR_kat', 'BMR_cal', 'BMR_adp'];
-
-function bmrAverageOf(figures) {
-  const known = BMR_AVERAGED_KEYS.map((key) => figures?.[key]).filter(Number.isFinite);
-  return known.length ? Math.round(meanDailyValues(known)) : null;
-}
-
-// 1 outside 'bmr_avg', or with nothing to measure it on.
-function currentBmrAverageRatio() {
-  if (bmrBasis() !== 'bmr_avg') return 1;
-  const preview = currentSettings[BMR_AVG_RATIO_PREVIEW_KEY];
-  if (Number.isFinite(preview)) return preview;
-  // Today at m̄, not the last stored row: that can be a pre-logged future day.
-  if (typeof todayBmrFigures !== 'function') return 1;
-  const figures = todayBmrFigures();
-  const avg = bmrAverageOf(figures);
-  const equation = figures?.[BMR_EQUATION_KEYS[bmrFormula()]];
-  return avg !== null && equation > 0 ? avg / equation : 1;
+  return (raw === 'bmr_adp' || raw === 'bmr_cal') ? raw : BMR_BASIS_DEFAULT;
 }
 
 // The latest Physique day with a stored BMR_cal (health-physique.js keeps them current):
@@ -491,7 +467,6 @@ function currentCalibratedOffsetKcal() {
 function applyBmrBasis(bmr, atIsoDate = null) {
   if (bmr === null) return bmr;
   const basis = bmrBasis();
-  if (basis === 'bmr_avg') return bmr * currentBmrAverageRatio();
   if (basis === 'bmr_cal') return bmr + currentCalibratedOffsetKcal();
   if (basis !== 'bmr_adp') return bmr;
   const fraction = adaptationFractionAt(atIsoDate);
@@ -1017,7 +992,7 @@ function maintenanceAffineCoefficients({
   const divisor = tefDivisor(tef);
 
   // The forecast runs on the BMR basis, held constant for the whole trip (the closed form
-  // needs fixed A/B): bmr_adp at today's λt; bmr_cal and bmr_avg as a fixed fraction of the
+  // needs fixed A/B): bmr_adp at today's λt; bmr_cal as a fixed fraction of the
   // equation scaling both halves, never extrapolated. Without bodyMassKg to measure the
   // calibrated fraction against, bmr_cal falls back to shifting by the offset.
   const basis = bmrBasis();
@@ -1030,10 +1005,6 @@ function maintenanceAffineCoefficients({
     const calibratedFraction = calibratedOffset / equationBmrNow;
     aBmrEff = aBmr * (1 + calibratedFraction);
     bBmrEff = bBmr * (1 + calibratedFraction);
-  } else if (basis === 'bmr_avg') {
-    const ratio = currentBmrAverageRatio();
-    aBmrEff = aBmr * ratio;
-    bBmrEff = bBmr * ratio;
   } else {
     aBmrEff = aBmr * (1 - basisFraction) + calibratedOffset;
     bBmrEff = bBmr * (1 - basisFraction);

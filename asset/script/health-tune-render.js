@@ -19,7 +19,7 @@ function renderFormulaSubstituted(rows, plan = null) {
     ...safeRows('Lean body mass', renderLbmField),
     ...(rows ?? []),
     ...safeRows('Deficit vs. BMR', () => renderDeficitVsBmrField(plan)),
-    ...safeRows('Correction terms', () => [...renderCorrectionFields(plan), ...bmrAverageRows()]),
+    ...safeRows('Correction terms', () => renderCorrectionFields(plan)),
     ...safeRows('Glycogen swing', renderGlycogenSwingField),
   ];
   appendLabelledRows(el, sortRowsByTuneOrder(allRows));
@@ -584,42 +584,10 @@ function renderDeficitVsBmrField(plan) {
   return [['D_bmr%', `(${Math.round(bmr)} − ${Math.round(intakeKcal)}) / ${Math.round(bmr)} × 100  =  ${pct} %`]];
 }
 
-// BMR_avg over Tune's figures, with BMR_adp as of today (t itself depends on the BMR).
-let tuneBmrAverage = null;
-
 // BMR_cal clamped as Physique stores it, so Tune and Health agree. Null without a calibration.
-function tuneClampedBmrCal(bmr, calibration, parts) {
+function tuneClampedBmrCal(bmr, calibration, figures) {
   if (!calibration?.result.ok) return null;
-  const figures = Object.fromEntries(parts.map(([key, v]) => [key, Math.round(v)]));
   return withFormulaOverrides(tuneBmrCalLimit(), () => clampBmrCal(Math.round(bmr + calibration.result.offsetKcal), figures));
-}
-
-function computeTuneBmrAverage({ bodyMassKg, heightCm, age, sex, bmr, calibration }) {
-  const parts = [];
-  if (age !== null) parts.push(['BMR_mif', bmrKcal(bodyMassKg, heightCm, age, sex, 'mifflin')]);
-  parts.push(['BMR_kat', bmrKcal(bodyMassKg, heightCm, age, sex, 'katch')]);
-  const { pctPerWeek, pctCap } = readAdaptationInputs();
-  const bodyMassEntries = physiqueAsHealthEntries().filter((e) => e.category === 'Body Mass' && e.amount !== null);
-  const daysOnDiet = daysSinceFirstWeighIn(bodyMassEntries);
-  if (pctPerWeek !== null && pctCap !== null && daysOnDiet !== null) {
-    parts.push(['BMR_adp', bmr * (1 - adaptationFraction(daysOnDiet, pctPerWeek, pctCap))]);
-  }
-  const bmrCal = tuneClampedBmrCal(bmr, calibration, parts);
-  if (bmrCal !== null) parts.splice(parts.length - (parts.at(-1)[0] === 'BMR_adp' ? 1 : 0), 0, ['BMR_cal', bmrCal]);
-  const rounded = parts.filter(([, v]) => Number.isFinite(v)).map(([key, v]) => [key, Math.round(v)]);
-  if (!rounded.length) return null;
-  const avg = Math.round(rounded.reduce((sum, [, v]) => sum + v, 0) / rounded.length);
-  return { avg, parts: rounded, daysOnDiet };
-}
-
-function bmrAverageRows() {
-  if (!tuneBmrAverage) return [];
-  const { avg, parts, daysOnDiet } = tuneBmrAverage;
-  // Names which BMRs went in only when one is missing; BMR_adp's day always.
-  const notes = [];
-  if (parts.length < BMR_AVERAGED_KEYS.length) notes.push(`over ${parts.map(([key]) => key).join(', ')}`);
-  if (parts.some(([key]) => key === 'BMR_adp')) notes.push(`BMR_adp as of day ${daysOnDiet}`);
-  return [['BMR_avg', `(${parts.map(([, v]) => v).join(' + ')}) / ${parts.length}  =  ${avg} kcal/day${notes.length ? ` — ${notes.join(', ')}` : ''}`]];
 }
 
 // The AEE, M, D boxes and the adaptation pair (BMR_adp, m∞_adp) with their rows. λt is
@@ -728,15 +696,13 @@ function renderFormulaPreviewOnLeanChoice() {
   const tef = preview[TEF_PERCENT_KEY];
 
   // Both equations' boxes, whichever is active (Mifflin needs an age).
-  setComputedField('formula-bmr-mifflin', age === null ? '—' : String(Math.round(bmrKcal(bodyMassKg, heightCm, age, sex, 'mifflin'))));
-  setComputedField('formula-bmr-katch', String(Math.round(bmrKcal(bodyMassKg, heightCm, age, sex, 'katch'))));
-  // BMR_cal over n_p × L_p, and BMR_avg with the ratio its basis previews on (never saved).
+  const equations = { BMR_kat: Math.round(bmrKcal(bodyMassKg, heightCm, age, sex, 'katch')) };
+  if (age !== null) equations.BMR_mif = Math.round(bmrKcal(bodyMassKg, heightCm, age, sex, 'mifflin'));
+  setComputedField('formula-bmr-mifflin', String(equations.BMR_mif ?? '—'));
+  setComputedField('formula-bmr-katch', String(equations.BMR_kat));
+  // BMR_cal over n_p × L_p.
   const calibration = tuneBmrCalibration();
-  tuneBmrAverage = computeTuneBmrAverage({ bodyMassKg, heightCm, age, sex, bmr, calibration });
-  const tuneBmrCal = tuneBmrAverage?.parts.find(([key]) => key === 'BMR_cal')?.[1];
-  setComputedField('formula-bmr-cal', tuneBmrCal !== undefined ? String(tuneBmrCal) : '—');
-  setComputedField('formula-bmr-avg', tuneBmrAverage ? String(tuneBmrAverage.avg) : '—');
-  if (tuneBmrAverage && bmr > 0) preview[BMR_AVG_RATIO_PREVIEW_KEY] = tuneBmrAverage.avg / bmr;
+  setComputedField('formula-bmr-cal', String(tuneClampedBmrCal(bmr, calibration, equations) ?? '—'));
   renderBmrCalibrationWeeks(calibration ? calibration.result.weeks : [], 'formula-cal-weeks-body');
   renderBmrCalibrationSubstituted(calibration ? calibration.result : { ok: false }, 'formula-cal-substituted');
 

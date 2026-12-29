@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.28.4 | refactor: use singular names for every folder and file |
+| (this commit) | 9.28.5 | refactor(tune): remove the average BMR |
+| `f0f6cb4` | 9.28.4 | refactor: use singular names for every folder and file |
 | `b0dff22` | 9.28.3 | chore(cache): raise the file version to 64 |
 | `73e301f` | 9.28.2 | docs: describe the new pages, navigation, messages and BMR limit |
 | `5e66fad` | 9.28.1 | test: cover the new pages, sidebar, rest timer, BMR limit and load cost |

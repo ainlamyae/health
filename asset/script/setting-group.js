@@ -38,7 +38,7 @@ const SETTING_GROUPS = {
     note: 'What the plan\'s equations run on, saved by Tune',
     fields: [
       { key: 'BMR_FORMULA', path: 'bmr_formula', name: 'BMR equation', title: 'The basal metabolic rate equation. Katch-McArdle uses lean body mass', fallback: () => BMR_FORMULA_DEFAULT, choices: { mifflin: 'Mifflin-St Jeor', katch: 'Katch-McArdle' } },
-      { key: 'BMR_BASIS', path: 'bmr_basis', name: 'BMR in the plan', title: 'The equation as it is, calibrated from your logs, adapted to dieting, or the average of them', fallback: () => BMR_BASIS_DEFAULT, choices: { bmr: 'equation', bmr_cal: 'calibrated', bmr_adp: 'adapted', bmr_avg: 'average' } },
+      { key: 'BMR_BASIS', path: 'bmr_basis', name: 'BMR in the plan', title: 'The equation as it is, calibrated from your logs, or adapted to dieting', fallback: () => BMR_BASIS_DEFAULT, choices: { bmr: 'equation', bmr_cal: 'calibrated', bmr_adp: 'adapted' } },
       { key: 'LBM_FORMULA', path: 'lbm_formula', name: 'lean body mass', title: 'By Boer from height and body mass, or by the U.S. Navy from your neck, waist and hip', fallback: () => 'boer', choices: { boer: 'Boer', navy: 'U.S. Navy' } },
       { key: 'BMR_CALIBRATION_PERIOD_COUNT', path: 'bmr_cal_period_count', sym: 'n_p', name: 'calibration periods', min: 1, max: 100, fallback: () => BMR_CALIBRATION_PERIOD_COUNT_DEFAULT, title: 'How many periods the calibrated BMR is measured over' },
       { key: 'BMR_CAL_LIMIT_PCT', path: 'bmr_cal_limit_pct', sym: 'lim', name: 'calibration limit', unit: '%', min: 0, max: 100, fallback: () => BMR_CAL_LIMIT_PCT_DEFAULT, title: 'The calibrated BMR never goes further than this past the two equations' },

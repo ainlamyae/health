@@ -737,10 +737,6 @@
                             <input type="radio" name="formula-bmr-formula" value="bmr_adp">
                             BMR_adp (adapted)
                         </label>
-                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), scaled to BMR_avg: the mean of BMR_mif, BMR_kat, BMR_cal and BMR_adp, whichever are known. Every deficit and desired calorie figure runs on it.">
-                            <input type="radio" name="formula-bmr-formula" value="bmr_avg">
-                            BMR_avg (average)
-                        </label>
                     </fieldset>
 
                     <fieldset class="formula-solve-for formula-pin-mode">
@@ -945,13 +941,6 @@
                             <input type="text" id="formula-plateau-adapt" inputmode="decimal" readonly>
                             <!-- Unit column; the verdict is in the trace. -->
                             <span class="formula-unit">kg</span>
-                        </label>
-                        <hr class="formula-divider">
-                        <label class="formula-row" title="The mean of BMR_mif, BMR_kat, BMR_cal and BMR_adp, whichever are known. BMR_adp is taken as of today, not by t, since t itself depends on the BMR picked above.">
-                            <span class="formula-sym">BMR_avg</span>
-                            <span class="formula-name">average basal metabolic rate</span>
-                            <input type="text" id="formula-bmr-avg" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
                         </label>
                         <!-- End of the profile block. -->
                         <hr class="formula-divider">
@@ -1611,7 +1600,6 @@
                             <tr class="physique-derived-group-end"><td>BMR_kat</td><td id="physique-bmr-kat"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_cal</td><td id="physique-bmr-cal"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_adp</td><td id="physique-bmr-adp"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end"><td>BMR_avg</td><td id="physique-bmr-avg"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Status card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="This day's energy balance: TEI − maintenance − AEE − TEF + SD; Desire is the plan's own desired deficit"><td>D</td><td id="physique-balance"></td><td id="physique-balance-desire"></td><td id="physique-balance-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="The mass change Balance implies (D ÷ ~7700 kcal/kg) — not measured on the scale, that's Δm above; Desire is the plan's own weekly fat-loss rate in grams/day"><td>Δm′</td><td id="physique-mass-delta-prime"></td><td id="physique-mass-delta-prime-desire"></td><td id="physique-mass-delta-prime-remain"></td><td>g</td><td></td></tr>

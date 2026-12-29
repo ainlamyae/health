@@ -542,7 +542,7 @@ async function recomputeStoredMassAfter(fromDate) {
 
 // --- Stored BMR ------------------------------------------------------------
 //
-// Each day's Derived cell holds {"BMR_mif","BMR_kat","BMR_cal","BMR_adp","BMR_avg"} (kcal),
+// Each day's Derived cell holds {"BMR_mif","BMR_kat","BMR_cal","BMR_adp"} (kcal),
 // computed on save and read by every per-day display. A key is left out when its
 // inputs are missing.
 
@@ -552,7 +552,6 @@ const BMR_DEFINITIONS = {
   BMR_kat: 'Katch-McArdle BMR',
   BMR_cal: 'Calibrated BMR',
   BMR_adp: 'Adapted BMR by t',
-  BMR_avg: 'Average BMR',
 };
 
 // "BMR_kat (Katch-McArdle BMR)": the label (definition) form every hover uses.
@@ -587,13 +586,12 @@ function parsePhysiqueBmr(raw) {
 }
 
 // A stored day's figures, its BMR_cal brought inside the limits (a day saved before
-// they applied) and its average with it.
+// they applied).
 function withinBmrCalLimits(figures) {
   if (!Number.isFinite(figures.BMR_cal)) return figures;
   const BMR_cal = clampBmrCal(figures.BMR_cal, figures);
   if (BMR_cal === figures.BMR_cal) return figures;
-  const limited = { ...figures, BMR_cal };
-  return { ...limited, BMR_avg: bmrAverageOf(limited) };
+  return { ...figures, BMR_cal };
 }
 
 function physiqueDatedAscending() {
@@ -689,8 +687,6 @@ function computePhysiqueBmrFigures(date, bodyMassKg = physiqueBodyMassAsOf(date)
   const figures = physiqueBaseBmrFigures(date, bodyMassKg);
   const calibrated = physiqueCalibratedBmr(date, plainBmrOf(figures), figures);
   if (calibrated !== undefined) figures.BMR_cal = calibrated;
-  const avg = bmrAverageOf(figures);
-  if (avg !== null) figures.BMR_avg = avg;
   return figures;
 }
 
@@ -699,41 +695,27 @@ function computePhysiqueBmrFigures(date, bodyMassKg = physiqueBodyMassAsOf(date)
 function bmrFiguresForDate(date) {
   if (bmrFiguresCache.has(date)) return bmrFiguresCache.get(date);
   const stored = ignoreStoredBmr ? null : physiqueRowAsOf(date)?.bmr;
-  const base = stored && Object.keys(stored).length
+  const figures = stored && Object.keys(stored).length
     ? stored
     : physiqueBaseBmrFigures(date, physiqueBodyMassAsOf(date));
-  // A day stored before BMR_avg existed gets it from its other four.
-  const avg = base.BMR_avg === undefined ? bmrAverageOf(base) : null;
-  const figures = avg === null ? base : { ...base, BMR_avg: avg };
   bmrFiguresCache.set(date, figures);
   return figures;
 }
 
-// Today's figures at m̄, computed as the Tune does; cached per mass and settings.
-function todayBmrFigures() {
-  const date = localIso();
-  const mass = planBodyMassKg(physiqueAsHealthEntries());
-  const key = `today:${date}:${mass}:${JSON.stringify(currentSettings)}`;
-  if (!bmrFiguresCache.has(key)) bmrFiguresCache.set(key, computePhysiqueBmrFigures(date, mass ?? undefined));
-  return bmrFiguresCache.get(key);
-}
-
-// One figure from a day's set for `basis` ('bmr', 'bmr_cal', 'bmr_adp', 'bmr_avg'). Plain
+// One figure from a day's set for `basis` ('bmr', 'bmr_cal', 'bmr_adp'). Plain
 // BMR stands in for a missing one. Null without a profile.
 function pickBmrForBasis(figures, basis = bmrBasis()) {
   const plain = plainBmrOf(figures);
   if (plain === undefined) return null;
   if (basis === 'bmr_adp') return figures.BMR_adp ?? plain;
   if (basis === 'bmr_cal') return figures.BMR_cal ?? plain;
-  if (basis === 'bmr_avg') return figures.BMR_avg ?? bmrAverageOf(figures) ?? plain;
   return plain;
 }
 
 // The key of the figure pickBmrForBasis returns: Tune's basis, else the equation.
 function selectedBmrKey(figures) {
-  const basisKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp', bmr_avg: 'BMR_avg' }[bmrBasis()];
-  const basisValue = basisKey === 'BMR_avg' ? figures.BMR_avg ?? bmrAverageOf(figures) : figures[basisKey];
-  return basisKey && basisValue != null ? basisKey : BMR_EQUATION_KEYS[bmrFormula()];
+  const basisKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp' }[bmrBasis()];
+  return basisKey && figures[basisKey] != null ? basisKey : BMR_EQUATION_KEYS[bmrFormula()];
 }
 
 function storedBmrForDate(date, basis = bmrBasis()) {
@@ -778,9 +760,6 @@ function physiqueBmrForSave(date, bodyMassKg) {
     : computePhysiqueBmrFigures(date, bodyMassKg ?? physiqueBodyMassAsOf(isoDatePlusDays(date, -1)));
   // A stored BMR_cal is kept (only a settings change rewrites it).
   if (saved?.bmr?.BMR_cal !== undefined) bmr.BMR_cal = saved.bmr.BMR_cal;
-  // BMR_avg from the figures actually kept, BMR_cal included.
-  const avg = bmrAverageOf(bmr);
-  if (avg !== null) bmr.BMR_avg = avg;
   return bmr;
 }
 
@@ -792,7 +771,7 @@ function physiqueDerivedFigures(day) {
   return { sleep, bmr: { ...bmr, ...mass }, deprivation: physiqueDeprivationKcal(day, sleep, bmr) };
 }
 
-const BMR_JSON_ORDER = ['BMR_mif', 'BMR_kat', 'BMR_cal', 'BMR_adp', 'BMR_avg'];
+const BMR_JSON_ORDER = ['BMR_mif', 'BMR_kat', 'BMR_cal', 'BMR_adp'];
 // Key order of a written Derived cell.
 const DERIVED_JSON_ORDER = [...BMR_JSON_ORDER, ...MASS_JSON_ORDER];
 

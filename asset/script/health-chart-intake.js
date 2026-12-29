@@ -57,9 +57,8 @@ function renderHealthIntakeChart(entries) {
     BMR_kat: chartColor('--chart-orange'),
     BMR_cal: chartColor('--chart-indigo'),
     BMR_adp: chartColor('--chart-purple'),
-    BMR_avg: chartColor('--chart-warn'),
   };
-  const tuneBmrKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp', bmr_avg: 'BMR_avg' }[bmrBasis()] ?? BMR_EQUATION_KEYS[bmrFormula()];
+  const tuneBmrKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp' }[bmrBasis()] ?? BMR_EQUATION_KEYS[bmrFormula()];
   const bmrColor = BMR_COLORS[tuneBmrKey];
   const bmrName = BMR_DEFINITIONS[tuneBmrKey];
   const bmrByDate = new Map();
