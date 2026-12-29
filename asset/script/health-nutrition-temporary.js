@@ -1,6 +1,6 @@
 // Temporary ingredients: Physique Breakdown items priced by USDA or the AI that no
 // Nutrition row backs. Listed tinted in Nutrition's table; Save, Swap and Delete
-// rewrite every saved day (and Pattern) that logged them. Swap is for saved ones too.
+// rewrite every saved day (and meal) that logged them. Swap is for saved ones too.
 
 // Priced by USDA or the AI, at least in part.
 function isEstimatedItem(item) {
@@ -21,7 +21,7 @@ function temporaryNutritionEntries() {
       if (!item?.name || !isEstimatedItem(item) || findNutritionEntry(item.name)) return;
       const key = foldTrailingS(item.name.trim().toLowerCase());
       if (!byName.has(key)) byName.set(key, temporaryNutritionEntry(item));
-      byName.get(key).days.add(p.date || 'a Pattern');
+      byName.get(key).days.add(p.date || 'a meal');
     });
   });
   const entries = [...byName.values()];
@@ -63,8 +63,8 @@ function loggedDaysText(days) {
   const all = [...days];
   if (all.length <= MAX_LISTED_DAYS) return all.join(', ');
   const dates = all.filter((d) => ISO_DATE_SLUG.test(d)).sort();
-  const pattern = dates.length < all.length ? ' and a Pattern' : '';
-  return `${dates.length} days (${dates[0]} to ${dates.at(-1)})${pattern}`;
+  const meal = dates.length < all.length ? ' and a meal' : '';
+  return `${dates.length} days (${dates[0]} to ${dates.at(-1)})${meal}`;
 }
 
 function temporaryNutritionTooltip(n) {
@@ -171,7 +171,7 @@ function nutritionLog(n) {
     const item = parsePhysiqueBreakdown(p.breakdown).find((i) => isLoggedItemOf(n, i));
     if (!item) return;
     latest ??= item;
-    days.add(p.date || 'a Pattern');
+    days.add(p.date || 'a meal');
   });
   return { item: latest, days };
 }

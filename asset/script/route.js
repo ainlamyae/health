@@ -37,6 +37,7 @@ const APP_SECTIONS = {
         children: [{ route: 'add', name: 'Add' }],
       },
       { route: 'pantry', name: 'Pantry', icon: '🧺', children: [{ route: 'add', name: 'Add' }] },
+      { route: 'meal', name: 'Meal', icon: '🥗', children: [{ route: 'add', name: 'Add' }] },
       { route: 'log', name: 'Log', icon: '📅', children: [{ route: 'add', name: 'Add' }] },
       { route: 'settings', name: 'Setting', icon: '⚙️', tint: 'form', href: () => 'setting/' },
       { route: 'today', name: 'Today', icon: '📍', href: () => `log/${isoFromDate(new Date())}/`, button: 'today-physique-btn', tile: false },

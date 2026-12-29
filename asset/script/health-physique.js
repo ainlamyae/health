@@ -36,7 +36,7 @@ function hasPhysiqueColumn(key) {
   return physiqueColumnIndex[key] !== undefined;
 }
 
-// 4 weeks of dated days per page; patterns show on every page (getPhysiquePageEntries).
+// 4 weeks of days per page (getPhysiquePageEntries).
 const P_PAGE_SIZE = 28;
 // The list table's column count, for its empty-state row.
 const PHYSIQUE_TABLE_COLUMNS = 14;
@@ -54,8 +54,8 @@ let pSort = { key: 'date', dir: -1 };
 let pCurrentPage = 1;
 let physiqueSheetId = null;
 let editingPhysiqueRow = null;
-// The open form is a Pattern (dateless template), set when one is opened.
-let physiquePatternMode = false;
+// The open form is a meal (a row with no date, health-meal.js), set when one is opened.
+let physiqueMealMode = false;
 // The day as the open form started from it (null: a new one), and whether that came from
 // the offline copy, whose row numbers can't be written to.
 let physiqueFormBase = null;
@@ -125,9 +125,9 @@ function updatePhysiqueDayFigures(sleepHours) {
     caloriesOut: physiqueFieldNumber('calories-out') || 0,
     tef: physiqueFieldNumber('tef') || null,
   };
-  const isPattern = physiquePatternMode;
-  // A pattern has no date, so no BMR.
-  const bmr = isPattern ? {} : physiqueBmrForSave(day.date, day.bodyMass);
+  const isMeal = physiqueMealMode;
+  // A meal has no date, so no BMR.
+  const bmr = isMeal ? {} : physiqueBmrForSave(day.date, day.bodyMass);
   // No Bed/Wake yet: SD = 0, so D and Δm′ still show.
   const energy = physiqueEnergyBalance(day, sleepHours, bmr, { sleepOptional: true });
   el.textContent = energy ? `${energy.deprivationKcal}` : sleepHours === null ? '0' : '';
@@ -149,7 +149,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   show('physique-mass-delta-prime', deltaMassPrimeG);
 
   // The Mass figures Save will store (the saved ones while Body Mass is unchanged).
-  const mass = isPattern ? {} : physiqueMassForSave(day.date, day.bodyMass);
+  const mass = isMeal ? {} : physiqueMassForSave(day.date, day.bodyMass);
   const showsMassDelta = mass.m_d !== undefined && !massChangeStoredInGrams(mass);
   show('physique-mass-reading', day.bodyMass);
   show('physique-mass-mean', mass.m_avg);
@@ -312,7 +312,7 @@ async function initPhysique(forceRefresh = false, read = undefined) {
       routeRecordEdit('log', todayPhysiqueRouteStep());
       openPhysiqueForm(todaysPhysiqueDay());
     });
-    // log/<date or pattern-N>/[duplicate]/; today's date
+    // log/<date>/[duplicate]/; today's date
     // (or the old …/today/) opens a new day while today isn't logged.
     registerRecordRoute('log', (slug, sub) => {
       const today = todayPhysiqueRouteStep();
@@ -320,12 +320,12 @@ async function initPhysique(forceRefresh = false, read = undefined) {
         openPhysiqueForm(todaysPhysiqueDay());
         return today;
       }
-      const p = allPhysiqueEntries.find((e) => physiqueRouteStep(e).slug === slug);
+      const p = savedPhysiqueDay(slug);
       if (!p || (sub && sub !== 'duplicate')) return null;
-      openPhysiqueForm(p, sub === 'duplicate');
+      openPhysiqueForm(p, { duplicate: sub === 'duplicate' });
       return physiqueRouteStep(p).label;
     });
-    // micronutrient/<date or pattern-N>/: one day's 🧬.
+    // micronutrient/<date or meal>/: one day's or meal's 🧬.
     registerRecordRoute('micronutrient', (slug) => {
       const p = allPhysiqueEntries.find((e) => physiqueRouteStep(e).slug === slug);
       if (!p) return null;
@@ -344,8 +344,7 @@ async function initPhysique(forceRefresh = false, read = undefined) {
     setupConsumptionAutocomplete();
     setupWorkoutAutocomplete();
     document.getElementById('physique-form-micro-btn').addEventListener('click', openPhysiqueMicronutrientsFromForm);
-    document.getElementById('physique-pattern-btn').addEventListener('click', () => setPhysiquePatternMode(true));
-    document.getElementById('physique-make-day-btn').addEventListener('click', () => setPhysiquePatternMode(false));
+    initMeals();
     // Date and body mass move the BMR line too.
     ['bedtime', 'wake-time', 'date', 'body-mass'].forEach((id) => physiqueField(id).addEventListener('input', updatePhysiqueSleepDuration));
     onFormSubmit('physique-form', submitPhysiqueForm);
@@ -415,7 +414,7 @@ async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
       cells: row,
       ...Object.fromEntries(parsers.map(([key, parse]) => [key, parse(cell(row, key))])),
     }))
-    // An empty row isn't a day, but a dateless row with anything in it is a pattern.
+    // An empty row isn't a day, but a dateless row with anything in it is a meal.
     .filter((p) => PHYSIQUE_FIELDS.some(({ key }) => p[key] !== null && String(p[key]).trim() !== ''))
     // The body-mass figures ride in the same Derived cell.
     .map((p) => ({ ...p, mass: massFiguresOf(p.bmr) }));
@@ -427,6 +426,7 @@ async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
   overlayOfflineDays();
 
   renderPhysiqueList();
+  renderMeals();
   renderHealthCharts(physiqueAsHealthEntries());
   // Here rather than in their own inits, so a save re-marks what it just wrote:
   // the Activity Plan's ticks and Nutrition's logged-today tint.
@@ -1165,13 +1165,11 @@ const PHYSIQUE_NUMERIC_KEYS = ['bodyMass', 'caloriesIn', 'proteinIn', 'fiber', '
 function getFilteredPhysiqueEntries() {
   const search = document.getElementById('physique-search').value.trim().toLowerCase();
 
-  const filtered = allPhysiqueEntries.filter((p) => !search
-    || [p.date, p.consumption, p.breakdown, p.workout].some((field) => field.toLowerCase().includes(search)));
+  const filtered = allPhysiqueEntries.filter((p) => p.date && (!search
+    || [p.date, p.consumption, p.breakdown, p.workout].some((field) => field.toLowerCase().includes(search))));
 
   const { key, dir } = pSort;
   return filtered.sort((a, b) => {
-    // Patterns always float to the top, whichever column and direction is sorted.
-    if (!a.date !== !b.date) return a.date ? 1 : -1;
     if (PHYSIQUE_NUMERIC_KEYS.includes(key)) return ((a[key] ?? 0) - (b[key] ?? 0)) * dir;
     return compareNames(String(a[key] || ''), String(b[key] || '')) * dir;
   });
@@ -1212,18 +1210,15 @@ function physiqueSleepHours(p) {
   return sleepDurationHours(bed, wake);
 }
 
-// Patterns head every page and don't count against P_PAGE_SIZE, so a template is
-// never paged away. Shared by the render and select-all so both agree on the page.
+// Shared by the render and select-all so both agree on the page.
 function getPhysiquePageEntries() {
   const entries = getFilteredPhysiqueEntries();
-  const patterns = entries.filter((p) => !p.date);
-  const dated = entries.filter((p) => p.date);
 
-  const totalPages = Math.max(1, Math.ceil(dated.length / P_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(entries.length / P_PAGE_SIZE));
   pCurrentPage = Math.min(pCurrentPage, totalPages);
 
   const start = (pCurrentPage - 1) * P_PAGE_SIZE;
-  return { pageEntries: [...patterns, ...dated.slice(start, start + P_PAGE_SIZE)], totalPages };
+  return { pageEntries: entries.slice(start, start + P_PAGE_SIZE), totalPages };
 }
 
 function renderPhysiqueList() {
@@ -1237,7 +1232,7 @@ function drawPhysiqueList() {
   const { pageEntries, totalPages } = getPhysiquePageEntries();
 
   if (pageEntries.length === 0) {
-    const message = allPhysiqueEntries.length === 0
+    const message = !allPhysiqueEntries.some((p) => p.date)
       ? 'No days logged yet — click ➕ to get started.'
       : 'No days match this filter.';
     tbody.appendChild(renderEmptyRow(PHYSIQUE_TABLE_COLUMNS, message));
@@ -1254,21 +1249,20 @@ function drawPhysiqueList() {
     return cell;
   };
 
-  pageEntries.forEach((p, i) => {
+  pageEntries.forEach((p) => {
     const tr = document.createElement('tr');
     if (p.date === todayIso) tr.classList.add('today-row');
-    // A line on each Sunday (newest first, that's between two Mon–Sun weeks) and on
-    // the first day after the patterns. T00:00:00 keeps the parse local.
-    const isWeekBoundary = p.date && new Date(`${p.date}T00:00:00`).getDay() === 0;
-    const afterPatterns = p.date && i > 0 && !pageEntries[i - 1].date;
-    if (isWeekBoundary || afterPatterns) tr.classList.add('physique-week-start');
+    // A line on each Sunday (newest first, that's between two Mon–Sun weeks).
+    // T00:00:00 keeps the parse local.
+    const isWeekBoundary = new Date(`${p.date}T00:00:00`).getDay() === 0;
+    if (isWeekBoundary) tr.classList.add('physique-week-start');
 
     // The stored figures; computed here only for a day not yet saved with them.
     const sleepHours = physiqueStoredSleepHours(p);
     const sleepTitle = sleepHours !== null
       ? `${sleepHours} hr of sleep (${p.bedtime} → ${p.wakeTime}) — open Edit to change the clock times`
       : '';
-    const deprivationKcal = p.deprivation ?? physiqueDeprivationKcal(p, sleepHours, p.date ? bmrFiguresForDate(p.date) : {});
+    const deprivationKcal = p.deprivation ?? physiqueDeprivationKcal(p, sleepHours, bmrFiguresForDate(p.date));
     const deprivationTitle = deprivationKcal !== null
       ? `Sleep Deprivation Effect: ${deprivationKcal} kcal`
       : 'Not calculable — needs a profile (Tune), this day\'s Body Mass and Calories In';
@@ -1288,7 +1282,7 @@ function drawPhysiqueList() {
 
     tr.append(
       checkboxCell,
-      p.date ? makeCell(shortYearDate(p.date)) : makeCell('🔁', 'Pattern'),
+      makeCell(shortYearDate(p.date)),
       makeCell(num(p.bodyMass)),
       muted(makeCell(num(sleepHours), sleepTitle)),
       makeCell(num(deprivationKcal), deprivationTitle),
@@ -1310,10 +1304,10 @@ function drawPhysiqueList() {
         routeRecordEdit('log', physiqueRouteStep(p));
         openPhysiqueForm(p);
       } }),
-      // How a pattern becomes a day: the copy opens dated today.
+      // The copy opens dated today.
       makeRowActionButton({ emoji: '📋', title: 'Duplicate', onClick: () => {
         routeRecordEdit('log', physiqueRouteStep(p), { slug: 'duplicate', label: 'Duplicate' });
-        openPhysiqueForm(p, true);
+        openPhysiqueForm(p, { duplicate: true });
       } }),
       makeRowActionButton({ emoji: '🧬', title: 'Micronutrient', onClick: () => openPhysiqueMicronutrients(p, true) }),
       makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deletePhysiqueEntry(p) }),
@@ -1378,7 +1372,7 @@ function renderPhysiqueNutrientRows(tbodyId, nutrients, withPerDay, columns, emp
 function openPhysiqueMicronutrients(p, routed = false) {
   if (routed) routeRecordEdit('micronutrient', physiqueRouteStep(p));
 
-  // A Pattern has no date to look up, so it reads its own Breakdown.
+  // A meal has no date to look up, so it reads its own Breakdown.
   const data = p.date
     ? aggregateMicronutrientIntake(p.date, p.date)
     : aggregateMicronutrientIntake(null, null, [parsePhysiqueBreakdown(p.breakdown)]);
@@ -1433,32 +1427,20 @@ function physiqueFieldNumber(id) {
   return evaluateNumberExpression(physiqueField(id).value.trim());
 }
 
-// A Pattern has no date, body mass, sleep or workout, so those sections hide and the
-// date is disabled; 🔁 shows only on a dated day, 📅 only on a Pattern.
-function syncPhysiquePatternMode() {
-  const isPattern = physiquePatternMode;
-  document.getElementById('physique-pattern-btn').hidden = isPattern;
-  document.getElementById('physique-make-day-btn').hidden = !isPattern;
-  ['physique-day-details', 'physique-derived', 'physique-workout-details'].forEach((id) => {
-    document.getElementById(id).hidden = isPattern;
+// A meal has no date, body mass, sleep or workout, so those sections hide and the date
+// is disabled.
+function syncPhysiqueMealMode() {
+  const isMeal = physiqueMealMode;
+  ['physique-day-details', 'physique-derived', 'physique-micro-gaps-card', 'physique-workout-details'].forEach((id) => {
+    document.getElementById(id).hidden = isMeal;
   });
   const workoutTable = document.getElementById('physique-activity-breakdown');
-  workoutTable.hidden = isPattern || !document.getElementById('physique-activity-breakdown-body').children.length;
+  workoutTable.hidden = isMeal || !document.getElementById('physique-activity-breakdown-body').children.length;
   const dateInput = physiqueField('date');
-  dateInput.disabled = isPattern;
-  dateInput.required = !isPattern;
-  if (isPattern) dateInput.value = '';
+  dateInput.disabled = isMeal;
+  dateInput.required = !isMeal;
+  if (isMeal) dateInput.value = '';
   else if (!dateInput.value) dateInput.value = localIso();
-}
-
-// 🔁 / 📅: the open form becomes a Pattern / a dated day (today) in place; 💾 writes
-// the same row, ❌ keeps it as it was.
-function setPhysiquePatternMode(isPattern) {
-  physiquePatternMode = isPattern;
-  syncPhysiquePatternMode();
-  document.getElementById(isPattern ? 'physique-consumption-details' : 'physique-day-details').open = true;
-  refreshPhysiqueActivityBreakdown();
-  updatePhysiqueSleepDuration();
 }
 
 // What Save will do ("Add to Today's Workout"), on Save's hover. openPhysiqueForm clears it.
@@ -1466,7 +1448,8 @@ function setPhysiqueFormHint(text) {
   document.querySelector('#physique-form button[type="submit"]').title = text;
 }
 
-function openPhysiqueForm(entry, duplicate = false) {
+// `meal`: a new meal. `date`: the day a new entry is for, instead of today.
+function openPhysiqueForm(entry, { duplicate = false, meal = false, date: newDate = '' } = {}) {
   editingPhysiqueRow = (entry && !duplicate) ? entry.row : null;
   physiqueFormBase = (entry && !duplicate) ? physiqueDayFields(entry) : null;
   physiqueFormFromCopy = usingOfflineCopy();
@@ -1478,19 +1461,19 @@ function openPhysiqueForm(entry, duplicate = false) {
   });
 
   // A duplicate is always a real day, dated today.
-  physiquePatternMode = entry ? (!entry.date && !duplicate) : false;
+  physiqueMealMode = entry ? (!entry.date && !duplicate) : meal;
   if (duplicate) physiqueField('date').value = localIso();
-  syncPhysiquePatternMode();
+  else if (!entry) physiqueField('date').value = newDate;
+  syncPhysiqueMealMode();
 
   // Day and Workout start open only on today. Consumption also opens on a future day
-  // (meals planned ahead) and on a Pattern; past days start collapsed. ISO dates
+  // (food planned ahead) and on a meal; past days start collapsed. ISO dates
   // compare as text.
   const date = physiqueField('date').value;
   const today = localIso();
   const isToday = date === today;
-  const isPattern = physiquePatternMode;
   document.getElementById('physique-day-details').open = isToday;
-  document.getElementById('physique-consumption-details').open = isPattern || date >= today;
+  document.getElementById('physique-consumption-details').open = physiqueMealMode || date >= today;
   document.getElementById('physique-workout-details').open = isToday;
 
   // Saved breakdown with macros and TEF freshened; activity table repriced at the Body Mass above.
@@ -1589,8 +1572,8 @@ function appendToPhysiqueLines(id, savedText) {
   field.value = [String(savedText ?? '').trim(), field.value.trim()].filter(Boolean).join('\n');
 }
 
-// Fields a pattern hides, so saves blank (the date explicitly, not trusting a disabled input).
-const PHYSIQUE_PATTERN_BLANK_FIELDS = new Set(['date', 'body-mass', 'bedtime', 'wake-time', 'workout', 'activity-duration', 'calories-out']);
+// Fields a meal hides, so saves blank (the date explicitly, not trusting a disabled input).
+const PHYSIQUE_MEAL_BLANK_FIELDS = new Set(['date', 'body-mass', 'bedtime', 'wake-time', 'workout', 'activity-duration', 'calories-out']);
 
 // Writes a day over its row, or as a new one, and re-reads the tab.
 async function writePhysiqueDay(row, day) {
@@ -1601,8 +1584,8 @@ async function writePhysiqueDay(row, day) {
 
 // 💾 without a connection, or on a form opened without one: the day waits on this device
 // and goes to the sheet by its date (offline.js), at once if there is a connection again.
-async function savePhysiqueDayOffline(day, isPattern) {
-  if (isPattern) throw new Error('A Pattern needs a connection.');
+async function savePhysiqueDayOffline(day, isMeal) {
+  if (isMeal) throw new Error('A meal needs a connection.');
   if (!day.date) throw new Error('Choose a date first.');
   if (physiqueFormBase && physiqueFormBase.date !== day.date) throw new Error("Changing the date needs a connection.");
   keepDayOffline(day, physiqueFormBase);
@@ -1620,11 +1603,11 @@ async function savePhysiqueDayOffline(day, isPattern) {
 async function submitPhysiqueForm(event) {
   event.preventDefault();
 
-  const isPattern = physiquePatternMode;
+  const isMeal = physiqueMealMode;
 
   const day = {};
   for (const { id, key, numeric } of PHYSIQUE_FIELDS) {
-    const raw = (isPattern && PHYSIQUE_PATTERN_BLANK_FIELDS.has(id)) ? '' : physiqueField(id).value.trim();
+    const raw = (isMeal && PHYSIQUE_MEAL_BLANK_FIELDS.has(id)) ? '' : physiqueField(id).value.trim();
     if (!numeric) {
       day[key] = raw;
       continue;
@@ -1642,15 +1625,15 @@ async function submitPhysiqueForm(event) {
     return;
   }
 
-  // One row per day: a logged date merges into the form, the second Save writes it. Patterns exempt.
+  // One row per day: a logged date merges into the form, the second Save writes it. Meals exempt.
   const { date } = day;
-  const clash = !isPattern && allPhysiqueEntries.find((p) => p.date === date && p.row !== editingPhysiqueRow);
+  const clash = !isMeal && allPhysiqueEntries.find((p) => p.date === date && p.row !== editingPhysiqueRow);
   if (clash) {
     mergePhysiqueEntryIntoForm(clash);
     return;
   }
 
-  const saveOffline = () => savePhysiqueDayOffline(day, isPattern).catch((err) => showFieldError('physique-form-error', err.message));
+  const saveOffline = () => savePhysiqueDayOffline(day, isMeal).catch((err) => showFieldError('physique-form-error', err.message));
   if (offlineNow() || usingOfflineCopy() || physiqueFormFromCopy) {
     await saveOffline();
     return;
@@ -1662,15 +1645,15 @@ async function submitPhysiqueForm(event) {
     await writePhysiqueDay(editingRow, day);
     // A changed body-mass reading moves the stored Mass figures of the days after it.
     if (date && massChanged) await recomputeStoredMassAfter(date);
-    // The saved day: the edited row, else the new date's (a new Pattern, the last one).
+    // The saved day: the edited row, else the new date's (a new meal, the last one).
     const saved = allPhysiqueEntries.find((p) => p.row === editingRow)
-      || (isPattern ? allPhysiqueEntries.filter((p) => !p.date).at(-1) : allPhysiqueEntries.find((p) => p.date === date));
+      || (isMeal ? allMeals().at(-1) : allPhysiqueEntries.find((p) => p.date === date));
     if (saved) {
       openPhysiqueForm(saved);
       stayOnSavedForm('physique-modal', physiqueRouteStep(saved));
     }
     showFormSaved('physique-form-error');
-    if (!isPattern) noteMassDeltaShort(date, updatePhysiqueSleepDuration());
+    if (!isMeal) noteMassDeltaShort(date, updatePhysiqueSleepDuration());
     // Only a new or changed reading celebrates, so re-saving the same day doesn't.
     if (massChanged) celebrateBodyMassProgress(date, day.bodyMass);
   } catch (err) {
@@ -1777,37 +1760,19 @@ function todayPhysiqueRouteStep() {
   return { slug: today, label: today };
 }
 
-// A row's address step: its date, or pattern-<n> by sheet order for a Pattern.
+// A row's address step: its date, or a meal's own (health-meal.js).
 function physiqueRouteStep(entry) {
-  if (entry.date) return { slug: entry.date, label: entry.date };
-  const n = allPhysiqueEntries.filter((e) => !e.date).indexOf(entry) + 1;
-  return { slug: `pattern-${n}`, label: `Pattern ${n}` };
-}
-
-const PATTERN_SNIPPET_CHARS = 45;
-
-function physiquePatternLabel(entry) {
-  const snippet = (text) => {
-    const first = text.split('\n')[0].trim();
-    return first.length > PATTERN_SNIPPET_CHARS ? first.slice(0, PATTERN_SNIPPET_CHARS) + '…' : first;
-  };
-
-  const parts = [];
-  if (entry.consumption) parts.push(`Consumption: "${snippet(entry.consumption)}"`);
-  if (entry.workout)     parts.push(`Workout: "${snippet(entry.workout)}"`);
-  if (entry.bodyMass !== null)  parts.push(`Body Mass: ${entry.bodyMass}`);
-  if (entry.caloriesIn !== null) parts.push(`Cal In: ${entry.caloriesIn}`);
-  return parts.length ? parts.join(' · ') : 'no details';
+  return entry.date ? { slug: entry.date, label: entry.date } : editMeal.step(entry);
 }
 
 async function deletePhysiqueEntry(entry) {
   const label = entry.date
     ? `the logged day for ${shortYearDate(entry.date)}`
-    : `pattern (${physiquePatternLabel(entry)})`;
+    : `meal ${mealNumber(entry)}`;
   await confirmAndDelete(`Delete ${label}?`, async () => {
     if (physiqueSheetId === null) physiqueSheetId = findSheetId(await getSpreadsheetMetadata(), CONFIG.SHEETS.PHYSIQUE);
     physiqueRowDeletes += 1;
     await batchUpdate([sheetRowDeleteRequest(physiqueSheetId, entry.row)]);
     await refreshPhysique(true);
-  }, "Couldn't delete day");
+  }, entry.date ? "Couldn't delete day" : "Couldn't delete meal");
 }

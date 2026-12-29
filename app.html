@@ -321,6 +321,24 @@
             </div>
         </div>
 
+        <!-- Prepared meals, one card each (health-meal.js). -->
+        <div class="panel" data-route="meal">
+            <div class="panel-header">
+                <h2>Meal</h2>
+                <button id="add-meal-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a meal: its foods, without a date" aria-label="Add">➕</button>
+                <button id="log-meal-btn" class="btn btn-icon panel-header-btn" title="Tick meals to log them" aria-label="Log ticked" disabled>📝</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Date</h3>
+                <div class="filters">
+                    <input type="date" id="meal-date" title="The date 📝 adds the ticked meals to" aria-label="Date">
+                </div>
+                <p id="meal-empty" class="hint" hidden>No meals yet: ➕ adds one.</p>
+            </div>
+            <div id="meal-list" class="meal-list"></div>
+        </div>
+
         <div class="panel" data-route="log">
             <div class="panel-header">
                 <h2>Log</h2>
@@ -1524,7 +1542,7 @@
 <div id="physique-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a day" hidden>
     <div class="modal-card">
         <form id="physique-form" class="app-form">
-            <!-- Hidden on a Pattern; open on today only. -->
+            <!-- Hidden on a meal; open on today only. -->
             <details id="physique-day-details">
                 <summary>Day</summary>
                 <div class="form-row" id="physique-date-row">
@@ -1598,9 +1616,6 @@
                 <!-- No `capture`: iOS Camera switch can reload and lose the listener. -->
                 <input type="file" id="physique-scan-input" accept="image/*" hidden>
                 <button type="button" id="physique-scan-btn" class="btn btn-icon" title="Take a photo of your meal — AI identifies foods and estimates portions, then pre-fills Consumption" aria-label="Scan">📷</button>
-                <!-- 🔁 / 📅 flip the form between day and Pattern in place; 💾 writes the same row. -->
-                <button type="button" id="physique-make-day-btn" class="btn btn-icon" title="Make this Pattern a regular day — brings back Date (today), Body Mass, Sleep and Workout; 💾 saves it over this Pattern" aria-label="Make Day" hidden>📅</button>
-                <button type="button" id="physique-pattern-btn" class="btn btn-icon" title="Make this day a Pattern — no date, always listed at the top, excluded from every chart and Insight mode; 💾 saves it over this day" aria-label="Make Pattern">🔁</button>
                 <button type="button" id="physique-form-micro-btn" class="btn btn-icon" title="Show this day's real, measured nutrient totals from its pulled 🧬 Micronutrients — needs the day already saved" aria-label="Micronutrients">🧬</button>
                 <button type="button" id="physique-calc-btn" class="btn btn-icon" title="Calculate" aria-label="Calculate">🧮</button>
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
@@ -1679,7 +1694,7 @@
                 </div>
             </div>
             <!-- The home page's card, for this day alone. -->
-            <div class="card micro-gaps-card">
+            <div class="card micro-gaps-card" id="physique-micro-gaps-card">
                 <h3>Micronutrient Gaps</h3>
                 <div id="physique-micro-gaps" class="micro-gaps-rows"></div>
             </div>
@@ -1935,6 +1950,7 @@
 <script src="asset/script/health-activity-catalogue.js?v=health-66"></script>
 <script src="asset/script/health-physique.js?v=health-66"></script>
 <script src="asset/script/health-physique-breakdown.js?v=health-66"></script>
+<script src="asset/script/health-meal.js?v=health-66"></script>
 <script src="asset/script/health-activity.js?v=health-66"></script>
 <script src="asset/script/health-activity-estimator.js?v=health-66"></script>
 <script src="asset/script/goal.js?v=health-66"></script>

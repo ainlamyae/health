@@ -8,7 +8,7 @@ const FOOD_MACROS = ['fiber', 'fat', 'carbohydrate', 'tef'];
 
 // Sums each breakdown item across the window's Calories; Protein entries, keyed
 // by lowercase-trimmed name. Exact match on purpose: "egg"/"eggs" as two lines is
-// harmless here. `breakdowns`: sum these instead of the window (a dateless Pattern's own).
+// harmless here. `breakdowns`: sum these instead of the window (a dateless meal's own).
 function aggregateFoodIntake(from, to, breakdowns = null) {
   const byName = new Map();
 

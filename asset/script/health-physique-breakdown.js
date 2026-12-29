@@ -79,7 +79,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg)
     ]);
   }
 
-  document.getElementById('physique-activity-breakdown').hidden = physiquePatternMode;
+  document.getElementById('physique-activity-breakdown').hidden = physiqueMealMode;
 }
 
 // Last column, as Consumption's sourceCell: ✅ on the Activity sheet; AI for an
@@ -662,7 +662,7 @@ function hideWorkoutSuggestions() {
 function openPhysiqueMicronutrientsFromForm() {
   const entry = allPhysiqueEntries.find((p) => p.row === editingPhysiqueRow);
   if (!entry) {
-    showFieldError('physique-form-error', 'Save this day first — Micronutrient reads the saved log.');
+    showFieldError('physique-form-error', 'Save first — Micronutrient reads the saved log.');
     return;
   }
   openPhysiqueMicronutrients(entry, true);

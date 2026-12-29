@@ -230,6 +230,8 @@ async function refreshNutrition(forceRefresh = false) {
 
   nutritionDataLoaded = true;
   renderNutritionList();
+  // A meal's missing macros are read from here.
+  if (physiqueDataLoaded) renderMeals();
 }
 
 // Header row -> { key: column }; without a Name header, NUTRITION_COLUMNS order.
@@ -349,7 +351,7 @@ function nutritionMacroCell(value, isTyped, typedTooltip = NUTRITION_TYPED_TOOLT
 let nutritionEatenCache = { physique: null, nutrition: null, today: null, totals: new Map() };
 
 // Every logged day's total through today, by Nutrition row, else by folded name.
-// Patterns and future days aren't eaten yet.
+// Meals and future days aren't eaten yet.
 function nutritionEatenTotals() {
   const today = localIso();
   const cache = nutritionEatenCache;
