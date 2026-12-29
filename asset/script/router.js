@@ -124,6 +124,8 @@ function routeRecordEdit(blockSlug, ...steps) {
 // Behind sign-in, as a click on the row's own Edit would be (setupAuthGatedActions).
 async function openRecordRoute(panel, slug, sub = null) {
   const opens = recordRoutes.get(panel.dataset.route);
+  // Not from the tab's copy, whose rows may have moved in the sheet.
+  if (tabCopyShown) await sheetChecked;
   if (!opens || !(offlineNow() || await ensureAccessToken())) return;
   const steps = recordSteps(slug, slug, sub);
   pendingFormRoute = { panel, steps };
@@ -251,12 +253,16 @@ function showSectionPage(panel, view) {
 }
 
 // A block's lists and charts are built while its page is open; a hidden page only
-// remembers the latest build it missed, and does it when it shows.
+// remembers the latest build it missed, and does it when it shows. HOME_PAGE: the home
+// page's own cards.
+const HOME_PAGE = 'home';
 const missedRenders = new Map(); // block slug -> Map(name -> render)
 
 function renderInBlock(blockSlug, name, render) {
-  const panel = document.querySelector(`.panel[data-route="${blockSlug}"]`);
-  if (!panel || !window.healthSectionPage || panel === currentRoutedPanel()) {
+  const home = blockSlug === HOME_PAGE;
+  const panel = home ? null : document.querySelector(`.panel[data-route="${blockSlug}"]`);
+  const showing = home ? window.healthSectionPage?.section === 'health' && !currentRoutedPanel() : !panel || panel === currentRoutedPanel();
+  if (showing || !window.healthSectionPage) {
     missedRenders.get(blockSlug)?.delete(name);
     render();
     return;
@@ -267,7 +273,7 @@ function renderInBlock(blockSlug, name, render) {
 
 // One at a time, so a page of charts opens at the tap; the rest wait if it closes.
 function renderMissed(panel) {
-  const renders = missedRenders.get(panel?.dataset.route);
+  const renders = missedRenders.get(panel ? panel.dataset.route : HOME_PAGE);
   if (!renders?.size || panel !== currentRoutedPanel()) return;
   const [name, render] = renders.entries().next().value;
   renders.delete(name);
@@ -283,7 +289,7 @@ function registerPageShow(blockSlug, show) {
 }
 
 function runPageShow(panel) {
-  if (panel && dashboardDataLoaded) pageShows.get(panel.dataset.route)?.(panel);
+  if (panel && (dashboardDataLoaded || tabCopyShown)) pageShows.get(panel.dataset.route)?.(panel);
 }
 
 // A tile, sidebar link or breadcrumb: one history step, no reload.

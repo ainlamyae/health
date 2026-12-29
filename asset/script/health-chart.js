@@ -29,10 +29,8 @@ function datesInRange(fromIso, toIso) {
 }
 
 function renderHealthCharts(entries) {
-  // These fill Home's cards.
-  renderTodayGlanceCards(entries);
-  renderBodyMassSpark(entries);
-  renderHealthProjectionChart(entries);
+  [renderTodayGlanceCards, renderBodyMassSpark, renderHealthProjectionChart]
+    .forEach((render) => renderInBlock(HOME_PAGE, render.name, () => render(entries)));
   [
     renderHealthHeatmap, renderHealthBodyMassChart, renderHealthSafePaceChart, renderHealthIntakeChart,
     renderHealthProteinChart, renderHealthFiberChart, renderHealthFatChart, renderHealthCarbChart,

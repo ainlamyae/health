@@ -337,7 +337,18 @@ async function initAuth(onAuthChange) {
   const remaining = stored ? stored.expiresAt - Date.now() : 0;
   if (remaining <= RENEW_AHEAD_MS && renewSilently()) return;
 
-  // Works offline: no internet, or Google's script couldn't load (boot waits for it).
+  // Signed out in another tab.
+  if (!localStorage.getItem(CONSENTED_STORAGE_KEY)) clearTabCopy();
+
+  // A token in hand reads the sheet now; Google's script is only needed for the next one.
+  const started = Boolean(accessToken) && !offlineModeOn();
+  if (started) {
+    scheduleTokenExpiry(stored.expiresAt);
+    authChangeHandler(accessToken);
+  }
+
+  // Works offline: no internet, or Google's script couldn't load.
+  if (offlineModeOn()) await window.healthSectionPage?.allScripts;
   if (offlineModeOn() && (navigator.onLine === false || !window.google?.accounts?.oauth2)) {
     startedOffline = true;
     authChangeHandler(null);
@@ -366,6 +377,7 @@ async function initAuth(onAuthChange) {
     error_callback: (err) => reportTokenFailure('OAuth flow error:', err, finishTokenRequest()),
   });
 
+  if (started) return;
   if (accessToken) {
     scheduleTokenExpiry(stored.expiresAt);
     authChangeHandler(accessToken);
@@ -422,6 +434,8 @@ function signOut() {
   removeStoredKey(sessionStorage, SILENT_RENEW_LAST_KEY);
   // Nothing of this user's sheet stays on the device.
   turnOfflineModeOff().catch((err) => console.warn('Removing the offline copy failed:', err));
+  clearTabCopy();
+  Object.keys(localStorage).filter((key) => key.startsWith('health_first_reads_')).forEach((key) => localStorage.removeItem(key));
   clearActiveSpreadsheetId();
   // The paper's pages load this file without display.js and gym-music.js.
   window.applyDisplay?.('');
@@ -452,15 +466,13 @@ async function fetchUserInfo() {
 // tab's) comes straight back. Otherwise sign-in runs, but only inside the user's
 // click; `interactive: false` never opens a window.
 function ensureAccessToken({ interactive = true } = {}) {
-  if (!tokenClient) return Promise.resolve(null);
-
   const stored = loadStoredToken();
   if (stored && stored.expiresAt - Date.now() > TOKEN_MIN_REMAINING_MS) {
     if (stored.token !== accessToken) adoptToken(stored);
     return Promise.resolve(stored.token);
   }
 
-  if (!interactive || !hasUserActivation()) return Promise.resolve(null);
+  if (!tokenClient || !interactive || !hasUserActivation()) return Promise.resolve(null);
   // One popup, opened synchronously in the click.
   return requestTokenAndWait(signIn);
 }

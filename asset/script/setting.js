@@ -15,6 +15,9 @@ function missingSettingsTabMessage(purpose) {
 }
 
 async function initSettingsPanel(forceRefresh = false) {
+  // Asked for now, so it shares the load's one request; without the tab it isn't needed.
+  const read = getValues(SETTINGS_PANEL_RANGE, VALUE_PARAMS);
+  read.catch(() => {});
   const spreadsheet = await getSpreadsheetMetadata();
   const sheet = spreadsheet.sheets.find((s) => s.properties.title === CONFIG.SHEETS.SETTINGS);
   settingsSheetId = sheet ? sheet.properties.sheetId : null;
@@ -25,7 +28,7 @@ async function initSettingsPanel(forceRefresh = false) {
   if (settingsSheetMissing) {
     if (window.healthSectionPage.section === 'setting') showFieldError('settings-status', missingSettingsTabMessage('use this page'));
   } else {
-    await refreshSettingsList(forceRefresh);
+    await refreshSettingsList(forceRefresh, read);
     if (!usingOfflineCopy()) {
       await removeRetiredSettings();
       await writeMissingSettingGroups();
@@ -61,8 +64,8 @@ function settingRouteSlug(setting) {
   return setting.key.trim().toLowerCase();
 }
 
-async function refreshSettingsList(forceRefresh = false) {
-  const resp = await getValues(SETTINGS_PANEL_RANGE, VALUE_PARAMS);
+async function refreshSettingsList(forceRefresh = false, read = getValues(SETTINGS_PANEL_RANGE, VALUE_PARAMS)) {
+  const resp = await read;
   const values = resp.values || [];
 
   allSettingRows = values.map((row, i) => ({

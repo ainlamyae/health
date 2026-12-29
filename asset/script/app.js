@@ -296,7 +296,65 @@ function setLastUpdated() {
     : `Updated ${new Date().toLocaleTimeString('en-GB', { hour12: false })}`;
 }
 
+// Runs when the page has nothing more urgent to do.
+const whenIdle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 200);
+
+// The one-off fills and renames, for rows just read from the sheet.
+function repairSheet() {
+  backfillPhysiqueDerivedFigures();
+  renameLegacyGroupHeader(nutritionHeaderRow);
+  migrateNutritionAmountOrder();
+  fillBreakdowns();
+  seedGlycogenSwingSetting().catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err));
+}
+
+// Needs both tabs: the grams come from each food's Nutrition row.
+function fillBreakdowns() {
+  whenIdle(() => convertPhysiqueBreakdownAmountsToGrams().then(fillPhysiqueMissingTef));
+}
+
+// Draws the page from the tab's copy, then checks it against the sheet. True when the
+// sheet says the same, so the page stands as it is.
+async function loadFromTabCopy(copy) {
+  const ranges = offlineRanges();
+  const reads = Promise.all(ranges.map((range) => getValues(range, VALUE_PARAMS)));
+  reads.catch(() => {});
+  let answer;
+  sheetChecked = new Promise((resolve) => { answer = resolve; });
+  tabCopyShown = true;
+  readyReads = new Map([...copy].map(([range, text]) => [range, { values: JSON.parse(text) }]));
+  await loadSheet();
+  runPageShow(currentRoutedPanel());
+
+  const live = await reads.catch(() => null);
+  const same = Boolean(live) && ranges.every((range, i) => tabCopyText(range, live[i]) === copy.get(range));
+  readyReads = null;
+  if (same) {
+    // The copy has no API keys.
+    lastLoadedSettings = parseSettings(live[ranges.indexOf(SETTINGS_RANGE)].values || []);
+    currentSettings = lastLoadedSettings;
+    tabCopyShown = false;
+    setLastUpdated();
+    repairSheet();
+  } else if (live) {
+    tabCopyShown = false;
+    readyReads = new Map(ranges.map((range, i) => [range, live[i]]));
+  }
+  answer(same ? 'same' : live ? 'changed' : 'failed');
+  return same;
+}
+
 async function loadDashboard(forceRefresh = false) {
+  const copy = forceRefresh || dashboardDataLoaded || offlineModeOn() || window.healthSectionPage.section !== 'health' ? null : readTabCopy();
+  if (!copy || !await loadFromTabCopy(copy)) await loadSheet(forceRefresh);
+  await afterOfflineLoad();
+  // A Tune opened before the data arrived was seeded from nothing; reseed it.
+  if (!document.getElementById('health-tune-panel').classList.contains('collapsed')) openFormulaPlayground();
+  if (!document.getElementById('reference-intakes-panel').classList.contains('collapsed')) openReferenceIntakes();
+  routerDataLoaded();
+}
+
+async function loadSheet(forceRefresh = false) {
   clearDashboardError();
   // Refresh re-reads everything, the tab list included (sheet.js shares one per load).
   if (forceRefresh) resetSheetReads();
@@ -333,12 +391,11 @@ async function loadDashboard(forceRefresh = false) {
       ...(onHealth ? [
         nutritionPromise,
         // Once, if missing: the glycogen swing as a saved setting from now on.
-        physiquePromise.then(() => (usingOfflineCopy() ? undefined : seedGlycogenSwingSetting())).catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err)),
+        physiquePromise.then(() => (rowsMayBeOld() ? undefined : seedGlycogenSwingSetting())).catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err)),
         // Protein Rotation needs Physique (servings), Nutrition (per serving) and settings.
         Promise.all([physiquePromise, nutritionPromise]).then(() => {
           renderProteinRotations();
-          // Needs both tabs: the grams come from each food's Nutrition row.
-          convertPhysiqueBreakdownAmountsToGrams().then(fillPhysiqueMissingTef);
+          if (!rowsMayBeOld()) fillBreakdowns();
         }),
         // Activity Rotation needs Physique (Workout notes) and Activities (Group, Weekly Desired).
         Promise.all([physiquePromise, activitiesPromise]).then(() => {
@@ -366,16 +423,12 @@ async function loadDashboard(forceRefresh = false) {
     if (errors.length) {
       console.error('Failed to load dashboard data:', errors);
       showDashboardError(errors.join('; '));
-    }
+    // Read from the sheet at last, after a check that failed.
+    } else if (!readyReads) tabCopyShown = false;
   } catch (err) {
     console.error('Failed to load dashboard:', err);
     showDashboardError(err.message);
   }
-  await afterOfflineLoad();
-  // A Tune opened before the data arrived was seeded from nothing; reseed it.
-  if (!document.getElementById('health-tune-panel').classList.contains('collapsed')) openFormulaPlayground();
-  if (!document.getElementById('reference-intakes-panel').classList.contains('collapsed')) openReferenceIntakes();
-  routerDataLoaded();
 }
 
 // `inert`, not just the CSS collapse, so a folded panel's content also leaves
@@ -470,7 +523,7 @@ function setupAuthGatedActions() {
   document.addEventListener('click', (event) => {
     // Works offline: forms open on the device's copy.
     if (offlineNow()) return;
-    const btn = event.target.closest(AUTH_GATED_SELECTOR);
+    const btn = event.target.closest(tabCopyShown ? `${AUTH_GATED_SELECTOR}, #guide-log-btn` : AUTH_GATED_SELECTOR);
     if (!btn || btn.dataset.noAuth === '1') return;
     // authChecked marks the re-dispatched click; authPending swallows the impatient
     // second click while the first one's token request is still open.
@@ -482,7 +535,8 @@ function setupAuthGatedActions() {
     // Not withButtonBusy: row actions wrap their own handlers in it, and it
     // would drop the re-dispatched click.
     btn.dataset.authPending = '1';
-    ensureAccessToken().then((token) => {
+    // Nothing is edited from the tab's copy: the sheet's answer first.
+    (tabCopyShown ? sheetChecked : Promise.resolve()).then(() => ensureAccessToken()).then((token) => {
       delete btn.dataset.authPending;
       // No token: handleAuthChange has already shown the sign-out.
       if (!token) return;

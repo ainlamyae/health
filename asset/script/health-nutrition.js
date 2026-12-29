@@ -250,6 +250,7 @@ function nutritionColumnsFromHeader(headerRow) {
 
 // Renames an old "Classification" header cell to Group; a failure retries next load.
 function renameLegacyGroupHeader(headerRow) {
+  if (rowsMayBeOld()) return;
   const i = headerRow.findIndex((h) => String(h ?? '').trim().toLowerCase() === 'classification');
   if (i === -1) return;
   updateValues(nutritionA1(`${sheetColumnLetter(i)}1`), [['Group']]).catch(() => {});
@@ -258,7 +259,7 @@ function renameLegacyGroupHeader(headerRow) {
 // Rewrites old count-first Amounts ("1x (325g)") grams-first, in one batch; a
 // failed write retries next load.
 function migrateNutritionAmountOrder() {
-  if (nutritionColumnIndex.amount === undefined) return;
+  if (nutritionColumnIndex.amount === undefined || rowsMayBeOld()) return;
   const changed = allNutritionEntries.filter((n) => gramsFirstAmount(n.amount) !== n.amount);
   if (changed.length === 0) return;
   changed.forEach((n) => { n.amount = gramsFirstAmount(n.amount); });
@@ -406,8 +407,21 @@ function getFilteredNutritionEntries() {
 
 // The Micronutrients cell keyed by USDA name: top rows under their panel name (Calories
 // and TEF dropped), old lock list skipped. Malformed JSON reads as "nothing pulled".
+// Kept by its text, as one day's figures read the same few foods again and again: the
+// result is shared, so a caller that changes it copies it first.
+const micronutrientsByText = new Map();
+const MICRONUTRIENT_TEXTS_MAX = 2000;
+
 function parseMicronutrients(raw) {
   if (!raw) return null;
+  if (!micronutrientsByText.has(raw)) {
+    if (micronutrientsByText.size >= MICRONUTRIENT_TEXTS_MAX) micronutrientsByText.clear();
+    micronutrientsByText.set(raw, readMicronutrients(raw));
+  }
+  return micronutrientsByText.get(raw);
+}
+
+function readMicronutrients(raw) {
   try {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
@@ -1712,10 +1726,22 @@ function foldTrailingS(s) {
 function findNutritionEntry(name) {
   const query = String(name || '').trim().toLowerCase();
   if (!query) return null;
-  const exact = allNutritionEntries.find((n) => n.name.toLowerCase() === query);
-  if (exact) return exact;
-  const nameFolded = foldTrailingS(query);
-  return allNutritionEntries.find((n) => foldTrailingS(n.name.toLowerCase()) === nameFolded) || null;
+  if (nutritionNameIndex.entries !== allNutritionEntries) nutritionNameIndex = indexNutritionNames();
+  return nutritionNameIndex.exact.get(query) ?? nutritionNameIndex.folded.get(foldTrailingS(query)) ?? null;
+}
+
+// Each name's first row, rebuilt when the tab was re-read.
+let nutritionNameIndex = { entries: null };
+
+function indexNutritionNames() {
+  const exact = new Map();
+  const folded = new Map();
+  allNutritionEntries.forEach((n) => {
+    const name = n.name.toLowerCase();
+    if (!exact.has(name)) exact.set(name, n);
+    if (!folded.has(foldTrailingS(name))) folded.set(foldTrailingS(name), n);
+  });
+  return { entries: allNutritionEntries, exact, folded };
 }
 
 // Banks a fallback-computed ingredient (Group left blank: there's no basis to guess

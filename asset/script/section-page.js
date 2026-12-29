@@ -17,9 +17,8 @@
   const ROUTE = PARTS;
 
   // Start-up steps, registered instead of window.load (long past by the time the
-  // scripts arrive). Boot steps run once every script, async Google ones included,
-  // has loaded; route steps run first, once the app's own have, so the page shows
-  // the right view straight away.
+  // scripts arrive), once the app's own have loaded. Route steps run first, so the page
+  // shows the right view straight away. Google's script may still be coming (allScripts).
   const bootSteps = [];
   const routeSteps = [];
 
@@ -37,6 +36,24 @@
 
   // Content stays hidden until the route steps have run (style.css).
   document.documentElement.dataset.routing = '';
+
+  // The sheet requests this section opens with, as sheet.js noted them last time, sent now
+  // so Google answers while the scripts load. sheet.js takes each answer, or asks itself.
+  const FIRST_READS_KEY = `health_first_reads_${SLUG}`;
+  const earlyReads = new Map(); // url -> Promise<Response>
+  window.healthSectionPage.firstReads = { key: FIRST_READS_KEY, early: earlyReads };
+  try {
+    const { token, expiresAt } = JSON.parse(localStorage.getItem('health_token')) ?? {};
+    const noted = JSON.parse(localStorage.getItem(FIRST_READS_KEY)) ?? {};
+    const mine = noted.sheet && noted.sheet === localStorage.getItem('health_spreadsheet_id');
+    if (mine && expiresAt - Date.now() > 60000 && localStorage.getItem('health_offline') !== '1') {
+      noted.urls.forEach((url) => {
+        const answer = fetch(url, { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+        answer.catch(() => {});
+        earlyReads.set(url, answer);
+      });
+    }
+  } catch { /* nothing noted, or storage is blocked: sheet.js asks as usual */ }
 
   // Raw attribute values only: the parsed document's base is this page's URL, so
   // its resolved node.src would point inside this section's directory.
@@ -157,7 +174,7 @@
     // Its cards come in the way the load went (motion.js).
     window.Motion?.enterPage();
 
-    await Promise.all(pending);
+    window.healthSectionPage.allScripts = Promise.all(pending);
     bootSteps.forEach((step) => step());
   }
 

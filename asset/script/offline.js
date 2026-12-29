@@ -70,12 +70,16 @@ async function liveOrCopied(range, live) {
   }
 }
 
+// API keys stay in the sheet, out of every copy.
+function withoutSecrets(range, response) {
+  if (range !== SETTINGS_RANGE) return response;
+  return { ...response, values: (response.values || []).filter(([key]) => !isSecretSettingKey(cellText(key).trim())) };
+}
+
 async function keepValues(range, live) {
   rangesFromCopy.delete(range);
   if (range !== TAB_LIST && !offlineRanges().includes(range)) return;
-  // API keys stay in the sheet: they are of no use offline.
-  const response = range !== SETTINGS_RANGE ? live
-    : { ...live, values: (live.values || []).filter(([key]) => !isSecretSettingKey(cellText(key).trim())) };
+  const response = withoutSecrets(range, live);
   try {
     const cache = await caches.open(SHEET_CACHE);
     await cache.put(copyUrl(range), new Response(JSON.stringify({ at: Date.now(), response })));
@@ -101,6 +105,57 @@ async function completeSheetCopy() {
   const missing = [];
   for (const range of offlineRanges()) if (!await cache.match(copyUrl(range))) missing.push(range);
   await Promise.all([getSpreadsheetMetadata(), ...missing.map((range) => getValues(range, VALUE_PARAMS))]);
+}
+
+// --- The tab's copy ----------------------------------------------------------
+//
+// The sheet as this browser tab last read it, in sessionStorage: gone when the tab closes
+// or on sign-out. A page opens on it at once while the sheet is read again
+// (loadFromTabCopy, app.js). Until that answers, nothing is edited or written from it.
+const TAB_COPY_PREFIX = 'health_tab_copy_';
+// What is on screen came from the copy and isn't checked yet.
+let tabCopyShown = false;
+// 'same' or 'changed' once the sheet has answered, 'failed' if it couldn't.
+let sheetChecked = Promise.resolve('same');
+// Answers a load already holds, by range; getValues hands each out once.
+let readyReads = null;
+
+const tabCopyKey = (range) => `${TAB_COPY_PREFIX}${getActiveSpreadsheetId()}/${range}`;
+const tabCopyText = (range, response) => JSON.stringify(withoutSecrets(range, response).values || []);
+
+// Row numbers and figures on screen may be older than the sheet's.
+function rowsMayBeOld() {
+  return tabCopyShown || usingOfflineCopy();
+}
+
+function keepTabCopy(range, response) {
+  if (offlineModeOn() || !offlineRanges().includes(range)) return;
+  const key = tabCopyKey(range);
+  // After the page is drawn.
+  setTimeout(() => {
+    if (!isSignedIn()) return;
+    try {
+      sessionStorage.setItem(key, tabCopyText(range, response));
+    } catch {
+      clearTabCopy(); // too big for this browser: pages wait for the sheet
+    }
+  });
+}
+
+// Range -> its rows as text, or null unless every tab is there.
+function readTabCopy() {
+  try {
+    const kept = new Map(offlineRanges().map((range) => [range, sessionStorage.getItem(tabCopyKey(range))]));
+    return [...kept.values()].includes(null) ? null : kept;
+  } catch {
+    return null;
+  }
+}
+
+function clearTabCopy() {
+  try {
+    Object.keys(sessionStorage).filter((key) => key.startsWith(TAB_COPY_PREFIX)).forEach((key) => sessionStorage.removeItem(key));
+  } catch { /* blocked storage held nothing */ }
 }
 
 // --- The app's copy ----------------------------------------------------------

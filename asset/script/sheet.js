@@ -22,7 +22,9 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
   const spreadsheetId = getActiveSpreadsheetId();
   if (!spreadsheetId) throw new Error('No spreadsheet selected');
 
-  const res = await fetch(`${SHEETS_API}/${spreadsheetId}${path}`, {
+  const url = `${SHEETS_API}/${spreadsheetId}${path}`;
+  const early = retrying || quotaAttempt ? null : await firstRead(url, spreadsheetId, options);
+  const res = early ?? await fetch(url, {
     ...options,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -61,8 +63,35 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
 // A write whose payload goes as the JSON body. None is made from the offline copy, whose
 // rows may have moved in the sheet; a Physique day waits in offline.js instead.
 async function sheetsWrite(path, method, payload) {
+  // Made from the tab's copy: only if the sheet still says the same.
+  if (tabCopyShown && await sheetChecked !== 'same') throw new Error('Your sheet has changed since. Please try again.');
   if (offlineNow() || usingOfflineCopy()) throw new Error('This change needs a connection.');
   return sheetsRequest(path, { method, body: JSON.stringify(payload) });
+}
+
+// --- A page's first reads ----------------------------------------------------
+//
+// The reads a section makes before its first load ends or it writes, noted so the next
+// load can send them before the scripts arrive (section-page.js).
+const EARLY_READ_MAX_AGE_MS = 15 * 1000;
+let firstReadUrls = [];
+
+// The answer to `url` already asked for, or null to ask now.
+async function firstRead(url, spreadsheetId, { method = 'GET' }) {
+  const { key, early } = window.healthSectionPage?.firstReads ?? {};
+  if (!early || !firstReadUrls) return null;
+  if (method !== 'GET' || dashboardDataLoaded) {
+    // What was asked before a write no longer holds.
+    early.clear();
+    firstReadUrls = null;
+    return null;
+  }
+  firstReadUrls.push(url);
+  writeStoredJson(localStorage, key, { sheet: spreadsheetId, urls: [...new Set(firstReadUrls)] });
+  const answer = early.get(url);
+  early.delete(url);
+  if (!answer || performance.now() > EARLY_READ_MAX_AGE_MS) return null;
+  return answer.then((res) => (res.ok ? res : null), () => null);
 }
 
 function valuesPath(range) {
@@ -132,7 +161,15 @@ function getValuesNow(range, params = {}) {
 // The app's read of a range. With Works offline on, each is kept on the device, and that
 // copy answers when Google can't be reached (offline.js).
 function getValues(range, params = {}) {
-  return liveOrCopied(range, () => getLiveValues(range, params));
+  const ready = readyReads?.get(range);
+  if (ready) {
+    readyReads.delete(range);
+    return Promise.resolve(ready);
+  }
+  return liveOrCopied(range, () => getLiveValues(range, params).then((response) => {
+    keepTabCopy(range, response);
+    return response;
+  }));
 }
 
 // Same result as a single values.get ({ range, values }), but batched with the
@@ -151,13 +188,17 @@ function getLiveValues(range, params = {}) {
 async function flushReads(key) {
   const { params, items } = pendingReads.get(key);
   pendingReads.delete(key);
-  if (items.length === 1) {
-    getValuesNow(items[0].range, params).then(items[0].resolve, items[0].reject);
+  // Always one order, so the same reads are the same request (firstRead).
+  items.sort((a, b) => a.range.localeCompare(b.range));
+  // One range asked for twice is read once.
+  const ranges = [...new Set(items.map((item) => item.range))];
+  if (ranges.length === 1) {
+    getValuesNow(ranges[0], params).then((res) => items.forEach((item) => item.resolve(res)), (err) => items.forEach((item) => item.reject(err)));
     return;
   }
   try {
-    const { valueRanges = [] } = await batchGetValues(items.map((item) => item.range), params);
-    items.forEach((item, i) => item.resolve(valueRanges[i] || { range: item.range, values: [] }));
+    const { valueRanges = [] } = await batchGetValues(ranges, params);
+    items.forEach((item) => item.resolve(valueRanges[ranges.indexOf(item.range)] || { range: item.range, values: [] }));
   } catch (err) {
     console.warn(`[sheets] batched read of ${items.length} ranges failed (${err.message}); reading each on its own`);
     items.forEach((item) => getValuesNow(item.range, params).then(item.resolve, item.reject));

@@ -389,6 +389,8 @@ function readPhysique() {
   return read;
 }
 
+let physiqueGapsLogged = false;
+
 async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
   // Re-resolved on use, so a spreadsheet switch can't keep the old tab's id.
   physiqueSheetId = null;
@@ -430,7 +432,9 @@ async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
     nutritionUsageCounts = null;
     renderNutritionList();
   } else updateNutritionLogButtonLabel();
-  logPhysiqueDataGaps();
+  // Once a load is enough for a note in the console.
+  if (!physiqueGapsLogged) whenIdle(logPhysiqueDataGaps);
+  physiqueGapsLogged = true;
   checkHealthReminder();
   backfillPhysiqueDerivedFigures();
 }
@@ -603,12 +607,15 @@ function physiqueDatedAscending() {
 
 // The latest dated row on or before `date`, so a day with no row carries the last one forward.
 function physiqueRowAsOf(date) {
-  let found = null;
-  for (const p of physiqueDatedAscending()) {
-    if (p.date > date) break;
-    found = p;
+  const days = physiqueDatedAscending();
+  let from = 0;
+  let to = days.length;
+  while (from < to) {
+    const middle = (from + to) >> 1;
+    if (days[middle].date > date) to = middle;
+    else from = middle + 1;
   }
-  return found;
+  return days[from - 1] ?? null;
 }
 
 // The day's own body-mass reading, else the latest earlier one — the mass the charts use.
@@ -842,7 +849,7 @@ function physiqueRowsShiftedSinceRead() {
 let physiqueBatchRunning = false;
 async function runPhysiqueBatch(data, label) {
   if (!data.length) return true;
-  if (physiqueRowsShiftedSinceRead() || usingOfflineCopy()) return false;
+  if (physiqueRowsShiftedSinceRead() || rowsMayBeOld()) return false;
   physiqueBatchRunning = true;
   try {
     await batchUpdateValues(data);
@@ -867,7 +874,7 @@ async function runPhysiqueBackfill(data, label) {
     physiqueBackfillSpreadsheetId = spreadsheetId;
   }
   // Left unmarked, so the delete's reload sends them at the right rows.
-  if (physiqueRowsShiftedSinceRead() || usingOfflineCopy()) return;
+  if (physiqueRowsShiftedSinceRead() || rowsMayBeOld()) return;
   const fresh = data.filter((d) => !physiqueBackfilledCells.has(d.range));
   fresh.forEach((d) => physiqueBackfilledCells.add(d.range));
   await runPhysiqueBatch(fresh, label);
@@ -876,7 +883,7 @@ async function runPhysiqueBackfill(data, label) {
 // One-off fill for days saved before Sleep/BMR/Deprivation/Mass were stored: blank
 // cells only, oldest day first. Nothing to do once all are filled.
 async function backfillPhysiqueDerivedFigures() {
-  if (physiqueBatchRunning) return;
+  if (physiqueBatchRunning || rowsMayBeOld()) return;
   const hasBmr = hasPhysiqueColumn('bmr');
   const data = [];
   physiqueDatedAscending().forEach((p) => {
@@ -937,6 +944,7 @@ async function fillPhysiqueMissingTef() {
   allPhysiqueEntries.forEach((p) => {
     const items = parsePhysiqueBreakdown(p.breakdown);
     const before = items.map((item) => item.tef);
+    if (!before.includes(undefined)) return;
     const result = estimateTefBreakdown(items);
     if (!result || !items.some((item, i) => before[i] === undefined && item.tef !== undefined)) return;
     data.push(physiqueCellUpdate('breakdown', p.row, breakdownToJson(items)));
@@ -1160,7 +1168,7 @@ function getFilteredPhysiqueEntries() {
     // Patterns always float to the top, whichever column and direction is sorted.
     if (!a.date !== !b.date) return a.date ? 1 : -1;
     if (PHYSIQUE_NUMERIC_KEYS.includes(key)) return ((a[key] ?? 0) - (b[key] ?? 0)) * dir;
-    return String(a[key] || '').localeCompare(String(b[key] || ''), undefined, { sensitivity: 'base' }) * dir;
+    return compareNames(String(a[key] || ''), String(b[key] || '')) * dir;
   });
 }
 
