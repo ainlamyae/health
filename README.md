@@ -26,7 +26,7 @@ In the home page's own order, each page's sub-pages after it:
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
 | **Activity** | Your exercise plan, as picture cards for each group or as one table, with a rest timer that counts down in three beeps, with vibration on Android, and gym music that plays in random order ([details](doc/guide/activity.md)) |
-| **Nutrition** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
+| **Pantry** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
 | **Log** | The daily record: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn |
 | **Today** | Today's log: body mass, sleep, food and workout |
 | **Setting** | Four pages: Tune, DRI, Display and AI |

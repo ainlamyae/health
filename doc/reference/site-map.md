@@ -40,9 +40,9 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | `<date>` or `pattern-<n>` | Row | `/log/<date>/` | Row ✏️; 📍 Today opens today's |
 | `<date>` | Row | `/micronutrient/<date>/` | Row 🧬 |
 | Duplicate | Sub-page | `/log/<date>/duplicate/` | Row 📋 |
-| Nutrition | Page | `/nutrition/` | Tile |
-| Add | Form | `/nutrition/add/` | ➕ |
-| `<ingredient>` | Row | `/nutrition/<ingredient>/` | Row ✏️ |
+| Pantry | Page | `/pantry/` | Tile |
+| Add | Form | `/pantry/add/` | ➕ |
+| `<ingredient>` | Row | `/pantry/<ingredient>/` | Row ✏️ |
 
 - **Today:** `/log/today/`, or today's date before today is logged, opens a new day.
 

@@ -139,7 +139,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Row tint | Meaning |
 |---|---|
 | Green (`rgba(52, 199, 89, .13)`) | Today's row, or logged today |
-| Orange (`rgba(255, 149, 0, .13)`) | Logged food not saved to Nutrition |
+| Orange (`rgba(255, 149, 0, .13)`) | Logged food not saved to Pantry |
 
 ## Buttons
 
@@ -177,7 +177,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | 🔁 | Make Pattern (day → Pattern) | 📅 | Make Day (Pattern → day) |
 | 👁️ | Show a key | 🙈 | Hide it |
 
-- **Selection bars:** 🧮 Calculate on Log; 🔗 Merge, 🔠 Capitalize and 🧲 Complete on Nutrition.
+- **Selection bars:** 🧮 Calculate on Log; 🔗 Merge, 🔠 Capitalize and 🧲 Complete on Pantry.
   - **Placement:** the count and buttons lead the page's own in the bottom bar; ❌ still closes, so untick rows to clear.
 
 ## Charts

@@ -17,8 +17,8 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `app.html` | Every page, form and dialog, the CSP and the script order |
 | `index.html` | The home page's stub |
-| `activity/`, `chart/`, `insight/`, `log/`, `micronutrient/`, `nutrition/`, `setting/` | Page folders, written by `script/page.cjs`; not edited by hand |
-| `404.html` | Serves row addresses (`/nutrition/<name>/`); one inline script, allowed by hash |
+| `activity/`, `chart/`, `insight/`, `log/`, `micronutrient/`, `pantry/`, `setting/` | Page folders, written by `script/page.cjs`; not edited by hand |
+| `404.html` | Serves row addresses (`/pantry/<name>/`); one inline script, allowed by hash |
 | `paper/` | The paper, the author's own work and not open for changes |
 | `privacy/` | What the app reads, keeps and sends |
 | `copyright/` | The licence, word for word as `LICENSE`, and the work of others the app uses |
@@ -69,7 +69,7 @@ Every folder and file in the repository, one line each.
 | File | Role |
 |---|---|
 | `health-math.js` | Pure formulas: BMR, TEF, desired intake, macro bands, trend, projection |
-| `health-nutrition-temporary.js` | Logged foods not in Nutrition: list, save, swap, delete |
+| `health-nutrition-temporary.js` | Logged foods not in Pantry: list, save, swap, delete |
 | `health-nutrition-usda.js` | USDA FoodData Central client with full nutrient panels |
 | `health-nutrient-desired.js` | Ideal/day micronutrient amounts and gap thresholds |
 | `health-nutrition.js` | Nutrition block: table, Group, USDA lookup, merge, Pull Micronutrients |

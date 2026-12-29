@@ -17,12 +17,12 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ### Home tiles
 
 - **Look:** home screen icons, six a row, four on a phone. Setting opens with a card of them too, for Tune, Dietary Reference Intakes, Display and AI.
-- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Nutrition, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only: Add and Today under Log; Add under Activity and Nutrition; Tune, Dietary Reference Intakes, Display and AI under Setting.
+- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only: Add and Today under Log; Add under Activity and Pantry; Tune, Dietary Reference Intakes, Display and AI under Setting.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Activity, Nutrition, Log |
+| Gray | A sheet's rows | Activity, Pantry, Log |
 | Green | A form | Setting |
 | Orange | Charts and reading | Chart, Micronutrient, Paper |
 | Purple | An AI read | Insight and its mode tiles; AI in Setting |
@@ -98,7 +98,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 |---|---|
 | Page / form | `/setting/tune/`, `/log/add/` |
 | View | `/insight/plan/` |
-| Row Edit | `/nutrition/chicken-breast/`, `/log/2026-10-03/` |
+| Row Edit | `/pantry/chicken-breast/`, `/log/2026-10-03/` |
 | Row duplicate | `/log/2026-10-03/duplicate/` |
 
 - **Row names:** a row uses its label or date; repeats get `-2`, `-3`… in sheet order.

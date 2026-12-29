@@ -16,7 +16,7 @@ Open Health and save a day without internet; it reaches your sheet when you are 
 - **What you see:** your sheet as this device last read it; the menu shows `Offline copy of` and its time.
 - **💾 Save:** keeps the day on this device and says so. Saving it again replaces the waiting one.
 - **The menu counts them:** `2 days to send`; click it for the list.
-- **Needs a connection:** Patterns, a day's date change, deleting, Nutrition, Activity and Setting changes, photo scan, AI and USDA.
+- **Needs a connection:** Patterns, a day's date change, deleting, Pantry, Activity and Setting changes, photo scan, AI and USDA.
 
 ## Back online
 

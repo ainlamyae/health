@@ -29,8 +29,8 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 
 | Service | When | What is sent |
 |---|---|---|
-| AI: Calculate | Calculate clicked | The typed ingredient text, unless every line is a weight or count of a food in Nutrition; for workouts, only names missing from the `Activity` tab |
-| AI: Scan | Physique or Nutrition **Scan** | The chosen photo (Nutrition: resized to 1600 px JPEG) and the nutrient names it may fill |
+| AI: Calculate | Calculate clicked | The typed ingredient text, unless every line is a weight or count of a food in Pantry; for workouts, only names missing from the `Activity` tab |
+| AI: Scan | Log or Pantry **Scan** | The chosen photo (Pantry: resized to 1600 px JPEG) and the nutrient names it may fill |
 | AI: Wellness Insight | **Send to AI** | Age, height, BMI, body mass, healthy body mass, aggregated averages |
 | AI: Food Insight | **Send to AI** | Age, sex, height, body mass, ingredient list by Group and your question |
 | AI: Micronutrient Insight | **Send to AI** | Age, sex, height, body mass, USDA-measured nutrient totals and their Ideal/day figures |
@@ -38,7 +38,7 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 | AI: Protein Insight | **Send to AI** | Protein per tracked source against its desired share |
 | AI: Plan Insight | **Send to AI** | Plan settings (height, age, sex, body mass, desired activity, fat-loss rate, protein rule) and averages |
 | AI: Pattern Insight | **Send to AI** | Profile and period averages over Tune's L_p days |
-| USDA | Nutrition lookup or Calculate fallback | The ingredient name |
+| USDA | Pantry lookup or Calculate fallback | The ingredient name |
 
 ## Content-Security-Policy
 

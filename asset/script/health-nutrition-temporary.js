@@ -68,7 +68,7 @@ function loggedDaysText(days) {
 }
 
 function temporaryNutritionTooltip(n) {
-  return `Not saved to Nutrition — priced by ${n.item.source}, logged on ${loggedDaysText(n.days)}`;
+  return `Not saved to Pantry — priced by ${n.item.source}, logged on ${loggedDaysText(n.days)}`;
 }
 
 function openTemporaryNutritionForm(n) {
@@ -156,7 +156,7 @@ async function linkSavedTemporary(oldName, savedName) {
     });
     if (failed) throw new Error(`${failed} day${nutritionPluralS(failed)} not written`);
   } catch (err) {
-    showToast(`"${entry.name}" is in Nutrition, but your log wasn't fully updated: ${err.message}`, true);
+    showToast(`"${entry.name}" is in Pantry, but your log wasn't fully updated: ${err.message}`, true);
   }
 }
 
@@ -286,7 +286,7 @@ async function swapNutrition(entry) {
 
 async function deleteTemporaryNutrition(n) {
   await confirmAndDelete(
-    `"${n.name}" isn't in Nutrition, so deleting it removes it from Consumption on: ${loggedDaysText(n.days)}. Those days' totals drop with it. Delete?`,
+    `"${n.name}" isn't in Pantry, so deleting it removes it from Consumption on: ${loggedDaysText(n.days)}. Those days' totals drop with it. Delete?`,
     async () => showLoggedRewrite(`"${n.name}" deleted`, await rewriteLoggedDays(n, () => null)),
     "Couldn't delete ingredient",
   );

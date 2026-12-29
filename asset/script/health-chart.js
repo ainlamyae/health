@@ -41,7 +41,7 @@ function renderHealthCharts(entries) {
 // Each Rotation chart and its copies, on the pages they sit on.
 function renderProteinRotations() {
   renderInBlock('chart', 'protein rotation', () => renderProteinRotationChart(healthDateRange()));
-  renderInBlock('nutrition', 'protein rotation', () => renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS));
+  renderInBlock('pantry', 'protein rotation', () => renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS));
 }
 
 function renderActivityRotations() {

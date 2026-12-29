@@ -123,8 +123,8 @@ async function initNutrition(forceRefresh = false) {
     nutritionListenersAttached = true;
 
     document.getElementById('add-nutrition-btn').addEventListener('click', () => openNutritionForm(null));
-    // health/nutrition/<name>/ opens that ingredient's Edit.
-    registerRecordRoute('nutrition', (slug, sub) => {
+    // pantry/<name>/ opens that ingredient's Edit.
+    registerRecordRoute('pantry', (slug, sub) => {
       const n = [...allNutritionEntries, ...temporaryNutritionEntries()].find((e) => routeSlug(e.name) === slug);
       if (!n || sub) return null;
       if (n.temporary) openTemporaryNutritionForm(n);
@@ -500,7 +500,7 @@ function nutritionColumnL(top, panel, locked) {
 }
 
 function renderNutritionList() {
-  renderInBlock('nutrition', 'list', drawNutritionList);
+  renderInBlock('pantry', 'list', drawNutritionList);
 }
 
 function drawNutritionList() {
@@ -568,7 +568,7 @@ function drawNutritionList() {
     const actionsCell = document.createElement('td');
     actionsCell.append(
       makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => {
-        routeRecordEdit('nutrition', { slug: routeSlug(n.name), label: n.name });
+        routeRecordEdit('pantry', { slug: routeSlug(n.name), label: n.name });
         if (n.temporary) openTemporaryNutritionForm(n);
         else openNutritionForm(n);
       } }),
@@ -1466,7 +1466,7 @@ async function updateNutritionEntryAndPropagate() {
 }
 
 async function deleteNutritionEntry(entry) {
-  await confirmAndDelete(`Delete "${entry.name}" from Nutrition?`, async () => {
+  await confirmAndDelete(`Delete "${entry.name}" from Pantry?`, async () => {
     if (nutritionSheetId === null) nutritionSheetId = await fetchNutritionSheetId();
     nutritionRowDeletes += 1;
     await batchUpdate([sheetRowDeleteRequest(nutritionSheetId, entry.row)]);

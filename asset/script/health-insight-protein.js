@@ -6,7 +6,7 @@ function formatProteinRotationInsightPrompt(rows) {
   const lines = [...currentProfileLines(), ''];
 
   if (rows.length === 0) {
-    lines.push('No ingredients are tracked for protein-source rotation yet — nothing has a Protein % set in Nutrition.');
+    lines.push('No ingredients are tracked for protein-source rotation yet — nothing has a Protein % set in Pantry.');
     return lines.join('\n');
   }
 

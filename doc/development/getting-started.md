@@ -27,7 +27,7 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 
 ## Running locally
 
-- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/nutrition/onion/` load.
+- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/pantry/onion/` load.
 - **Plain `http.server`:** `python -m http.server` serves every page but shows a 404 for those row addresses.
 - **No stale files:** `serve.py` sends `Cache-Control: no-cache`, so an edited file shows on the next reload.
 - **Scopes:** `drive.file` is not a sensitive scope, so the OAuth app needs no Google verification review.

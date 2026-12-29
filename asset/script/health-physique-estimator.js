@@ -618,8 +618,8 @@ function makeAddToNutritionButton(row, breakdown, totalCalories, totalProtein, f
   // Sits beside ✏️, so styled like it.
   btn.className = 'btn row-action-btn';
   btn.textContent = '💾';
-  btn.title = `Not in your Nutrition table yet — save "${row.name}" (${row.newRow.amount}, ${row.newRow.calories} kcal, ${row.newRow.protein}g protein) so it's a trusted lookup next time instead of a fresh guess`;
-  btn.setAttribute('aria-label', `Save ${row.name} to Nutrition`);
+  btn.title = `Not in your Pantry yet — save "${row.name}" (${row.newRow.amount}, ${row.newRow.calories} kcal, ${row.newRow.protein}g protein) so it's a trusted lookup next time instead of a fresh guess`;
+  btn.setAttribute('aria-label', `Save ${row.name} to Pantry`);
   btn.addEventListener('click', async () => {
     try {
       await withButtonBusy(btn, async () => {
@@ -650,7 +650,7 @@ function makeEditNewRowButton(row, breakdown, form) {
     onClick: () => {
       const consumedAmount = row.amount;
       // A page over the day's, under the ingredient's own address.
-      routeRecordEdit('nutrition', { slug: routeSlug(row.name), label: row.name });
+      routeRecordEdit('pantry', { slug: routeSlug(row.name), label: row.name });
       openNutritionForm({
         row: null,
         group: '',

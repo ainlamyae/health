@@ -344,9 +344,9 @@
                                 <th title="SD — Sleep Deprivation Effect (kcal) — how much a short night shrank this day's deficit, or grew its surplus. Needs a profile (Tune), a body mass and Calories In to compute">SD</th>
                                 <th class="sortable" data-sort="caloriesIn" title="TEI — Total Energy Intake (Calories In)">TEI</th>
                                 <th class="sortable" data-sort="proteinIn" title="Protein In">Pro</th>
-                                <th class="sortable" data-sort="fiber" title="Dietary Fiber (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Nutrition row)">DF</th>
-                                <th class="sortable" data-sort="fat" title="Fat (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Nutrition row)">Fat</th>
-                                <th class="sortable" data-sort="carbohydrate" title="Carbohydrate (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Nutrition row)">Crb</th>
+                                <th class="sortable" data-sort="fiber" title="Dietary Fiber (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Pantry row)">DF</th>
+                                <th class="sortable" data-sort="fat" title="Fat (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Pantry row)">Fat</th>
+                                <th class="sortable" data-sort="carbohydrate" title="Carbohydrate (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Pantry row)">Crb</th>
                                 <th class="sortable" data-sort="tef" title="Estimated Thermic Effect of Food — from the day's own breakdown macros where available (🧬 Micronutrients pulled), otherwise not shown here (charts fall back to a flat % of intake)">TEF</th>
                                 <th class="sortable" data-sort="duration" title="Activity Duration">Dur</th>
                                 <th class="sortable" data-sort="caloriesOut" title="AEE — Activity Energy Expenditure (Calories Out)">AEE</th>
@@ -367,9 +367,9 @@
             </div>
         </div>
 
-        <div class="panel" data-route="nutrition">
+        <div class="panel" data-route="pantry">
             <div class="panel-header">
-                <h2>Nutrition</h2>
+                <h2>Pantry</h2>
                 <button type="button" id="log-nutrition-btn" class="btn btn-icon panel-header-btn" title="Log the ticked ingredients as today's Consumption" aria-label="Log">📝</button>
                 <button id="add-nutrition-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an ingredient to the catalogue" aria-label="Add">➕</button>
             </div>
@@ -1610,7 +1610,7 @@
                             <th title="Fat (g) — this ingredient's own typed Fat if it has one, else read from its pulled 🧬 Micronutrients">Fat</th>
                             <th title="Carbohydrate (g) — this ingredient's own typed Carb if it has one, else read from its pulled 🧬 Micronutrients">Crb</th>
                             <th title="Estimated Thermic Effect of Food (kcal) — this ingredient's own typed TEF if it has one, else Protein 25%, Carbohydrate 7.5%, Fat 2% of that macro's own calories by default (tune under Setting: TEF_PROTEIN_PERCENT, TEF_CARB_PERCENT, TEF_FAT_PERCENT)">TEF</th>
-                            <th title="✅ means the item was found in your own Nutrition table; anything else names the estimator that priced it, followed by 💾 to bank it for next time" aria-label="Source"></th>
+                            <th title="✅ means the item was found in your own Pantry; anything else names the estimator that priced it, followed by 💾 to bank it for next time" aria-label="Source"></th>
                         </tr>
                     </thead>
                     <tbody id="physique-calc-breakdown-body"></tbody>

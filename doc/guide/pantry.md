@@ -1,12 +1,12 @@
-# Nutrition
+# Pantry
 
 [Docs](../README.md) › Guide
 
-Nutrition is your ingredient catalogue: the foods Log's Calculate prices Consumption from, with their macros and micronutrients.
+Pantry is your ingredient catalogue: the foods Log's Calculate prices Consumption from, with their macros and micronutrients.
 
 ## At a glance
 
-- **Address:** `/nutrition/`; the add form is `/nutrition/add/`.
+- **Address:** `/pantry/`; the add form is `/pantry/add/`.
 - **One row per ingredient:** calories, protein, fiber, fat, carbohydrate and TEF for a stated Amount, plus a full micronutrient panel.
 - **🧲 Complete:** fills an ingredient from USDA FoodData Central, scaled to its Amount.
 - **📷 Scan:** reads a Nutrition Facts label photo with the AI.
@@ -28,7 +28,7 @@ Nutrition is your ingredient catalogue: the foods Log's Calculate prices Consump
 | % | Protein %: its share of your desired protein, for Protein Source Rotation |
 | Eaten | Total grams over every logged day through today; `×N` for servings of a food whose Amount has no weight |
 
-- **Temporary rows:** tinted orange and listed first: foods on a saved logged day or Pattern that USDA or the AI priced and Nutrition doesn't have. Hover the name for the source and days.
+- **Temporary rows:** tinted orange and listed first: foods on a saved logged day or Pattern that USDA or the AI priced and Pantry doesn't have. Hover the name for the source and days.
 - **Default order:** Eaten, high to low, then Name A–Z. Ingredients in today's Consumption are tinted green.
 - **Protein Source Rotation:** a copy of the Chart page's card, on the same range, below the table.
 - **Add/Edit form:** Group, Name, Protein % and Amount, then one row per value: tick, name, box, unit.
@@ -51,11 +51,11 @@ Nutrition is your ingredient catalogue: the foods Log's Calculate prices Consump
   - **📏 Norm:** capitalizes Name and rescales Amount and every value to 100 g.
   - **🔄 Update** (Edit only): saves, then rewrites every logged day that used the old name, renaming and repricing those lines.
   - **🔀 Swap** (Edit only, saved and temporary rows): search and click another ingredient, saved or temporary (marked `not saved`, and still orange after the swap), then confirm; each logged line becomes the amount of it with the same calories, in Consumption, Breakdown and the day totals, with ↩️ Undo.
-    - The swapped ingredient keeps its Nutrition row; one on no logged day has nothing to swap.
+    - The swapped ingredient keeps its Pantry row; one on no logged day has nothing to swap.
   - **📝 Log:** adds this ingredient to today's Consumption.
   - **💾 Save:** saves this row only.
 - **Temporary rows** (every change covers all the days that logged the food):
-  - **✏️ then 💾:** adds it to Nutrition; its logged lines take the saved name and figures and read ✅.
+  - **✏️ then 💾:** adds it to Pantry; its logged lines take the saved name and figures and read ✅.
   - **✏️ then 🔀 Swap:** as above; the temporary row goes once no day logs it.
   - **🗑️:** removes the food from those days' Consumption and Breakdown, after a confirmation, with ↩️ Undo.
 

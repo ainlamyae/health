@@ -325,7 +325,7 @@ function renderProteinRotationChart({ from, to }, slot = 'chart', ids = PROTEIN_
     actualData: rows.map((r) => r.actualProteinG),
     desiredData: rows.map((r) => r.desiredProteinG),
     stacked: true,
-    emptyText: 'No ingredients tracked yet — open Nutrition, edit an ingredient, and set its Protein %',
+    emptyText: 'No ingredients tracked yet — open Pantry, edit an ingredient, and set its Protein %',
     unit: 'g',
     tooltip: {
       title: (items) => {

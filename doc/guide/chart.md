@@ -7,7 +7,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 ## At a glance
 
 - **Address:** `/chart/`. ❌ goes home, and every chart reads the Physique tab, one row per day.
-- **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Nutrition, Activity and Workout: `Activity Rotation (Month)`.
+- **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Pantry, Activity and Workout: `Activity Rotation (Month)`.
 - **Graded colours:** bars and dots are coloured by how close the day came to its desired figure, in five grades.
 - **Averages:** each average line smooths over Tune's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).
 
@@ -34,7 +34,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 - **Sleep:** a floating bar from bed to wake per night on a clock axis (right), graded by hours ÷ desired sleep.
   - **Deprivation Effect dot** (left axis, kcal): green at a full night, through amber to full red at 60 kcal/day.
   - **L_p-Day Average Bed & Wake:** two smoothed clock-time lines.
-- **Protein Source Rotation:** one bar per Nutrition Group: protein eaten in range, stacked by ingredient, with a red tick at its desired share.
+- **Protein Source Rotation:** one bar per Pantry Group: protein eaten in range, stacked by ingredient, with a red tick at its desired share.
   - **Donut:** reference Protein % (outer), last 4 weeks, last week (inner).
 - **Activity Rotation:** one bar per Activity Group: sessions logged in range, with a red tick at its Weekly Desired scaled to the range.
   - **Donut:** Weekly Desired split (outer), last 4 weeks, last week (inner); bars coloured by Category.
@@ -102,5 +102,5 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 
 - [Today](today.md): the same figures for today only.
 - [Tune](tune.md): sets the plan and L_p; [DRI](dri.md) sets the macro bands.
-- [Nutrition](nutrition.md) and [Activity](activity.md): each carries a copy of its Rotation card.
+- [Pantry](pantry.md) and [Activity](activity.md): each carries a copy of its Rotation card.
 - [Design system](../reference/design-system.md): chart colours and conventions.

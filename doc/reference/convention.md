@@ -21,7 +21,7 @@ The one name, unit and format each thing uses everywhere in Health.
 - **Load:** an exercise's dumbbell or machine load; the Activity tab's header can stay `Weight`.
 - **Physique labels:** form labels match sheet headers: **Bed**, **Wake**, **Sleep**, **Deprivation**.
 - **Log and Add:** **📝 Log** sends ticked foods or activities to today's day; **➕ Add** opens a blank form.
-- **Panel headings:** one word: **Activity**, **Nutrition**, **Chart**.
+- **Panel headings:** one word: **Activity**, **Pantry**, **Chart**.
 - **Search boxes:** read `🔍 Search`; what each one searches is its hover title.
 - **Button names:** pages and docs use the app's own names, emoji included (💾 Save, 🧮 Calculate).
 - **Tab names:** live only in `CONFIG.SHEETS` (`config.js`), so renaming a tab is one line.

@@ -32,10 +32,10 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 - **Today's row:** tinted green.
 - **Log form:** three dropdowns, all open on today's form; Consumption is also open on a future day and on a Pattern, which shows only Consumption; past days start collapsed.
   - **Day:** Date, Body Mass, Bed, Wake; the sleep duration updates live as you type.
-  - **Consumption:** one food per line, with ingredient names suggested from Nutrition as you type.
+  - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type.
   - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`).
 - **Consumption Breakdown:** each food's Amount, Cal, Pro, DF, Fat, Crb and TEF, a Total row, and a source column.
-  - **Source:** ✅ for a Nutrition match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Nutrition and ✏️ to fix it first.
+  - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
 - **Workout Breakdown:** each exercise's Amount, MET, Dur and Cal, a Total row, and a source column.
   - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
 - **Desire row:** on today's form only, under each Total, the day's desired figures.
@@ -58,7 +58,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **Consumption:** merges duplicate lines, sorts by calories (highest first) and capitalizes names; uncombined lines stay as written.
   - **Merged lines:** their priced rows are summed, never looked up again (`50g Rice` twice → one `100g Rice` row at both rows' kcal).
   - **Workout:** merges lines for the same exercise and unit, sorts by burn and title-cases names; a line it can't read stays as typed and is named in the toast.
-  - **Known foods:** when every line is a typed weight or count of a food in Nutrition, no AI key is needed.
+  - **Known foods:** when every line is a typed weight or count of a food in Pantry, no AI key is needed.
   - **Unknown foods:** priced from USDA, else by the AI; unknown exercises get an AI-estimated MET.
   - **Emptied Consumption:** clears the Breakdown and the totals it wrote; totals typed without a Breakdown stay.
   - **Toast:** one line, ⚠️ warnings first, then the rest (`🔗 1 combined.`, `2 new.`), and `♻️ 4 reused.` last.
@@ -75,15 +75,15 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 
 - **Scaling groups:** wrap lines in `( … )/n` or `( … )*n` to share or multiply a portion; Calculate writes back the scaled lines.
 - **Line sums:** `+ - * /` (or `×`) on one food's line work out first: `300-100g Chicken` and `300g Chicken - 100g Chicken` both become `200g Chicken`; mixed weights add in grams. A result of 0 or less, or two different foods, stays as typed.
-- **Split amounts** (`4/3g Onion` or a group): rounded so one step hides at most 2 kcal (`CONSUMPTION_ROUNDING_KCAL`): `1g Onion`, `1.5g Oil`, `0.33x Egg`; 1 decimal for a food not in Nutrition, and never down to 0.
-- **Amounts in grams:** a counted food is stored by its Nutrition gram figure (`31g (1 scoop)` → `31g`).
+- **Split amounts** (`4/3g Onion` or a group): rounded so one step hides at most 2 kcal (`CONSUMPTION_ROUNDING_KCAL`): `1g Onion`, `1.5g Oil`, `0.33x Egg`; 1 decimal for a food not in Pantry, and never down to 0.
+- **Amounts in grams:** a counted food is stored by its Pantry gram figure (`31g (1 scoop)` → `31g`).
 - **Consumption is the reference:** Calculate first lines the Breakdown up with it, so each row's amount is the line's.
   - **Typed weight:** `5g Coffee` is 5 g, never the AI's guess of a cup, nor 5 servings of a counted row (`200g Egg` on `50g (1x)` is 200 g).
-  - **Nutrition units:** a unit the Nutrition Amount names counts servings (`2 cup Coffee` on `5g (1cup)` is 10 g).
+  - **Pantry units:** a unit the Pantry Amount names counts servings (`2 cup Coffee` on `5g (1cup)` is 10 g).
   - **Bare number:** on a counted row it is that many (`3 eggs` → `3x Eggs`), whatever the AI counted.
-  - **Typed macros:** `100kcal 5p Bar` stays as typed; those numbers stand on every re-run, and beat the Nutrition row's fiber, fat and carbs.
-  - **✅ rows:** repriced from Nutrition as it is now, so an edited food updates every recalculated day; an anchored line keeps its kcal and gets new grams.
-- **Pricing:** other lines keep their saved numbers (rescaled to the line's grams) until their text changes; a food added to Nutrition later turns ✅ on the next Calculate.
+  - **Typed macros:** `100kcal 5p Bar` stays as typed; those numbers stand on every re-run, and beat the Pantry row's fiber, fat and carbs.
+  - **✅ rows:** repriced from Pantry as it is now, so an edited food updates every recalculated day; an anchored line keeps its kcal and gets new grams.
+- **Pricing:** other lines keep their saved numbers (rescaled to the line's grams) until their text changes; a food added to Pantry later turns ✅ on the next Calculate.
 - **AI pairing:** each AI food is matched to your line by name, not by position, so a reordered reply can't swap amounts.
 - **Total:** Calories In is the sum of the rows shown, so it never shifts by 1 on a re-run.
 - **Burn:** each day uses its own body mass, else the latest earlier one.
@@ -115,6 +115,6 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 ## Related
 
 - [Today](today.md): today's figures from this log.
-- [Nutrition](nutrition.md) and [Activity](activity.md): the catalogues Calculate reads.
+- [Pantry](pantry.md) and [Activity](activity.md): the catalogues Calculate reads.
 - [Insight](insight.md): the Micronutrient mode uses the same nutrient tables.
 - [DRI](dri.md): sets each nutrient's Ideal / day.

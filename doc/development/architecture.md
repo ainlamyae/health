@@ -56,7 +56,7 @@ flowchart TD
 - **Loader:** `section-page.js` fetches `app.html`, replays its head, body and scripts into the stub, and hides the other section.
 - **Hidden, not removed:** the rest stays in the DOM, so every renderer finds its elements.
 - **Routing:** `router.js` reads the rest of the path from `healthSectionPage.route`, opens that page or form, and keeps the address in step.
-- **Row addresses:** `/nutrition/<name>/`, `/log/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
+- **Row addresses:** `/pantry/<name>/`, `/log/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
 - **Slugs:** lowercase with hyphens, set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
 

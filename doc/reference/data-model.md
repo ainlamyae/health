@@ -17,7 +17,7 @@ Every tab of the Google Sheet behind Health, column by column.
 | `CONFIG.SHEETS` key | Tab | Used by |
 |---|---|---|
 | `PHYSIQUE` | `Physique` | Every chart, card and Insight mode |
-| `NUTRITION` | `Nutrition` | Nutrition, 🧮 Calculate |
+| `NUTRITION` | `Nutrition` | Pantry, 🧮 Calculate |
 | `ACTIVITIES` | `Activity` | Activity, Workout, MET prices |
 | `SETTINGS` | `Setting` | Every setting key |
 
@@ -53,10 +53,10 @@ Every tab of the Google Sheet behind Health, column by column.
 - **Derived keys:** `BMR_mif`, `BMR_kat`, `BMR_cal`, `BMR_adp` (kcal) and `m`, `BMI`, `m_avg`, `m_d` (kg, kg/m², kg, kg/day).
 - **When Derived is written:** on every save, for blank cells on load, and for every day when a setting it depends on changes or Tune's 🔄 Update runs.
 - **`BMR_cal` kept:** a re-save keeps a day's stored value; only a settings change rewrites it.
-- **Breakdown items:** `{name, amount, calories, protein, fiber, fat, carbohydrate, tef, source, noteLine, newRow}`, in Nutrition's column order.
-- **Item amount:** grams (`"62g"`) when the food's Nutrition row gives a weight; `"×N"` only when it doesn't.
+- **Breakdown items:** `{name, amount, calories, protein, fiber, fat, carbohydrate, tef, source, noteLine, newRow}`, in Pantry's column order.
+- **Item amount:** grams (`"62g"`) when the food's Pantry row gives a weight; `"×N"` only when it doesn't.
 - **Item macros:** fiber, fat, carbohydrate and tef appear only when the ingredient has a typed figure or pulled 🧬 Micronutrients.
-- **`noteLine`:** the standardised line an item came from, so a re-run of 🧮 Calculate reuses unchanged lines (amount set from the line; ✅ rows repriced from Nutrition). Typed anchors stay in it (`100kcal 5p Bar`). Lines Calculate merges become one item with the summed amount and macros, its `source` values joined with ` + `.
+- **`noteLine`:** the standardised line an item came from, so a re-run of 🧮 Calculate reuses unchanged lines (amount set from the line; ✅ rows repriced from Pantry). Typed anchors stay in it (`100kcal 5p Bar`). Lines Calculate merges become one item with the summed amount and macros, its `source` values joined with ` + `.
 - **Sleep and Deprivation backfill:** blank cells that can be computed are filled once on load in one batch.
 - **TEF fallback:** a day with blank TEF uses `TEF_PERCENT_OF_INTAKE` × TEI wherever TEF is needed.
 
