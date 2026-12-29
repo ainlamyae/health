@@ -105,6 +105,8 @@
     if (!navigator.onLine) throw new TypeError('Failed to fetch');
     if (url.hostname === 'sheets.googleapis.com') {
       const answer = sheets(url, init);
+      // A slow Google: reads wait until the test lets them go.
+      while (!init.method && localStorage.getItem('__fake_hold')) await new Promise((r) => setTimeout(r, 40));
       // A write that arrives while its answer is lost.
       if (window.__loseWriteAnswer && init.method === 'POST') {
         window.__loseWriteAnswer = false;
