@@ -1062,8 +1062,11 @@ function massUnit(unit) {
 
 // A label line's amount in `unit`: the printed amount, or its % DV of the daily value.
 function labelLineAmount(line, unit) {
-  const amount = Number.parseFloat(line.amount);
-  const from = massUnit(line.unit) || unit;
+  const printed = Number.parseFloat(line.amount);
+  // IU is no mass: converted for the vitamins that can be, else left to the % DV.
+  const inIu = standardUnit(line.unit) === 'IU';
+  const amount = inIu && Number.isFinite(printed) ? convertNutrientAmount(line.name, printed, 'IU', unit) ?? NaN : printed;
+  const from = (!inIu && massUnit(line.unit)) || unit;
   if (Number.isFinite(amount) && MASS_UNIT_GRAMS[from] && MASS_UNIT_GRAMS[unit]) {
     return amount * MASS_UNIT_GRAMS[from] / MASS_UNIT_GRAMS[unit];
   }

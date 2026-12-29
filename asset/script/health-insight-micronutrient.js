@@ -127,22 +127,25 @@ function dailySupplements() {
   }
 }
 
-// A nutrient amount in another unit: g/mg/µg, plus vitamin D's IU (IU is per
-// vitamin, so only D converts). Null when the units can't convert.
-const VITAMIN_D_IU_PER_UG = 40;
+// One IU as a mass; it differs by vitamin, so only these convert. Vitamin E's is the
+// synthetic form's (natural is 0.67 mg), so an unnamed form is never overstated.
+const IU_MASS = [
+  { name: /^Vitamin D\b/, unit: 'µg', amount: 1 / 40 },
+  { name: /^Vitamin E\b/, unit: 'mg', amount: 0.45 },
+];
+
+// A nutrient amount in another unit: g/mg/µg, plus IU for the vitamins above. Null when
+// the units can't convert.
 function convertNutrientAmount(name, amount, fromUnit, toUnit) {
   if (standardUnit(fromUnit) === standardUnit(toUnit)) return amount;
-  const vitaminD = /^Vitamin D\b/.test(name);
-  const asMass = (unit, value) => {
-    if (vitaminD && standardUnit(unit) === 'IU') return { unit: 'µg', value: value / VITAMIN_D_IU_PER_UG };
-    const u = massUnit(unit);
-    return u ? { unit: u, value } : null;
+  const iu = IU_MASS.find((vitamin) => vitamin.name.test(name));
+  const grams = (unit) => {
+    if (standardUnit(unit) === 'IU') return iu ? iu.amount * MASS_UNIT_GRAMS[iu.unit] : null;
+    return MASS_UNIT_GRAMS[massUnit(unit)] ?? null;
   };
-  const from = asMass(fromUnit, amount);
-  if (!from) return null;
-  if (vitaminD && standardUnit(toUnit) === 'IU') return from.value * MASS_UNIT_GRAMS[from.unit] / MASS_UNIT_GRAMS['µg'] * VITAMIN_D_IU_PER_UG;
-  const to = massUnit(toUnit);
-  return to ? from.value * MASS_UNIT_GRAMS[from.unit] / MASS_UNIT_GRAMS[to] : null;
+  const from = grams(fromUnit);
+  const to = grams(toUnit);
+  return from === null || to === null ? null : amount * from / to;
 }
 
 const roundThousandth = (value) => Math.round(value * 1000) / 1000;

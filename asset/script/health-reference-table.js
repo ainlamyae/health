@@ -115,10 +115,11 @@ const REFERENCE_NUTRIENTS = [
     { name: 'Molybdenum, Mo', label: 'Molybdenum', unit: 'µg', basis: 'RDA',
       amounts: [17, 22, 34, 43, 45, 45, 45, 45, 34, 43, 45, 45, 45, 45, 50, 50, 50, 50, 50, 50],
       upper: [300, 600, 1100, 1700, 2000, 2000, 2000, 2000] },
-    // Mostly from drinking water, which isn't logged: shown, never flagged as a gap. In µg, as USDA gives it.
-    { name: 'Fluoride, F', label: 'Fluoride', unit: 'µg', basis: 'AI', kind: 'reference',
-      amounts: [700, 1000, 2000, 3000, 4000, 4000, 4000, 4000, 2000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000],
-      upper: [1300, 2200, 10000, 10000, 10000, 10000, 10000, 10000] },
+    // Mostly from drinking water, which isn't logged: shown, never flagged as a gap. In mg, as the
+    // report gives it; USDA's µg convert.
+    { name: 'Fluoride, F', label: 'Fluoride', unit: 'mg', basis: 'AI', kind: 'reference',
+      amounts: [0.7, 1, 2, 3, 4, 4, 4, 4, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      upper: [1.3, 2.2, 10, 10, 10, 10, 10, 10] },
   ] },
   { group: 'Fats and water', rows: [
     { name: 'PUFA 18:2 n-6 c,c', label: 'Omega-6, linoleic acid', unit: 'g', basis: 'AI',
