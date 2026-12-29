@@ -1,20 +1,50 @@
 Copyright (c) 2026 ALI (https://ainlamyae.github.io). All rights reserved.
 
-This repository and all of its contents, including but not limited to the
-source code, text, equations, diagrams, figures, LaTeX and BibTeX sources,
-styling, and images (collectively, the "Work"), are the exclusive property of
-the copyright holder.
+1. Ownership
 
-No license or right is granted, whether expressly or by implication, to use,
-copy, modify, merge, publish, distribute, sublicense, sell, or create
-derivative works from the Work, in whole or in part, without the prior written
-permission of the copyright holder. Viewing the Work through its public
-website or repository does not grant any such permission.
+The Health app, the paper and everything made for them, including the source
+code, design, styling, text, equations, diagrams, figures, LaTeX and BibTeX
+sources, icon and documentation (together, the "Work"), belong to ALI and are
+protected by copyright law and international treaties. The Work is published
+to be used and read, not given away: no right in it is transferred, and any
+right not stated here is reserved.
+
+2. What you may do
+
+You may use the Health app on its own website for yourself, read the paper,
+link to either, and quote short passages with credit to ALI and a link to the
+source. Nothing here limits a right that the law, such as fair dealing or fair
+use, or GitHub's Terms of Service gives you.
+
+3. What needs written permission
+
+Without the prior written permission of ALI, you may not copy, change,
+translate, host, republish, distribute, sublicense or sell the Work, in whole
+or in part; make a product, service or other work from it; use it to train or
+build a machine-learning model or a dataset; present it as your own; or remove
+or alter a copyright notice.
+
+4. What is not ALI's
+
+The gym songs, the exercise pictures and animations, and the software,
+services and data of others that the Work uses are not part of the Work. ALI
+did not make them and claims no copyright in them. Each belongs to its own
+author or owner and stays under that owner's terms; this licence neither
+grants nor limits any right in them. The songs are listed with their authors
+in asset/music/CREDIT.md.
+
+5. Your data
+
+What you log is yours. ALI claims no right in it.
+
+6. Not medical advice
 
 The Work is provided for educational and informational purposes only and is
 not a medical source. It does not constitute medical, dietary, or clinical
 advice. Consult a qualified medical practitioner or licensed dietitian or
 nutritionist before making any change to your diet, activity, or body mass.
+
+7. No warranty
 
 THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF ACCURACY,
@@ -23,3 +53,8 @@ EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
 OUT OF, OR IN CONNECTION WITH THE WORK OR ANY USE OF OR DECISION BASED ON THE
 WORK.
+
+8. Permission, credit and removal
+
+To ask for permission, or if something here is yours and you want it credited
+or removed, contact ALI through https://ainlamyae.github.io.

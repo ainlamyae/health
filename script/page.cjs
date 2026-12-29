@@ -111,7 +111,7 @@ function appPage() {
 // Page folders already on disk: only files this script (or a copy of its stub) wrote.
 function writtenFolders(dir = '') {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !['asset', 'doc', 'node_modules', 'paper', 'privacy', 'script', 'test'].includes(e.name))
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !['asset', 'copyright', 'doc', 'node_modules', 'paper', 'privacy', 'script', 'test'].includes(e.name))
     .flatMap((e) => {
       const address = `${dir}${e.name}/`;
       const file = path.join(ROOT, address, 'index.html');

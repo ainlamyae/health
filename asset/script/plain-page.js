@@ -1,4 +1,4 @@
-// Paper and Privacy: pages of their own, not built from app.html. Runs right after
+// Paper, Privacy and Copyright: pages of their own, not built from app.html. Runs right after
 // their <header>, so the account circle is there from the first paint, as the breadcrumb
 // and the bottom bar in their markup are. Needs config.js and auth.js before it.
 

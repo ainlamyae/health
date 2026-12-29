@@ -60,10 +60,10 @@
   const POP = spring(0.38, 0.28); // toast in
   const SINK = { duration: 260, easing: EASE_AWAY }; // toast out
 
-  // Pages on one level, left to right: Paper leads the tiles, Settings ends them, Privacy
-  // ends the footer; the rest lie between. Listed here because a page has no nav yet when
+  // Pages on one level, left to right: Paper leads the tiles, Setting ends them, Privacy
+  // and Copyright end the footer; the rest lie between. Listed here because a page has no nav yet when
   // it's revealed.
-  const PAGE_RANK = { paper: 0, setting: 2, privacy: 3 };
+  const PAGE_RANK = { paper: 0, setting: 2, privacy: 3, copyright: 4 };
   const OTHER_PAGE_RANK = 1;
 
   // ── 2. Stylesheet ─────────────────────────────────────────────────────────
@@ -294,9 +294,9 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const cameFrom = arrivedFrom();
   let loadMove = cameFrom && moveBetween(cameFrom.url, location.href);
   let leftAtY = cameFrom?.y || 0;
-  // Every page but Privacy builds itself after load, before or after the reveal, and says
+  // Every page but Privacy and Copyright builds itself after load, before or after the reveal, and says
   // when it's done (enterPage): the app's from app.html, the paper from its text.
-  const buildsItself = addressParts(location.href)[0] !== 'privacy';
+  const buildsItself = !['privacy', 'copyright'].includes(addressParts(location.href)[0]);
   let pendingMove = loadMove && buildsItself ? loadMove : null;
   let revealed = !('onpagereveal' in window); // no reveal event coming: act on build
   let built = false;
