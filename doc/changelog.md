@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.35.6 | docs: describe the new addresses, Display, gym music and page loading |
+| (this commit) | 9.35.7 | chore(cache): raise the file version to 65 |
+| `9af2f06` | 9.35.6 | docs: describe the new addresses, Display, gym music and page loading |
 | `0e69007` | 9.35.5 | test: cover the new pages, goals, music, copyright page and tab copy |
 | `6f4ee58` | 9.35.4 | fix(ui): keep the breadcrumb one colour |
 | `57e84f6` | 9.35.3 | docs(license): add a copyright page and exclude the work of others |
