@@ -738,12 +738,9 @@ function appendTableRow(tbody, className, cells) {
   tbody.appendChild(tr);
 }
 
-// The per-ingredient table under Consumption. Its Total uses the given totals, not a
-// re-sum of rounded rows. Physique also mirrors the JSON into its Breakdown field.
-function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'physique') {
-  const tbody = document.getElementById(`${form}-calc-breakdown-body`);
-  tbody.innerHTML = '';
-
+// A breakdown's rows and its Total, which uses the given `total` (calories, protein, tef),
+// not a re-sum of rounded rows. `lastCell(row)` adds a last column (none on a meal's card).
+function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
   const totals = {};
   let totalGrams = 0;
   let totalCount = 0;
@@ -764,7 +761,7 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
       macroCell(row.fat),
       macroCell(row.carbohydrate),
       macroCell(row.tef, 0),
-      sourceCell(row, breakdown, totalCalories, totalProtein, form),
+      ...(lastCell ? [lastCell(row)] : []),
     ]);
 
     const quantity = breakdownQuantity(row.amount) || 0;
@@ -783,20 +780,30 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
     totalGrams ? `${Math.round(totalGrams)}g` : '',
     totalCount ? `×${roundPlaces(totalCount, 1)}` : '',
   ].filter(Boolean).join(' + ');
-  // TEF's total is rounded once from the day's raw digestion cost (physiqueField),
-  // not re-summed from rows already rounded for display — else the two drift apart.
-  const physiqueTef = form === 'physique' ? physiqueFieldNumber('tef') : null;
   appendTableRow(tbody, 'calc-breakdown-total', [
     makeCell('Total'),
     amountCell(totalAmount),
-    totalCell(totalCalories),
-    totalCell(totalProtein),
+    totalCell(total.calories),
+    totalCell(total.protein),
     totalCell(totals.fiber),
     totalCell(totals.fat),
     totalCell(totals.carbohydrate),
-    macroCell(physiqueTef ?? totals.tef, 0),
-    makeCell(''),
+    macroCell(total.tef ?? totals.tef, 0),
+    ...(lastCell ? [makeCell('')] : []),
   ]);
+}
+
+// The per-ingredient table under Consumption. Physique also mirrors the JSON into its
+// Breakdown field.
+function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'physique') {
+  const tbody = document.getElementById(`${form}-calc-breakdown-body`);
+  tbody.innerHTML = '';
+
+  // TEF's total is rounded once from the day's raw digestion cost (physiqueField),
+  // not re-summed from rows already rounded for display — else the two drift apart.
+  const tef = form === 'physique' ? physiqueFieldNumber('tef') : null;
+  appendBreakdownRows(tbody, breakdown, { calories: totalCalories, protein: totalProtein, tef },
+    (row) => sourceCell(row, breakdown, totalCalories, totalProtein, form));
 
   // Today's desired figures, on Physique's form for today only. Fat/Carbohydrate are
   // FDA Daily Values; TEF is the desired calories' digestion cost.
