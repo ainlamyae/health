@@ -8,6 +8,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 
 - **Address:** `/chart/`. ❌ goes home, and every chart reads the Physique tab, one row per day.
 - **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Pantry, Activity and Workout: `Activity Rotation (Month)`.
+- **Each day by its own goal:** desired figures, bands and colours are those of the [goal](tune.md) in force that day, so a new goal never recolours the days before it.
 - **Graded colours:** bars and dots are coloured by how close the day came to its desired figure, in five grades.
 - **Averages:** each average line smooths over Tune's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).
 
@@ -59,6 +60,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 | Missed desired | below 0.30 |
 
 - **Lift:** a day is lifted to one grade under its L_p-Day Average's grade, so one off day in a good stretch reads as a dip.
+  - The average behind the grades starts again with each goal.
 - **Band colours:**
   - **Protein:** red under the band, green in it, darker green over it (a ceiling, not extra credit).
   - **Dietary Fiber:** red under and over the band, green in it.

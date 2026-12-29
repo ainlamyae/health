@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 10.3.4 | test: cover the goal history and the merged settings |
+| (this commit) | 10.3.5 | docs: describe the goal history and the merged settings |
+| `17b135d` | 10.3.4 | test: cover the goal history and the merged settings |
 | `bd7fd42` | 10.3.3 | fix(home): drop the Body Mass card's popup text |
 | `7d7faf3` | 10.3.2 | fix(tune): show the adaptation rows on Fat loss only |
 | `4e525c8` | 10.3.1 | fix(tune): open on the saved activity, sleep and TEF |

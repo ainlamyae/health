@@ -22,7 +22,7 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | [Activity](guide/activity.md) | Exercise plan as picture cards or a table, with a rest timer and gym music |
 | [Log](guide/log.md) | The daily log, its day form and the Micronutrient views |
 | [Pantry](guide/pantry.md) | The ingredient catalogue, USDA lookup and label scan |
-| [Tune](guide/tune.md) | The plan's goal and settings, and the arithmetic behind each desired figure |
+| [Tune](guide/tune.md) | Your goals by start date, the plan's settings, and the arithmetic behind each desired figure |
 | [Today](guide/today.md) | The day's energy budget, macros, activity, sleep, progress and micronutrient gaps |
 | [DRI](guide/dri.md) | The least and the most of each nutrient a day, and where each figure comes from |
 | [Setting](guide/setting.md) | The Display page, and every key on the Setting tab |

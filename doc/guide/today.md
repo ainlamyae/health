@@ -37,7 +37,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Macronutrient:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`).
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
-- **Progress:** two bars from the first body-mass reading.
+- **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading.
   - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ with today's reading in brackets (`80 (79.1) kg`).
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
   - **Fill colour:** blends from red through amber to green as the goal nears; a wrong-direction bar stays red.
@@ -73,7 +73,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Physique tab:** Date, Body Mass, Derived, Bed, Wake, TEI, Protein, Dietary Fiber, Fat, Carbohydrate, TEF, Workout, Duration, AEE.
 - **Nutrition tab:** each ingredient's Micronutrients panel, for the Micronutrient Gaps card.
-- **Setting tab:** the plan saved by Tune (healthy body mass, BMR choice, swing), the bands and daily amounts saved by DRI, and `DAILY_SUPPLEMENTS`.
+- **Setting tab:** today's goal and the plan's settings (`TUNE_JSON`), the daily amounts saved by DRI (`DRI_MICRO_JSON`), and your supplements (`PROFILE_JSON`).
 - **Columns in full:** see [Data model](../reference/data-model.md).
 
 ## Code

@@ -20,10 +20,10 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 | `drive.file` | — | Only files the app created or the user picked in Picker; can't list the rest of Drive |
 | `userinfo.email`, `userinfo.profile` | — | Account avatar and name only |
 | `CLIENT_ID`, `PICKER_API_KEY` | No | Public in `config.js`; access is enforced by OAuth consent and file ownership |
-| `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `USDA_FDC_API_KEY` | Yes | Stored in the user's `Setting` tab, never committed |
+| Groq, OpenRouter and USDA API keys (`AI_JSON`) | Yes | Stored in the user's `Setting` tab, never committed |
 
 - **Redirect renewal:** the token comes back in the URL fragment, which never reaches a server; `auth.js` removes it from the address and history at once and accepts it only with the random `state` this tab sent, so a crafted link can't plant another account's token. Its scopes are the same as the popup's.
-- **Masking:** Setting masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`; a per-row reveal resets on reload.
+- **Masking:** Setting masks `AI_JSON` and any key ending `_API_KEY`, `_TOKEN` or `_SECRET`; a per-row reveal resets on reload.
 
 ## What leaves the browser
 

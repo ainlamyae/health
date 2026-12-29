@@ -22,7 +22,7 @@ In the home page's own order, each page's sub-pages after it:
 |---|---|
 | **Health** | Today's energy budget, macros, activity and sleep, progress toward the healthy body mass, and micronutrient gaps |
 | **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
-| **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
+| **Chart** | Every logged day against the goal it was under: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
 | **Activity** | Your exercise plan, as picture cards for each group or as one table, with a rest timer that counts down in three beeps, with vibration on Android, and gym music that plays in random order ([details](doc/guide/activity.md)) |
@@ -30,7 +30,7 @@ In the home page's own order, each page's sub-pages after it:
 | **Log** | The daily record: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn |
 | **Today** | Today's log: body mass, sleep, food and workout |
 | **Setting** | Four pages: Tune, DRI, Display and AI |
-| **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
+| **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), each goal kept with the date it starts, and the arithmetic behind each figure ([details](doc/guide/tune.md)) |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](doc/guide/dri.md)) |
 | **Display** | Light, dark or the device's own; which pages, home cards and bottom-bar buttons show, and in what order ([details](doc/guide/setting.md)) |
 | **AI** | The AI provider and your API keys |

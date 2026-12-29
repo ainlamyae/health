@@ -66,7 +66,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 | `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged) |
 | `custom` | Which of `amount` and `max` you typed yourself |
 
-The rules, with your own LBM and TEI, go in `DRI_PARAMETERS_JSON`, their gram bands in `DRI_MACRO_JSON`, and the conditions in `NUTRIENT_*`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
+The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's goal, and the conditions and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
 
 ## Sources
 

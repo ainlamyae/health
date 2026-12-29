@@ -21,17 +21,18 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 ## Setting keys
 
 - **Plan and nutrients:** each key's symbol and default are in [Health formulas](../reference/health-formula.md#symbols); DRI's are in [DRI](../guide/dri.md#what-it-saves).
-- **Services:**
+- **Profile (`PROFILE_JSON`):** `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `supplements`.
+- **Services (`AI_JSON`):**
 
-| Key | Default | Meaning |
+| Field | Default | Meaning |
 |---|---|---|
-| `AI_PROVIDER` | `groq` | `groq` or `openrouter` |
-| `GROQ_API_KEY`, `OPENROUTER_API_KEY` | — | The chosen provider's key |
-| `GROQ_MODELS`, `OPENROUTER_MODELS` | — | JSON naming the models, e.g. `{"text": "…", "vision": "…"}` |
-| `USDA_FDC_API_KEY` | — | USDA FoodData Central lookups |
+| `provider` | `groq` | `groq` or `openrouter` |
+| `groq.api_key`, `openrouter.api_key` | — | The chosen provider's key |
+| `groq.models`, `openrouter.models` | — | The models, e.g. `{"text": "…", "vision": "…"}` |
+| `usda.api_key` | — | USDA FoodData Central lookups |
 
-- **Masking:** any key ending `API_KEY`, `_TOKEN` or `_SECRET` is masked in Setting, with a per-row reveal.
-- **JSON rows:** Tune, DRI and Insight settings live in a few JSON rows; the code reads each by its own key (`setting-group.js`).
+- **Masking:** `AI_JSON`, and any key ending `API_KEY`, `_TOKEN` or `_SECRET`, is masked in Setting, with a per-row reveal.
+- **JSON rows:** the profile, Tune, DRI, AI and Insight settings live in a few JSON rows; the code reads each by its own key, such as `HEIGHT_CM` (`setting-group.js`).
 - **A new key:** add it to its group in `SETTING_GROUPS` (`setting-group.js`), or give it a note in `SETTING_DEFAULT_NOTES` (`setting.js`) and check which Setting tab claims it (`SETTING_TABS`).
 
 ## Browser storage

@@ -14,6 +14,8 @@ Every formula the app computes, with its constants, defaults and source file.
 
 ## Symbols
 
+Each key is the name the code reads a setting by; the sheet keeps it in a [JSON row](data-model.md#setting).
+
 | Symbol | Meaning | Setting key | Default |
 |---|---|---|---|
 | m | Body mass, kg | Physique Body Mass | — |
@@ -27,6 +29,7 @@ Every formula the app computes, with its constants, defaults and source file.
 | goal | Fat loss, Maintenance, Lean gain or Recomposition | `BODY_MASS_GOAL_MODE` | `fat-loss` |
 | tol | Two-way intake tolerance, kcal/day | `INTAKE_TOLERANCE_KCAL` | 150 |
 | g_lean | Lean gain's target gain, % of m̄ a week (Iraki et al. 2019) | `LEAN_GAIN_WEEKLY_PCT` | 0.25 |
+| Δm_bal | Weekly change typed on Maintenance or Recomposition, kg/week (negative = gain) | `BALANCE_WEEKLY_KG` | blank: computed |
 | m_rec | Recomposition's band centre: m̄ when the goal was saved | `RECOMPOSITION_MASS_KG` | — |
 | τ | Desired daily activity, min | `ACTIVITY_DESIRED_MIN` | 100 |
 | MET | Walking MET, from the `Activity` tab's `Walk` row | — (sheet) | 3 |
@@ -175,12 +178,12 @@ Every formula the app computes, with its constants, defaults and source file.
 | D_bmr% | (BMR − TEI) / BMR × 100 |
 
 - **Today's figure:** evaluated at m̄; the per-day chart line uses each day's carried-forward body mass and stored BMR.
-- **Goal:** sets Δm and how intake is graded.
+- **Goal:** sets Δm and how intake is graded; a past day uses the goal in force that day, with its own stored m_avg.
 
 | Goal | Δm | Intake |
 |---|---|---|
 | Fat loss | Δm or Δm%; must be > 0 | Ceiling or floor (Direction) |
-| Maintenance, Recomposition | 200 kcal/day × clamp((m̄ − c) / ΔM_gly, −1, 1), as kg; c = m_des or m_rec; past days at their stored m_avg | Target ± tol |
+| Maintenance, Recomposition | Δm_bal when typed; else 200 kcal/day × clamp((m̄ − c) / ΔM_gly, −1, 1), as kg; c = m_des or m_rec; past days at their stored m_avg | Target ± tol |
 | Lean gain | −g_lean % of m̄ | Target ± tol |
 
 - **Maintenance band:** c ± ΔM_gly, ±2–2.6% of body mass, inside the <3% that defines weight maintenance (Stevens et al. 2006). The 200 kcal edge correction exceeds tol, so a steady bias within tol settles inside the band.

@@ -61,7 +61,8 @@ Every folder and file in the repository, one line each.
 | `display.js` | Setting → Display: the home page's order and hidden items, one JSON row in the sheet |
 | `page-nav.js` | Tiles, breadcrumb, sidebar links, bottom bar and badges |
 | `section-page.js` | Rebuilds `app.html` in each stub |
-| `setting-group.js` | Tune, DRI and Insight settings as JSON rows |
+| `goal.js` | The goal history: each goal's start date, and the settings a day was under |
+| `setting-group.js` | The profile, Tune, DRI, AI and Insight settings as JSON rows |
 | `setting.js` | Setting page, default notes, masking, `saveSettingValues` |
 
 ## Health scripts

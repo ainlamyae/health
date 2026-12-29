@@ -109,7 +109,28 @@ Every tab of the Google Sheet behind Health, column by column.
 - **Columns:** A Key, B Value, C Notes (Notes is never read), data from row 2 (`A2:C`).
 - **Optional:** a missing tab or row falls back to the built-in default.
 - **Written `RAW`:** a computed value round-trips exactly.
-- **JSON rows:** Tune, DRI, supplements and Insight each keep their settings in a few JSON values.
+- **JSON rows:** settings that belong together share one row; a blank field is left out.
+
+| Key | Fields |
+|---|---|
+| `TUNE_JSON` | `goals`, oldest first, each with `start` and that goal's own targets; `parameters`, what the equations run on; `macro_rules`, DRI's rules for the macronutrients |
+| `PROFILE_JSON` | `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `supplements` |
+| `AI_JSON` | `provider`; `groq` and `openrouter`, each with `api_key` and `models`; `usda` with `api_key` |
+| `DRI_MICRO_JSON` | The daily amount of each vitamin, mineral and other nutrient |
+| `DISPLAY_JSON` | The [Display](../guide/setting.md) layout and theme |
+| `INSIGHT_<MODE>_JSON` | That mode's last answer and its time |
+
+```json
+{
+  "goals": [
+    { "start": "2026-03-01", "goal": "fat-loss", "weekly_fat_loss_kg": 0.5, "body_mass_healthy_kg": 72 },
+    { "start": "2026-12-01", "goal": "maintenance", "activity_min": 30, "body_mass_healthy_kg": 72 }
+  ],
+  "parameters": { "bmr_formula": "mifflin" },
+  "macro_rules": { "protein_g_per_kg_lbm": { "min": 1.8, "max": 2.2 } }
+}
+```
+
 - **Keys:** every key, its default and its page are listed in [Configuration](../development/configuration.md).
 
 ## Related

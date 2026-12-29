@@ -57,17 +57,18 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `display` | Setting → Display: order, hidden pages and cards, theme; the home cards |
 | `progress` | The Progress card's words under each goal: a loss, a gain, no reading yet |
 | `profile` | Setting, and what about you Tune and DRI save |
+| `goal` | The goal history: an older sheet's rows, Tune's table, each day on its own goal |
 | `merge` | Setting's JSON rows; the Setting, Tune and DRI pages; emoji buttons at work |
 
 ## API keys
 
-Each key goes in **Setting → AI**, hidden until 👁️.
+Each key goes in **Setting → AI**, hidden until 👁️, and is kept in the `AI_JSON` row.
 
-| Setting key | Service | Used for |
+| Field | Service | Used for |
 |---|---|---|
-| `GROQ_API_KEY` | [Groq](https://groq.com) | Calculate, Scan and Insight when `AI_PROVIDER` is `groq` |
-| `OPENROUTER_API_KEY` | [OpenRouter](https://openrouter.ai) | The same features when `AI_PROVIDER` is `openrouter` |
-| `USDA_FDC_API_KEY` | [USDA FoodData Central](https://fdc.nal.usda.gov) | Ingredient lookup and micronutrients |
+| `groq.api_key` | [Groq](https://groq.com) | Calculate, Scan and Insight when `provider` is `groq` |
+| `openrouter.api_key` | [OpenRouter](https://openrouter.ai) | The same features when `provider` is `openrouter` |
+| `usda.api_key` | [USDA FoodData Central](https://fdc.nal.usda.gov) | Ingredient lookup and micronutrients |
 
 - **Without keys:** foods and exercises already in your tables still price; the features that need a key say which setting to add.
 

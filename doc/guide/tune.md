@@ -2,19 +2,21 @@
 
 [Docs](../README.md) › Guide
 
-Tune is the plan's worksheet: it sets the desired calories, activity, sleep and body mass every page uses, and shows the arithmetic behind each one.
+Tune is the plan's worksheet: it keeps your goals by start date, sets the desired calories, activity, sleep and body mass every page uses, and shows the arithmetic behind each one.
 
 ## At a glance
 
 - **Address:** `/setting/tune/`, 🎛️ on Setting; it reloads its boxes from the sheet every time it opens.
-- **Four cards:** Plan Choices, Variables, Equations and Calculations.
+- **Five cards:** Goal, Plan Choices, Variables, Equations and Calculations.
 - **Live preview:** typing changes nothing in the app until 💾 Save writes the plan to the Setting tab.
+- **Each day by its own goal:** a goal runs from its start date until the next one starts. Charts and Log judge each day by the goal it was under; the home page, Pantry, DRI and the forecast use today's.
 - **One plan everywhere:** Today, Chart, Log and Insight's Plan mode read the same saved figures through the same functions.
 - **Protein, fiber, fat and carbohydrate:** set on [DRI](dri.md); saving Tune recalculates their grams for the new plan, on DRI's rules.
 - **Calibrated BMR:** BMR_cal is measured from your own logged history, over n_p periods of L_p days ending yesterday.
 
 ## What it shows
 
+- **Goal:** your goals, newest first (Start, Goal, TEI), and the start date of the one open below; its row is highlighted.
 - **Plan Choices:** the six decisions that shape the plan.
 
 | Question | Options |
@@ -31,9 +33,9 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 | Goal | Rate (Δm%, Δm, D) | Solve for | Pins on fat loss, arrival date |
 |---|---|---|---|
 | Fat loss | Weekly fat loss and its deficit, typed | All four | Shown |
-| Lean gain | Weekly gain, typed as Δm% (0.25 by default), and its surplus | Calories, Activity | Hidden |
-| Maintenance | The correction toward m_des, computed | Calories, Activity | Hidden |
-| Recomposition | The correction toward m̄ when it was picked, computed | Calories, Activity | Hidden |
+| Lean gain | Weekly gain, typed (0.25% by default), and its surplus | Calories, Activity | Hidden |
+| Maintenance | Weekly change and its deficit, typed; blank uses the gray figure, a correction toward m_des | Calories, Activity | Hidden |
+| Recomposition | The same; blank corrects toward m̄ when it was picked | Calories, Activity | Hidden |
 
 - **Variables:** one row per symbol (symbol, name, box, unit), in the order the algebra runs.
 
@@ -49,20 +51,24 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 | Journey | t, estimated arrival date |
 | Glycogen | s, m_musc, g_musc, g_liver, m_gly, r, ΔM_gly |
 
+- **Adaptation rows** (λ, λt_max, BMR_adp) show on Fat loss only; λ and λt_max also while BMR_adp is the equation picked.
 - **Equations:** the model's full list of equations, the same text Insight's Plan mode sends to the AI, followed by DRI's.
 - **Calculations:** every equation with your numbers substituted, plus BMR_cal's **Periods** table.
   - **Periods columns:** Period, m, Δm, ΔM (kcal), D, Offset, Weight (recency: 0.1 oldest to 1.0 newest).
 
 ## Actions
 
-- **Goal:** picking one recalculates the plan at once; Fat loss's saved rate and pins are kept for when you go back.
+- **➕:** a new goal, copied from today's and dated today; 💾 adds it.
+- **✏️:** opens a goal as it was saved; 💾 then changes that goal only.
+- **🗑️:** deletes a goal after asking. Its days go to the goal before it, or to the next one if it was the first. The only goal left can't be deleted.
+- **Goal choice:** picking one recalculates the plan at once; Fat loss's saved rate and pins are kept for when you go back.
 - **Type any editable box:** the rest recompute at once; read-only boxes are derived.
 - **Unit pairs:** type either box and the other follows: Δm% ↔ Δm, m_des ↔ BMI_des, t ↔ arrival date.
 - **Solve for:** the chosen quantity becomes the answer and its box turns read-only.
   - **Activity:** type either TEI or t; the one you didn't type is computed.
   - **Weekly fat loss %:** Δm% is the input, and picking it also ticks **Pin desired fat-loss %**.
 - **Type m or m̄:** a what-if body mass; a typed m is copied into m̄, which every formula uses.
-- **Type L_p:** re-averages m̄, τ, s and f over the new window.
+- **Type L_p:** re-averages m̄ over the new window.
 - **♻️ Reset:** reloads every box from the sheet.
 - **🔄 Update:** saves n_p and L_p, then recomputes every Physique day's stored BMR figures and m̄, after a confirm.
 - **💾 Save:** writes the plan to the Setting tab and redraws the app; a toast lists what was saved.
@@ -71,7 +77,9 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 ## Rules & calculations
 
 - **m̄:** the mean of body-mass readings over the L_p days ending at the newest reading before today.
-- **Seeded from history:** τ, s and f open on your L_p-day logged averages ending yesterday, else on their defaults.
+- **Start dates:** two goals can't start on one day; days before the first goal use the first.
+- **Saved values first:** τ, s and f open as saved. One never saved opens on your L_p-day logged average ending yesterday, else on its default.
+- **Shared by every goal:** the profile, the BMR and lean-mass choices, adaptation, TEF and DRI's rules. The rest is each goal's own.
 - **MET:** read from the Walk row of the Activity tab; the box is a what-if only and Save doesn't write it.
 - **Intake:** TEI = (BMR + AEE − D) ÷ (1 − f), since TEF is a share of the intake being solved for.
 - **Sleep:** sleeping s hours, short of the desired sleep, needs a bigger deficit for the same fat loss (γ % per hour short).
@@ -110,10 +118,8 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 ## Data
 
 - **Setting tab (written by Save):**
-  - the profile girths and healthy body mass;
-  - `TUNE_GOAL_JSON`: the goal, Solve for, weekly fat loss, activity, sleep and the active pin;
-  - `TUNE_PARAMETERS_JSON`: the BMR and lean-mass choices, adaptation, sleep deprivation, TEF and the glycogen swing;
-  - `DRI_MACRO_JSON`: each macro band's grams, recalculated on DRI's rules.
+  - `TUNE_JSON`: `goals`, each with its start date, healthy body mass, rate, activity, sleep, pin and macro grams; `parameters`, the BMR and lean-mass choices, adaptation, TEF and the glycogen swing; and `macro_rules`, DRI's rules;
+  - `PROFILE_JSON`: sex, birth date, height and girths.
 - **Physique tab:** body-mass history; 🔄 Update rewrites each day's Derived cell.
 - **Keys in full:** see [Configuration](../development/configuration.md) and [Data model](../reference/data-model.md).
 
@@ -122,6 +128,7 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 | File | Role |
 |---|---|
 | `asset/script/health-tune.js` | Opens, seeds and saves Tune (`openFormulaPlayground`, `saveFormulaSettings`) |
+| `asset/script/goal.js` | The goal history, and the settings a day was under |
 | `asset/script/health-tune-field.js` | Field list, defaults and the Equations text |
 | `asset/script/health-tune-render.js` | Live preview and the Calculations trace |
 | `asset/script/health-tune-calibration.js` | BMR_cal and the Periods table |

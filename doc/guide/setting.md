@@ -14,7 +14,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 
 ## What it shows
 
-- **About you:** sex, age, height, girths and healthy body mass are on [Tune](tune.md); diet, smoking, pregnancy and periods on [DRI](dri.md). Both keep a saved birth date while the age matches it; the exact date is at `/setting/birth_date/`.
+- **About you:** sex, age, height, girths and healthy body mass are on [Tune](tune.md); diet, smoking, pregnancy and periods on [DRI](dri.md). Both keep a saved birth date while the age matches it; the exact date is `birth_date` at `/setting/profile_json/`.
 - **AI:** the AI provider, the chosen one's API key and models, and the USDA key, with a link to get each key. Keys are hidden until 👁️.
 
 - **Display:** light or dark, Activity's look, and what the home page shows, in what order. Tick to show, ↑ and ↓ to move.
@@ -27,10 +27,10 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 
 | Page | Address | Keys |
 |---|---|---|
-| AI | `/setting/ai/` | `AI_PROVIDER`, `*_API_KEY`, `*_MODELS` |
+| AI | `/setting/ai/` | `AI_JSON` |
 | Display | `/setting/display/` | `DISPLAY_JSON` |
-| Tune | `/setting/tune/` | `BIRTH_DATE`, `SEX`, `HEIGHT_CM`, `NECK_CM`, `WAIST_CM`, `HIP_CM`, `BODY_MASS_HEALTHY_KG`, `TUNE_GOAL_JSON`, `TUNE_PARAMETERS_JSON` |
-| DRI | `/setting/dri/` | `NUTRIENT_*`, `DRI_PARAMETERS_JSON`, `DRI_MACRO_JSON`, `DRI_MICRO_JSON`, `DAILY_SUPPLEMENTS` |
+| Tune | `/setting/tune/` | `TUNE_JSON`, `PROFILE_JSON` |
+| DRI | `/setting/dri/` | `DRI_MICRO_JSON`, `TUNE_JSON`, `PROFILE_JSON` |
 
 - **Not shown:** Insight's saved answers (`INSIGHT_<MODE>_JSON`) stay in the sheet, for Insight; so does any row the app doesn't use, such as another app's in a shared sheet.
 - **Old addresses:** `/setting/profile/`, `/setting/responses/` and `/setting/health/` open Setting.
@@ -46,12 +46,14 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 ## Rules & calculations
 
 - **Notes fill themselves:** a blank Note is filled with the app's default note for that key on save and on load.
-- **JSON rows:** Tune, DRI and Insight keep their settings in a few JSON rows. A sheet with a row per setting gets them on the first load or save; its old rows stay in the sheet, unread and unlisted. Deleting a JSON row brings the old ones back into use.
+- **JSON rows:** settings that belong together share one row; the fields are in the [data model](../reference/data-model.md#setting).
+  - **An older sheet** is brought over on the first load of Setting, or the first save. Its old rows are deleted only after the new row has been read back from the sheet.
+  - **A sheet shared with Ledger:** both apps use `PROFILE_JSON` and `AI_JSON`, and each keeps the fields it doesn't know.
 - **`DISPLAY_JSON`:** the whole layout in one row, blank for the app's own: `{"theme": "system", "activity": "cards", "pages": {"order": [...], "hidden": [...]}, "cards": {...}, "bar": {...}}`. A page or card added to the app later shows in its usual place. The device keeps a copy, so the page opens in the right layout; signing out removes it.
 - **Obsolete keys** are removed from the tab on load.
 - **Kept elsewhere:** walking MET is the Activity tab's **Walk** row; BMR_cal comes from Physique.
-- **AI provider:** `AI_PROVIDER` is `groq` (default) or `openrouter`, each with its own key and models setting.
-  - **Models:** `GROQ_MODELS` or `OPENROUTER_MODELS` as JSON with a `"text"` and a `"vision"` model.
+- **AI provider:** Groq (default) or OpenRouter, each with its own key and models.
+  - **Models:** JSON with a `"text"` and a `"vision"` model.
   - **Example:** `{"text": "openai/gpt-oss-120b", "vision": "qwen/qwen3.8-27b"}`.
   - **Errors:** a missing or invalid JSON shows an error naming the setting to fix.
 

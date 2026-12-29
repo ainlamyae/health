@@ -9,7 +9,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 - **Address:** `/insight/`; each mode is its own page (`/insight/plan/`).
 - **Seven modes:** Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern.
 - **Preview first:** a mode shows exactly what would be sent; 🤖 Send to AI sends that same data.
-- **Your own key:** uses Groq or OpenRouter, whichever `AI_PROVIDER` names.
+- **Your own key:** uses Groq or OpenRouter, whichever is picked in Setting → AI.
 - **Stale badge:** a mode last generated more than 30 days ago shows a red `<days>d` badge on its tile.
 
 ## What it shows
@@ -43,13 +43,14 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 ## Rules & calculations
 
 - **Profile block:** every mode except Plan starts with age, sex, height, body mass with healthy body mass, and BMI.
+- **Goals in the range:** when a range holds more than one [goal](tune.md), Wellness and Plan list each with its dates and figures; the desired figures elsewhere are those of the goal on the range's last day.
 - **Coverage:** where only some days are logged, the prompt says `[only N/M days logged]`.
 - **Plan:** read from saved settings and m̄, not Tune's unsaved boxes, using the same functions as Tune.
   - It asks for **Verdict / What works / Risks / Do this / Avoid this**.
 - **Food:** groups sorted by calories, `Unclassified` last; the table ends with Total, Avg/day and Ideal/day rows, thousands separated by commas.
   - **Avg/day:** divides by the days that have calculated data, not the range's calendar length.
 - **Micronutrient:** sums real panel data only, so coverage is partial; the AI is told a missing nutrient is not a zero.
-  - **Daily supplements:** each nutrient in `DAILY_SUPPLEMENTS` is added once per logged day, shown as **Supp / day**. List them in [DRI](dri.md).
+  - **Daily supplements:** each of your daily supplements is added once per logged day, shown as **Supp / day**. List them in [DRI](dri.md).
   - **Gaps:** a nutrient well under its Ideal / day is flagged red (mild or severe); running over is never flagged.
   - **Order:** red rows (short of their ideal) first, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrient views on Physique use the same order.
   - **Hidden:** a nutrient at 0 with no ideal figure is left out.
@@ -64,7 +65,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 
 - **Physique, Nutrition and Activity tabs:** the logged days, ingredients and exercises for the range.
 - **Setting tab:**
-  - read: the plan, `DAILY_SUPPLEMENTS`, the DRI amounts and `AI_PROVIDER`;
+  - read: `TUNE_JSON`, `PROFILE_JSON`, `DRI_MICRO_JSON` and `AI_JSON`;
   - written: each mode's last answer and time (`INSIGHT_<MODE>_JSON`, with `LAST_RESULT` and `LAST_GENERATED_AT`).
 - **Columns and keys in full:** see [Data model](../reference/data-model.md) and [Configuration](../development/configuration.md).
 
