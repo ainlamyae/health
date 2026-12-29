@@ -66,21 +66,22 @@ async function deleteGoal({ start }) {
 
 // --- The form -----------------------------------------------------------------
 
-// τ, s and f from their L_p-day logged averages ending yesterday. A box with no
-// history is left as is, never blanked: all three are needed to compute Eᵢₙ.
+// τ, s and f, while none is saved, from their L_p-day logged averages ending yesterday. A box with
+// no history is left as is, never blanked: all three are needed to compute Eᵢₙ.
 function seedLoggedAverageFields(healthEntries, periodDays) {
   const bodyMassKg = formulaBodyMassKg();
+  const unsaved = (key) => withTuneGoal(() => getSetting(key, null)) === null;
 
   const avgSleep = trailingSleepHours(healthEntries, periodDays);
-  if (avgSleep !== null) document.getElementById('formula-plan-sleep-hours').value = Math.round(avgSleep * 10) / 10;
+  if (avgSleep !== null && unsaved('PLAN_SLEEP_HOURS')) document.getElementById('formula-plan-sleep-hours').value = Math.round(avgSleep * 10) / 10;
 
   // No m̄ yet means no kcal → minutes conversion.
   const avgActivityKcal = bodyMassKg ? trailingActivityKcal(healthEntries, bodyMassKg, periodDays) : null;
   const avgActivityMin = avgActivityKcal !== null ? activityMinutesFromKcal(avgActivityKcal, bodyMassKg) : null;
-  if (avgActivityMin !== null) document.getElementById('formula-activity-min').value = Math.round(avgActivityMin);
+  if (avgActivityMin !== null && unsaved('ACTIVITY_DESIRED_MIN')) document.getElementById('formula-activity-min').value = Math.round(avgActivityMin);
 
   const avgTefPct = trailingTefPercent(healthEntries, periodDays);
-  if (avgTefPct !== null) document.getElementById('formula-tef-pct').value = Math.round(avgTefPct * 10) / 10;
+  if (avgTefPct !== null && unsaved(TEF_PERCENT_KEY)) document.getElementById('formula-tef-pct').value = Math.round(avgTefPct * 10) / 10;
 }
 
 function loadFormulaInputsFromSettings() {
