@@ -2346,6 +2346,15 @@ html.section-pages[data-page="hub"] .page-tiles,
         grid-template-columns: minmax(0, 1fr);
     }
 
+    /* One column, by each card's own order (display.js). */
+    .today-glance-stack {
+        display: contents;
+    }
+
+    .today-glance-cards .card {
+        order: var(--card-order);
+    }
+
     /* Half this width can't fit a date picker: one field per line. */
     .form-row {
         grid-template-columns: 1fr;
@@ -2579,6 +2588,46 @@ html.section-pages[data-page="hub"] .page-tiles,
     min-height: 0;
     height: 21px;
     padding: 0 var(--space-xs);
+}
+
+/* Setting → Display: a choice of one (light or dark, cards or table). */
+.display-theme {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-l);
+}
+
+.display-theme label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: 36px;
+}
+
+/* Setting → Display: a tick, a name, then ↑ and ↓. */
+.display-list {
+    max-width: 24rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.display-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.display-list label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: 36px;
+}
+
+.display-list .btn {
+    min-width: 36px;
 }
 
 /* DRI: a new supplement's name, amount, unit and ➕ on one line. */

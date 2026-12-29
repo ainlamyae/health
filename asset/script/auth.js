@@ -423,6 +423,8 @@ function signOut() {
   // Nothing of this user's sheet stays on the device.
   turnOfflineModeOff().catch((err) => console.warn('Removing the offline copy failed:', err));
   clearActiveSpreadsheetId();
+  // The paper's pages load this file without display.js.
+  window.applyDisplay?.('');
   authChangeHandler(null);
 }
 

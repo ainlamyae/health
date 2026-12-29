@@ -82,7 +82,7 @@
         <h2 class="panel-group-title"><a href="">Health</a></h2>
 
 
-        <div class="card body-mass-progress-meter" id="body-mass-progress-meter">
+        <div class="card body-mass-progress-meter" id="body-mass-progress-meter" data-card="progress">
             <h3>Progress</h3>
             <div class="body-mass-progress-meter-track-wrap">
                 <span class="body-mass-progress-meter-callout" id="body-mass-progress-meter-callout"></span>
@@ -129,7 +129,7 @@
         </div>
 
         <div class="cards today-glance-cards">
-            <div class="card">
+            <div class="card" data-card="status">
                 <h3>Status</h3>
                 <div class="widget-row"><span>m</span><span id="today-status-m-value">—</span></div>
                 <div class="widget-row"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
@@ -145,19 +145,20 @@
                 <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
             </div>
             <div class="today-glance-stack">
-                <div class="card">
+                <div class="card" data-card="macronutrient">
                     <h3>Macronutrient</h3>
                     <div class="widget-row"><span>Pro</span><span id="today-protein-value">—</span></div>
                     <div class="widget-row"><span>DF</span><span id="today-fiber-value">—</span></div>
                     <div class="widget-row"><span>Fat</span><span id="today-fat-value">—</span></div>
                     <div class="widget-row"><span>Crb</span><span id="today-carb-value">—</span></div>
-                </div>                <div class="card">
+                </div>
+                <div class="card" data-card="activity">
                     <h3>Physical Activity</h3>
                     <div class="widget-row"><span>Cardio</span><span id="today-activity-cardio-value">—</span></div>
                     <div class="widget-row"><span>NEAT</span><span id="today-activity-neat-value">—</span></div>
                     <div class="widget-row"><span>Strength</span><span id="today-activity-strength-value">—</span></div>
                 </div>
-                <div class="card">
+                <div class="card" data-card="sleep">
                     <h3>Sleep</h3>
                     <div class="widget-row"><span>Window</span><span id="today-sleep-window-value">—</span></div>
                     <div class="widget-row"><span>Duration</span><span id="today-sleep-duration-value">—</span></div>
@@ -165,7 +166,7 @@
             </div>
         </div>
 
-        <div class="card micro-gaps-card">
+        <div class="card micro-gaps-card" data-card="gaps">
             <h3>Micronutrient Gaps (Week)</h3>
             <div id="today-micro-gaps" class="micro-gaps-rows"><div class="widget-row"><span>—</span></div></div>
         </div>
@@ -655,7 +656,7 @@
             </div>
         </div>
 
-        <!-- Pages of their own, at /setting/ai/, /setting/tune/ and /setting/dri/. -->
+        <!-- Pages of their own, at /setting/ai/, /setting/display/, /setting/tune/ and /setting/dri/. -->
         <div class="panel" id="setting-ai-panel" data-route="ai">
             <div class="panel-header">
                 <h2>AI</h2>
@@ -667,6 +668,39 @@
                 <div class="formula-inputs" id="setting-ai" hidden></div>
                 <p id="settings-status" class="status" hidden></p>
             </div>
+        </div>
+
+        <!-- What shows and in what order (display.js), a line per item. -->
+        <div class="panel" id="setting-display-panel" data-route="display">
+            <div class="panel-header">
+                <h2>Display</h2>
+                <button type="button" id="display-reset-btn" class="btn btn-icon panel-header-btn" title="Back to the app's own layout; 💾 saves it" aria-label="Reset" hidden>♻️</button>
+                <button type="button" id="display-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+            </div>
+
+            <div id="setting-display" hidden>
+                <div class="panel-section card">
+                    <h3>Appearance</h3>
+                    <div class="display-theme" role="radiogroup" aria-label="Appearance">
+                        <label title="Light or dark with your phone or computer"><input type="radio" name="display-theme" value="system"> Same as device</label>
+                        <label><input type="radio" name="display-theme" value="light"> Light</label>
+                        <label><input type="radio" name="display-theme" value="dark"> Dark</label>
+                    </div>
+                </div>
+                <div class="panel-section card">
+                    <h3>Pages</h3>
+                    <ul id="display-pages" class="display-list"></ul>
+                </div>
+                <div class="panel-section card">
+                    <h3>Home Cards</h3>
+                    <ul id="display-cards" class="display-list"></ul>
+                </div>
+                <div class="panel-section card">
+                    <h3>Bottom Bar</h3>
+                    <ul id="display-bar" class="display-list"></ul>
+                </div>
+            </div>
+            <p id="display-status" class="status" hidden></p>
         </div>
 
         <div class="panel" id="health-tune-panel" data-route="tune">
@@ -1928,6 +1962,7 @@
 <script src="asset/script/app.js?v=health-64"></script>
 <script src="asset/script/router.js?v=health-64"></script>
 <script src="asset/script/side-nav.js?v=health-64"></script>
+<script src="asset/script/display.js?v=health-64"></script>
 <script src="asset/script/page-nav.js?v=health-64"></script>
 </body>
 </html>

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.31.0** | feat(home): show the last year's body mass on a card |
+| (this commit) | **9.32.0** | feat(setting): add a Display page for the theme and layout |
+| `609a2dd` | **9.31.0** | feat(home): show the last year's body mass on a card |
 | `4142595` | **9.30.0** | feat(nav): give every page its own address from one page list |
 | `5870d48` | 9.29.2 | fix(nutrition): correct the units of fluoride and vitamin E |
 | `c7a1079` | 9.29.1 | fix(home): word the Progress card for each goal |

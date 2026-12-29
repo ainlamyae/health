@@ -11,7 +11,7 @@
 // An entry with an `href` is a shortcut to a page listed elsewhere, or to one that isn't
 // built from app.html (paper/): it gets no folder. `button` is the header button it clicks
 // when that is on the page, `tile: false` keeps it to the bottom bar and the sidebar.
-// The order here is the order on the screen.
+// The order here is the order on the screen, until the user picks their own (display.js).
 const APP_SECTIONS = {
   health: {
     path: '',
@@ -52,6 +52,7 @@ const APP_SECTIONS = {
     pages: [
       { route: 'tune', name: 'Tune', icon: '🎛️', tint: 'form' },
       { route: 'dri', name: 'Dietary Reference Intakes', icon: '🎯', tint: 'form' },
+      { route: 'display', name: 'Display', icon: '🖥️', tint: 'form' },
       { route: 'ai', name: 'AI', icon: '🤖', tint: 'ai' },
     ],
   },

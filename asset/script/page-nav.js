@@ -82,7 +82,7 @@ function createTile(className, label, setup) {
 }
 
 // A section's tiles and sidebar links alike: its blocks, and shortcuts, which have no
-// panel. In the page list's order (route.js).
+// panel. In the page list's order (route.js), Home's in the user's own (display.js).
 function sectionEntries(section) {
   const entries = APP_SECTIONS[section.id].pages.map((page) => ({
     key: page.route,
@@ -90,7 +90,7 @@ function sectionEntries(section) {
     page,
     panel: page.href ? null : section.panels.find((panel) => panel.dataset.route === page.route),
   }));
-  return entries;
+  return section.id === 'health' ? orderHomeEntries(entries) : entries;
 }
 
 // Sets an entry's link attributes and click handling on `el`.
@@ -317,8 +317,19 @@ function fillSideNav(sections, links) {
   sections.filter((s) => !s.inMenu).forEach((section) => addUnder(section, undefined, 0));
 }
 
-// The block a page closes to: a view's own, the one it sits under (Chart's Physique), or a
-// solo section's page for its other blocks.
+// The tiles, bottom bar and sidebar again, after the layout changes (applyDisplay).
+function refreshPageNav() {
+  const sections = pageNavSections();
+  fillSideNav(sections, document.querySelector('.side-nav-links'));
+  markSideNav();
+  const home = sections.find((s) => s.id === 'health');
+  if (window.healthSectionPage.section !== home.id) return;
+  fillPageTiles(home, tileGrid(home));
+  fillHubBar(home, document.querySelector('#health > .hub-actions'));
+  renderPageBadges();
+}
+
+// The block a page closes to: a view's own, or a solo section's page for its other blocks.
 // Null: the hub, or home for a solo section's page.
 function parentPanel(panel) {
   if (!panel) return null;
@@ -377,6 +388,10 @@ function initPageNav() {
   section.panels.forEach(liftPageActions);
   section.panels.forEach(liftSelectionBar);
   buildPageTiles(section);
+  if (section.id === 'health') {
+    layoutHomeCards();
+    matchBodyMassCardHeight();
+  }
   buildHubBar(section);
   buildPageCrumb(section);
   // The form pages' crumb; updateFormPage moves it into the open form.

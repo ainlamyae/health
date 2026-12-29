@@ -96,6 +96,7 @@ let aiSettingsEdited = false;
 function renderSettingForms() {
   ['setting-ai', 'settings-save-btn'].forEach((id) => { document.getElementById(id).hidden = settingsSheetMissing; });
   if (!aiSettingsEdited) fillAiSettings();
+  renderDisplayPage();
 }
 
 async function saveSettingForms() {
@@ -113,6 +114,7 @@ async function saveSettingForms() {
 function initSettingForms() {
   document.getElementById('setting-ai').addEventListener('input', () => { aiSettingsEdited = true; });
   onAsyncClick('settings-save-btn', saveSettingForms);
+  initDisplayPage();
 }
 
 // --- Shared boxes -------------------------------------------------------------
@@ -442,6 +444,7 @@ async function reloadSettingsAfterWrite(rowsToRepair) {
   await clearSettingValueFormats(rowsToRepair());
   await refreshSettingsList(true);
   currentSettings = await loadSettings(true);
+  applySavedDisplay();
 }
 
 // The note a save writes into a blank Notes cell (a typed note is kept).
@@ -450,6 +453,7 @@ const SETTING_DEFAULT_NOTES = {
   CALORIE_DESIRED_KCAL: 'Desired daily intake (kcal) while your profile is incomplete; after that Tune works it out',
   CARB_DESIRED_G: 'Desired daily carbohydrate (g), used until Dietary Reference Intakes saves a range',
   DAILY_SUPPLEMENTS: 'What you take every day beside your food, counted in the micronutrient totals',
+  DISPLAY_JSON: 'Light or dark, and what shows on the home page, its pages and bottom bar, and in what order, saved by Display',
   FAT_DESIRED_G: 'Desired daily fat (g), used until Dietary Reference Intakes saves a range',
   FIBER_DESIRED_G: 'Desired daily dietary fiber (g), used until Dietary Reference Intakes saves a range',
   PROTEIN_DESIRED_G: 'Desired daily protein (g), used until Dietary Reference Intakes saves a range',

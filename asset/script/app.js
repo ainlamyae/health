@@ -309,6 +309,7 @@ async function loadDashboard(forceRefresh = false) {
     // Never throws; only what reads currentSettings waits on it.
     const settingsPromise = loadSettings().then((settings) => {
       currentSettings = settings;
+      applySavedDisplay();
       renderInsightAgeBadges();
     });
 
@@ -442,11 +443,13 @@ function setupPanelToggles() {
 
 // The page's colours change by themselves (theme-boot.js); charts are drawn with theirs.
 // Only the charts, so nothing typed in a form is lost.
+function redrawForTheme() {
+  applyChartTheme();
+  redrawHealthCharts();
+}
+
 function setupThemeChange() {
-  systemDark.addEventListener('change', () => {
-    applyChartTheme();
-    redrawHealthCharts();
-  });
+  systemDark.addEventListener('change', redrawForTheme);
 }
 
 // Anything that opens a form or edits the sheet. Read-only actions are left
