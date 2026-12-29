@@ -532,6 +532,7 @@ function updateActionBar() {
   markOnly('action-bar-hub', onHub ? bar : null);
   if (bar) document.documentElement.dataset.actionBar = '1';
   else delete document.documentElement.dataset.actionBar;
+  placeMusicButton();
 }
 
 // ❌ on a selection bar clears it; elsewhere it leaves the page. (A form's ❌ is its Cancel.)

@@ -19,7 +19,7 @@ const REST_BEEP_LATE_MS = 3000;
 let restTimer = null; // { name, sets, phases: [{ kind, set, endsAt }], at, tick }
 let restAudio = null;
 let restTones = []; // the last countdown's, sounding or still to come
-let restCues = []; // timeouts: the vibration
+let restCues = []; // timeouts: the music's fade before them, and the vibration
 let restWakeLock = null;
 
 // Browsers allow sound only from a click, so logging calls this before it saves.
@@ -36,9 +36,14 @@ function restBeeps(secLeft) {
   const left = Math.max(0, secLeft);
   const beeps = REST_BEEPS.filter(({ before }) => before === 0 || before <= left);
   const firstIn = left - beeps[0].before;
+  // The music fades just before the first, and stays out until the last ends.
+  const fadeIn = Math.max(0, firstIn - MUSIC_FADE_OUT_SEC);
   const buzzes = beeps.flatMap(({ buzzMs }, i) => (i < beeps.length - 1 ? [buzzMs, 1000 - buzzMs] : [buzzMs]));
   restCues.forEach(clearTimeout);
-  restCues = [setTimeout(() => navigator.vibrate?.(buzzes), firstIn * 1000)];
+  restCues = [
+    setTimeout(() => quietMusicFor(left - fadeIn + beeps.at(-1).sec), fadeIn * 1000),
+    setTimeout(() => navigator.vibrate?.(buzzes), firstIn * 1000),
+  ];
   if (!restAudio) return;
   restAudio.resume().catch(() => {});
   const zero = restAudio.currentTime + left;

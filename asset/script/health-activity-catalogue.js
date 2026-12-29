@@ -837,6 +837,7 @@ function updateGuideLogButton() {
   const ticked = document.querySelectorAll(GUIDE_TICKED_SELECTOR).length;
   btn.disabled = ticked === 0;
   btn.title = ticked ? `Log ${ticked} ticked to today's workout` : 'Tick activities to log them';
+  placeMusicButton();
 }
 
 // Saves the ticked activities straight into today's workout; the page stays put. One

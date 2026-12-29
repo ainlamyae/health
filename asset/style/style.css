@@ -3292,7 +3292,7 @@ html.section-pages[data-form-page] body.modal-open {
 }
 
 /* A view hub (Insight with no mode open): only ❌, no 🤖. */
-.action-bar-hub > :not(.page-action-close):not(.header-action-close):not(.rest-timer) {
+.action-bar-hub > :not(.page-action-close):not(.header-action-close):not(.rest-timer):not(.gym-music) {
     display: none !important;
 }
 

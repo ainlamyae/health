@@ -3,6 +3,7 @@
 //   - each page's folder: a copy of index.html with its own <base> and <title>
 //   - 404.html: its list of pages, its script's hash and the security policy
 //   - app.html: each page's name and the security policy
+//   - asset/music/list.json: the songs in that folder (a site can't list a folder itself)
 // and removes the folder of a page that has left the list.
 //
 // Usage:
@@ -124,6 +125,8 @@ const pages = folders();
 const files = new Map(pages.map((page) => [`${page.path}index.html`, stub(page)]));
 files.set('404.html', notFoundPage());
 files.set('app.html', appPage());
+const songs = fs.readdirSync(path.join(ROOT, 'asset/music')).filter((name) => /\.(mp3|m4a)$/i.test(name)).sort();
+files.set('asset/music/list.json', `${JSON.stringify(songs, null, 2)}\n`);
 
 const siteMap = read('doc/reference/site-map.md');
 pages.filter((page) => !siteMap.includes(`\`/${page.path}\``)).forEach((page) => problems.push(`doc/reference/site-map.md: /${page.path} is missing`));
