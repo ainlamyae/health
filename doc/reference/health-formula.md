@@ -9,7 +9,7 @@ Every formula the app computes, with its constants, defaults and source file.
 - **One source of truth:** Tune, the charts, the tiles and the AI Plan prompt all call the same functions in `health-math.js` and `health-chart.js`.
 - **Plan figures use m̄:** the L_p-day average body mass, never a single reading.
 - **Maintenance is BMR + activity:** no lifestyle multiplier; TEF divides the intake rather than adding to it.
-- **Settings override defaults:** every key below falls back to its default when unset. The sheet keeps Tune's and DRI's in JSON rows (see [Settings](../guide/setting.md)).
+- **Setting override defaults:** every key below falls back to its default when unset. The sheet keeps Tune's and DRI's in JSON rows (see [Setting](../guide/setting.md)).
 - **Population constants:** literature values, not personal parameters; none is read from `Setting` unless marked.
 
 ## Symbols
@@ -98,13 +98,13 @@ Every formula the app computes, with its constants, defaults and source file.
 
 | Macro | DRI rule | Defaults | Under band | Over band |
 |---|---|---|---|---|
-| Protein | P = p × LBM | p_min 1.8, p_max 2.2 g/kg LBM; flat 100 g | Red | Dark green |
-| Fiber | F_min = b_min × TEI/1000, F_max = b_max × m̄ | 17 g/1000 kcal, 0.5 g/kg; flat 30 g | Red | Red |
+| Protein | P = p × LBM; on Lean gain P = p × m̄ | p_min 1.8, p_max 2.2 g/kg LBM; Lean gain 1.6, 2.2 g/kg; flat 100 g | Red | Dark green |
+| Fiber | F_min = b_min × TEI/1000, F_max = max(b_max × m̄, F_min) | 17 g/1000 kcal, 0.5 g/kg; flat 30 g | Red | Red |
 | Fat | G = (k/100 × TEI) / 9 | 20–35% of TEI; flat 65 g | Red | Light green |
 | Carbohydrate | C = (q/100 × TEI) / 4 | 30–50% of TEI; flat 275 g | Grey (unscored) | Red |
 
 - **Protein fallbacks:** absolute band first, then `PROTEIN_DESIRED_G_PER_KG` (or its `_MIN`/`_MAX`) × `BODY_MASS_HEALTHY_KG` (else latest m), then flat `PROTEIN_DESIRED_G`.
-- **Lean mass only here:** the protein band is the one figure scaled to LBM rather than total mass.
+- **Lean mass only here:** the protein band is the one figure scaled to LBM rather than total mass, except on Lean gain (Iraki et al. 2019).
 - **Frozen grams:** a saved gram band moves only when DRI or Tune is saved again.
 
 ## Body
@@ -151,7 +151,6 @@ Every formula the app computes, with its constants, defaults and source file.
 | λt | min(λ/100 × days/7, λt_max/100) | days since the first body-mass reading |
 | BMR_adp | BMR × (1 − λt) | — |
 | BMR_cal | BMR + calibration offset | See Calibration |
-| BMR_avg | mean of the known BMR_mif, BMR_kat, BMR_cal, BMR_adp | — |
 | AEE desired | MET_walk × m × τ × κ/ε | `activityDesiredKcal` |
 | AEE pinned | `ACTIVITY_DESIRED_FIXED_KCAL`; minutes = kcal ÷ (MET × m × κ/ε) | Tile, chart, Insight only |
 
@@ -160,7 +159,6 @@ Every formula the app computes, with its constants, defaults and source file.
 | `bmr` (default) | The equation in force |
 | `bmr_adp` | BMR × (1 − λt) on that date |
 | `bmr_cal` | BMR + the latest stored calibration offset (0 if none) |
-| `bmr_avg` | BMR × BMR_avg / BMR_equation, measured today at m̄ (1 if none) |
 
 ## Desired intake
 
@@ -279,7 +277,7 @@ Every formula the app computes, with its constants, defaults and source file.
 | t | (ρ / B) · ln[(m̄ − m∞) / (m_des − m∞)] |
 
 - **Katch coefficients:** c_m, c_h, c_0 are LBM's per-kg, per-cm and constant terms; on Navy, c_m = 1 − BF%/100 and c_h = c_0 = 0.
-- **Basis:** `bmr_adp` scales the BMR parts of A and B by (1 − λt); `bmr_cal` and `bmr_avg` scale them by a fixed ratio.
+- **Basis:** `bmr_adp` scales the BMR parts of A and B by (1 − λt); `bmr_cal` scales them by a fixed ratio.
 - **Adapted plateau:** m∞_adp = (E_in − A_adp) / B_adp, with the BMR halves × (1 − λt).
 
 | Figure | Pinned-rate journey (Δm% > 0) |
@@ -396,7 +394,7 @@ Every formula the app computes, with its constants, defaults and source file.
 | Carbohydrate | g × 4 × `TEF_CARB_PERCENT` (7.5%) |
 | Fat | g × 9 × `TEF_FAT_PERCENT` (2%) |
 
-- **Daily supplements:** `DAILY_SUPPLEMENTS` adds fixed amounts to micronutrient totals only (40 IU vitamin D = 1 µg).
+- **Daily supplements:** `DAILY_SUPPLEMENTS` adds fixed amounts to micronutrient totals only (40 IU vitamin D = 1 µg; 1 IU vitamin E = 0.45 mg, the synthetic form's).
 
 ## Related
 

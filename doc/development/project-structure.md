@@ -6,10 +6,10 @@ Every folder and file in the repository, one line each.
 
 ## At a glance
 
-- **One copy of the markup:** `app.html`; the page folders hold copies of a small stub.
+- **One copy of the markup:** `app.html`; the page folders hold copies of a small stub, written by `script/page.cjs`.
 - **One stylesheet:** `asset/style/style.css`, shared with the paper.
 - **Scripts:** `asset/script/`; `health-*` are the features, the rest is the core.
-- **Tools:** `script/` holds the local server and the version stamper; `test/` the browser tests.
+- **Tools:** `script/` holds the local server, the page writer and the version stamper; `test/` the browser tests.
 
 ## Top level
 
@@ -17,13 +17,15 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `app.html` | Every page, form and dialog, the CSP and the script order |
 | `index.html` | The home page's stub |
-| `activity/`, `nutrition/`, `physique/`, `setting/` | Page folders; every one below holds a stub `index.html` |
+| `activity/`, `chart/`, `insight/`, `log/`, `micronutrient/`, `nutrition/`, `setting/` | Page folders, written by `script/page.cjs`; not edited by hand |
 | `404.html` | Serves row addresses (`/nutrition/<name>/`); one inline script, allowed by hash |
 | `paper/` | The paper, the author's own work and not open for changes |
 | `privacy/` | What the app reads, keeps and sends |
+| `copyright/` | The licence, word for word as `LICENSE`, and the work of others the app uses |
 | `asset/style/style.css` | All styling |
 | `asset/data/starter.json` | The tabs, foods, exercises and settings a new sheet starts with |
-| `asset/image/` | Touch icon; `activities/` has one figure per movement |
+| `asset/image/` | Touch icon; `activity/` has one figure per movement |
+| `asset/music/` | Gym songs, `gym-music-01.mp3` and on (CC0), `CREDIT.md`, and `list.json` written by `script/page.cjs` |
 | `sw.js` | Service worker, only while **Works offline** is on |
 | `favicon.svg`, `manifest.json` | Icon and web app manifest |
 | `.gitattributes` | Keeps `404.html` and `script/hook/*` LF |
@@ -35,8 +37,9 @@ Every folder and file in the repository, one line each.
 | File | Role |
 |---|---|
 | `motion.js` | Page and form moves, emoji buttons at work, toast, confetti and the heartbeat, behind `window.Motion` |
-| `theme-boot.js` | Before first paint on every page: the device's light or dark, and the sidebar |
+| `theme-boot.js` | Before first paint on every page: light or dark, as picked on Display or as the device has it, and the sidebar |
 | `page-boot.js` | Before first paint: hub/page classes; registers `sw.js` with **Works offline** on, else removes any service worker |
+| `route.js` | The page list: every address, name, emoji, colour and place |
 | `config.js` | `CONFIG`: Client ID, Picker key, tab names |
 | `auth.js` | Google sign-in and out, token storage, silent redirect renewal, `ensureAccessToken` |
 | `drive.js` | Creating the Health sheet, Picker, chosen spreadsheet id, file name |
@@ -51,13 +54,15 @@ Every folder and file in the repository, one line each.
 | `version.js` | `APP_VERSION`, written by `script/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, account menu, theme change, shortcuts |
 | `router.js` | Page, form and row addresses, history steps |
-| `rest-timer.js` | Workouts: the rest countdown and its beep |
+| `rest-timer.js` | Workout: the rest countdown and its beeps |
+| `gym-music.js` | Workout: random gym music, faded out under the beeps |
 | `side-nav.js` | Showing and hiding the sidebar |
-| `plain-page.js` | Paper and Privacy: the account circle in their bottom bar |
+| `plain-page.js` | Paper, Privacy and Copyright: the account circle in their bottom bar |
+| `display.js` | Setting → Display: the home page's order and hidden items, one JSON row in the sheet |
 | `page-nav.js` | Tiles, breadcrumb, sidebar links, bottom bar and badges |
 | `section-page.js` | Rebuilds `app.html` in each stub |
 | `setting-group.js` | Tune, DRI and Insight settings as JSON rows |
-| `setting.js` | Settings page, default notes, masking, `saveSettingValues` |
+| `setting.js` | Setting page, default notes, masking, `saveSettingValues` |
 
 ## Health scripts
 
@@ -71,7 +76,7 @@ Every folder and file in the repository, one line each.
 | `health-physique-estimator.js` | Calculate for food: split, table-first lookup, USDA fallback |
 | `health-physique.js` | Physique block: one row per day, form, and the entries every chart reads |
 | `health-physique-breakdown.js` | Physique's Calculate, Combine & Sort (merged rows summed), line sums (`300-100g`), split rounding, toast order, Consumption autocomplete |
-| `health-activity-catalogue.js` | `Activity` tab catalogue: plan table, Workouts, MET and muscle lookups |
+| `health-activity-catalogue.js` | `Activity` tab catalogue: plan table, Workout, MET and muscle lookups |
 | `health-activity.js` | Activity block: logged-today ticks, Log a Workout |
 | `health-activity-estimator.js` | Workout note parsing and MET-based burn |
 | `health-chart.js` | Shared chart helpers, the Today cards, range control |
@@ -111,6 +116,7 @@ Every folder and file in the repository, one line each.
 | File | Role |
 |---|---|
 | `script/serve.py` | Local server with GitHub Pages' `404.html` fallback |
+| `script/page.cjs` | Writes the page folders, `404.html` and `app.html`'s names from `route.js`; `--check` only compares |
 | `script/version.cjs` | Version from commit messages; writes `version.js` and `doc/changelog.md` |
 | `script/hook/post-commit` | Runs `version.cjs --hook` after each commit |
 | `script/hook/commit-msg` | Strips trailer and attribution lines from commit messages |

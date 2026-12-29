@@ -9,7 +9,7 @@ How to run your own copy of Health: Google Cloud credentials, `config.js`, a loc
 - **Who does this:** the developer, once; users only sign in and create or pick their sheet.
 - **What you need:** a Google Cloud project, Python 3 for the local server, and Node for the tests and the version hook.
 - **No build step:** edit a file, reload the page.
-- **Optional keys:** AI and USDA each need a key in **Settings**; everything else works without them.
+- **Optional keys:** AI and USDA each need a key in **Setting**; everything else works without them.
 
 ## Setup
 
@@ -38,6 +38,7 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 
 | Group | Checks |
 |---|---|
+| `structure` | Page folders, `404.html` and `app.html` match the page list |
 | `signedout` | The signed-out home page, tiles and footer |
 | `newuser` | Creating a sheet, logging a day, Food insight |
 | `pages` | Every address opens its page |
@@ -48,14 +49,19 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `stale` | Pages after an update |
 | `heatmap` | Daily Progress |
 | `layout` | Page width, no needless scrollbar, the Rotation cards' range |
-| `menu` | Account menu, Settings tabs, light and dark |
+| `menu` | Account menu, Setting tabs, light and dark |
+| `plain` | Paper, Privacy and Copyright: their bars and moves; the licence |
+| `copy` | The tab's copy of the sheet: opening on it, a changed sheet, no API keys, sign-out |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
-| `profile` | Settings, and what about you Tune and DRI save |
-| `merge` | Settings' JSON rows; the Settings, Tune and DRI pages; emoji buttons at work |
+| `rest` | A group's page: figures, rest timer, beeps, gym music |
+| `display` | Setting → Display: order, hidden pages and cards, theme; the home cards |
+| `progress` | The Progress card's words under each goal: a loss, a gain, no reading yet |
+| `profile` | Setting, and what about you Tune and DRI save |
+| `merge` | Setting's JSON rows; the Setting, Tune and DRI pages; emoji buttons at work |
 
 ## API keys
 
-Each key goes in **Settings → AI**, hidden until 👁️.
+Each key goes in **Setting → AI**, hidden until 👁️.
 
 | Setting key | Service | Used for |
 |---|---|---|

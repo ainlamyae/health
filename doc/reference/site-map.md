@@ -8,7 +8,7 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 
 - **One build:** every address loads the same `app.html`; a page folder holds only a stub.
 - **Row addresses:** have no stub; GitHub Pages serves `404.html`, which loads the app and opens the row.
-- **Breadcrumbs:** each node's name is its step, as in `Health / Physique / 2026-10-17 / Micronutrients`.
+- **Breadcrumbs:** each node's name is its step, as in `Health / Log / 2026-10-17 / Micronutrient`.
 
 ## Placeholders
 
@@ -20,40 +20,40 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
 | Health | Home | `/` | App icon, breadcrumb |
-| Chart | Page, under Physique | `/physique/chart/` | Tile |
-| Insight | Page, under Physique | `/physique/insight/` | Tile |
-| Plan | View | `/physique/insight/plan/` | Mode tile |
-| Wellness | View | `/physique/insight/wellness/` | Mode tile |
-| Food | View | `/physique/insight/food/` | Mode tile |
-| Micronutrient | View | `/physique/insight/micronutrient/` | Mode tile |
-| Activity | View | `/physique/insight/activity/` | Mode tile |
-| Protein | View | `/physique/insight/protein/` | Mode tile |
-| Pattern | View | `/physique/insight/pattern/` | Mode tile |
+| Chart | Page | `/chart/` | Tile |
+| Insight | Page | `/insight/` | Tile |
+| Plan | View | `/insight/plan/` | Mode tile |
+| Wellness | View | `/insight/wellness/` | Mode tile |
+| Food | View | `/insight/food/` | Mode tile |
+| Micronutrient | View | `/insight/micronutrient/` | Mode tile |
+| Activity | View | `/insight/activity/` | Mode tile |
+| Protein | View | `/insight/protein/` | Mode tile |
+| Pattern | View | `/insight/pattern/` | Mode tile |
 | Activity | Page | `/activity/` | Tile |
-| Workouts | Form | `/activity/workouts/` | 💪 |
-| `<group>` | Sub-page | `/activity/workouts/<group>/` | Group |
+| `<group>` | Row | `/activity/<group>/` | Group tile |
 | Add | Form | `/activity/add/` | ➕ |
 | `<activity>` | Row | `/activity/<activity>/` | Row ✏️ |
 | Duplicate | Sub-page | `/activity/<activity>/duplicate/` | Row 📋 |
-| Micronutrients | Page, under Physique | `/physique/micronutrients/` | Tile |
-| Physique | Page | `/physique/` | Tile |
-| Log | Form | `/physique/log/` | 📝 |
-| `<date>` or `pattern-<n>` | Row | `/physique/<date>/` | Row ✏️; 📍 Today opens today's |
-| Micronutrients | Sub-page | `/physique/micronutrients/<date>/` | Row 🧬 |
-| Duplicate | Sub-page | `/physique/<date>/duplicate/` | Row 📋 |
+| Micronutrient | Page | `/micronutrient/` | Tile |
+| Log | Page | `/log/` | Tile |
+| Add | Form | `/log/add/` | ➕ |
+| `<date>` or `pattern-<n>` | Row | `/log/<date>/` | Row ✏️; 📍 Today opens today's |
+| `<date>` | Row | `/micronutrient/<date>/` | Row 🧬 |
+| Duplicate | Sub-page | `/log/<date>/duplicate/` | Row 📋 |
 | Nutrition | Page | `/nutrition/` | Tile |
 | Add | Form | `/nutrition/add/` | ➕ |
 | `<ingredient>` | Row | `/nutrition/<ingredient>/` | Row ✏️ |
 
-- **Today:** `/physique/today/`, or today's date before today is logged, opens a new Log.
+- **Today:** `/log/today/`, or today's date before today is logged, opens a new day.
 
-## Settings
+## Setting
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Settings | Page | `/setting/` | Tile |
+| Setting | Page | `/setting/` | Tile |
 | Tune | Page | `/setting/tune/` | 🎛️ |
 | Dietary Reference Intakes | Page | `/setting/dri/` | 🎯 |
+| Display | Page | `/setting/display/` | 🖥️ |
 | AI | Page | `/setting/ai/` | 🤖 |
 | Add | Form | `/setting/add/` | Its address only |
 | `<key>` | Row | `/setting/<key>/` | Its address only; key in lowercase |
@@ -64,14 +64,21 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 |---|---|
 | `/paper/` | The paper, with the app's calculators as its appendices |
 | `/privacy/` | What the app reads, keeps and sends |
+| `/copyright/` | The licence, and the work of others the app uses; © in every footer opens it |
 
 ## Adding a page
 
-- **Panel:** a `.panel` with its `data-route` in `app.html`.
-- **Stub:** copy a neighbour's `<page>/index.html`, fixing its `<base>` depth and `<title>`.
-- **`404.html`:** add the page to its `pages` list and update the script's hash (see [Security](../development/security.md)).
-- **Tile:** its place and emoji in `TILE_ORDER` and `TILE_ICONS` (`page-nav.js`).
-- **Tests and docs:** add it to `PAGES` in `test/app.mjs`, here, and as a guide page under [Docs](../README.md).
+Every page is one entry in `asset/script/route.js`: its address, name, emoji, colour and place.
+
+1. **List:** add the entry to `route.js`.
+2. **Panel:** add a `.panel` with the same `data-route` to `app.html`; a page a button opens needs that button's `data-route`.
+3. **Table:** add its address above.
+4. **Write:** `node script/page.cjs` makes its folder and updates `404.html` and the names in `app.html`. It writes nothing, and says why, while any of these disagree.
+
+- **Rename:** change `name` in the list, then step 4.
+- **Move:** change `route` in the list, the `data-route` in `app.html` and the scripts that name it, then step 4; the old folder is removed.
+- **Check:** `node script/page.cjs --check` writes nothing and fails if anything is out of step; the `structure` tests run it.
+- **Docs:** add a guide page under [Docs](../README.md).
 
 ## Related
 

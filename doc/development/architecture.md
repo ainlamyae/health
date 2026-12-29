@@ -51,12 +51,12 @@ flowchart TD
 
 ## Pages
 
-- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/physique/`), and Settings (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/tune/`, `/setting/dri/`.
-- **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ.
+- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/log/`), and Setting (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/tune/`, `/setting/dri/`.
+- **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ. `script/page.cjs` writes them from the page list, `route.js`.
 - **Loader:** `section-page.js` fetches `app.html`, replays its head, body and scripts into the stub, and hides the other section.
 - **Hidden, not removed:** the rest stays in the DOM, so every renderer finds its elements.
 - **Routing:** `router.js` reads the rest of the path from `healthSectionPage.route`, opens that page or form, and keeps the address in step.
-- **Row addresses:** `/nutrition/<name>/`, `/physique/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
+- **Row addresses:** `/nutrition/<name>/`, `/log/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
 - **Slugs:** lowercase with hyphens, set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
 
@@ -84,6 +84,7 @@ flowchart TD
 
 - **Before first paint:** `theme-boot.js` (every page) sets the device's theme and the sidebar; `page-boot.js` sets the hub/page classes and registers the service worker with **Works offline** on, else removes any.
 - **Start-up hooks:** `app.js` registers `routeDashboard` with `onRoute()` and `bootDashboard` with `onBoot()`.
+- **Google's script isn't waited for:** with a valid stored token the data loads while it arrives; it is needed only to sign in.
 - **Route first:** `html[data-routing]` hides content until the route step runs, so a reload never shows the home page before the right one.
 
 ## Sign-in
@@ -99,12 +100,15 @@ flowchart TD
 - **Before a write:** a capture-phase listener (`setupAuthGatedActions`, `app.js`) awaits a token before any button that opens a form or edits the sheet.
 - **Token check:** `ensureAccessToken()` returns a token with over 2 minutes left at once; otherwise it opens sign-in, but only inside a user click.
 - **At save:** a 401 renews the token once and re-sends the same request, so a long-open form still saves.
-- **Sign-out:** revokes the token and clears the token, consent flag, account hint, renewal state, and chosen spreadsheet.
+- **Sign-out:** revokes the token and clears the token, the tab's copy of the sheet, consent flag, account hint, renewal state, and chosen spreadsheet.
 
 ## What each page loads
 
 - **Health pages:** Setting, Activity, Physique and Nutrition, in batched reads (see [Data access](data-access.md)).
-- **Settings:** the Setting tab only.
+- **Setting:** the Setting tab; Tune and DRI read the log too.
+- **Opens on:** the tab's copy of the sheet, on every page but Setting's, then the sheet itself (see [Data access](data-access.md#caching)).
+- **Only what is on screen is drawn:** the home page's cards and each block wait until they are shown.
+- **One-off repairs** (missing figures, old amounts) run when the browser is idle.
 - **Charts:** built lazily by `upsertChart` (`chart-base.js`) once a chart box scrolls into view.
 - **Insight:** nothing is computed on load; a mode click builds its preview, and **Send to AI** sends what is on screen.
 - **Refresh:** re-reads every range, the tab list included.

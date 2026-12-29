@@ -2,48 +2,53 @@
 
 [Docs](../README.md) › Guide
 
-Activity is your exercise catalogue and plan, with Workouts, a picture guide for each group, and quick logging into today's Physique row.
+Activity is your exercise plan, as picture cards or as one table, with quick logging into today's Physique row.
 
 ## At a glance
 
-- **Address:** `/activity/`; Workouts is `/activity/workouts/` and the add form `/activity/add/`.
-- **One table:** every activity on the Activity tab, grouped by Category then Group.
+- **Address:** `/activity/`; a group is `/activity/<group>/` and the add form `/activity/add/`.
+- **Cards** (the default): one tile per Group; each group's page shows a card per exercise with its figure.
+- **Table:** every activity on the Activity tab, grouped by Category then Group.
+- **Cards or Table:** picked in [Setting → Display](setting.md), under **Activity Page**.
 - **📝 Log:** sends ticked activities to today's Physique Workout, priced like Calculate.
-- **💪 Workouts:** one tile per Group; each group page shows a card per exercise with its figure.
-- **Activity Rotation:** a copy of the Chart page's card ends the Activity page and the Workouts tiles page.
+- **Activity Rotation:** a copy of the Chart page's card ends the page.
 
 ## What it shows
 
-- **Plan table:** a tick box, Category, Group, Activity, then Muscle Group, Load, Amount and Rest where any row uses them.
+- **Table:** a tick box, Category, Group, Activity, then Muscle Group, Load, Amount and Rest where any row uses them.
   - A line marks each change of Group.
   - **Amount:** sets × reps (`3 x 10`) or a single amount (`10000 step`, `30 min`).
   - **Row actions:** ✏️ Edit, 📋 Duplicate, 🗑️ Delete.
 - **Logged today:** rows already in today's Workout are ticked and tinted green; the marks survive a reload and clear at midnight.
-- **Workouts tiles:** one per Group (strength days, Cardio, NEAT), in a card titled **Workouts**, with Activity Rotation below. The Group with the most sessions still owed in Activity Rotation's range comes first; Groups with no Weekly Desired come last.
-- **Group page** (`/activity/workouts/<group>/`): one card per exercise.
+- **Cards:** one tile per Group (strength days, Cardio, NEAT). The Group with the most sessions still owed in Activity Rotation's range comes first; Groups with no Weekly Desired come last, then **Other**, the exercises with no Group.
+- **Group page** (`/activity/<group>/`): one card per exercise.
   - **Card:** the name, then `Load · 3 x 10 · 90 sec rest`, then its figure with the muscle worked marked in red.
   - **Figure:** an animated loop or a start-and-finish still; an activity with no image keeps an empty box.
 
 ## Actions
 
-- **📝 Log (header):** opens today's Physique form with the newly ticked lines added and the workout half of Calculate run; nothing is written until 💾 Save.
+- **📝 Log (Table):** opens today's Log form with the newly ticked lines added and the workout half of Calculate run; nothing is written until 💾 Save.
   - Free text already in today's Workout is kept; the hover says whether today already has lines.
 - **➕ Add:** opens a blank activity form.
-- **💪 Workouts:** opens the Workouts tiles.
-- **Workouts quick log:** tap cards (or their corner tick) to pick them, then 📝 saves them straight into today's Physique row, with an undo toast.
+- **📝 Log (a group's page):** tap cards (or their corner tick) to pick them, then it saves them straight into today's Physique row, with an undo toast.
   - Needs a body mass on record; cards already logged today are green and can't be picked again.
-  - **Rest timer:** after logging one card (its first set done), the bottom bar counts the rest down (⏱️), beeps at zero, waits out the next set (💪, sets × reps at the usual seconds per rep), then rests again, up to the last set. Tap it to stop.
-    - It follows you between the app's pages and keeps the screen on; a reload, Paper or Privacy ends it.
+  - **Rest timer:** after logging one card (its first set done), the bottom bar counts the rest down (⏱️), beeps three times (at 2, at 1, then longer and higher at zero; an Android phone vibrates with each, an iPhone lets no website do so), waits out the next set (💪, sets × reps at the usual seconds per rep), then rests again, up to the last set. Tap it to stop.
+    - It follows you between the app's pages and keeps the screen on; a reload, Paper, Privacy or Copyright ends it.
     - Several cards logged together, or one with no sets or no rest, start none.
+  - **🎵 Music:** on a group's page, plays the songs of `asset/music/` in random order, each once before any repeats; ⏸️ pauses and 🎵 goes on where it stopped.
+    - It fades out for the rest timer's beeps, then back in (an iPhone mutes instead).
+    - While it plays, the button follows you between the app's pages; a reload, the home page, Paper, Privacy or Copyright ends it.
+    - It needs internet: songs aren't kept by **Works offline**.
   - **✏️** on a card opens that activity's Edit page; closing it returns to the group.
 - **Activity form:** Category, Weekly Desired, Group, Name, Muscle Group, Unit, Sets x Reps, Rest, Load, MET, Image.
   - **Image:** a path or URL, previewed under the field.
-  - **🔄 Update** (Edit only): saves, then renames and reprices every Physique day whose Workout used the old name.
+  - **🔄 Update** (Edit only): saves, then renames and reprices every logged day whose Workout used the old name.
   - **📝 Log:** logs what is typed as one line of today's workout without saving it to the catalogue.
   - **💾 Save:** saves the row.
 
 ## Rules & calculations
 
+- **An exercise named as a Group** (`Push`): its address ends in `-exercise`, as the Group has the plain one.
 - **Name is the key:** a second activity with an existing name is refused; 📋 Duplicate fills in `… (copy)` so it saves cleanly.
 - **Deleting:** days already logged keep their lines but lose that MET, and stack under `Other` if recalculated.
 - **Unit:** `x` reps, `sec` timed hold, `step` step count, `min` fixed duration.
@@ -58,22 +63,24 @@ Activity is your exercise catalogue and plan, with Workouts, a picture guide for
 
 - **Activity tab:** Category, Group, Name, Unit, Sets x Reps + Rest (one cell), Image, MET, Muscle Group, Weight (shown as **Load**), Weekly Desired.
 - **Physique tab:** Workout, Duration and AEE for today's row.
-- **Images:** `asset/image/activity/<slug>.gif` or `.jpg`, loaded only when Workouts first opens.
+- **Images:** `asset/image/activity/<slug>.gif` or `.jpg`, loaded when their group first opens.
+- **Songs:** the `.mp3` and `.m4a` files in `asset/music/`; after adding or removing one, run `node script/page.cjs` and note its source in `asset/music/CREDIT.md`.
 - **Columns in full:** see [Data model](../reference/data-model.md).
 
 ## Code
 
 | File | Role |
 |---|---|
-| `asset/script/health-activity-catalogue.js` | Plan table, activity form, Workouts tiles and cards |
-| `asset/script/health-activity.js` | Log and Workouts quick log (`applyWorkoutLines`, `quickLogWorkoutLines`) |
-| `asset/script/rest-timer.js` | Rest timer: countdown and beep |
+| `asset/script/health-activity-catalogue.js` | Table, cards, activity form |
+| `asset/script/health-activity.js` | Log, from the table and from a group's page (`applyWorkoutLines`, `quickLogWorkoutLines`) |
+| `asset/script/rest-timer.js` | Rest timer: countdown and beeps |
+| `asset/script/gym-music.js` | Gym music |
 | `asset/script/health-activity-estimator.js` | Active time per line and AI exercise estimates |
 | `asset/script/health-chart-activity-rotation.js` | Activity Rotation card |
 
 ## Related
 
 - [Navigation](navigation.md): the bottom bar, sidebar and addresses.
-- [Physique](physique.md): where workouts are logged and priced.
+- [Log](log.md): where workouts are logged and priced.
 - [Chart](chart.md): Physical Activity and Activity Rotation.
 - [Insight](insight.md): the Activity mode.

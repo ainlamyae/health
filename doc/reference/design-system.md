@@ -8,7 +8,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 - **One stylesheet:** pages and scripts carry no inline styles; scripts pass only numbers as custom properties (`--meter-pct`).
 - **Apple system palette:** iOS blue, green and red on an off-white (light) or true-black (dark) page.
-- **Light or dark:** follows the device (`theme-boot.js` sets `data-theme` on `<html>`); there is no switch.
+- **Light or dark:** follows the device, or the pick on Display (`theme-boot.js` sets `data-theme` on `<html>`).
 - **Six text colours:** text, muted, white, red, green, blue; nothing else.
 - **Four type sizes, one bold:** `system-ui` at 600 weight; no italic, no all-caps.
 - **Reuse before adding:** copy an existing block, row, table pattern or animation rather than writing new CSS.
@@ -51,7 +51,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Glass tokens:** `--glass-bg`, `--glass-bg-strong`, `--glass-blur`, `--glass-border`, `--glass-highlight`.
 - **Phone bars:** lighter glass (40% surface, 12px blur); every glass turns solid without blur support or with reduced transparency.
 - **Home tiles:** a home screen icon: an emoji on a square tinted 16% with `--tile-tint`, its name under it; six a row, four on a phone (`.icon-tile`).
-- **Other tiles** (Insight's modes, Workouts' groups): glass capsules over a wash of `--tile-tint`; lift on hover, shrink while pressed.
+- **Other tiles** (Insight's modes, Activity's groups): glass capsules over a wash of `--tile-tint`; lift on hover, shrink while pressed.
 
 | Tile kind | `--tile-tint` | Opens |
 |---|---|---|
@@ -117,7 +117,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Page leaving | .35s, `cubic-bezier(.4, 0, 1, 1)` |
 | Page arriving | .55s, `cubic-bezier(.2, .8, .2, 1)` |
 | Emoji button at work | 1.1s a bounce, amber glow (`signin-glow`), at least one whole bounce |
-| Heartbeat | 50 beats a minute, a pulse every 190px, along the breadcrumb's line; only while connected |
+| Heartbeat | 50 beats a minute, a pulse every 190px, along the breadcrumb's line; only while connected; still after 10 seconds untouched |
 | Moves | Slides only (`down`, `up`, `sideways`), never a fade; all in `motion.js` |
 
 ## Tables
@@ -164,11 +164,11 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 |---|---|---|---|
 | 💾 | Save | 🧲 | Complete (USDA) |
 | ➕ | Add | 📏 | Norm |
-| 📝 | Log | 💪 | Workouts |
+| 📝 | Log | 💪 | Activity |
 | 🔄 | Update | 🤖 | Send to AI |
 | 📷 | Scan | ♻️ | Reset |
 | 🧮 | Calculate | 📍 | Today |
-| 🧬 | Micronutrients | ❌ | Close |
+| 🧬 | Micronutrient | ❌ | Close |
 | 🔀 | Swap | 🔠 | Capitalize Names |
 | 🔑 | Sign in | | |
 | ✏️ | Edit | 📋 | Duplicate |
@@ -177,7 +177,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | 🔁 | Make Pattern (day → Pattern) | 📅 | Make Day (Pattern → day) |
 | 👁️ | Show a key | 🙈 | Hide it |
 
-- **Selection bars:** 🧮 Calculate on Physique; 🔗 Merge, 🔠 Capitalize and 🧲 Complete on Nutrition.
+- **Selection bars:** 🧮 Calculate on Log; 🔗 Merge, 🔠 Capitalize and 🧲 Complete on Nutrition.
   - **Placement:** the count and buttons lead the page's own in the bottom bar; ❌ still closes, so untick rows to clear.
 
 ## Charts
@@ -198,7 +198,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 | Width | Change |
 |---|---|
-| All | One bottom bar: Workouts, Physique and Today on the home page, a page's own buttons elsewhere; account button bottom-left |
+| All | One bottom bar: Today on the home page, a page's own buttons elsewhere; account button bottom-left |
 | ≥ 1180px | Sidebar navigation |
 | ≤ 1179px | No sidebar; wider field gaps |
 | ≥ 821px | A card's table fills the card |

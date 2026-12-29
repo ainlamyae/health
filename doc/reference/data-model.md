@@ -18,7 +18,7 @@ Every tab of the Google Sheet behind Health, column by column.
 |---|---|---|
 | `PHYSIQUE` | `Physique` | Every chart, card and Insight mode |
 | `NUTRITION` | `Nutrition` | Nutrition, 🧮 Calculate |
-| `ACTIVITIES` | `Activity` | Activity, Workouts, MET prices |
+| `ACTIVITIES` | `Activity` | Activity, Workout, MET prices |
 | `SETTINGS` | `Setting` | Every setting key |
 
 ## Physique
@@ -50,7 +50,7 @@ Every tab of the Google Sheet behind Health, column by column.
 | Q | Duration (Activity Duration) | Number | Minutes |
 | R | AEE (Calories Out) | Number | kcal |
 
-- **Derived keys:** `BMR_mif`, `BMR_kat`, `BMR_cal`, `BMR_adp`, `BMR_avg` (kcal) and `m`, `BMI`, `m_avg`, `m_d` (kg, kg/m², kg, kg/day).
+- **Derived keys:** `BMR_mif`, `BMR_kat`, `BMR_cal`, `BMR_adp` (kcal) and `m`, `BMI`, `m_avg`, `m_d` (kg, kg/m², kg, kg/day).
 - **When Derived is written:** on every save, for blank cells on load, and for every day when a setting it depends on changes or Tune's 🔄 Update runs.
 - **`BMR_cal` kept:** a re-save keeps a day's stored value; only a settings change rewrites it.
 - **Breakdown items:** `{name, amount, calories, protein, fiber, fat, carbohydrate, tef, source, noteLine, newRow}`, in Nutrition's column order.
@@ -94,11 +94,11 @@ Every tab of the Google Sheet behind Health, column by column.
 | Column | Type | Notes |
 |---|---|---|
 | A — Category | Text | `Strength`, `Cardio`, `NEAT`, …; what Physical Activity stacks by |
-| B — Group | Text | The plan sub-table and Workouts group |
+| B — Group | Text | The plan sub-table and Workout group |
 | C — Name | Text | Join key |
 | D — Unit | Text | `x` (reps), `sec` (hold), `step`, `min` |
 | E — Sets x Reps, Rest | Text | `3 x 10, 90 sec`, `3 x 45 sec, 45 sec`, `6000 step`; split on the last comma |
-| F — Image | Text | URL or repo path of the figure; blank is label-only |
+| F — Image | Text | URL or repo path of the figure; blank is label-only. The old `assets/images/activities/…` is read as `asset/image/activity/…` |
 | G — MET | Number | Metabolic equivalent for the burn formula; the `Walk` row sets desired activity |
 | H — Muscle Group | Text | Feeds the neglected-muscle insight |
 | I — Weight | Text | Shown as **Load** (`45 lbs`, `20kg`) |

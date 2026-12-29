@@ -20,7 +20,7 @@ The one name, unit and format each thing uses everywhere in Health.
 - **Desired:** every other goal (desired intake, desired sleep, `SLEEP_DESIRED_HOURS`, Weekly Desired).
 - **Load:** an exercise's dumbbell or machine load; the Activity tab's header can stay `Weight`.
 - **Physique labels:** form labels match sheet headers: **Bed**, **Wake**, **Sleep**, **Deprivation**.
-- **Log:** the button always reads **Log**.
+- **Log and Add:** **📝 Log** sends ticked foods or activities to today's day; **➕ Add** opens a blank form.
 - **Panel headings:** one word: **Activity**, **Nutrition**, **Chart**.
 - **Search boxes:** read `🔍 Search`; what each one searches is its hover title.
 - **Button names:** pages and docs use the app's own names, emoji included (💾 Save, 🧮 Calculate).
@@ -50,9 +50,8 @@ The one name, unit and format each thing uses everywhere in Health.
 | `BMR_kat` | Katch-McArdle BMR |
 | `BMR_cal` | Calibrated BMR |
 | `BMR_adp` | Adapted BMR by t |
-| `BMR_avg` | Average BMR |
 
-- **Same five names:** in the Physique form, Status card, Tune, Derived cell and every hover.
+- **Same five names:** in the Log form, Status card, Tune, Derived cell and every hover.
 - **One shown:** where only one BMR appears (Status, Caloric Intake, Calorie Balance), it is the one selected in Tune.
 
 ## Units

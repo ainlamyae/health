@@ -6,10 +6,10 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 
 ## At a glance
 
-- **Address:** `/setting/tune/`, 🎛️ on Settings; it reloads its boxes from the sheet every time it opens.
+- **Address:** `/setting/tune/`, 🎛️ on Setting; it reloads its boxes from the sheet every time it opens.
 - **Four cards:** Plan Choices, Variables, Equations and Calculations.
 - **Live preview:** typing changes nothing in the app until 💾 Save writes the plan to the Setting tab.
-- **One plan everywhere:** Today, Chart, Physique and Insight's Plan mode read the same saved figures through the same functions.
+- **One plan everywhere:** Today, Chart, Log and Insight's Plan mode read the same saved figures through the same functions.
 - **Protein, fiber, fat and carbohydrate:** set on [DRI](dri.md); saving Tune recalculates their grams for the new plan, on DRI's rules.
 - **Calibrated BMR:** BMR_cal is measured from your own logged history, over n_p periods of L_p days ending yesterday.
 
@@ -19,12 +19,21 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 
 | Question | Options |
 |---|---|
-| Solve for | Calories, Healthy body mass, Activity, Weekly fat loss (default), Weekly fat loss % |
-| Goal | Fat loss (default), Maintenance, Lean gain, Recomposition |
 | Lean body mass | Boer (m, h, σ) (default), U.S. Navy (C_neck, C_waist, C_hip, h, σ) |
-| Basal metabolic rate | Mifflin-St Jeor (default), Katch-McArdle, BMR_cal (calibrated), BMR_adp (adapted), BMR_avg (average) |
+| Basal metabolic rate | Mifflin-St Jeor (default), Katch-McArdle, BMR_cal (calibrated), BMR_adp (adapted) |
+| Goal | Fat loss (default), Maintenance, Lean gain, Recomposition |
+| Solve for | Calories (default), Healthy body mass, Activity, Weekly fat loss % (default while a % is pinned) |
 | Which stays fixed as you lose body mass | Pin desired deficit/fat loss (default), Pin desired daily intake, Pin desired fat-loss % |
 | Which stays fixed on the desired activity | Pin desired activity time (default), Pin desired calorie burn |
+
+- **Only the goal's own choices show:**
+
+| Goal | Rate (Δm%, Δm, D) | Solve for | Pins on fat loss, arrival date |
+|---|---|---|---|
+| Fat loss | Weekly fat loss and its deficit, typed | All four | Shown |
+| Lean gain | Weekly gain, typed as Δm% (0.25 by default), and its surplus | Calories, Activity | Hidden |
+| Maintenance | The correction toward m_des, computed | Calories, Activity | Hidden |
+| Recomposition | The correction toward m̄ when it was picked, computed | Calories, Activity | Hidden |
 
 - **Variables:** one row per symbol (symbol, name, box, unit), in the order the algebra runs.
 
@@ -32,7 +41,7 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 |---|---|
 | Profile | σ, h, a, C_neck, C_waist, C_hip, m, L_p, m̄, m_des, BMI_des |
 | Body shape | WHtR, WHR, BRI, BF%, LBM_navy, LBM_boer |
-| BMR | BMR_mif, BMR_kat, n_p, BMR_cal, λ, λt_max, BMR_adp, m∞_adp, BMR_avg |
+| BMR | BMR_mif, BMR_kat, n_p, BMR_cal, λ, λt_max, BMR_adp, m∞_adp |
 | Activity | τ, MET, κ, ε (200), AEE |
 | Sleep | s, γ, SD |
 | Rate | Δm%, Δm, ρ (7700), D |
@@ -46,10 +55,11 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 
 ## Actions
 
+- **Goal:** picking one recalculates the plan at once; Fat loss's saved rate and pins are kept for when you go back.
 - **Type any editable box:** the rest recompute at once; read-only boxes are derived.
 - **Unit pairs:** type either box and the other follows: Δm% ↔ Δm, m_des ↔ BMI_des, t ↔ arrival date.
 - **Solve for:** the chosen quantity becomes the answer and its box turns read-only.
-  - **Activity and Weekly fat loss:** type either TEI or t; the one you didn't type is computed.
+  - **Activity:** type either TEI or t; the one you didn't type is computed.
   - **Weekly fat loss %:** Δm% is the input, and picking it also ticks **Pin desired fat-loss %**.
 - **Type m or m̄:** a what-if body mass; a typed m is copied into m̄, which every formula uses.
 - **Type L_p:** re-averages m̄, τ, s and f over the new window.
@@ -78,7 +88,7 @@ Tune is the plan's worksheet: it sets the desired calories, activity, sleep and 
 | Box | Red when |
 |---|---|
 | BMI_des | Outside 20–25 |
-| Δm% | Above 1 %/week |
+| Δm% | Above 1 %/week on Fat loss, 0.5 %/week on Lean gain |
 | D_bmr% | Above 20 % |
 | C_waist | 102 cm or more (men), 88 cm or more (women) |
 | WHtR | 0.5 or more |

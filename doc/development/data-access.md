@@ -10,11 +10,13 @@ How Health reads and writes Google Sheets, stays under Google's quota, and what 
 - **Reads are batched:** reads made within 20 ms share one `values:batchGet`, and the tab list is fetched once per load.
 - **Typed text stays as typed:** text is never turned into a formula, number, date or boolean.
 - **Only the app's own cells change:** your extra columns and formulas survive every edit.
-- **No data cache:** every load and **Refresh** reads the sheet; none of it is kept in the browser unless [Works offline](../guide/offline.md) is on.
+- **The sheet is always read:** every load and **Refresh** reads it. A page may open on the tab's own copy first, but is checked against the sheet at once; nothing outlives the tab unless [Works offline](../guide/offline.md) is on.
 
 ## Reading
 
 - **Batching:** `getValues` calls within 20 ms go out as one `values:batchGet`; a failed batch retries range by range, so one missing tab fails only its own block.
+- **First reads:** `section-page.js` sends the addresses this page read last time (`health_first_reads_<page>`) as soon as it starts, with the stored token, so Google answers while the scripts load; `firstRead` (`sheet.js`) hands those answers out once, if under 15 seconds old.
+- **Same range twice:** asked for together, it is read once.
 - **Tab list:** fetched once per load and shared; dropped before and after any `batchUpdate` and on **Refresh**.
 - **Per page:** each page reads only the tabs it shows (see [Architecture](architecture.md)).
 - **Text cells:** read with `cellText()`, so digits Sheets stored as numbers ("711") still read as text.
@@ -33,7 +35,7 @@ How Health reads and writes Google Sheets, stays under Google's quota, and what 
 - **A new sheet:** `createSpreadsheet` (`drive.js`) sends all four tabs and the starter rows in one request, so it is all made or none is.
 - **Failures are shown:** a failed write always reaches the user as a field error, toast or alert, naming the failed step.
 - **After a write:** only the affected tab is re-read and re-rendered; the page doesn't reload.
-- **Busy buttons:** the clicked button shows `…` (an emoji button grows instead) and ignores clicks until the write settles; Settings saves run one at a time.
+- **Busy buttons:** the clicked button shows `…` (an emoji button grows instead) and ignores clicks until the write settles; Setting saves run one at a time.
 - **Several rows deleted together:** one `batchUpdate`, highest row first.
 
 ## Works offline
@@ -58,7 +60,10 @@ How Health reads and writes Google Sheets, stays under Google's quota, and what 
 
 ## Caching
 
-- **Sheet data:** never cached unless Works offline is on, and even then read live when connected; a change in the sheet shows on the next load.
+- **The tab's copy:** each read is also kept in `sessionStorage`, without API keys. The next page load draws from it, then reads the sheet (`loadFromTabCopy`, `app.js`): the same, and nothing is redrawn; changed, and the page is drawn again.
+- **Nothing is written from a copy:** until the sheet has answered, saves, edit forms and row pages wait, and the one-off repairs don't run. If the sheet changed, the save is refused with a message.
+- **When it goes:** closing the tab or signing out. If it doesn't fit the browser's storage, pages wait for the sheet.
+- **On the device:** sheet data stays only while Works offline is on.
 - **Own files:** scripts and styles are linked with `?v=health-N`, raised with every change so a browser can't mix in older ones.
 - **Service worker:** `sw.js`, only while Works offline is on; otherwise `page-boot.js` removes any.
 - **Clear cache** (account menu): clears Cache Storage, service workers and old `health_cache_*` keys, re-fetches own scripts and styles with `cache: 'reload'`, then reloads.

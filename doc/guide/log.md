@@ -1,12 +1,12 @@
-# Physique
+# Log
 
 [Docs](../README.md) › Guide
 
-Physique is the daily log: one row per day holding body mass, sleep, food and workout, which every Health page reads.
+Log is the daily record, kept in the sheet's Physique tab: one row per day holding body mass, sleep, food and workout, which every Health page reads.
 
 ## At a glance
 
-- **Address:** `/physique/`; a day opens at `/physique/<date>/`.
+- **Address:** `/log/`; a day opens at `/log/<date>/`.
 - **One row per day:** saving onto a day already logged merges into it instead of adding a second row.
 - **🧮 Calculate:** prices Consumption and Workout into calories, macros, TEF, duration and burn.
 - **Patterns:** dateless template rows; 🔁 and 📅 switch a row between day and Pattern, 📋 Duplicate copies one into a real day.
@@ -43,16 +43,16 @@ Physique is the daily log: one row per day holding body mass, sleep, food and wo
   - **Columns:** Name, Amount, Desire, Remain (Desire − Amount, blank once met), Unit and a ✅/❌ mark.
   - **Δm′:** both Amount and Desire are D's in grams (÷ 7700 kcal/kg), so the row always reads as D does.
 - **Micronutrient Gaps:** after the Summary, the nutrients this day falls short of, updated by Calculate; the same rows as the home page's card, for one day.
-- **🧬 Micronutrients:** a day's real nutrient totals: Nutrient, Amount, Supp / day, Ideal / day, then the unit once.
+- **🧬 Micronutrient:** a day's real nutrient totals: Nutrient, Amount, Supp / day, Ideal / day, then the unit once.
 
 ## Actions
 
-- **📝 Log:** opens a blank day form.
+- **➕ Add:** opens a blank day form.
 - **📍 Today:** opens today's row, or a new form dated today.
 - **🧬 (header):** nutrient totals over a range (1d, 1w default, 1m, 3m, 6m, 1y, All), with Total (period), Avg / day, Supp / day, Ideal / day and the unit once at the end.
-- **Row actions:** ✏️ Edit, 📋 Duplicate, 🧬 Micronutrients, 🗑️ Delete.
+- **Row actions:** ✏️ Edit, 📋 Duplicate, 🧬 Micronutrient, 🗑️ Delete.
 - **📷 Scan:** pick a meal photo; the AI lists the foods with portions, appends them to Consumption and runs Calculate.
-- **🧬 (form):** the day's Micronutrients view; the day must be saved first.
+- **🧬 (form):** the day's Micronutrient view; the day must be saved first.
 - **🧮 Calculate:** prices both text boxes and tidies them.
   - **One click:** it repeats until the text stops changing, so a second click changes nothing.
   - **Consumption:** merges duplicate lines, sorts by calories (highest first) and capitalizes names; uncombined lines stay as written.

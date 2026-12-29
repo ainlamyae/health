@@ -28,10 +28,11 @@ How to publish Health on GitHub Pages and keep the OAuth client and Content-Secu
 
 ## Keeping pages in step
 
-- **New page or address:** copy a stub from the same depth, change only `<base href>` and `<title>`; the other steps are in [Site map](../reference/site-map.md#adding-a-page).
-- **New script host or API:** add the host to the CSP `<meta>` on every page: `app.html`, every stub and `404.html`.
+- **New, renamed or moved page:** edit `asset/script/route.js` and run `node script/page.cjs`; the steps are in [Site map](../reference/site-map.md#adding-a-page).
+- **New script host or API:** add the host to the CSP `<meta>` in `index.html`, then run `node script/page.cjs`, which copies it to `app.html`, every page folder and `404.html`. `paper/`, `privacy/` and `copyright/` have their own.
+- **Changed `LICENSE`:** make the same change in `copyright/index.html`; the `plain` tests compare them word for word.
 - **Changed script or style:** raise `?v=health-N` on every page; the [README](../../README.md#files) has the command.
-- **Edited `404.html` script:** recompute its `sha256-` hash in that page's CSP (see [Security](security.md)).
+- **Edited `404.html` script:** run `node script/page.cjs`, which rewrites its `sha256-` hash.
 - **New library version:** update the URL and its integrity hash together (see [Security](security.md)).
 
 ## Related

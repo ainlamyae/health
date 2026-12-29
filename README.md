@@ -8,30 +8,32 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 
 - **Your data, your sheet:** every record lives in your own Google Sheet; there is no backend or database.
 - **Narrow access:** Google's `drive.file` scope lets the app touch only the sheet it created or you picked.
+- **Opens fast:** a page draws at once from the copy its browser tab keeps, then checks it against your sheet; the copy goes when the tab closes or you sign out ([details](doc/development/data-access.md#caching)).
 - **No build step:** plain HTML, CSS and JavaScript served by GitHub Pages.
 - **Opt-in services:** AI and USDA data run only once you add your own API keys.
-- **Light or dark:** the app and the paper follow your device's setting.
-- **Documentation:** [docs](doc/README.md) has a guide to every page, the formulas and sheet tabs, and the developer notes.
+- **Light or dark:** the app and the paper follow your device's setting, or your own pick in Setting → Display.
+- **Documentation:** [doc](doc/README.md) has a guide to every page, the formulas and sheet tabs, and the developer notes.
 
 ## Pages
 
-In the order of the home page and the sidebar:
+In the home page's own order, each page's sub-pages after it:
 
 | Page | What it holds |
 |---|---|
 | **Health** | Today's energy budget, macros, activity and sleep, progress toward the healthy body mass, and micronutrient gaps |
 | **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
 | **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
-| **Micronutrients** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
+| **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
-| **Activity** | Your exercise catalogue and plan |
-| **Physique** | The daily log: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn |
+| **Activity** | Your exercise plan, as picture cards for each group or as one table, with a rest timer that counts down in three beeps, with vibration on Android, and gym music that plays in random order ([details](doc/guide/activity.md)) |
 | **Nutrition** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
-| **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
-| **Workouts** | A picture guide to the exercises of each group |
+| **Log** | The daily record: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn |
 | **Today** | Today's log: body mass, sleep, food and workout |
+| **Setting** | Four pages: Tune, DRI, Display and AI |
+| **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](doc/guide/dri.md)) |
-| **Settings** | Three pages: Tune, DRI, and AI for the provider and your API keys |
+| **Display** | Light, dark or the device's own; which pages, home cards and bottom-bar buttons show, and in what order ([details](doc/guide/setting.md)) |
+| **AI** | The AI provider and your API keys |
 
 **Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](doc/guide/offline.md)).
 
@@ -42,9 +44,9 @@ This model is provided for educational and informational purposes only and is no
 ## Using it
 
 1. Press the glowing 🔑 to sign in with Google, then **Create my Health sheet**. It makes one spreadsheet in your Drive with four tabs (Physique, Nutrition, Activity, Setting), starter foods and starter exercises. The app can open only that file.
-2. In **Settings**, enter your keys in **AI** (🤖, step 4) and save; in **Tune** (🎛️), fill in your sex, age and height and choose a plan; in **DRI** (🎯), check your daily amounts and Save.
+2. In **Setting**, enter your keys in **AI** (🤖, step 4) and save; in **Tune** (🎛️), fill in your sex, age and height and choose a plan; in **DRI** (🎯), check your daily amounts and Save.
 3. **Today** logs the day. Foods and exercises already in your tables need nothing else.
-4. Optional: add your own Groq or OpenRouter key in **Settings → AI** for foods not in your table, photo scan and Insight, and a USDA key for micronutrients.
+4. Optional: add your own Groq or OpenRouter key in **Setting → AI** for foods not in your table, photo scan and Insight, and a USDA key for micronutrients.
 
 ## Google Cloud setup
 
@@ -63,16 +65,21 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 
 ## Files
 
-Own scripts and stylesheets are linked with a version (`?v=health-64`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-64"/?v=health-64"/' $(git ls-files '*.html')`.
+Own scripts and stylesheets are linked with a version (`?v=health-64`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-[0-9]*"/?v=health-65"/' $(git ls-files '*.html')`, with the next number.
 
-- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `setting/tune/`, …) are stubs that build themselves from it (`asset/script/section-page.js`); `404.html` does the same for a row's address.
-- `asset/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](doc/guide/dri.md)).
+- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`log/`, `setting/tune/`, …) are stubs that build themselves from it (`asset/script/section-page.js`); `404.html` does the same for a row's address.
+- `asset/script/` — `auth`, `drive`, `sheet`, `gate`: Google sign-in and the spreadsheet; `route`: the one list of pages; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](doc/guide/dri.md)).
 - `asset/style/style.css` — the look, shared by the app and the paper.
 - `asset/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
-- `asset/image/activity/` — the exercises' movement guides.
+- `asset/image/activity/` — the exercises' movement guides; they belong to their owners.
+- `asset/music/` — gym songs, public domain (CC0); sources in its `CREDIT.md`.
+- `script/` — the local server, the version stamper, and `page.cjs`, which writes the page folders from `route` and the song list from `asset/music/` (`node script/page.cjs`).
+- `test/` — the browser tests.
+- `doc/` — the documentation. Every address: [site map](doc/reference/site-map.md); every file: [project structure](doc/development/project-structure.md).
 - `privacy/` — what the app reads, keeps and sends.
+- `copyright/` — the licence and the work of others, as shown on the site.
 - `paper/` — the paper. It is the author's own work and isn't open for changes.
 
 ## License
 
-All rights reserved, the app and the paper alike: neither may be copied, changed or republished, in whole or in part, without the author's written permission. See [LICENSE](LICENSE).
+All rights reserved, the app and the paper alike: neither may be copied, changed or republished, in whole or in part, without the author's written permission. The gym songs and the exercise pictures are not the author's and stay under their owners' terms. See [LICENSE](LICENSE), also at `/copyright/` on the site.

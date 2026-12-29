@@ -1,6 +1,6 @@
 # Documentation
 
-[README](../README.md) › Docs
+[README](../README.md) › Documentation
 
 Every Health doc, grouped by what you need: using a page, looking up a fact, or working on the code.
 
@@ -19,13 +19,13 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | [Paper](guide/paper.md) | What the paper holds, and its appendices |
 | [Chart](guide/chart.md) | Every chart on one range, with desired grades |
 | [Insight](guide/insight.md) | Seven AI reads of your data |
-| [Activity](guide/activity.md) | Exercise catalogue, plan and Workouts |
-| [Physique](guide/physique.md) | The daily log, its day form and the Micronutrients views |
+| [Activity](guide/activity.md) | Exercise plan as picture cards or a table, with a rest timer and gym music |
+| [Log](guide/log.md) | The daily log, its day form and the Micronutrient views |
 | [Nutrition](guide/nutrition.md) | The ingredient catalogue, USDA lookup and label scan |
 | [Tune](guide/tune.md) | The plan's goal and settings, and the arithmetic behind each desired figure |
 | [Today](guide/today.md) | The day's energy budget, macros, activity, sleep, progress and micronutrient gaps |
 | [DRI](guide/dri.md) | The least and the most of each nutrient a day, and where each figure comes from |
-| [Settings](guide/setting.md) | Every key on the Setting tab |
+| [Setting](guide/setting.md) | The Display page, and every key on the Setting tab |
 | [Works offline](guide/offline.md) | Saving a day without internet, sending it later, and choosing between two versions |
 
 ## Reference

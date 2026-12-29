@@ -27,7 +27,7 @@ The [Paper](https://ainlamyae.github.io/health/paper/) is the model behind the a
 |---|---|---|
 | A Interactive Calculation Sheet | [Tune](tune.md) | The plan |
 | B Dietary Reference Intakes | [DRI](dri.md) | Shares sex, height, age and body mass with A; its source list is left out, as the paper cites them |
-| C Daily Intake and Activity | [Physique](physique.md) log | Micronutrient Gaps are measured against the amounts in B |
+| C Daily Intake and Activity | [Log](log.md) log | Micronutrient Gaps are measured against the amounts in B |
 
 They start on example figures, and nothing typed is saved.
 

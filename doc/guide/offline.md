@@ -8,7 +8,7 @@ Open Health and save a day without internet; it reaches your sheet when you are 
 
 - **Turn it on:** your avatar → **Works offline**, under Clear cache. It is off until you do, and set per device.
 - **Needs internet once:** turning it on downloads the app's files and a copy of your sheet.
-- **What you can save:** a dated Physique day, new or edited. Everything else can be read, not changed.
+- **What you can save:** a dated Log day, new or edited. Everything else can be read, not changed.
 - **Never overwrites newer data:** a day changed in your sheet meanwhile waits for you to choose.
 
 ## Without internet
@@ -16,7 +16,7 @@ Open Health and save a day without internet; it reaches your sheet when you are 
 - **What you see:** your sheet as this device last read it; the menu shows `Offline copy of` and its time.
 - **💾 Save:** keeps the day on this device and says so. Saving it again replaces the waiting one.
 - **The menu counts them:** `2 days to send`; click it for the list.
-- **Needs a connection:** Patterns, a day's date change, deleting, Nutrition, Activity and Settings changes, photo scan, AI and USDA.
+- **Needs a connection:** Patterns, a day's date change, deleting, Nutrition, Activity and Setting changes, photo scan, AI and USDA.
 
 ## Back online
 
@@ -56,5 +56,5 @@ The app notices by itself, reads your sheet again and sends each waiting day, ol
 
 ## Related
 
-- [Physique](physique.md): the day's form.
+- [Log](log.md): the day's form.
 - [Data access](../development/data-access.md): how reads and writes use the copy.

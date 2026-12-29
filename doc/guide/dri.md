@@ -22,8 +22,8 @@ The dropdowns under sex adjust the tables: pregnancy or breastfeeding, menstrual
 
 | Nutrients | Rule |
 |---|---|
-| Protein | 1.8–2.2 g per kg of LBM |
-| Dietary fiber | 17 g per 1,000 kcal of TEI, up to 0.5 g per kg of m̄ |
+| Protein | 1.8–2.2 g per kg of LBM; on the Lean gain goal, 1.6–2.2 g per kg of m̄ |
+| Dietary fiber | 17 g per 1,000 kcal of TEI, up to 0.5 g per kg of m̄. When the first is higher, it is the only figure: at least that much |
 | Fat | 20–35% of TEI, at 9 kcal/g |
 | Carbohydrate | 30–50% of TEI, at 4 kcal/g |
 | Amino acids | The RDA in mg per kg × m̄ |
@@ -71,7 +71,7 @@ The rules, with your own LBM and TEI, go in `DRI_PARAMETERS_JSON`, their gram ba
 ## Sources
 
 - National Academies, Dietary Reference Intakes: [calcium, phosphorus, magnesium, vitamin D, fluoride (1997)](https://doi.org/10.17226/5776), [B vitamins and choline (1998)](https://doi.org/10.17226/6015), [vitamins C and E, selenium (2000)](https://doi.org/10.17226/9810), [vitamins A and K, trace minerals (2001)](https://doi.org/10.17226/10026), [energy, macronutrients, amino acids (2005)](https://doi.org/10.17226/10490), [water, chloride (2005)](https://doi.org/10.17226/10925), [calcium, vitamin D (2011)](https://doi.org/10.17226/13050), [sodium, potassium (2019)](https://doi.org/10.17226/25353)
-- Protein: [Helms et al. (2014)](https://doi.org/10.1123/ijsnem.2013-0054). Fiber: [Dietary Guidelines for Americans, 2020–2025](https://www.dietaryguidelines.gov/sites/default/files/2020-12/Dietary_Guidelines_for_Americans_2020-2025.pdf)
+- Protein: [Helms et al. (2014)](https://doi.org/10.1123/ijsnem.2013-0054); on Lean gain, [Iraki et al. (2019)](https://www.mdpi.com/2075-4663/7/7/154). Fiber: [Dietary Guidelines for Americans, 2020–2025](https://www.dietaryguidelines.gov/sites/default/files/2020-12/Dietary_Guidelines_for_Americans_2020-2025.pdf)
 - Caffeine: [EFSA (2015)](https://doi.org/10.2903/j.efsa.2015.4102). Alcohol: [WHO (2023)](https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health)
 
 ## Limits

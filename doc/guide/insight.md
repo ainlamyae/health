@@ -6,7 +6,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 
 ## At a glance
 
-- **Address:** `/physique/insight/`; each mode is its own page (`/physique/insight/plan/`).
+- **Address:** `/insight/`; each mode is its own page (`/insight/plan/`).
 - **Seven modes:** Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern.
 - **Preview first:** a mode shows exactly what would be sent; 🤖 Send to AI sends that same data.
 - **Your own key:** uses Groq or OpenRouter, whichever `AI_PROVIDER` names.
@@ -51,7 +51,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 - **Micronutrient:** sums real panel data only, so coverage is partial; the AI is told a missing nutrient is not a zero.
   - **Daily supplements:** each nutrient in `DAILY_SUPPLEMENTS` is added once per logged day, shown as **Supp / day**. List them in [DRI](dri.md).
   - **Gaps:** a nutrient well under its Ideal / day is flagged red (mild or severe); running over is never flagged.
-  - **Order:** red rows (short of their ideal) first, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrients views on Physique use the same order.
+  - **Order:** red rows (short of their ideal) first, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrient views on Physique use the same order.
   - **Hidden:** a nutrient at 0 with no ideal figure is left out.
 - **Activity:** minutes are net active time, so the AI judges training by reps and muscle coverage, not time.
 - **Protein:** uses the same figures as Protein Source Rotation, largest shortfall first.
@@ -83,6 +83,6 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 ## Related
 
 - [Tune](tune.md) and [DRI](dri.md): the plan and bands the Plan mode sends.
-- [Physique](physique.md): the 🧬 Micronutrients views share this table.
+- [Log](log.md): the 🧬 Micronutrient views share this table.
 - [Today](today.md): Micronutrient Gaps uses the same gap rule.
 - [Configuration](../development/configuration.md): AI keys and provider.

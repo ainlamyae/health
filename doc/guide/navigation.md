@@ -7,29 +7,29 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ## At a glance
 
 - **Home (`/`):** a tile for every page, then today's cards.
-- **Breadcrumb:** the only heading (`Health / Physique / Log`); every step is a link.
+- **Breadcrumb:** the only heading (`Health / Log / Add`); every step is a link, in the same colour as the page's name; pointing at one underlines it.
 - **Wide screens (≥1180px):** also a left sidebar listing every page, each page's own pages indented under it.
-- **Forms are pages:** Log, Add, Edit and views replace the page under their own address; ❌ closes them.
+- **Forms are pages:** Add, Edit and views replace the page under their own address; ❌ closes them.
 - **Every view has an address:** reload, Back, Forward or a shared link land on the same page, form or row.
 
 ## What it shows
 
 ### Home tiles
 
-- **Look:** home screen icons, six a row, four on a phone. Settings opens with a card of them too, for Tune, Dietary Reference Intakes and AI.
-- **Order:** Paper, Physique, Chart, Micronutrients, Insight, Activity, Nutrition, Settings (`TILE_ORDER`). The sidebar uses the same, each main page's own pages under it, one level only: Log, Today, Chart, Micronutrients and Insight under Physique; Add and Workouts under Activity; Add under Nutrition; Tune, Dietary Reference Intakes and AI under Settings.
+- **Look:** home screen icons, six a row, four on a phone. Setting opens with a card of them too, for Tune, Dietary Reference Intakes, Display and AI.
+- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Nutrition, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only: Add and Today under Log; Add under Activity and Nutrition; Tune, Dietary Reference Intakes, Display and AI under Setting.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Activity, Physique, Nutrition |
-| Green | A form | Settings |
-| Orange | Charts and reading | Chart, Micronutrients, Paper |
-| Purple | An AI read | Insight and its mode tiles; AI in Settings |
+| Gray | A sheet's rows | Activity, Nutrition, Log |
+| Green | A form | Setting |
+| Orange | Charts and reading | Chart, Micronutrient, Paper |
+| Purple | An AI read | Insight and its mode tiles; AI in Setting |
 
-- **Workouts and Today**, in the sidebar and the bottom bar, open their form directly.
+- **Today**, in the sidebar and the bottom bar, opens its form directly.
 - **Paper** opens without signing in, and glows until you do.
-- **Badges:** a red pill on a tile's corner and after its breadcrumb: **Log** or **Weigh** on Physique, `45d` on an Insight mode; see [Today](today.md) and [Insight](insight.md).
+- **Badges:** a red pill on a tile's corner and after its breadcrumb: **Log** or **Weigh** on Log, `45d` on an Insight mode; see [Today](today.md) and [Insight](insight.md).
 
 ### Sidebar and bottom bar
 
@@ -38,10 +38,10 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 - **App icon in the breadcrumb:** on a narrower screen it goes to the home page.
 - **Breadcrumb:** stays at the top while the page scrolls under it, fading from solid at the screen's edge to see-through, the footer's reverse.
 - **Bottom bar:** your avatar (or 🔑 sign-in) at the left opens the account menu.
-  - **On the home page:** 💪 Workouts and 📍 Today, from the left; every other page has its tile.
+  - **On the home page:** 📍 Today; every other page has its tile.
   - **On a page or form:** that page's own buttons, ❌ last; it scrolls sideways when long.
-  - **On Paper and Privacy:** ❌, and 📑 on Paper, which opens its contents above the bar, or hides and shows the sidebar on a wide screen. Their account menu holds Open in Google Sheets and Sign out.
-- **Footer:** `© ALI — Health v… — Paper — Privacy`.
+  - **On Paper, Privacy and Copyright:** ❌, and 📑 on Paper, which opens its contents above the bar, or hides and shows the sidebar on a wide screen. Their account menu holds Open in Google Sheets and Sign out.
+- **Footer:** `© ALI — Health v… — Paper — Privacy`; © opens Copyright, the licence and the work of others the app uses.
 
 ### Account menu
 
@@ -51,9 +51,16 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 - **Clear cache:** re-downloads the app's own files and reloads, for when the browser still runs an older version.
 - **Works offline:** opens the app and saves days without internet; see [Works offline](offline.md).
 
+### Opening a page
+
+- **At once:** after the first page in a browser tab, the next ones open from the copy that tab keeps, then are checked against your sheet; a page is drawn again if the sheet changed.
+- **A save waits for that check:** if the sheet did change, the save is refused with `Your sheet has changed since`; try again on the fresh page.
+- **Setting's pages** always wait for the sheet.
+
 ### Heartbeat
 
-- **Connected:** a red dot draws a heart monitor's trace along the breadcrumb's line, from where its text ends, 50 beats a minute without a pause, fading out right behind the dot; the health icon beats with it.
+- **Connected:** a red dot draws a heart monitor's trace along the breadcrumb's line, from where its text ends, 50 beats a minute, fading out right behind the dot; the health icon beats with it.
+- **It rests:** after 10 seconds without a touch, key or scroll it holds still, to spare the battery, and goes on at the next one.
 - **No heartbeat:** signed out, no internet, or **Works offline** on.
 
 ## Actions
@@ -62,7 +69,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 | Key | Does |
 |---|---|
-| `n` | Log today's Physique |
+| `n` | Log today |
 | `Esc` | Close a form or menu |
 | `?` | Show or hide the shortcuts help |
 | Ctrl+. / ⌘. | Hide or show the sidebar |
@@ -71,7 +78,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Light and dark
 
-- **Follows the device:** the app and the paper use your laptop's or phone's setting and change with it at once; there is no switch.
+- **Follows the device:** the app and the paper use your laptop's or phone's setting and change with it at once, unless you pick Light or Dark on [Display](setting.md).
 - **Nothing typed is lost:** only the charts redraw.
 
 ### Forms
@@ -89,10 +96,10 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 | Kind | Example |
 |---|---|
-| Page / form | `/setting/tune/`, `/physique/log/` |
-| View | `/physique/insight/plan/` |
-| Row Edit | `/nutrition/chicken-breast/`, `/physique/2026-10-03/` |
-| Row duplicate | `/physique/2026-10-03/duplicate/` |
+| Page / form | `/setting/tune/`, `/log/add/` |
+| View | `/insight/plan/` |
+| Row Edit | `/nutrition/chicken-breast/`, `/log/2026-10-03/` |
+| Row duplicate | `/log/2026-10-03/duplicate/` |
 
 - **Row names:** a row uses its label or date; repeats get `-2`, `-3`… in sheet order.
 - **Reloading a form address** opens straight onto that form once data loads; signed out, it waits for sign-in.
@@ -119,7 +126,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 |---|---|
 | `asset/script/page-nav.js` | Tiles, breadcrumb, bottom bar and badges |
 | `asset/script/side-nav.js` | Showing and hiding the sidebar |
-| `asset/script/plain-page.js` | The account circle on Paper and Privacy |
+| `asset/script/plain-page.js` | The account circle on Paper, Privacy and Copyright |
 | `asset/script/router.js` | Addresses, history and forms as pages |
 | `asset/script/section-page.js` | Builds each page from `app.html` |
 | `asset/script/motion.js` | Every slide, the toast and confetti |

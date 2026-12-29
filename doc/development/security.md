@@ -10,7 +10,7 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 - **Narrowest scope:** `drive.file` reaches only files the app created or the user picked.
 - **Opt-in services:** AI and USDA run only with the user's own keys, and only on a click.
 - **Strict CSP:** every page refuses inline scripts and unknown hosts.
-- **On the device:** sheet data is kept only while [Works offline](../guide/offline.md) is on, never its API keys; turning it off or signing out removes it.
+- **On the device:** each open tab keeps a copy of the sheet until it closes or you sign out; anything longer needs [Works offline](../guide/offline.md) on, and turning that off or signing out removes it. Neither copy holds API keys. The Display layout is kept too, until signing out.
 - **Pinned libraries:** every CDN file has an exact version and an integrity hash.
 
 ## Scopes and secrets
@@ -23,7 +23,7 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `USDA_FDC_API_KEY` | Yes | Stored in the user's `Setting` tab, never committed |
 
 - **Redirect renewal:** the token comes back in the URL fragment, which never reaches a server; `auth.js` removes it from the address and history at once and accepts it only with the random `state` this tab sent, so a crafted link can't plant another account's token. Its scopes are the same as the popup's.
-- **Masking:** Settings masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`; a per-row reveal resets on reload.
+- **Masking:** Setting masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`; a per-row reveal resets on reload.
 
 ## What leaves the browser
 
@@ -57,9 +57,9 @@ GitHub Pages can't send headers, so every page (`app.html`, each stub, `404.html
 
 - **No inline scripts:** start-up code lives in `theme-boot.js` and `page-boot.js`, so injected `<script>`, `onerror=` and `javascript:` URLs are refused.
 - **`404.html`'s inline script:** sets `<base>` before any relative URL resolves; it is allowed by its SHA-256 hash.
-- **Keep the hash valid:** `.gitattributes` keeps `404.html` LF; after editing that script, recompute the hash in its meta.
+- **Keep the hash valid:** `.gitattributes` keeps `404.html` LF; after editing that script, run `node script/page.cjs`, which rewrites the hash.
 - **New host or page:** add it to the policy on every page (see [Deployment](deployment.md)).
-- **Without a policy:** the pages of their own, `paper/` and `privacy/`.
+- **Without a policy:** the pages of their own, `paper/`, `privacy/` and `copyright/`.
 
 ## Pinned libraries
 

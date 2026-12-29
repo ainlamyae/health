@@ -7,7 +7,7 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 ## At a glance
 
 - **`config.js`:** the OAuth Client ID, the Picker key and every tab name; none are secrets.
-- **`Setting` tab:** per-user keys and preferences, edited in Settings; API keys live only here.
+- **`Setting` tab:** per-user keys and preferences, edited in Setting; API keys live only here.
 - **Browser storage:** sign-in, the chosen spreadsheet and view preferences; sheet data only while [Works offline](../guide/offline.md) is on.
 
 ## `config.js`
@@ -30,9 +30,9 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 | `GROQ_MODELS`, `OPENROUTER_MODELS` | — | JSON naming the models, e.g. `{"text": "…", "vision": "…"}` |
 | `USDA_FDC_API_KEY` | — | USDA FoodData Central lookups |
 
-- **Masking:** any key ending `API_KEY`, `_TOKEN` or `_SECRET` is masked in Settings, with a per-row reveal.
+- **Masking:** any key ending `API_KEY`, `_TOKEN` or `_SECRET` is masked in Setting, with a per-row reveal.
 - **JSON rows:** Tune, DRI and Insight settings live in a few JSON rows; the code reads each by its own key (`setting-group.js`).
-- **A new key:** add it to its group in `SETTING_GROUPS` (`setting-group.js`), or give it a note in `SETTING_DEFAULT_NOTES` (`setting.js`) and check which Settings tab claims it (`SETTING_TABS`).
+- **A new key:** add it to its group in `SETTING_GROUPS` (`setting-group.js`), or give it a note in `SETTING_DEFAULT_NOTES` (`setting.js`) and check which Setting tab claims it (`SETTING_TABS`).
 
 ## Browser storage
 
@@ -51,16 +51,19 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 | `health_last_weigh_notified` | `health-physique.js` | Date the Weigh notification last fired |
 | `health_maintenance_suggested` | `health-chart-projection.js` | Date the Maintenance toast was last offered |
 | `health_activity_guesses` | `health-activity-estimator.js` | Guessed burn for workout names not yet in the sheet |
+| `health_display` | `display.js` | The Display layout and theme, so a page opens with them; cleared on sign-out |
+| `health_first_reads_<page>` | `sheet.js` | The addresses, not the data, that page read last time; cleared on sign-out |
+| `health_tab_copy_<sheet>/<range>` | `offline.js` | `sessionStorage`: the sheet as this tab last read it, without API keys; cleared on sign-out |
 | `health_motion_from` | `motion.js` | `sessionStorage`: the page just left, for the page-change motion |
 | `health_offline` | `offline.js` | `'1'` while **Works offline** is on |
 | `health_offline_days` | `offline.js` | Days not sent yet: `[{ spreadsheetId, date, day, base, savedAt, conflict }]`; `base` is the day as the form opened it |
 | `health_offline_reload_at` | `offline.js` | `sessionStorage`: when this tab last reloaded itself on reconnecting (loop guard) |
 | `health-app`, `health-sheet` | `offline.js` | Cache Storage: the app's files; the four tabs and the tab list, without API keys |
 
-- **Light or dark** is not stored: it follows the device.
+- **Light or dark** follows the device unless one is picked on [Display](../guide/setting.md) (`theme` in `DISPLAY_JSON`).
 
 ## Related
 
 - [Getting started](getting-started.md): Google Cloud, `config.js`, local server, tests, API keys.
-- [Settings](../guide/setting.md): every tab of keys.
+- [Setting](../guide/setting.md): every tab of keys.
 - [Data model](../reference/data-model.md): every sheet tab, column by column.

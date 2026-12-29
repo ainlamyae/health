@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.35.5 | test: cover the new pages, goals, music, copyright page and tab copy |
+| (this commit) | 9.35.6 | docs: describe the new addresses, Display, gym music and page loading |
+| `0e69007` | 9.35.5 | test: cover the new pages, goals, music, copyright page and tab copy |
 | `6f4ee58` | 9.35.4 | fix(ui): keep the breadcrumb one colour |
 | `57e84f6` | 9.35.3 | docs(license): add a copyright page and exclude the work of others |
 | `c85ed82` | 9.35.2 | perf(motion): draw the heartbeat once and rest it when idle |

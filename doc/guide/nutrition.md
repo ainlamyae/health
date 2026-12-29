@@ -2,7 +2,7 @@
 
 [Docs](../README.md) › Guide
 
-Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Consumption from, with their macros and micronutrients.
+Nutrition is your ingredient catalogue: the foods Log's Calculate prices Consumption from, with their macros and micronutrients.
 
 ## At a glance
 
@@ -28,7 +28,7 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 | % | Protein %: its share of your desired protein, for Protein Source Rotation |
 | Eaten | Total grams over every logged day through today; `×N` for servings of a food whose Amount has no weight |
 
-- **Temporary rows:** tinted orange and listed first: foods on a saved Physique day or Pattern that USDA or the AI priced and Nutrition doesn't have. Hover the name for the source and days.
+- **Temporary rows:** tinted orange and listed first: foods on a saved logged day or Pattern that USDA or the AI priced and Nutrition doesn't have. Hover the name for the source and days.
 - **Default order:** Eaten, high to low, then Name A–Z. Ingredients in today's Consumption are tinted green.
 - **Protein Source Rotation:** a copy of the Chart page's card, on the same range, below the table.
 - **Add/Edit form:** Group, Name, Protein % and Amount, then one row per value: tick, name, box, unit.
@@ -49,9 +49,9 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
   - **📷 Scan:** a label photo fills the unticked rows; %DV-only lines are converted with Health Canada Daily Values.
   - **🧲 Complete:** lists USDA's top 10 matches (generic, survey and branded) closest first; the one you click fills the unticked rows.
   - **📏 Norm:** capitalizes Name and rescales Amount and every value to 100 g.
-  - **🔄 Update** (Edit only): saves, then rewrites every Physique day that used the old name, renaming and repricing those lines.
+  - **🔄 Update** (Edit only): saves, then rewrites every logged day that used the old name, renaming and repricing those lines.
   - **🔀 Swap** (Edit only, saved and temporary rows): search and click another ingredient, saved or temporary (marked `not saved`, and still orange after the swap), then confirm; each logged line becomes the amount of it with the same calories, in Consumption, Breakdown and the day totals, with ↩️ Undo.
-    - The swapped ingredient keeps its Nutrition row; one on no Physique day has nothing to swap.
+    - The swapped ingredient keeps its Nutrition row; one on no logged day has nothing to swap.
   - **📝 Log:** adds this ingredient to today's Consumption.
   - **💾 Save:** saves this row only.
 - **Temporary rows** (every change covers all the days that logged the food):
@@ -65,7 +65,7 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 - **Gram figure:** `100g`, `100 g`, `100gr`, `100 gram` and `100 grams` all count; a bare `100` is a count, not grams.
 - **Grams first:** `1x (325g)` is turned around to `325g (1x)` when saved.
 - **Complete needs grams:** without a gram figure in Amount it stops with "Amount has no gram figure to scale from".
-- **TEF:** a blank TEF uses protein, carbohydrate and fat at their Atwater kcal/g times each macro's TEF share (`TEF_*_PERCENT` in Settings).
+- **TEF:** a blank TEF uses protein, carbohydrate and fat at their Atwater kcal/g times each macro's TEF share (`TEF_*_PERCENT` in Setting).
 - **Swap amount:** logged kcal ÷ the ingredient's kcal × its Amount, to 0.1 g (or 0.01 of a count); a 0 kcal line can't be swapped.
 - **Protein %:** shares are scaled so the tracked ingredients add to 100 %.
 - **Update reprices** only lines whose unit can be rescaled by grams or count; for others (cup, tbsp) only the name changes.
@@ -90,6 +90,6 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 
 ## Related
 
-- [Physique](physique.md): where ingredients are logged and priced.
+- [Log](log.md): where ingredients are logged and priced.
 - [Insight](insight.md): the Food and Micronutrient modes.
 - [Chart](chart.md): Protein Source Rotation and the macro charts.
