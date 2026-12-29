@@ -1395,6 +1395,44 @@ th.sortable:hover {
     align-items: stretch;
 }
 
+/* Home's Body Mass card (renderBodyMassSpark): the charts' own colours. */
+.body-mass-card {
+    display: flex;
+    flex-direction: column;
+    height: var(--progress-height, 142px);
+}
+
+.body-mass-spark {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
+
+.body-mass-spark path {
+    fill: none;
+    stroke: var(--chart-neutral);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.body-mass-spark .body-mass-spark-latest {
+    stroke-width: 8;
+}
+
+.body-mass-spark .body-mass-spark-healthy {
+    stroke: var(--chart-cyan);
+    stroke-dasharray: 6 6;
+    stroke-linecap: butt;
+}
+
+/* What Display leaves alone on its line. */
+.today-glance-cards.is-single {
+    grid-template-columns: 1fr;
+}
+
 /* Spare height goes between the stacked cards, not inside them. */
 .today-glance-stack {
     justify-content: space-between;
