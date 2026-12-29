@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.33.0** | feat(activity): merge Workouts into the Activity page |
+| (this commit) | **9.34.0** | feat(activity): count down each rest with three beeps and vibration |
+| `acf44fd` | **9.33.0** | feat(activity): merge Workouts into the Activity page |
 | `1b44cbe` | **9.32.0** | feat(setting): add a Display page for the theme and layout |
 | `609a2dd` | **9.31.0** | feat(home): show the last year's body mass on a card |
 | `4142595` | **9.30.0** | feat(nav): give every page its own address from one page list |

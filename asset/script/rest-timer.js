@@ -1,16 +1,25 @@
 // The rest timer: after a workout card is logged (its first set done), counts the rest
-// before each set left down to zero in the bottom bar and beeps; the set itself is then
-// waited out before the next rest. "3 x 10, 90 sec": rest, beep, set, rest, beep, last set.
+// before each set left down to zero in the bottom bar, with three beeps; the set itself is then
+// waited out before the next rest. "3 x 10, 90 sec": rest, beeps, set, rest, beeps, last set.
 
-const REST_BEEP_HZ = 880;
-const REST_BEEP_SEC = 0.4;
+// Two short beeps a second apart, then a longer, higher one at zero; an Android phone
+// vibrates with each (an iPhone lets no website do so).
+const REST_BEEPS = [
+  { before: 2, hz: 1046.5, sec: 0.16, buzzMs: 150 },
+  { before: 1, hz: 1046.5, sec: 0.16, buzzMs: 150 },
+  { before: 0, hz: 1568, sec: 0.7, buzzMs: 600 },
+];
 const REST_BEEP_VOLUME = 0.5;
+// The beeps are set this long before the first: a tab in the background ticks once a second.
+const REST_BEEP_AHEAD_SEC = 1.25;
 const REST_TICK_MS = 200;
-// Woken this late (a locked phone), the moment has passed: no beep.
+// Woken this late (a locked phone), the moment has passed: no beeps.
 const REST_BEEP_LATE_MS = 3000;
 
 let restTimer = null; // { name, sets, phases: [{ kind, set, endsAt }], at, tick }
 let restAudio = null;
+let restTones = []; // the last countdown's, sounding or still to come
+let restCues = []; // timeouts: the vibration
 let restWakeLock = null;
 
 // Browsers allow sound only from a click, so logging calls this before it saves.
@@ -21,21 +30,42 @@ function prepareRestBeep() {
   restAudio.resume().catch(() => {});
 }
 
-// A plain tone, made here: no sound file.
-function restBeep() {
+// The countdown's beeps, `secLeft` before zero, timed by the sound clock rather than the
+// tick. Late, only the last sounds, at once. Tones made here: no sound file.
+function restBeeps(secLeft) {
+  const left = Math.max(0, secLeft);
+  const beeps = REST_BEEPS.filter(({ before }) => before === 0 || before <= left);
+  const firstIn = left - beeps[0].before;
+  const buzzes = beeps.flatMap(({ buzzMs }, i) => (i < beeps.length - 1 ? [buzzMs, 1000 - buzzMs] : [buzzMs]));
+  restCues.forEach(clearTimeout);
+  restCues = [setTimeout(() => navigator.vibrate?.(buzzes), firstIn * 1000)];
   if (!restAudio) return;
   restAudio.resume().catch(() => {});
+  const zero = restAudio.currentTime + left;
+  restTones = beeps.map(({ before, hz, sec }) => restTone(hz, zero - before, sec));
+}
+
+// A soft bell: a quick rise, then it dies away, so it never clicks.
+function restTone(hz, from, sec) {
   const tone = restAudio.createOscillator();
   const volume = restAudio.createGain();
-  const from = restAudio.currentTime;
-  tone.frequency.value = REST_BEEP_HZ;
-  // Faded at the end, or it clicks.
-  volume.gain.setValueAtTime(REST_BEEP_VOLUME, from);
-  volume.gain.setValueAtTime(REST_BEEP_VOLUME, from + REST_BEEP_SEC - 0.05);
-  volume.gain.linearRampToValueAtTime(0, from + REST_BEEP_SEC);
+  tone.frequency.value = hz;
+  volume.gain.setValueAtTime(0, from);
+  volume.gain.linearRampToValueAtTime(REST_BEEP_VOLUME, from + 0.01);
+  volume.gain.exponentialRampToValueAtTime(0.001, from + sec);
   tone.connect(volume).connect(restAudio.destination);
   tone.start(from);
-  tone.stop(from + REST_BEEP_SEC);
+  tone.stop(from + sec);
+  return tone;
+}
+
+// Tapped, or another activity logged: beeps still to come are dropped.
+function cancelRestTimer() {
+  stopRestTimer();
+  restCues.forEach(clearTimeout);
+  navigator.vibrate?.(0);
+  restTones.forEach((tone) => tone.stop());
+  restTones = [];
 }
 
 // One set's seconds, as Calculate counts them (activeSecondsForNoteLine).
@@ -63,7 +93,7 @@ function restPhases(activity, startAt) {
 // Starts over for a newly logged activity; one without sets or a rest (a run) has no timer.
 function startRestTimer(activity) {
   if (!activity.restSec || !(activity.quantity.sets > 1)) return;
-  stopRestTimer();
+  cancelRestTimer();
   restTimer = { name: activity.name, sets: activity.quantity.sets, phases: restPhases(activity, Date.now()), at: 0 };
   restTimer.tick = setInterval(tickRestTimer, REST_TICK_MS);
   keepScreenOn();
@@ -92,15 +122,21 @@ function tickRestTimer() {
   const now = Date.now();
   const { phases } = restTimer;
   while (restTimer.at < phases.length && phases[restTimer.at].endsAt <= now) {
-    const { kind, endsAt } = phases[restTimer.at];
-    if (kind === 'rest' && now - endsAt < REST_BEEP_LATE_MS) restBeep();
+    const { kind, endsAt, beeped } = phases[restTimer.at];
+    if (kind === 'rest' && !beeped && now - endsAt < REST_BEEP_LATE_MS) restBeeps(0);
     restTimer.at += 1;
   }
   if (restTimer.at === phases.length) {
     stopRestTimer();
     return;
   }
-  showRestTimer(phases[restTimer.at], now);
+  const phase = phases[restTimer.at];
+  const secLeft = (phase.endsAt - now) / 1000;
+  if (phase.kind === 'rest' && !phase.beeped && secLeft <= REST_BEEPS[0].before + REST_BEEP_AHEAD_SEC) {
+    phase.beeped = true;
+    restBeeps(secLeft);
+  }
+  showRestTimer(phase, now);
 }
 
 // In whichever bottom bar is on screen, so it follows from page to page.
@@ -112,7 +148,7 @@ function showRestTimer({ kind, set, endsAt }, now) {
     btn.id = 'rest-timer-btn';
     btn.className = 'btn rest-timer';
     btn.append(document.createElement('strong'), document.createElement('span'));
-    btn.addEventListener('click', stopRestTimer);
+    btn.addEventListener('click', cancelRestTimer);
   }
   const bar = document.querySelector('.action-bar');
   if (bar && btn.parentElement !== bar) {
