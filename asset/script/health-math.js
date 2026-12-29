@@ -171,11 +171,16 @@ function smoothedBodyMassKg(entries, windowDays = bodyMassSmoothingDays()) {
   return inWindow.length ? Math.round(meanDailyValues(inWindow) * 10) / 10 : null;
 }
 
-// The sample standard deviation of m̄'s readings and today's, to 0.1 kg; null under two.
-function bodyMassSdKg(entries, windowDays = bodyMassSmoothingDays()) {
+// m̄'s readings and today's.
+function rollingReadingsKg(entries, windowDays = bodyMassSmoothingDays()) {
   const today = isoFromDate(new Date());
   const todays = entries.filter((e) => isBodyMassReading(e) && e.date === today).map((e) => e.amount);
-  const readings = [...smoothingWindowKg(entries, windowDays), ...(todays.length ? [meanDailyValues(todays)] : [])];
+  return [...smoothingWindowKg(entries, windowDays), ...(todays.length ? [meanDailyValues(todays)] : [])];
+}
+
+// Their sample standard deviation, to 0.1 kg; null under two.
+function bodyMassSdKg(entries, windowDays = bodyMassSmoothingDays()) {
+  const readings = rollingReadingsKg(entries, windowDays);
   if (readings.length < 2) return null;
   const mean = meanDailyValues(readings);
   const variance = sumDailyValues(readings.map((kg) => (kg - mean) ** 2)) / (readings.length - 1);

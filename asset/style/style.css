@@ -2003,6 +2003,32 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     background-color: var(--meter-tone);
 }
 
+/* Maintenance: m̄ ± its standard deviation; blue arrowheads, its lowest and highest reading. */
+.body-mass-progress-meter-dash {
+    position: absolute;
+    bottom: -2px;
+    width: 2px;
+    height: 12px;
+    margin-left: -1px;
+    background: var(--color-text);
+}
+
+/* Each points outward, its tip on the reading. */
+.body-mass-progress-meter-dash:is(.is-lowest, .is-highest) {
+    width: 6px;
+    background: var(--color-primary);
+}
+
+.body-mass-progress-meter-dash.is-lowest {
+    margin-left: 0;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.body-mass-progress-meter-dash.is-highest {
+    margin-left: -6px;
+    clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+
 /* One gradient sized to the whole track, so growing the bar reveals more of it. */
 .body-mass-progress-meter-fill {
     /* --meter-pct: how far along (health-chart.js). */
@@ -2036,6 +2062,32 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 .body-mass-progress-meter-stat-label {
     font-size: var(--card-text-size);
     color: var(--color-text-muted);
+}
+
+/* Maintenance: equal thirds, so the days in band stay centred; on a phone each breaks
+   between its figure and its label. */
+.is-maintenance > .body-mass-progress-meter-stats {
+    gap: var(--space-xs);
+}
+
+.is-maintenance > .body-mass-progress-meter-stats > .body-mass-progress-meter-stat {
+    flex: 1 1 0;
+    column-gap: var(--space-xs);
+    row-gap: 0;
+    white-space: nowrap;
+}
+
+.is-maintenance > .body-mass-progress-meter-stats > :nth-child(2) {
+    justify-content: center;
+}
+
+.is-maintenance > .body-mass-progress-meter-stats > :nth-child(3) {
+    justify-content: flex-end;
+}
+
+/* An empty one leaves no gap at the card's edge. */
+.body-mass-progress-meter-stat > :empty {
+    display: none;
 }
 
 /* The "→ 70 ± 1.9 kg" / "→ 2027-01-27" figures. */

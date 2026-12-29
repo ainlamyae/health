@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.0.4 | fix(home): centre the Progress bubble on its reading |
+| (this commit) | **11.1.0** | feat(home): show the maintenance band on the Progress card |
+| `76d2791` | 11.0.4 | fix(home): centre the Progress bubble on its reading |
 | `9305909` | 11.0.3 | chore(cache): raise the file version to 67 |
 | `77fa2dd` | 11.0.2 | docs: describe the Meal page |
 | `1392e0e` | 11.0.1 | test: cover the Meal page |
