@@ -6,6 +6,9 @@ const MACRO_FORMULA_FIELDS = [
   // Lean-mass protein band (g/kg LBM).
   { key: 'PROTEIN_G_PER_KG_LBM_MIN', inputId: 'formula-protein-per-kg-min', fallback: () => PROTEIN_G_PER_KG_LBM_MIN_DEFAULT },
   { key: 'PROTEIN_G_PER_KG_LBM_MAX', inputId: 'formula-protein-per-kg-max', fallback: () => PROTEIN_G_PER_KG_LBM_MAX_DEFAULT },
+  // Lean gain's protein band (g/kg body mass), saved only on that goal.
+  { key: 'PROTEIN_G_PER_KG_GAIN_MIN', inputId: 'formula-protein-gain-min', goal: 'lean-gain', fallback: () => PROTEIN_G_PER_KG_GAIN_MIN_DEFAULT },
+  { key: 'PROTEIN_G_PER_KG_GAIN_MAX', inputId: 'formula-protein-gain-max', goal: 'lean-gain', fallback: () => PROTEIN_G_PER_KG_GAIN_MAX_DEFAULT },
   { key: 'FIBER_G_PER_1000_KCAL_MIN', inputId: 'formula-fiber-per-1000kcal-min', fallback: () => FIBER_G_PER_1000_KCAL_MIN_DEFAULT },
   { key: 'FIBER_G_PER_KG_MAX', inputId: 'formula-fiber-per-kg-max', fallback: () => FIBER_G_PER_KG_MAX_DEFAULT },
   { key: 'FAT_PCT_OF_KCAL_MIN', inputId: 'formula-fat-pct-min', fallback: () => FAT_PCT_OF_KCAL_MIN_DEFAULT },
@@ -18,9 +21,12 @@ const MACRO_FORMULA_FIELDS = [
 const MACRO_EXPRESSION = `Daily protein band, scaled to lean mass
     P_min =  p_min × LBM
     P_max =  p_max × LBM
-Fiber band — a floor from daily intake, a ceiling from body mass
+On the Lean gain goal, scaled to body mass instead
+    P_min =  p_min × m̄
+    P_max =  p_max × m̄
+Fiber band — a floor from daily intake, a ceiling from body mass, never below the floor
     F_min =  b_min × (TEI / 1000)
-    F_max =  b_max × m̄
+    F_max =  max(b_max × m̄, F_min)
 Fat band — both ends a share of intake, 20-35% AMDR
     G_min =  (k_min/100 × TEI) / 9
     G_max =  (k_max/100 × TEI) / 9
@@ -44,27 +50,37 @@ const macroPctBand = (prefix, symbol, kcalPerG) => ({ rules, einKcal }) => {
   };
 };
 
-// Each band: its nutrient, its group in the table, its Settings keys and its calculation, which is
+// The protein rule a goal runs on: its Setting keys, and whether they scale body or lean mass.
+function proteinRule(goal = bodyMassGoal()) {
+  return goal === 'lean-gain'
+    ? { keys: ['PROTEIN_G_PER_KG_GAIN_MIN', 'PROTEIN_G_PER_KG_GAIN_MAX'], byBodyMass: true, basis: 'Iraki 2019, g/kg body mass' }
+    : { keys: ['PROTEIN_G_PER_KG_LBM_MIN', 'PROTEIN_G_PER_KG_LBM_MAX'], byBodyMass: false, basis: 'Helms 2014, g/kg LBM' };
+}
+
+// Each band: its nutrient, its group in the table, its Setting keys and its calculation, which is
 // null when an input is missing.
 const MACRO_BANDS = [
   {
-    label: 'Protein', nutrient: 'Protein', prefix: 'PROTEIN', group: 'Protein and amino acids', basis: 'Helms 2014, g/kg LBM',
+    label: 'Protein', nutrient: 'Protein', prefix: 'PROTEIN', group: 'Protein and amino acids', basis: (goal) => proteinRule(goal).basis,
     savedBand: getProteinAbsoluteBandG,
-    calculate({ rules, lbmKg }) {
-      const ends = [rules.PROTEIN_G_PER_KG_LBM_MIN, rules.PROTEIN_G_PER_KG_LBM_MAX];
-      if (lbmKg === null || ends.includes(null)) return null;
+    calculate({ rules, lbmKg, bodyMassKg, goal }) {
+      const { keys, byBodyMass } = proteinRule(goal);
+      const ends = keys.map((key) => rules[key]);
+      const massKg = byBodyMass ? bodyMassKg : lbmKg;
+      if (massKg === null || ends.includes(null)) return null;
       // Sorted, so a band typed backwards still works.
       const [low, high] = [Math.min(...ends), Math.max(...ends)];
-      const minG = Math.round(lbmKg * low);
-      const maxG = Math.round(lbmKg * high);
+      const minG = Math.round(massKg * low);
+      const maxG = Math.round(massKg * high);
       return {
-        minG, maxG, ruleValues: { PROTEIN_G_PER_KG_LBM_MIN: low, PROTEIN_G_PER_KG_LBM_MAX: high },
-        rows: [['P_min', `${low} × ${lbmKg}  =  ${minG} g/day`], ['P_max', `${high} × ${lbmKg}  =  ${maxG} g/day`]],
+        minG, maxG, ruleValues: { [keys[0]]: low, [keys[1]]: high },
+        rows: [['P_min', `${low} × ${massKg}  =  ${minG} g/day`], ['P_max', `${high} × ${massKg}  =  ${maxG} g/day`]],
       };
     },
   },
   {
-    // A floor per 1000 kcal eaten, a ceiling per kg of body mass.
+    // A floor per 1000 kcal eaten, a ceiling per kg of body mass. A high intake's floor passes
+    // that ceiling: it wins, since fiber has no upper limit, and equal ends mean "at least".
     label: 'Dietary fiber', nutrient: 'Fiber, total dietary', prefix: 'FIBER', group: 'Carbohydrate and fiber', basis: 'USDA 2020, g/1,000 kcal',
     savedBand: getFiberAbsoluteBandG,
     calculate({ rules, bodyMassKg, einKcal }) {
@@ -72,10 +88,11 @@ const MACRO_BANDS = [
       const perKgMax = rules.FIBER_G_PER_KG_MAX;
       if (bodyMassKg === null || einKcal === null || perKcalMin === null || perKgMax === null) return null;
       const minG = Math.round(perKcalMin * (einKcal / 1000));
-      const maxG = Math.round(perKgMax * bodyMassKg);
+      const ceilingG = Math.round(perKgMax * bodyMassKg);
+      const maxG = Math.max(ceilingG, minG);
       return {
         minG, maxG,
-        rows: [['F_min', `${perKcalMin} × (${einKcal} / 1000)  =  ${minG} g/day`], ['F_max', `${perKgMax} × ${bodyMassKg}  =  ${maxG} g/day`]],
+        rows: [['F_min', `${perKcalMin} × (${einKcal} / 1000)  =  ${minG} g/day`], ['F_max', `${perKgMax} × ${bodyMassKg}  =  ${ceilingG} g/day${maxG > ceilingG ? `, raised to F_min  =  ${maxG} g/day` : ''}`]],
       };
     },
   },
@@ -102,16 +119,20 @@ const typedMacroRules = () => Object.fromEntries(MACRO_FORMULA_FIELDS.map((f) =>
 const savedMacroRules = () => Object.fromEntries(MACRO_FORMULA_FIELDS.map((f) => [f.key, formulaFieldValue(f)]));
 
 // Every band with its `values`: { minG, maxG, rows }, or null.
-function computeMacroBands(inputs) {
-  return MACRO_BANDS.map((band) => ({ ...band, values: band.calculate(inputs) }));
+function computeMacroBands({ goal = bodyMassGoal(), ...inputs }) {
+  return MACRO_BANDS.map((band) => ({
+    ...band,
+    basis: typeof band.basis === 'function' ? band.basis(goal) : band.basis,
+    values: band.calculate({ ...inputs, goal }),
+  }));
 }
 
 // What Save writes for the bands: each one's rule beside the grams it gives.
-function macroBandSettings(bands, rules) {
+function macroBandSettings(bands, rules, goal = bodyMassGoal()) {
   const settings = {};
   bands.forEach(({ prefix, values }) => {
     if (values === null) return;
-    MACRO_FORMULA_FIELDS.filter((f) => f.key.startsWith(`${prefix}_`)).forEach((f) => { settings[f.key] = rules[f.key]; });
+    MACRO_FORMULA_FIELDS.filter((f) => f.key.startsWith(`${prefix}_`) && (!f.goal || f.goal === goal)).forEach((f) => { settings[f.key] = rules[f.key]; });
     Object.assign(settings, values.ruleValues, { [`${prefix}_DESIRED_G_MIN`]: values.minG, [`${prefix}_DESIRED_G_MAX`]: values.maxG });
   });
   return settings;

@@ -20,7 +20,7 @@ const SETTING_GROUPS = {
     note: 'Your goal and plan, saved by Tune',
     fields: [
       { key: 'BODY_MASS_GOAL_MODE', path: 'goal', name: 'goal', title: 'What the plan aims for', fallback: () => 'fat-loss', choices: { 'fat-loss': 'fat loss', maintenance: 'maintenance', 'lean-gain': 'lean gain', recomposition: 'recomposition' } },
-      { key: 'TUNE_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Tune works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', DELTA_M: 'weekly fat loss', FIXED_PCT: 'weekly fat loss %' } },
+      { key: 'TUNE_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Tune works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', FIXED_PCT: 'weekly fat loss %' } },
       { key: 'WEEKLY_FAT_LOSS_KG', path: 'weekly_fat_loss_kg', sym: 'Δm', name: 'weekly fat loss', unit: 'kg/week', min: -5, max: 5, title: 'Your desired rate of loss. Used unless a % or a daily intake is pinned' },
       { key: 'WEEKLY_FAT_LOSS_PCT', path: 'weekly_fat_loss_pct', sym: 'Δm%', name: 'pinned weekly fat loss', unit: '%/week', min: 0.01, max: 5, title: 'Holds the weekly loss at this share of your body mass, in place of the kilograms. Blank: not pinned' },
       { key: 'CALORIE_DESIRED_FIXED_KCAL', path: 'intake_kcal', sym: 'TEI', name: 'pinned daily intake', unit: 'kcal/day', min: 1, max: 10000, title: 'Holds the desired daily intake at this number. Blank: worked out from your plan' },
@@ -62,6 +62,8 @@ const SETTING_GROUPS = {
     fields: [
       { key: 'PROTEIN_G_PER_KG_LBM_MIN', path: 'protein_g_per_kg_lbm.min', sym: 'p_min', name: 'protein, minimum', unit: 'g/kg LBM', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_LBM_MIN_DEFAULT, title: 'Grams per kg of lean body mass' },
       { key: 'PROTEIN_G_PER_KG_LBM_MAX', path: 'protein_g_per_kg_lbm.max', sym: 'p_max', name: 'protein, maximum', unit: 'g/kg LBM', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_LBM_MAX_DEFAULT, title: 'Grams per kg of lean body mass' },
+      { key: 'PROTEIN_G_PER_KG_GAIN_MIN', path: 'protein_g_per_kg_lean_gain.min', sym: 'p_min', name: 'protein on lean gain, minimum', unit: 'g/kg', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_GAIN_MIN_DEFAULT, title: 'Lean gain: grams per kg of body mass' },
+      { key: 'PROTEIN_G_PER_KG_GAIN_MAX', path: 'protein_g_per_kg_lean_gain.max', sym: 'p_max', name: 'protein on lean gain, maximum', unit: 'g/kg', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_GAIN_MAX_DEFAULT, title: 'Lean gain: grams per kg of body mass' },
       { key: 'FIBER_G_PER_1000_KCAL_MIN', path: 'fiber_g_per_1000_kcal.min', sym: 'b_min', name: 'fiber, minimum', unit: 'g/1000 kcal', min: 0, max: 100, fallback: () => FIBER_G_PER_1000_KCAL_MIN_DEFAULT, title: 'Grams per 1,000 kcal of your desired intake' },
       { key: 'FIBER_G_PER_KG_MAX', path: 'fiber_g_per_kg.max', sym: 'b_max', name: 'fiber, maximum', unit: 'g/kg', min: 0, max: 10, fallback: () => FIBER_G_PER_KG_MAX_DEFAULT, title: 'Grams per kg of body mass' },
       { key: 'FAT_PCT_OF_KCAL_MIN', path: 'fat_pct_of_kcal.min', sym: 'k_min', name: 'fat, minimum', unit: '% of TEI', min: 0, max: 100, fallback: () => FAT_PCT_OF_KCAL_MIN_DEFAULT, title: 'Share of your desired intake' },

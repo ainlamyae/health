@@ -75,7 +75,10 @@ function renderReferenceMacros(profile) {
   const rules = typedMacroRules();
   const bands = computeMacroBands({ rules, bodyMassKg: profile.bodyMassKg, ...energy });
 
-  if (energy.lbmKg === null) notes.push('Protein needs your lean body mass: enter your height and body mass, or your own LBM.');
+  const { byBodyMass } = proteinRule();
+  if (byBodyMass) notes.push('Your goal is Lean gain, so protein follows body mass, not lean mass.');
+  if (byBodyMass && profile.bodyMassKg === null) notes.push('Protein needs your body mass.');
+  if (!byBodyMass && energy.lbmKg === null) notes.push('Protein needs your lean body mass: enter your height and body mass, or your own LBM.');
   if (energy.intakeIsDefault && !referenceTyped.has('reference-tei')) notes.push(`TEI is the app's default of ${energy.einKcal} kcal until your height, body mass and a plan in Tune are known.`);
   const { age, lifeStage } = profile;
   if (age < 19 || lifeStage !== 'none') {
@@ -150,6 +153,9 @@ function openReferenceIntakes() {
   document.getElementById('reference-age').value = ageFromBirthDate(getSettingString('BIRTH_DATE', null)) ?? '';
   document.getElementById('reference-body-mass').value = planBodyMassKg(physiqueAsHealthEntries()) ?? '';
   MACRO_FORMULA_FIELDS.forEach((field) => { document.getElementById(field.inputId).value = formulaFieldValue(field); });
+  // Only the goal's own protein rule.
+  const { byBodyMass } = proteinRule();
+  document.querySelectorAll('#reference-intakes-panel [data-protein]').forEach((row) => { row.hidden = (row.dataset.protein === 'body-mass') !== byBodyMass; });
   REFERENCE_CHOICES.forEach(({ key, id, fallback }) => {
     setReferenceChoice(id, String(getSettingString(key, fallback)).trim().toLowerCase(), fallback);
   });

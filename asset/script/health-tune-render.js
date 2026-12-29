@@ -106,7 +106,7 @@ function formulaEtaNote(proj) {
 
 // t when the forecast arrives, else null.
 function projectionDays(proj) {
-  return proj.status === 'ok' ? proj.days : null;
+  return proj?.status === 'ok' ? proj.days : null;
 }
 
 // TAU with a typed t has no closed form: D×(1 − e^(−B×t/ρ)) = (m − m_g)×B has B inside and
@@ -408,6 +408,30 @@ function weeklyLossPctVerdict(pct) {
   return { text: 'a surplus, not a deficit', over: false };
 }
 
+// Lean gain's usual band, %/week (Iraki et al. 2019): faster adds mostly fat.
+const LEAN_GAIN_PCT_FLOOR = 0.25;
+const LEAN_GAIN_PCT_CEILING = 0.5;
+
+// Off Fat loss, Δm and Δm% are the goal's own: a gain as positive figures on Lean gain, else
+// the correction toward the band (+ a loss, − a gain).
+function renderGoalRateFields(weeklyLossKg, bodyMassKg) {
+  const pctEl = document.getElementById('formula-weekly-loss-pct');
+  if (tuneGoal() === 'lean-gain') {
+    const pct = formulaNumber('formula-weekly-loss-pct');
+    const gainKg = Math.abs(weeklyLossKg);
+    const over = pct > LEAN_GAIN_PCT_CEILING;
+    setComputedField('formula-weekly-loss', String(gainKg));
+    pctEl.classList.toggle('formula-pct-over', over);
+    const verdict = over ? 'above' : pct < LEAN_GAIN_PCT_FLOOR ? 'under' : 'in';
+    return [['Δm', `${pct}% × ${bodyMassKg}  =  ${gainKg} kg/week gained — ${verdict} the ${LEAN_GAIN_PCT_FLOOR}–${LEAN_GAIN_PCT_CEILING}%/week band`]];
+  }
+  const pct = weeklyFatLossPct(weeklyLossKg, bodyMassKg);
+  setComputedField('formula-weekly-loss', String(weeklyLossKg));
+  setComputedField('formula-weekly-loss-pct', String(pct));
+  pctEl.classList.remove('formula-pct-over');
+  return [['Δm%', `100 × ${weeklyLossKg} / ${bodyMassKg}  =  ${pct} %/week`]];
+}
+
 // The Δm% box (coloured by its verdict) and its row.
 function renderWeeklyLossPctField() {
   const bodyMassKg = formulaBodyMassKg();
@@ -478,15 +502,9 @@ function formulaAffineRows(coefficients, { heightCm, age, sex, met, tau, kappa }
 
 // The TEI row from a plan: the plain sum, divided by (1 − f) when there's a thermic share.
 function formulaEinRow({ coefficients: { tefDivisor: divisor }, bmr, activityKcal, deficit, intakeKcal }) {
-  const sum = `${Math.round(bmr)} + ${Math.round(activityKcal)} − ${Math.round(deficit)}`;
+  const sum = `${Math.round(bmr)} + ${Math.round(activityKcal)} ${deficit < 0 ? '+' : '−'} ${Math.abs(Math.round(deficit))}`;
   const shown = divisor === 1 ? sum : `(${sum}) / ${roundTo3(divisor)}`;
   return ['TEI', `${shown}  =  ${Math.round(intakeKcal)} kcal/day`];
-}
-
-// The D row solved from a plan's intake (DELTA_M): BMR + AEE − TEI × (1 − f).
-function formulaDeficitRow({ coefficients: { tefDivisor: divisor }, bmr, activityKcal, deficit, intakeKcal }) {
-  const intake = divisor === 1 ? `${Math.round(intakeKcal)}` : `${Math.round(intakeKcal)}×${roundTo3(divisor)}`;
-  return ['D', `${Math.round(bmr)} + ${Math.round(activityKcal)} − ${intake}  =  ${Math.round(deficit)} kcal/day`];
 }
 
 // λ and λt_max.
@@ -535,6 +553,7 @@ function renderSleepDeprivationField(sleepInfo) {
 
 // The D line from a rate, divided by η when short sleep costs something.
 function formulaDeficitTraceLine(sleepInfo) {
+  if (tuneGoal() === 'lean-gain') return `${Math.abs(sleepInfo.weeklyFatLossKg)} × 7700 / 7  =  ${Math.abs(Math.round(sleepInfo.deficit))} kcal/day surplus`;
   const raw = `${sleepInfo.weeklyFatLossKg} × 7700 / 7`;
   if (sleepInfo.sleepDeprivationEffectKcal <= 0) return `${raw}  =  ${Math.round(sleepInfo.deficit)} kcal/day`;
   return `(${raw}) / ${roundTo3(sleepInfo.factor)}  =  ${Math.round(sleepInfo.deficit)} kcal/day`;
@@ -569,6 +588,7 @@ function formulaPlateauRow({ coefficients, intakeKcal }) {
 // The D_bmr% box and row: how far TEI sits below BMR. Red past DEFICIT_VS_BMR_PCT_CEILING
 // as a warning only. Reads `plan`, which holds the figures this render actually used.
 function renderDeficitVsBmrField(plan) {
+  if (tuneGoal() !== 'fat-loss') return [];
   const el = document.getElementById('formula-deficit-bmr-pct');
   if (plan === null || !Number.isFinite(plan.bmr) || plan.bmr === 0) {
     setComputedField('formula-deficit-bmr-pct', '—');
@@ -609,7 +629,7 @@ function renderCorrectionFields(plan) {
   // Boxes only; the modes print their rows.
   setComputedField('formula-activity-kcal', String(Math.round(activityKcal)));
   setComputedField('formula-maintenance', String(Math.round(bmr + activityKcal)));
-  setComputedField('formula-deficit', String(Math.round(deficit)));
+  setComputedField('formula-deficit', String(Math.round(tuneGoal() === 'lean-gain' ? -deficit : deficit)));
 
   if (pctPerWeek === null || pctCap === null || bmr === null) {
     setComputedFields([bmrEl, plateauEl], null);
@@ -622,6 +642,9 @@ function renderCorrectionFields(plan) {
   const lostPct = Math.round(fraction * 1000) / 10;
   setComputedField(bmrEl, String(Math.round(adaptedBmr)));
   rows.push(['BMR_adp', `${Math.round(bmr)} × (1 − ${lostPct}/100)  =  ${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
+
+  // Only Fat loss travels to a mass.
+  if (tuneGoal() !== 'fat-loss') return rows;
 
   // A proportional or straight-line journey has no plateau, so no overshoot.
   if (journey === 'pct' || journey === 'kg') {
@@ -720,20 +743,21 @@ function renderFormulaPreviewOnLeanChoice() {
     basisBmr: withFormulaOverrides(preview, () => applyBmrBasis(bmr)),
     coefficientsAt: (tau) => withFormulaOverrides(preview, () => maintenanceAffineCoefficients({ ...profile, tau })),
     // t along whichever journey formulaProjection picks.
-    projectForward: (intakeKcal, healthyKg, tau, weeklyPct, weeklyKg) => withFormulaOverrides(
+    // Null off Fat loss, which has no mass to arrive at.
+    projectForward: (intakeKcal, healthyKg, tau, weeklyPct, weeklyKg) => (tuneGoal() !== 'fat-loss' ? null : withFormulaOverrides(
       preview, () => formulaProjection(projectionArgs(intakeKcal, healthyKg, tau), weeklyPct, weeklyKg),
-    ),
+    )),
     // A, B and m∞ describe the constant-intake plateau, which a proportional or held-kg journey lacks; then t.
-    journeyRows: (proj, plan, tau, healthyKg, weeklyPct) => [
+    journeyRows: (proj, plan, tau, healthyKg, weeklyPct) => (proj === null ? affineRows(plan.coefficients, tau) : [
       ...(proj.journey === 'pct' || proj.journey === 'kg' ? [] : plateauRows(plan, tau)),
       ...formulaDaysRow(proj, { bodyMassKg, healthyKg, weeklyPct, ...roundedPlateau(plan.coefficients, plan.intakeKcal) }),
-    ],
+    ]),
     // D built forward from a known Δm, and TEI from it.
     forwardRows: (plan, tau, sleepInfo) => [
       ...bmrRows,
       formulaActivityRow(profile, tau, plan.activityKcal),
       ...renderSleepDeprivationField(sleepInfo),
-      ...renderWeeklyLossPctField(),
+      ...(tuneGoal() === 'fat-loss' ? renderWeeklyLossPctField() : renderGoalRateFields(sleepInfo.weeklyFatLossKg, bodyMassKg)),
       ['D', formulaDeficitTraceLine(sleepInfo)],
       ...renderTefField(),
       formulaEinRow(plan),
@@ -758,7 +782,6 @@ const TUNE_MODE_SOLVERS = {
   FIXED_PCT: solveTuneIntake,
   TAU: solveTuneActivity,
   HEALTHY_MASS: solveTuneHealthyMass,
-  DELTA_M: solveTuneWeeklyLoss,
 };
 
 // EIN and FIXED_PCT share the arithmetic: Δm (typed, or from the held %) gives Eᵢₙ and t.
@@ -780,14 +803,14 @@ function solveTuneIntake(c) {
   };
   return {
     rows: [...c.forwardRows(plan, tau, detail), ...c.journeyRows(proj, plan, tau, forecastHealthyKg, weeklyPct)],
-    plan: { ...plan, days: projectionDays(proj), journey: proj.journey },
+    plan: { ...plan, days: projectionDays(proj), journey: proj?.journey },
   };
 }
 
 function solveTuneActivity(c) {
   const { preview, profile, bodyMassKg, basisBmr, einKcal, days } = c;
   const { met, kappa } = profile;
-  const deltaM = preview.WEEKLY_FAT_LOSS_KG;
+  const deltaM = withFormulaOverrides(preview, () => weeklyFatLossKgAt(bodyMassKg));
   const healthyKg = preview.BODY_MASS_HEALTHY_KG;
   const fromEin = dualKnownField.TAU === 'ein';
 
@@ -856,7 +879,7 @@ function solveTuneActivity(c) {
       ...c.forwardRows(plan, tau, sleepInfo),
       ...c.journeyRows(proj, plan, tau, forecastHealthyKg, weeklyPct),
     ],
-    plan: { ...plan, days: fromEin ? projectionDays(proj) : days, journey: proj.journey },
+    plan: { ...plan, days: fromEin ? projectionDays(proj) : days, journey: proj?.journey },
   };
 }
 
@@ -892,72 +915,5 @@ function solveTuneHealthyMass(c) {
       ...renderWeeklyLossPctField(),
     ],
     plan,
-  };
-}
-
-// Δm from Eᵢₙ, typed or solved from t and m_g. Δm doesn't affect timing, so neither
-// direction needs a numerical solve.
-function solveTuneWeeklyLoss(c) {
-  const { preview, profile, bodyMassKg, basisBmr, einKcal, days } = c;
-  const tau = preview.ACTIVITY_DESIRED_MIN;
-  const healthyKg = preview.BODY_MASS_HEALTHY_KG;
-  const coefficients = c.coefficientsAt(tau);
-  const { a, b } = coefficients;
-  const activityKcal = withFormulaOverrides(preview, () => activityDesiredKcal(bodyMassKg));
-  const fromEin = dualKnownField.DELTA_M === 'ein';
-
-  // Typed t: m∞ from the decay identity, then Eᵢₙ = A + B×m∞.
-  const decay = fromEin ? null : Math.exp((-b * days) / GENERIC_KCAL_PER_KG_FAT);
-  const intakeKcal = fromEin ? einKcal : a + b * ((healthyKg - bodyMassKg * decay) / (1 - decay));
-  if (!Number.isFinite(intakeKcal)) return null;
-
-  const deficit = basisBmr + activityKcal - intakeKcal * coefficients.tefDivisor;
-  // Three decimals, so a % pin round-trips without shifting t by a day.
-  const deltaMSolved = Math.round((deficit * 7 / GENERIC_KCAL_PER_KG_FAT) * 1000) / 1000;
-  if (!Number.isFinite(deltaMSolved)) return null;
-  setComputedField('formula-weekly-loss', String(deltaMSolved));
-  const sleep = reverseSleepDeprivation(deficit, preview);
-
-  const plan = { intakeKcal, coefficients, bmr: basisBmr, activityKcal, deficit };
-  const deficitRows = [...c.bmrRows, formulaActivityRow(profile, tau, activityKcal), formulaDeficitRow(plan)];
-  const deltaMRow = ['Δm', `${Math.round(deficit)} × 7 / 7700  =  ${deltaMSolved} kg/week`];
-
-  if (fromEin) {
-    // t is projected at the % the solved Δm implies (its box is a render behind).
-    const weeklyPct = weeklyFatLossPct(deltaMSolved, bodyMassKg);
-    const forecastHealthyKg = healthyKg;
-    const proj = c.projectForward(intakeKcal, forecastHealthyKg, tau, weeklyPct, deltaMSolved);
-    renderFormulaDaysField(proj);
-    return {
-      rows: [
-        ...deficitRows,
-        ...renderTefField(),
-        deltaMRow,
-        ...sleep.rows,
-        ...c.journeyRows(proj, plan, tau, forecastHealthyKg, weeklyPct),
-        ...renderHealthyBmiField(),
-        ...renderWeeklyLossPctField(),
-      ],
-      plan: { ...plan, days: projectionDays(proj), journey: proj.journey },
-    };
-  }
-
-  setTypedDaysEta(days);
-  setComputedField('formula-ein', String(Math.round(intakeKcal)));
-  const { bRounded, eqRounded } = roundedPlateau(coefficients, intakeKcal);
-  const decayRounded = roundTo3(decay);
-  return {
-    rows: [
-      ...c.affineRows(coefficients, tau),
-      ['m∞', `(${healthyKg} − ${bodyMassKg}×${decayRounded}) / (1 − ${decayRounded})  =  ${eqRounded} kg`],
-      ['TEI', `${Math.round(a)} + ${bRounded} × ${eqRounded}  =  ${Math.round(intakeKcal)} kcal/day`],
-      ...renderTefField(),
-      ...deficitRows,
-      deltaMRow,
-      ...sleep.rows,
-      ...renderHealthyBmiField(),
-      ...renderWeeklyLossPctField(),
-    ],
-    plan: { ...plan, days, journey: 'intake' },
   };
 }

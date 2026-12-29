@@ -14,6 +14,10 @@ const PROTEIN_DESIRED_G_DEFAULT = 100;
 const PROTEIN_G_PER_KG_LBM_MIN_DEFAULT = 1.8;
 const PROTEIN_G_PER_KG_LBM_MAX_DEFAULT = 2.2;
 
+// Lean gain's band, per kg of BODY mass (Iraki et al. 2019; Morton 2018).
+const PROTEIN_G_PER_KG_GAIN_MIN_DEFAULT = 1.6;
+const PROTEIN_G_PER_KG_GAIN_MAX_DEFAULT = 2.2;
+
 // Fiber band: floor above the USDA's 14 g/1000 kcal; ceiling scales with body mass.
 const FIBER_G_PER_1000_KCAL_MIN_DEFAULT = 17;
 const FIBER_G_PER_KG_MAX_DEFAULT = 0.5;

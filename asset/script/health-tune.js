@@ -32,7 +32,7 @@ function loadFormulaInputsFromSettings() {
   // The formulas need one of the two; unset falls back to male.
   const sex = getSettingString('SEX', null);
   document.getElementById('formula-sex').value = sex === 'female' ? 'female' : 'male';
-  // Eᵢₙ is seeded (DELTA_M, the opening mode, solves from it); t isn't. A pinned intake
+  // Eᵢₙ is seeded; t isn't. A pinned intake
   // wins, so opening Tune can't replace it; otherwise the plan's own figure.
   const pinnedEin = pinnedCalorieDesiredKcal();
   if (pinnedEin !== null) {
@@ -42,19 +42,77 @@ function loadFormulaInputsFromSettings() {
     const seedDetail = calorieDesiredDetail(planBodyMassKg(healthEntries) ?? TUNE_PROFILE_DEFAULTS.smoothBodyMassKg);
     document.getElementById('formula-ein').value = Math.round(seedDetail?.kcal ?? CALORIE_DESIRED_KCAL_DEFAULT);
   }
-  // Δm% only when pinned; otherwise the render derives it from the kilograms.
-  const pinnedPct = pinnedWeeklyFatLossPct();
-  if (pinnedPct !== null) document.getElementById('formula-weekly-loss-pct').value = pinnedPct;
+  loadRateFields();
+}
+
+// Δm and Δm% as the goal keeps them: Lean gain's own %, else Fat loss's kilograms, with the %
+// only when pinned (the render derives it otherwise).
+function loadRateFields() {
+  const goal = tuneGoal();
+  const field = FORMULA_FIELDS.find(({ key }) => key === 'WEEKLY_FAT_LOSS_KG');
+  document.getElementById(field.inputId).value = formulaFieldValue(field);
+  const pct = goal === 'lean-gain' ? leanGainWeeklyPct() : pinnedWeeklyFatLossPct();
+  if (pct !== null) document.getElementById('formula-weekly-loss-pct').value = pct;
+  // Calories computes Eᵢₙ from Δm, so a pinned intake sets the Δm that gives it back.
+  const pinnedEin = pinnedCalorieDesiredKcal();
+  if (pinnedEin !== null && currentSolveFor() === 'EIN' && goal === 'fat-loss') seedLossFromIntake(pinnedEin);
+}
+
+// The rate rows in the goal's words: Δm%, Δm, D.
+const GOAL_RATE_NAMES = {
+  'fat-loss': ['weekly fat loss, as a share of body mass', 'weekly fat loss', 'daily energy deficit'],
+  'lean-gain': ['weekly gain, as a share of body mass', 'weekly gain', 'daily energy surplus'],
+  balance: ['weekly correction, as a share of body mass', 'weekly correction toward the band (− is a gain)', 'daily correction toward the band (− is a surplus)'],
+};
+const GOAL_RATE_TITLES = {
+  'lean-gain': [
+    'How fast to gain. 0.25–0.5% of body mass a week suits novice to intermediate lifters (Iraki et al. 2019); faster adds mostly fat. Needs resistance training.',
+    'Δm% of m̄, in kilograms. The scale counts lean and fat mass together.',
+    'What the gain takes above maintenance: D = Δm × ρ / 7. An estimate: ρ is fat\'s energy density, and lean tissue holds less.',
+  ],
+  balance: [
+    'The correction below, as a share of body mass.',
+    '0 at the middle of the maintenance band; at its edges, what 200 kcal/day changes in a week.',
+    '0 at the middle of the maintenance band, up to 200 kcal/day at its edges, so body mass drifts back.',
+  ],
+};
+const GOAL_RATE_IDS = ['formula-weekly-loss-pct', 'formula-weekly-loss', 'formula-deficit'];
+let fatLossRateTitles = null;
+
+// Shows only what the picked goal uses, in its own words.
+function applyGoal() {
+  const goal = tuneGoal();
+  document.querySelectorAll('#health-tune-panel [data-goal]').forEach((el) => { el.hidden = el.dataset.goal !== goal; });
+  const rows = GOAL_RATE_IDS.map((id) => document.getElementById(id).closest('.formula-row'));
+  fatLossRateTitles ??= rows.map((row) => row.title);
+  const kind = GOAL_RATE_NAMES[goal] ? goal : 'balance';
+  rows.forEach((row, i) => {
+    row.querySelector('.formula-name').textContent = GOAL_RATE_NAMES[kind][i];
+    row.title = (GOAL_RATE_TITLES[kind] ?? fatLossRateTitles)[i];
+  });
+}
+
+// The Δm whose plan is `einKcal`, from the boxes as loaded: the deficit it leaves, over a kilogram's.
+function seedLossFromIntake(einKcal) {
+  const { preview, bodyMassKg } = readFormulaInputs();
+  const perKg = withFormulaOverrides(
+    { ...tuneLeanOverrides(), ...preview, WEEKLY_FAT_LOSS_KG: 1 }, () => calorieDesiredDetail(bodyMassKg),
+  );
+  if (perKg === null) return;
+  const kg = (perKg.bmr + perKg.activityKcal - einKcal * perKg.tefDivisor) / perKg.deficit;
+  if (Number.isFinite(kg)) document.getElementById('formula-weekly-loss').value = String(Math.round(kg * 10000) / 10000);
 }
 
 // What Solve for was at the last save. A sheet without it: the % when that is what's pinned.
 const SOLVE_FOR_KEY = 'TUNE_SOLVE_FOR';
 function savedSolveFor() {
   const pctPinned = pinnedWeeklyFatLossPct() !== null;
-  const saved = getSettingString(SOLVE_FOR_KEY, pctPinned && bodyMassGoal() === 'fat-loss' ? 'FIXED_PCT' : 'DELTA_M');
+  // The other goals have no mass to reach and no fat-loss %.
+  if (bodyMassGoal() !== 'fat-loss') return getSettingString(SOLVE_FOR_KEY, 'EIN') === 'TAU' ? 'TAU' : 'EIN';
+  const saved = getSettingString(SOLVE_FOR_KEY, pctPinned ? 'FIXED_PCT' : 'EIN');
   // The % is only kept while it is pinned.
-  if (saved === 'FIXED_PCT' && !pctPinned) return 'DELTA_M';
-  return FORMULA_COMPUTED_IDS[saved] || isDualSolveMode(saved) ? saved : 'DELTA_M';
+  if (saved === 'FIXED_PCT' && !pctPinned) return 'EIN';
+  return FORMULA_COMPUTED_IDS[saved] || isDualSolveMode(saved) ? saved : 'EIN';
 }
 
 function openFormulaPlayground() {
@@ -62,7 +120,6 @@ function openFormulaPlayground() {
   const pctPinned = pinnedWeeklyFatLossPct() !== null;
   // Each open starts fresh: every pair's known is whichever the sheet stores.
   dualKnownField.TAU = 'ein';
-  dualKnownField.DELTA_M = 'ein';
   weeklyLossKnownField = pctPinned ? 'pct' : 'kg';
   healthyMassKnownField = 'kg';
   const check = (name, value) => { document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
@@ -74,9 +131,11 @@ function openFormulaPlayground() {
   check('formula-bmr-formula', BMR_BASIS_RADIO_VALUES.includes(bmrBasis()) ? bmrBasis() : bmrFormula());
   check('formula-lbm-formula', lbmFormula());
   check('formula-goal-mode', bodyMassGoal());
+  applyGoal();
   const solveFor = savedSolveFor();
   // Healthy body mass is solved from t, which isn't saved: the saved plan gives it first.
-  const modes = solveFor === 'HEALTHY_MASS' ? ['DELTA_M', solveFor] : [solveFor];
+  const modes = solveFor === 'HEALTHY_MASS' ? ['EIN', solveFor] : [solveFor];
+  check('formula-solve-for', modes[0]); // the load reads it
   loadFormulaInputsFromSettings();
   modes.forEach((mode) => {
     check('formula-solve-for', mode);
@@ -98,7 +157,8 @@ async function saveFormulaSettings() {
   // Pin the intake, the % or the deficit; each excludes the others. Pinning the deficit
   // blanks both keys, leaving WEEKLY_FAT_LOSS_KG in force. A key is only written when it
   // changes, so an unpinned sheet gains no blank rows.
-  const pinMode = currentPinMode();
+  const goalMode = tuneGoal();
+  const pinMode = goalMode === 'fat-loss' ? currentPinMode() : null; // the pins are Fat loss's
   const pinned = pinMode === 'intake';
   const pctPinned = pinMode === 'pct';
   const einKcal = formulaEinKcal();
@@ -107,14 +167,12 @@ async function saveFormulaSettings() {
     return;
   }
   const pctToPin = formulaNumber('formula-weekly-loss-pct');
-  const goalMode = checkedRadioValue('formula-goal-mode');
   const goalChanged = goalMode !== bodyMassGoal();
   if (pctPinned && pctToPin === null) {
     showFieldError('formula-status', "Can't pin a fat-loss percentage while Δm% has no value — it needs a body mass and a weekly rate, or pin the deficit instead.");
     return;
   }
-  // Off Fat loss, Eᵢₙ is the goal's own target, so the Δm solved from it and the pins aren't
-  // Fat loss's: keep the saved ones.
+  // Off Fat loss, Δm is the goal's own and the pins don't apply: Fat loss's saved ones are kept.
   if (goalMode === 'fat-loss') {
     if (pinned || pinnedCalorieDesiredKcal() !== null) {
       overrides[CALORIE_DESIRED_PIN_KEY] = pinned ? einKcal : '';
@@ -128,16 +186,10 @@ async function saveFormulaSettings() {
       showFieldError('formula-status', 'Fat loss needs a weekly fat loss above 0 — pick Lean gain for a surplus.');
       return;
     }
-  } else {
-    delete overrides.WEEKLY_FAT_LOSS_KG;
   }
   // Written once a goal other than Fat loss is picked, so a Fat loss sheet gains no row.
   if (goalMode !== 'fat-loss' || getSettingString(BODY_MASS_GOAL_MODE_KEY, null) !== null) {
-    overrides[BODY_MASS_GOAL_MODE_KEY] = goalMode;
-  }
-  // Recomposition holds the mass it starts at.
-  if (goalMode === 'recomposition' && (goalChanged || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
-    overrides[RECOMPOSITION_MASS_KEY] = Math.round(bodyMassKg * 10) / 10;
+    Object.assign(overrides, tuneGoalOverrides(bodyMassKg));
   }
 
   overrides[SOLVE_FOR_KEY] = currentSolveFor();
@@ -154,11 +206,11 @@ async function saveFormulaSettings() {
   // The DRI page's protein, fiber, fat and carbohydrate follow this plan, on its saved rules.
   const macroRules = savedMacroRules();
   const bands = computeMacroBands({
-    rules: macroRules, bodyMassKg,
+    goal: goalMode, rules: macroRules, bodyMassKg,
     lbmKg: savedReferenceLbmKg() ?? readTuneLbm()?.lbmKg ?? null,
     einKcal: savedReferenceTeiKcal() ?? einKcal,
   });
-  Object.assign(overrides, macroBandSettings(bands, macroRules));
+  Object.assign(overrides, macroBandSettings(bands, macroRules, goalMode));
   const desiredPatch = Object.fromEntries(bands.filter((b) => b.values)
     .map(({ nutrient, values }) => [nutrient, { amount: values.minG, max: values.maxG }]));
   if (Object.keys(desiredPatch).length > 0) {
@@ -272,7 +324,7 @@ function initFormulaPlayground() {
     });
   });
 
-  // Typing Eᵢₙ or t makes it TAU/DELTA_M's known; other modes have no choice to record.
+  // Typing Eᵢₙ or t makes it TAU's known; other modes have no choice to record.
   const markDualKnown = (field) => {
     const mode = currentSolveFor();
     if (isDualSolveMode(mode)) {
@@ -310,6 +362,21 @@ function initFormulaPlayground() {
       if (currentSolveFor() === 'FIXED_PCT') {
         document.querySelector('input[name="formula-pin-mode"][value="pct"]').checked = true;
       }
+      applySolveForMode(currentSolveFor());
+      clearFieldError('formula-status');
+      renderFormulaPreview();
+    });
+  });
+
+  // A goal starts on its own rate and calories; Fat loss comes back as it was saved.
+  document.querySelectorAll('input[name="formula-goal-mode"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const pctHeld = tuneGoal() === 'fat-loss' && currentPinMode() === 'pct' && pinnedWeeklyFatLossPct() !== null;
+      document.querySelector(`input[name="formula-solve-for"][value="${pctHeld ? 'FIXED_PCT' : 'EIN'}"]`).checked = true;
+      dualKnownField.TAU = 'ein';
+      weeklyLossKnownField = pctHeld ? 'pct' : 'kg';
+      applyGoal();
+      loadRateFields();
       applySolveForMode(currentSolveFor());
       clearFieldError('formula-status');
       renderFormulaPreview();

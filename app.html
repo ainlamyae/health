@@ -673,6 +673,40 @@
                 <!-- The plan's choices, together in one card. -->
                 <div class="card formula-card formula-choices">
                     <h3>Plan Choices</h3>
+                    <!-- Which LBM Katch-McArdle, protein and glycogen read. -->
+                    <fieldset class="formula-solve-for formula-lbm-formula">
+                        <legend>Lean body mass</legend>
+                        <label title="Boer (1984): LBM from body mass, height and sex. Needs no tape measurements.">
+                            <input type="radio" name="formula-lbm-formula" value="boer" checked>
+                            Boer (m, h, σ)
+                        </label>
+                        <label title="U.S. Navy (Hodgdon & Beckett): LBM = m̄ × (1 − BF%/100), with BF% from neck, waist, height and, for women, hip. Uses Boer until those are filled in.">
+                            <input type="radio" name="formula-lbm-formula" value="navy">
+                            U.S. Navy (C_neck, C_waist, C_hip, h, σ)
+                        </label>
+                    </fieldset>
+
+                    <!-- The BMR equation the plan is built on; both stay live. -->
+                    <fieldset class="formula-solve-for formula-bmr-formula">
+                        <legend>Basal metabolic rate</legend>
+                        <label title="Mifflin-St Jeor (1990): BMR from body mass, height, age and sex. The app's original equation, and the one that needs no lean-mass estimate.">
+                            <input type="radio" name="formula-bmr-formula" value="mifflin" checked>
+                            Mifflin-St Jeor (m, h, a, σ)
+                        </label>
+                        <label title="Katch-McArdle (1996): BMR = 370 + 21.6 × LBM. Fat mass is nearly inert metabolically, so this predicts from lean mass alone — more accurate the better your LBM figure is, and here LBM is whichever the Lean body mass question above picks. Age drops out entirely; sex enters only through LBM.">
+                            <input type="radio" name="formula-bmr-formula" value="katch">
+                            Katch-McArdle (LBM)
+                        </label>
+                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), but every deficit and desired calorie figure runs on it plus your saved Calibrate offset instead of the plain equation. Falls back to the plain equation until a calibration has been saved.">
+                            <input type="radio" name="formula-bmr-formula" value="bmr_cal">
+                            BMR_cal (calibrated)
+                        </label>
+                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), but every deficit and desired calorie figure runs on it scaled by (1 − λt), the metabolic adaptation for days on the diet.">
+                            <input type="radio" name="formula-bmr-formula" value="bmr_adp">
+                            BMR_adp (adapted)
+                        </label>
+                    </fieldset>
+
                     <fieldset class="formula-solve-for formula-goal-mode">
                         <legend>Goal</legend>
                         <label title="Energy deficit at the weekly fat loss toward the healthy body mass; intake a ceiling.">
@@ -695,51 +729,16 @@
 
                     <fieldset class="formula-solve-for">
                         <legend>Solve for</legend>
-                        <label><input type="radio" name="formula-solve-for" value="EIN"> Calories</label>
-                        <label><input type="radio" name="formula-solve-for" value="HEALTHY_MASS"> Healthy body mass</label>
+                        <label><input type="radio" name="formula-solve-for" value="EIN" checked> Calories</label>
+                        <label data-goal="fat-loss"><input type="radio" name="formula-solve-for" value="HEALTHY_MASS"> Healthy body mass</label>
                         <label><input type="radio" name="formula-solve-for" value="TAU"> Activity</label>
-                        <label><input type="radio" name="formula-solve-for" value="DELTA_M" checked> Weekly fat loss</label>
                         <!-- Fixed % of body mass; TEI and t computed from it. -->
-                        <label title="Hold the weekly fat loss at a percentage of your body mass. The kilograms per week, the desired calorie intake and the arrival date are all computed from it — and the date follows the proportional journey, where the kilograms shrink as you do.">
+                        <label data-goal="fat-loss" title="Hold the weekly fat loss at a percentage of your body mass. The kilograms per week, the desired calorie intake and the arrival date are all computed from it — and the date follows the proportional journey, where the kilograms shrink as you do.">
                             <input type="radio" name="formula-solve-for" value="FIXED_PCT"> Weekly fat loss %
                         </label>
                     </fieldset>
 
-                    <!-- The BMR equation the plan is built on; both stay live. -->
-                    <!-- Which LBM Katch-McArdle, protein and glycogen read. -->
-                    <fieldset class="formula-solve-for formula-lbm-formula">
-                        <legend>Lean body mass</legend>
-                        <label title="Boer (1984): LBM from body mass, height and sex. Needs no tape measurements.">
-                            <input type="radio" name="formula-lbm-formula" value="boer" checked>
-                            Boer (m, h, σ)
-                        </label>
-                        <label title="U.S. Navy (Hodgdon & Beckett): LBM = m̄ × (1 − BF%/100), with BF% from neck, waist, height and, for women, hip. Uses Boer until those are filled in.">
-                            <input type="radio" name="formula-lbm-formula" value="navy">
-                            U.S. Navy (C_neck, C_waist, C_hip, h, σ)
-                        </label>
-                    </fieldset>
-
-                    <fieldset class="formula-solve-for formula-bmr-formula">
-                        <legend>Basal metabolic rate</legend>
-                        <label title="Mifflin-St Jeor (1990): BMR from body mass, height, age and sex. The app's original equation, and the one that needs no lean-mass estimate.">
-                            <input type="radio" name="formula-bmr-formula" value="mifflin" checked>
-                            Mifflin-St Jeor (m, h, a, σ)
-                        </label>
-                        <label title="Katch-McArdle (1996): BMR = 370 + 21.6 × LBM. Fat mass is nearly inert metabolically, so this predicts from lean mass alone — more accurate the better your LBM figure is, and here LBM is whichever the Lean body mass question above picks. Age drops out entirely; sex enters only through LBM.">
-                            <input type="radio" name="formula-bmr-formula" value="katch">
-                            Katch-McArdle (LBM)
-                        </label>
-                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), but every deficit and desired calorie figure runs on it plus your saved Calibrate offset instead of the plain equation. Falls back to the plain equation until a calibration has been saved.">
-                            <input type="radio" name="formula-bmr-formula" value="bmr_cal">
-                            BMR_cal (calibrated)
-                        </label>
-                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), but every deficit and desired calorie figure runs on it scaled by (1 − λt), the metabolic adaptation for days on the diet.">
-                            <input type="radio" name="formula-bmr-formula" value="bmr_adp">
-                            BMR_adp (adapted)
-                        </label>
-                    </fieldset>
-
-                    <fieldset class="formula-solve-for formula-pin-mode">
+                    <fieldset class="formula-solve-for formula-pin-mode" data-goal="fat-loss">
                         <legend>Which stays fixed as you lose body mass</legend>
                         <label title="Holds your desired fat loss. Every new body-mass reading recalculates the daily intake that delivers it, so the calorie number falls as you get lighter and the pace stays on plan.">
                             <input type="radio" name="formula-pin-mode" value="deficit" checked>
@@ -757,11 +756,11 @@
 
                     <fieldset class="formula-solve-for formula-activity-pin-mode">
                         <legend>Which stays fixed on the desired activity as your body mass changes</legend>
-                        <label title="Holds τ, the desired activity minutes. The calorie burn it implies falls as you get lighter, since the same minutes move less body mass.">
+                        <label title="Holds τ, the desired activity minutes. The calorie burn it implies follows your body mass: lower as you get lighter, higher as you get heavier.">
                             <input type="radio" name="formula-activity-pin-mode" value="time" checked>
                             Pin desired activity time
                         </label>
-                        <label title="Holds this calorie burn. The minutes needed to reach it rise as you get lighter, since it takes more time to burn the same calories at a lower body mass.">
+                        <label title="Holds this calorie burn. The minutes needed to reach it follow your body mass: more as you get lighter, fewer as you get heavier.">
                             <input type="radio" name="formula-activity-pin-mode" value="calorie">
                             Pin desired calorie burn
                         </label>
@@ -935,7 +934,7 @@
                             <input type="text" id="formula-bmr-adapt" inputmode="decimal" readonly>
                             <span class="formula-unit">kcal/day</span>
                         </label>
-                        <label class="formula-row" title="The plateau once BMR has adapted: the same m∞ = (TEI − A)/B with the BMR half of A and B scaled by (1 − λt). It sits ABOVE the m∞ printed in the trace, and that gap is why a constant-BMR forecast tends to overshoot in practice.">
+                        <label class="formula-row" data-goal="fat-loss" title="The plateau once BMR has adapted: the same m∞ = (TEI − A)/B with the BMR half of A and B scaled by (1 − λt). It sits ABOVE the m∞ printed in the trace, and that gap is why a constant-BMR forecast tends to overshoot in practice.">
                             <span class="formula-sym">m∞_adp</span>
                             <span class="formula-name">adapted plateau</span>
                             <input type="text" id="formula-plateau-adapt" inputmode="decimal" readonly>
@@ -1056,22 +1055,22 @@
                             <span class="formula-unit">kcal</span>
                         </label>
                         <!-- Cut severity; red past DEFICIT_VS_BMR_PCT_CEILING. -->
-                        <label class="formula-row" title="How far intake sits below resting rate: (BMR − TEI) / BMR × 100. A negative figure means TEI is above BMR — a surplus, not a deficit. Not editable: it is derived from BMR and TEI above.">
+                        <label class="formula-row" data-goal="fat-loss" title="How far intake sits below resting rate: (BMR − TEI) / BMR × 100. A negative figure means TEI is above BMR — a surplus, not a deficit. Not editable: it is derived from BMR and TEI above.">
                             <span class="formula-sym">D_bmr%</span>
                             <span class="formula-name">daily deficit, as a share of BMR</span>
                             <input type="text" id="formula-deficit-bmr-pct" inputmode="decimal" readonly>
                             <span class="formula-unit">%</span>
                         </label>
                         <!-- End of the calorie-solve block. -->
-                        <hr class="formula-divider" title="TEF is already built into TEI above — the identity is solved with f in the denominator, not summed — so it is not a further deficit to subtract on top of it.">
+                        <hr class="formula-divider" data-goal="fat-loss" title="TEF is already built into TEI above — the identity is solved with f in the denominator, not summed — so it is not a further deficit to subtract on top of it.">
 
-                        <label class="formula-row">
+                        <label class="formula-row" data-goal="fat-loss">
                             <span class="formula-sym">t</span>
                             <span class="formula-name">days to m_des, holding TEI daily</span>
                             <input type="text" id="formula-days" inputmode="decimal">
                             <span class="formula-unit">days</span>
                         </label>
-                        <label class="formula-row">
+                        <label class="formula-row" data-goal="fat-loss">
                             <span class="formula-sym"></span>
                             <span class="formula-name">estimated arrival date</span>
                             <input type="date" id="formula-eta">
@@ -1259,19 +1258,31 @@
                             <span class="formula-unit">kcal/day</span>
                         </label>
                         <hr class="formula-divider">
-                        <!-- Protein: the rule on LBM, then grams. -->
+                        <!-- Protein: the rule on LBM, or on body mass on Lean gain. -->
                         <!-- The only editable part of the protein band. -->
-                        <label class="formula-row">
+                        <label class="formula-row" data-protein="lean-mass">
                             <span class="formula-sym">p_min</span>
                             <span class="formula-name">protein min per kg of lean mass</span>
                             <input type="text" id="formula-protein-per-kg-min" inputmode="decimal">
                             <span class="formula-unit">g/kg LBM/day</span>
                         </label>
-                        <label class="formula-row">
+                        <label class="formula-row" data-protein="lean-mass">
                             <span class="formula-sym">p_max</span>
                             <span class="formula-name">protein max per kg of lean mass</span>
                             <input type="text" id="formula-protein-per-kg-max" inputmode="decimal">
                             <span class="formula-unit">g/kg LBM/day</span>
+                        </label>
+                        <label class="formula-row" data-protein="body-mass" title="Your goal in Tune is Lean gain, so protein is per kg of body mass: 1.6–2.2 g (Iraki et al. 2019)." hidden>
+                            <span class="formula-sym">p_min</span>
+                            <span class="formula-name">protein min per kg of body mass</span>
+                            <input type="text" id="formula-protein-gain-min" inputmode="decimal">
+                            <span class="formula-unit">g/kg/day</span>
+                        </label>
+                        <label class="formula-row" data-protein="body-mass" title="Your goal in Tune is Lean gain, so protein is per kg of body mass: 1.6–2.2 g (Iraki et al. 2019)." hidden>
+                            <span class="formula-sym">p_max</span>
+                            <span class="formula-name">protein max per kg of body mass</span>
+                            <input type="text" id="formula-protein-gain-max" inputmode="decimal">
+                            <span class="formula-unit">g/kg/day</span>
                         </label>
                         <!-- End of the protein block. -->
                         <hr class="formula-divider">

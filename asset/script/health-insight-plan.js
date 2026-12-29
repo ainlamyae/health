@@ -9,12 +9,11 @@ const PLAN_GLYCOGEN_G_PER_KG_MUSCLE = 14;
 const PLAN_GLYCOGEN_LIVER_G = 100;
 const PLAN_GLYCOGEN_WATER_RATIO = 3;
 
-// Both ends of the protein band (g/kg LBM), else the app defaults.
+// Both ends of the goal's protein band, else the app defaults.
 function planProteinPerKgBand() {
-  return {
-    low: getSetting('PROTEIN_G_PER_KG_LBM_MIN', PROTEIN_G_PER_KG_LBM_MIN_DEFAULT),
-    high: getSetting('PROTEIN_G_PER_KG_LBM_MAX', PROTEIN_G_PER_KG_LBM_MAX_DEFAULT),
-  };
+  const rules = savedMacroRules();
+  const [low, high] = proteinRule().keys.map((key) => rules[key]);
+  return { low, high };
 }
 
 // The plan as saved, or null when the profile is incomplete (no BMR, so no desired
@@ -47,6 +46,8 @@ function gatherPlanSnapshot() {
   const lbmKg = Math.round(leanBodyMassKg(bodyMassKg, heightCm, sex) * 10) / 10;
   const lbmCoefficients = leanBodyMassCoefficients(sex, heightCm);
   const perKg = planProteinPerKgBand();
+  const { byBodyMass } = proteinRule();
+  const proteinMassKg = byBodyMass ? bodyMassKg : lbmKg;
   const proteinPerKgMin = Math.min(perKg.low, perKg.high);
   const proteinPerKgMax = Math.max(perKg.low, perKg.high);
 
@@ -84,12 +85,13 @@ function gatherPlanSnapshot() {
   const glycogenSwingKg = Math.round((glycogenG * (1 + PLAN_GLYCOGEN_WATER_RATIO)) / 100) / 10;
 
   return {
-    bodyMassKg, rawBodyMassKg, heightCm, age, sex, healthyKg, met, tau, kappa,
+    goal: bodyMassGoal(), bodyMassKg, rawBodyMassKg, heightCm, age, sex, healthyKg, met, tau, kappa,
     formula: coefficients.formula,
     mifflinBmr, katchBmr, calibratedBmr, bmiDes, maintenanceKcal, deficitVsBmrPct: deficitVsBmr,
     fiberPerKcalMin, fiberPerKgMax, fatPctMin, fatPctMax, carbPctMin, carbPctMax,
     fiberMinG: Math.round(fiberPerKcalMin * (detail.kcal / 1000)),
-    fiberMaxG: Math.round(fiberPerKgMax * bodyMassKg),
+    // Never below the floor, as on the DRI page.
+    fiberMaxG: Math.round(Math.max(fiberPerKgMax * bodyMassKg, fiberPerKcalMin * (detail.kcal / 1000))),
     fatMinG: Math.round((fatPctMin / 100) * detail.kcal / KCAL_PER_G_FAT),
     fatMaxG: Math.round((fatPctMax / 100) * detail.kcal / KCAL_PER_G_FAT),
     carbMinG: Math.round((carbPctMin / 100) * detail.kcal / KCAL_PER_G_CARB),
@@ -132,8 +134,10 @@ function gatherPlanSnapshot() {
     leanPercent: Math.round((lbmKg / bodyMassKg) * 1000) / 10,
     proteinPerKgMin,
     proteinPerKgMax,
-    proteinMinG: Math.round(lbmKg * proteinPerKgMin),
-    proteinMaxG: Math.round(lbmKg * proteinPerKgMax),
+    proteinMassKg,
+    proteinUnit: byBodyMass ? 'body mass' : 'LBM',
+    proteinMinG: Math.round(proteinMassKg * proteinPerKgMin),
+    proteinMaxG: Math.round(proteinMassKg * proteinPerKgMax),
   };
 }
 
@@ -186,9 +190,13 @@ function planSubstitutedLines(p) {
     : `B: 10 + ${p.met} × ${p.tau} × ${p.kappa} / 200${byF} = ${p.b} kcal/day per kg`);
 
   // m_inf only exists on the constant-intake journey.
-  if (!proportional && !straightLine) lines.push(`m_inf: (${p.intakeKcal} − ${p.a}) / ${p.b} = ${p.equilibriumKg} kg`);
+  // Only Fat loss has a mass to arrive at.
+  const fatLoss = p.goal === 'fat-loss';
+  if (fatLoss && !proportional && !straightLine) lines.push(`m_inf: (${p.intakeKcal} − ${p.a}) / ${p.b} = ${p.equilibriumKg} kg`);
 
-  if (p.projection.status === 'ok' && proportional) {
+  if (!fatLoss) {
+    lines.push('t: none — this goal has no arrival date');
+  } else if (p.projection.status === 'ok' && proportional) {
     lines.push(`t: 7 × ln(${p.bodyMassKg} / ${p.healthyKg}) / −ln(1 − ${p.pinnedPct}/100) = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: a constant share of a falling mass always reaches the healthy body mass)`);
   } else if (p.projection.status === 'ok' && straightLine) {
     lines.push(`t: 7 × (${p.bodyMassKg} − ${p.healthyKg}) / ${p.projection.weeklyKg} = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: the intake is recalculated at every reading, so the weekly kg holds all the way)`);
@@ -210,7 +218,7 @@ function planSubstitutedLines(p) {
   if (p.adaptPct > 0) {
     const whenNote = p.projection.status === 'ok' ? ' by the arrival date' : ' at the adaptation ceiling';
     lines.push(`BMR_adp: ${p.bmr} × (1 − ${p.adaptPct}/100) = ${p.adaptedBmr} kcal/day${whenNote}`);
-    if (p.adaptedPlateau !== null) {
+    if (fatLoss && p.adaptedPlateau !== null) {
       lines.push(`m_inf_adp: adapted plateau ${p.adaptedPlateau} kg — ${Math.round((p.adaptedPlateau - p.equilibriumKg) * 10) / 10} kg above m_inf, the usual overshoot. Refeeds and diet breaks push it back toward the un-adapted figure.`);
     }
   }
@@ -219,10 +227,10 @@ function planSubstitutedLines(p) {
     `m_musc: ${p.muscle.skeletalPct}% × ${p.lbmKg} = ${p.muscle.muscleKg} kg`,
     `m_gly: ${p.muscle.perKgMuscle} × ${p.muscle.muscleKg} + ${p.muscle.liverG} = ${p.muscle.glycogenG} g`,
     `ΔM_gly: ${p.muscle.glycogenG} × (1 + ${p.muscle.waterRatio}) / 1000 = ${p.muscle.swingKg} kg`,
-    `P_min: ${p.proteinPerKgMin} × ${p.lbmKg} = ${p.proteinMinG} g/day`,
-    `P_max: ${p.proteinPerKgMax} × ${p.lbmKg} = ${p.proteinMaxG} g/day`,
+    `P_min: ${p.proteinPerKgMin} × ${p.proteinMassKg} = ${p.proteinMinG} g/day`,
+    `P_max: ${p.proteinPerKgMax} × ${p.proteinMassKg} = ${p.proteinMaxG} g/day`,
     `F_min: ${p.fiberPerKcalMin} × (${p.intakeKcal} / 1000) = ${p.fiberMinG} g/day`,
-    `F_max: ${p.fiberPerKgMax} × ${p.bodyMassKg} = ${p.fiberMaxG} g/day`,
+    `F_max: max(${p.fiberPerKgMax} × ${p.bodyMassKg}, F_min) = ${p.fiberMaxG} g/day`,
     `G_min: (${p.fatPctMin}% × ${p.intakeKcal}) / 9 = ${p.fatMinG} g/day`,
     `G_max: (${p.fatPctMax}% × ${p.intakeKcal}) / 9 = ${p.fatMaxG} g/day`,
     `C_min: (${p.carbPctMin}% × ${p.intakeKcal}) / 4 = ${p.carbMinG} g/day`,
@@ -233,6 +241,7 @@ function planSubstitutedLines(p) {
 
 // Which of the three (mutually exclusive) rate pins is in force, in words.
 function planRatePinDescription(p) {
+  if (p.goal !== 'fat-loss') return 'the goal sets the weekly rate, so the intake is recalculated at every body-mass reading';
   if (p.intakeIsPinned) return 'the daily intake is pinned, so the deficit shrinks as body mass drops';
   if (p.pinnedPct !== null) {
     return `the fat-loss rate is pinned as a PERCENTAGE of body mass (${p.pinnedPct}%/week), so the kilograms per week and the intake are both recalculated at every body-mass reading and the pace stays proportional`;
@@ -243,6 +252,7 @@ function planRatePinDescription(p) {
 function planInputLines(p) {
   // Tune's order: sex, height, age, then the body-mass rows.
   return [
+    `GOAL: ${BODY_MASS_GOAL_LABELS[p.goal]}`,
     `sigma (sex): ${p.sex}`,
     `h (height): ${p.heightCm} cm`,
     `a (age): ${p.age} years${p.formula === 'katch' ? ' (unused — the Katch-McArdle BMR equation does not read age)' : ''}`,
@@ -252,9 +262,9 @@ function planInputLines(p) {
     `MET (assumed activity intensity): ${p.met}`,
     `tau (desired daily activity): ${p.tau} min/day`,
     `kappa (oxygen uptake per MET): ${p.kappa} mL O2/kg/min`,
-    `dm (desired weekly fat loss): ${p.weeklyFatLossKg} kg/week, i.e. ${p.weeklyFatLossPct}% of current body mass per week`,
+    `dm (desired weekly ${p.goal === 'fat-loss' ? 'fat loss' : 'change, positive a loss and negative a gain'}): ${p.weeklyFatLossKg} kg/week, i.e. ${p.weeklyFatLossPct}% of current body mass per week`,
     `s (sleep length the plan assumes) vs. desired sleep: ${p.planSleepHours}h vs. ${p.sleepDesiredHours}h${p.sleepDeprivationEffectKcal > 0 ? ` — short of desired sleep, so the deficit above is inflated by ${p.sleepDeprivationEffectKcal} kcal/day to compensate` : ' — at or above desired sleep, no deficit adjustment'}`,
-    `p_min - p_max (protein per kg of lean mass): ${p.proteinPerKgMin} - ${p.proteinPerKgMax} g/kg LBM/day`,
+    `p_min - p_max (protein per kg of ${p.proteinUnit}): ${p.proteinPerKgMin} - ${p.proteinPerKgMax} g/kg/day`,
     `BMR equation in force: ${p.formula === 'katch' ? 'Katch-McArdle, BMR = 370 + 21.6 x LBM' : 'Mifflin-St Jeor, BMR = 10m + 6.25h - 5a + sigma'}`,
     `f (thermic effect of food): ${p.tefPercent}% of intake${p.tefPercent > 0 ? '' : ' (not counted in this plan)'}`,
     'rho (fat energy density): 7700 kcal/kg (population constant)',
@@ -293,18 +303,20 @@ function formatPlanInsightPrompt(data) {
   ].join('\n');
 }
 
-const PLAN_INSIGHT_SYSTEM_PROMPT = `You are a supportive personal health coach reviewing a fat-loss plan someone built for themselves, and the self-tracked logging that shows how they are actually doing against it. You are not a doctor — do not give medical diagnoses or prescribe treatment.
+const PLAN_INSIGHT_SYSTEM_PROMPT = `You are a supportive personal health coach reviewing a body-mass plan someone built for themselves, and the self-tracked logging that shows how they are actually doing against it. You are not a doctor — do not give medical diagnoses or prescribe treatment.
 
-You'll be given three things: THE PLAN (the published formulas the app uses — a BMR equation, either Mifflin-St Jeor or Katch-McArdle from lean mass, whichever PLAN INPUTS says is in force; the ACSM activity equation; an optional thermic-effect-of-food correction; an exponential body-mass decay model; and the Boer lean-body-mass equation. Body mass throughout is a 7-day rolling average, not a single body-mass reading), PLAN INPUTS (the person's own numbers fed into them, plus which figure they hold fixed as body mass falls), WHAT THOSE INPUTS PRODUCE (the same arithmetic substituted, ending in a desired daily intake Ein, a plateau body mass m_inf, an estimated number of days t to the healthy body mass, and a daily protein band P_min-P_max scaled to lean mass), and RECENT LOGGING (their recent averages versus their desired figures and the preceding period, and their measured body-mass trajectory).
+You'll be given three things: THE PLAN (the published formulas the app uses — a BMR equation, either Mifflin-St Jeor or Katch-McArdle from lean mass, whichever PLAN INPUTS says is in force; the ACSM activity equation; an optional thermic-effect-of-food correction; an exponential body-mass decay model; and the Boer lean-body-mass equation. Body mass throughout is a 7-day rolling average, not a single body-mass reading), PLAN INPUTS (the person's own numbers fed into them, plus which figure they hold fixed as body mass falls), WHAT THOSE INPUTS PRODUCE (the same arithmetic substituted, ending in a desired daily intake Ein, a plateau body mass m_inf, an estimated number of days t to the healthy body mass, and a daily protein band P_min-P_max scaled to lean mass, or to body mass on Lean gain), and RECENT LOGGING (their recent averages versus their desired figures and the preceding period, and their measured body-mass trajectory).
 
 Your job is to judge whether this plan is FEASIBLE and SAFE for this person, and whether their logging shows it being followed. Reason about the actual numbers you were given — quote them.
 
+Judge the plan by its GOAL, the first of the PLAN INPUTS. Fat loss: every check below applies. Lean gain: a surplus is intended; a gain of roughly 0.25-0.5% of body mass per week with resistance training is the usual range, faster adds mostly fat, and there is no arrival date. Maintenance: body mass is held near the healthy body mass, with only a small correction toward it. Recomposition: body mass is held where it started, relying on resistance training and enough protein, so a flat scale is success. Outside Fat loss, do not judge the plan as a deficit, do not call a flat or rising body mass a failure if the goal intends it, and do not ask for an arrival date.
+
 Check these specifically:
 - Is the desired intake Ein sensible against their BMR? An intake at or below BMR, or a very large gap between the two, is a warning sign worth naming plainly. Compare Ein to their BMR figure and say what the relationship is.
-- Is the weekly fat-loss rate realistic? Roughly 0.5-1% of body mass per week is the usual sustainable range; well above that risks muscle loss, poor adherence and rebound, and the arrival date it promises is unlikely to hold.
+- Is the weekly rate realistic for the goal? For fat loss, roughly 0.5-1% of body mass per week is the usual sustainable range; well above that risks muscle loss, poor adherence and rebound, and the arrival date it promises is unlikely to hold.
 - Is the desired activity (tau minutes/day at that MET) something a person can genuinely do every day, and does the recent logging show them doing it? A plan whose burn assumes daily activity that is not being logged is arithmetic, not a plan.
 - Is the protein band adequate to protect lean mass at that deficit, and is the recent protein average inside it? Protein below the band during a deficit is the single most common way a plan loses muscle instead of fat.
-- Is the timeline t plausible, and does it agree with the measured trajectory in RECENT LOGGING? If the plan says one date and the actual trend implies another, say so and explain which inputs are responsible.
+- For fat loss, is the timeline t plausible, and does it agree with the measured trajectory in RECENT LOGGING? If the plan says one date and the actual trend implies another, say so and explain which inputs are responsible.
 - Does anything in the plan contradict something else in it?
 
 Write a short plain-text report with exactly these sections, each starting on its own line as "Label: text". Do not use markdown syntax (no #, *, -, backticks, bold) — plain text only. Within a section, if you're naming more than one distinct point, put each one on its own line — never run multiple points together in one paragraph, with or without a bullet character.

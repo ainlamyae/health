@@ -57,12 +57,11 @@ const FORMULA_SOLVE_FIELD_ID = {
   EIN: 'formula-ein',
   HEALTHY_MASS: 'formula-healthy',
   TAU: 'formula-activity-min',
-  DELTA_M: 'formula-weekly-loss',
 };
 
 // Every box that can go readonly in some mode. Each unit pair (t/date, Δm/Δm%,
 // m_g/BMI_g) is typed or computed together.
-const FORMULA_TOGGLE_IDS = [...Object.values(FORMULA_SOLVE_FIELD_ID), 'formula-days', 'formula-eta', 'formula-weekly-loss-pct', 'formula-healthy-bmi'];
+const FORMULA_TOGGLE_IDS = [...Object.values(FORMULA_SOLVE_FIELD_ID), 'formula-days', 'formula-eta', 'formula-weekly-loss', 'formula-weekly-loss-pct', 'formula-healthy-bmi'];
 
 // Computed boxes in the fixed modes. FIXED_PCT is EIN's twin: Δm% is held and the
 // kilograms, intake and day count follow from it.
@@ -72,12 +71,12 @@ const FORMULA_COMPUTED_IDS = {
   FIXED_PCT: ['formula-weekly-loss', 'formula-ein', 'formula-days', 'formula-eta'],
 };
 
-// TAU and DELTA_M solve from whichever of Eᵢₙ or t was typed last, remembered per
-// mode. Eᵢₙ by default, so either mode responds straight away.
-const dualKnownField = { TAU: 'ein', DELTA_M: 'ein' };
+// TAU solves from whichever of Eᵢₙ or t was typed last. Eᵢₙ by default, so it responds
+// straight away.
+const dualKnownField = { TAU: 'ein' };
 
 // Which box of a unit pair was typed last; the other is rewritten from it each render.
-// DELTA_M computes both Δm boxes, FIXED_PCT always types the %, HEALTHY_MASS computes both m_g boxes.
+// FIXED_PCT always types the %, HEALTHY_MASS computes both m_g boxes.
 let weeklyLossKnownField = 'kg';   // 'kg' | 'pct'
 let healthyMassKnownField = 'kg';   // 'kg' | 'bmi'
 
@@ -87,14 +86,31 @@ function healthyBmiIsTyped() {
 }
 
 function weeklyLossPctIsTyped() {
-  const mode = currentSolveFor();
-  if (mode === 'FIXED_PCT') return true;
-  if (mode === 'DELTA_M') return false;
+  if (tuneGoal() !== 'fat-loss') return false;
+  if (currentSolveFor() === 'FIXED_PCT') return true;
   return weeklyLossKnownField === 'pct';
 }
 
 function checkedRadioValue(name) {
   return document.querySelector(`input[name="${name}"]:checked`).value;
+}
+
+// The goal picked in Tune, saved or not.
+function tuneGoal() {
+  return checkedRadioValue('formula-goal-mode');
+}
+
+// What the picked goal sets, to preview or save. Recomposition holds the mass it starts at.
+function tuneGoalOverrides(bodyMassKg) {
+  const goal = tuneGoal();
+  const overrides = { [BODY_MASS_GOAL_MODE_KEY]: goal };
+  const gainPct = goal === 'lean-gain' ? formulaNumber('formula-weekly-loss-pct') : null;
+  if (gainPct !== null) overrides[LEAN_GAIN_WEEKLY_PCT_KEY] = gainPct;
+  if (goal === 'recomposition' && bodyMassKg !== null
+    && (goal !== bodyMassGoal() || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
+    overrides[RECOMPOSITION_MASS_KEY] = Math.round(bodyMassKg * 10) / 10;
+  }
+  return overrides;
 }
 
 function currentPinMode() {
@@ -131,18 +147,29 @@ function weeklyLossPctInPlay(weeklyLossKg, bodyMassKg) {
     : weeklyFatLossPct(weeklyLossKg, bodyMassKg);
 }
 
-// TAU and DELTA_M's own computed boxes.
+// TAU's own computed box.
 const FORMULA_DUAL_OWN_IDS = {
   TAU: ['formula-activity-min'],
-  DELTA_M: ['formula-weekly-loss', 'formula-weekly-loss-pct'],
 };
 
 function isDualSolveMode(mode) {
-  return mode === 'TAU' || mode === 'DELTA_M';
+  return mode === 'TAU';
 }
 
-// The mode's own field, plus exactly one of Eᵢₙ or t.
+// The rate boxes the goal fills itself: Lean gain types its %, the balance goals type neither.
+const GOAL_COMPUTED_IDS = {
+  'fat-loss': [],
+  'lean-gain': ['formula-weekly-loss'],
+  maintenance: ['formula-weekly-loss', 'formula-weekly-loss-pct'],
+  recomposition: ['formula-weekly-loss', 'formula-weekly-loss-pct'],
+};
+
+// The mode's own field, plus exactly one of Eᵢₙ or t, plus the goal's.
 function computedIdsForMode(mode) {
+  return [...solveComputedIds(mode), ...GOAL_COMPUTED_IDS[tuneGoal()]];
+}
+
+function solveComputedIds(mode) {
   if (!isDualSolveMode(mode)) return FORMULA_COMPUTED_IDS[mode];
   const other = dualKnownField[mode] === 'ein' ? ['formula-days', 'formula-eta'] : ['formula-ein'];
   return [...FORMULA_DUAL_OWN_IDS[mode], ...other];
@@ -152,7 +179,7 @@ function currentSolveFor() {
   return checkedRadioValue('formula-solve-for');
 }
 
-// In TAU/DELTA_M these stay editable even when computed (typing one makes it the
+// In TAU these stay editable even when computed (typing one makes it the
 // known), so they get a class instead of readonly.
 const FORMULA_DUAL_FIELD_IDS = ['formula-ein', 'formula-days', 'formula-eta'];
 
@@ -220,6 +247,9 @@ Weekly fat loss as a share of body mass — 0.5–1%/week band
     Δm%   =  100 × Δm / m
 Daily energy deficit implied by the desired weekly fat loss, short sleep needs more of it
     D     =  (Δm × ρ / 7) / η
+Off Fat loss the goal sets D; a negative D is a surplus
+    D     =  −(Δm%/100 × m̄) × ρ / 7                         Lean gain, 0.25–0.5%/week (Iraki et al. 2019)
+    D     =  200 × clamp((m̄ − c) / ΔM_gly, −1, 1)           Maintenance, c = m_des;  Recomposition, c = m̄ when it was picked
 Sleep Deprivation Effect — the part of D that only makes up for short sleep
     SD    =  D  −  Δm × ρ / 7
 Thermic effect of food — a share of the very intake being solved for
@@ -319,7 +349,10 @@ function readFormulaInputs() {
   const mode = currentSolveFor();
   const overrides = {};
   const invalid = [];
+  const goal = tuneGoal();
   FORMULA_FIELDS.forEach((field) => {
+    // Off Fat loss the goal gives the rate; the box only shows it.
+    if (goal !== 'fat-loss' && field.key === 'WEEKLY_FAT_LOSS_KG') return;
     const num = formulaNumber(field.inputId);
     if (num === null) invalid.push(field.key);
     else overrides[field.key] = num;
@@ -342,7 +375,7 @@ function readFormulaInputs() {
   overrides[LBM_FORMULA_KEY] = currentLbmFormula();
 
   // The Δm box drives the preview, so a saved % pin is blanked from the overlay only.
-  const preview = { ...overrides, [WEEKLY_FAT_LOSS_PCT_PIN_KEY]: '' };
+  const preview = { ...overrides, ...tuneGoalOverrides(bodyMassKg), [WEEKLY_FAT_LOSS_PCT_PIN_KEY]: '' };
   if (age !== null) {
     preview.BIRTH_DATE = birthDateForAge(age);
     if (age !== ageFromBirthDate(getSettingString('BIRTH_DATE', null))) {
@@ -360,6 +393,10 @@ function readFormulaInputs() {
 
   const days = daysIsTyped ? formulaNumber('formula-days') : null;
   if (daysIsTyped && days === null) invalid.push('t (days)');
+
+  if (goal === 'lean-gain' && !(formulaNumber('formula-weekly-loss-pct') > 0)) {
+    invalid.push('Δm% (weekly gain, % of body mass, above 0)');
+  }
 
   // Only FIXED_PCT types the %, so only there is a blank one missing.
   if (mode === 'FIXED_PCT' && formulaNumber('formula-weekly-loss-pct') === null) {
