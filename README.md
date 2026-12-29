@@ -11,7 +11,7 @@ The model behind it, basal metabolic rate, activity, the thermic effect of food,
 - **No build step:** plain HTML, CSS and JavaScript served by GitHub Pages.
 - **Opt-in services:** AI and USDA data run only once you add your own API keys.
 - **Light or dark:** the app and the paper follow your device's setting.
-- **Documentation:** [docs](docs/README.md) has a guide to every page, the formulas and sheet tabs, and the developer notes.
+- **Documentation:** [docs](doc/README.md) has a guide to every page, the formulas and sheet tabs, and the developer notes.
 
 ## Pages
 
@@ -20,7 +20,7 @@ In the order of the home page and the sidebar:
 | Page | What it holds |
 |---|---|
 | **Health** | Today's energy budget, macros, activity and sleep, progress toward the healthy body mass, and micronutrient gaps |
-| **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](docs/guide/paper.md)) |
+| **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
 | **Chart** | Every logged day against the plan: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrients** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
 | **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern |
@@ -30,10 +30,10 @@ In the order of the home page and the sidebar:
 | **Tune** | The plan by goal (fat loss, maintenance, lean gain, recomposition), with the arithmetic behind each figure |
 | **Workouts** | A picture guide to the exercises of each group |
 | **Today** | Today's log: body mass, sleep, food and workout |
-| **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](docs/guide/dri.md)) |
+| **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](doc/guide/dri.md)) |
 | **Settings** | Three pages: Tune, DRI, and AI for the provider and your API keys |
 
-**Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](docs/guide/offline.md)).
+**Works offline**, in the account menu, opens the app and saves a day without internet, then sends it to your sheet when you are connected, never over a newer version ([details](doc/guide/offline.md)).
 
 ## Disclaimer
 
@@ -48,28 +48,28 @@ This model is provided for educational and informational purposes only and is no
 
 ## Google Cloud setup
 
-`assets/script/config.js` holds the OAuth client ID and the Picker API key (both public by design). The project needs the Google Sheets, Drive and Picker APIs, the `drive.file` scope, the site's origin as an authorised JavaScript origin, and `https://ainlamyae.github.io/health/` as an authorised redirect URI. The consent screen must be **In production** for people other than test users to sign in.
+`asset/script/config.js` holds the OAuth client ID and the Picker API key (both public by design). The project needs the Google Sheets, Drive and Picker APIs, the `drive.file` scope, the site's origin as an authorised JavaScript origin, and `https://ainlamyae.github.io/health/` as an authorised redirect URI. The consent screen must be **In production** for people other than test users to sign in.
 
 ## Running it locally
 
 ```
-python scripts/serve.py 8888     # serves 404.html for a row's address, as GitHub Pages does
-node tests/app.mjs               # browser tests, against a fake Google (tests/fake-google.js)
+python script/serve.py 8888     # serves 404.html for a row's address, as GitHub Pages does
+node test/app.mjs               # browser tests, against a fake Google (test/fake-google.js)
 ```
 
 ## Versioning
 
-The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet, 7 DRI, 8 Works offline. A post-commit hook stamps `assets/script/version.js` and the [changelog](docs/changelog.md) into each commit. Once per clone: `git config core.hooksPath scripts/hooks`.
+The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CHANGE:` footer) raises the major number, for a new main feature or a change to how the data is stored; `feat:` the minor, for an improvement to something that exists; anything else the patch. So far: 1 Physique, 2 Micronutrients, 3 pages and sidebar, 4 Paper, 5 body-mass goals, 6 an app on the user's own sheet, 7 DRI, 8 Works offline. A post-commit hook stamps `asset/script/version.js` and the [changelog](doc/changelog.md) into each commit. Once per clone: `git config core.hooksPath script/hook`.
 
 ## Files
 
 Own scripts and stylesheets are linked with a version (`?v=health-64`), so a browser can't mix in older files. Change it everywhere at once: `sed -i 's/?v=health-64"/?v=health-64"/' $(git ls-files '*.html')`.
 
-- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `setting/tune/`, …) are stubs that build themselves from it (`assets/script/section-page.js`); `404.html` does the same for a row's address.
-- `assets/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](docs/guide/dri.md)).
-- `assets/style/styles.css` — the look, shared by the app and the paper.
-- `assets/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
-- `assets/images/activities/` — the exercises' movement guides.
+- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`physique/`, `setting/tune/`, …) are stubs that build themselves from it (`asset/script/section-page.js`); `404.html` does the same for a row's address.
+- `asset/script/` — `auth`, `drive`, `sheets`, `gate`: Google sign-in and the spreadsheet; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](doc/guide/dri.md)).
+- `asset/style/style.css` — the look, shared by the app and the paper.
+- `asset/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
+- `asset/image/activity/` — the exercises' movement guides.
 - `privacy/` — what the app reads, keeps and sends.
 - `paper/` — the paper. It is the author's own work and isn't open for changes.
 

@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.nal.usda.gov; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- The app's one copy of its markup. Every page is a stub that builds itself from this
-     file (assets/script/section-page.js), so it isn't a page to open by itself. -->
+     file (asset/script/section-page.js), so it isn't a page to open by itself. -->
 <title>Health</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style/styles.css?v=health-64">
+<link rel="stylesheet" href="asset/style/style.css?v=health-64">
 <link rel="preconnect" href="https://sheets.googleapis.com" crossorigin>
-<script src="assets/script/motion.js?v=health-64"></script>
-<script src="assets/script/theme-boot.js?v=health-64"></script>
-<script src="assets/script/page-boot.js?v=health-64"></script>
+<script src="asset/script/motion.js?v=health-64"></script>
+<script src="asset/script/theme-boot.js?v=health-64"></script>
+<script src="asset/script/page-boot.js?v=health-64"></script>
 </head>
 
 <body>
@@ -657,7 +657,7 @@
                 <button type="button" id="settings-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
-            <!-- A box per saved value (settings.js). -->
+            <!-- A box per saved value (setting.js). -->
             <div class="panel-section card">
                 <div class="formula-inputs" id="setting-ai" hidden></div>
                 <p id="settings-status" class="status" hidden></p>
@@ -1736,7 +1736,7 @@
                 </label>
             </div>
             <label>Image
-                <input type="text" id="activity-image" placeholder="e.g. assets/images/activities/seated-row.gif">
+                <input type="text" id="activity-image" placeholder="e.g. asset/image/activity/seated-row.gif">
             </label>
             <img id="activity-image-preview" class="activity-image-preview" alt="Movement guide preview" hidden>
 
@@ -1862,67 +1862,67 @@
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous" defer></script>
-<script src="assets/script/config.js?v=health-64"></script>
-<script src="assets/script/auth.js?v=health-64"></script>
-<script src="assets/script/drive.js?v=health-64"></script>
-<script src="assets/script/sheets.js?v=health-64"></script>
-<script src="assets/script/cache.js?v=health-64"></script>
-<script src="assets/script/offline.js?v=health-64"></script>
-<script src="assets/script/shared.js?v=health-64"></script>
-<script src="assets/script/ui-helpers.js?v=health-64"></script>
-<script src="assets/script/ai.js?v=health-64"></script>
-<script src="assets/script/health-nutrition-usda.js?v=health-64"></script>
-<script src="assets/script/health-nutrient-desired.js?v=health-64"></script>
-<script src="assets/script/health-nutrition.js?v=health-64"></script>
-<script src="assets/script/health-nutrition-temporary.js?v=health-64"></script>
-<script src="assets/script/health-physique-estimator.js?v=health-64"></script>
-<script src="assets/script/charts-base.js?v=health-64"></script>
-<script src="assets/script/health-math.js?v=health-64"></script>
-<script src="assets/script/health-chart.js?v=health-64"></script>
-<script src="assets/script/health-chart-body-mass.js?v=health-64"></script>
-<script src="assets/script/health-chart-intake.js?v=health-64"></script>
-<script src="assets/script/health-chart-protein.js?v=health-64"></script>
-<script src="assets/script/health-chart-fiber.js?v=health-64"></script>
-<script src="assets/script/health-chart-fat.js?v=health-64"></script>
-<script src="assets/script/health-chart-carb.js?v=health-64"></script>
-<script src="assets/script/health-chart-activity.js?v=health-64"></script>
-<script src="assets/script/health-chart-sleep.js?v=health-64"></script>
-<script src="assets/script/health-chart-projection.js?v=health-64"></script>
-<script src="assets/script/health-chart-energy-balance.js?v=health-64"></script>
-<script src="assets/script/health-chart-safe-pace.js?v=health-64"></script>
-<script src="assets/script/health-chart-heatmap.js?v=health-64"></script>
-<script src="assets/script/rest-timer.js?v=health-64"></script>
-<script src="assets/script/health-activity-catalogue.js?v=health-64"></script>
-<script src="assets/script/health-physique.js?v=health-64"></script>
-<script src="assets/script/health-physique-breakdown.js?v=health-64"></script>
-<script src="assets/script/health-activity.js?v=health-64"></script>
-<script src="assets/script/health-activity-estimator.js?v=health-64"></script>
-<script src="assets/script/setting-groups.js?v=health-64"></script>
-<script src="assets/script/settings.js?v=health-64"></script>
-<script src="assets/script/health-insight-wellness.js?v=health-64"></script>
-<script src="assets/script/health-insight-food.js?v=health-64"></script>
-<script src="assets/script/health-insight-micronutrient.js?v=health-64"></script>
-<script src="assets/script/health-insight-activity.js?v=health-64"></script>
-<script src="assets/script/health-insight-protein.js?v=health-64"></script>
-<script src="assets/script/health-insight-plan.js?v=health-64"></script>
-<script src="assets/script/health-insight-pattern.js?v=health-64"></script>
+<script src="asset/script/config.js?v=health-64"></script>
+<script src="asset/script/auth.js?v=health-64"></script>
+<script src="asset/script/drive.js?v=health-64"></script>
+<script src="asset/script/sheet.js?v=health-64"></script>
+<script src="asset/script/cache.js?v=health-64"></script>
+<script src="asset/script/offline.js?v=health-64"></script>
+<script src="asset/script/shared.js?v=health-64"></script>
+<script src="asset/script/ui-helper.js?v=health-64"></script>
+<script src="asset/script/ai.js?v=health-64"></script>
+<script src="asset/script/health-nutrition-usda.js?v=health-64"></script>
+<script src="asset/script/health-nutrient-desired.js?v=health-64"></script>
+<script src="asset/script/health-nutrition.js?v=health-64"></script>
+<script src="asset/script/health-nutrition-temporary.js?v=health-64"></script>
+<script src="asset/script/health-physique-estimator.js?v=health-64"></script>
+<script src="asset/script/chart-base.js?v=health-64"></script>
+<script src="asset/script/health-math.js?v=health-64"></script>
+<script src="asset/script/health-chart.js?v=health-64"></script>
+<script src="asset/script/health-chart-body-mass.js?v=health-64"></script>
+<script src="asset/script/health-chart-intake.js?v=health-64"></script>
+<script src="asset/script/health-chart-protein.js?v=health-64"></script>
+<script src="asset/script/health-chart-fiber.js?v=health-64"></script>
+<script src="asset/script/health-chart-fat.js?v=health-64"></script>
+<script src="asset/script/health-chart-carb.js?v=health-64"></script>
+<script src="asset/script/health-chart-activity.js?v=health-64"></script>
+<script src="asset/script/health-chart-sleep.js?v=health-64"></script>
+<script src="asset/script/health-chart-projection.js?v=health-64"></script>
+<script src="asset/script/health-chart-energy-balance.js?v=health-64"></script>
+<script src="asset/script/health-chart-safe-pace.js?v=health-64"></script>
+<script src="asset/script/health-chart-heatmap.js?v=health-64"></script>
+<script src="asset/script/rest-timer.js?v=health-64"></script>
+<script src="asset/script/health-activity-catalogue.js?v=health-64"></script>
+<script src="asset/script/health-physique.js?v=health-64"></script>
+<script src="asset/script/health-physique-breakdown.js?v=health-64"></script>
+<script src="asset/script/health-activity.js?v=health-64"></script>
+<script src="asset/script/health-activity-estimator.js?v=health-64"></script>
+<script src="asset/script/setting-group.js?v=health-64"></script>
+<script src="asset/script/setting.js?v=health-64"></script>
+<script src="asset/script/health-insight-wellness.js?v=health-64"></script>
+<script src="asset/script/health-insight-food.js?v=health-64"></script>
+<script src="asset/script/health-insight-micronutrient.js?v=health-64"></script>
+<script src="asset/script/health-insight-activity.js?v=health-64"></script>
+<script src="asset/script/health-insight-protein.js?v=health-64"></script>
+<script src="asset/script/health-insight-plan.js?v=health-64"></script>
+<script src="asset/script/health-insight-pattern.js?v=health-64"></script>
 <!-- After the five above: INSIGHT_MODES reads their prompts. -->
-<script src="assets/script/health-insight.js?v=health-64"></script>
-<script src="assets/script/health-tune-fields.js?v=health-64"></script>
-<script src="assets/script/health-tune-render.js?v=health-64"></script>
-<script src="assets/script/health-tune.js?v=health-64"></script>
-<script src="assets/script/health-tune-calibration.js?v=health-64"></script>
-<script src="assets/script/health-reference-tables.js?v=health-64"></script>
-<script src="assets/script/health-reference-macros.js?v=health-64"></script>
-<script src="assets/script/health-reference-notes.js?v=health-64"></script>
-<script src="assets/script/health-reference-intakes.js?v=health-64"></script>
-<script src="assets/script/health-chart-protein-rotation.js?v=health-64"></script>
-<script src="assets/script/health-chart-activity-rotation.js?v=health-64"></script>
-<script src="assets/script/gate.js?v=health-64"></script>
-<script src="assets/script/version.js?v=health-64"></script>
-<script src="assets/script/app.js?v=health-64"></script>
-<script src="assets/script/router.js?v=health-64"></script>
-<script src="assets/script/side-nav.js?v=health-64"></script>
-<script src="assets/script/page-nav.js?v=health-64"></script>
+<script src="asset/script/health-insight.js?v=health-64"></script>
+<script src="asset/script/health-tune-field.js?v=health-64"></script>
+<script src="asset/script/health-tune-render.js?v=health-64"></script>
+<script src="asset/script/health-tune.js?v=health-64"></script>
+<script src="asset/script/health-tune-calibration.js?v=health-64"></script>
+<script src="asset/script/health-reference-table.js?v=health-64"></script>
+<script src="asset/script/health-reference-macro.js?v=health-64"></script>
+<script src="asset/script/health-reference-note.js?v=health-64"></script>
+<script src="asset/script/health-reference-intake.js?v=health-64"></script>
+<script src="asset/script/health-chart-protein-rotation.js?v=health-64"></script>
+<script src="asset/script/health-chart-activity-rotation.js?v=health-64"></script>
+<script src="asset/script/gate.js?v=health-64"></script>
+<script src="asset/script/version.js?v=health-64"></script>
+<script src="asset/script/app.js?v=health-64"></script>
+<script src="asset/script/router.js?v=health-64"></script>
+<script src="asset/script/side-nav.js?v=health-64"></script>
+<script src="asset/script/page-nav.js?v=health-64"></script>
 </body>
 </html>

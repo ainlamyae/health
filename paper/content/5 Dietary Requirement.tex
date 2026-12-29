@@ -1,0 +1,197 @@
+% A content fragment, meant to be \input{} or \include{}d from a master
+% document that supplies \documentclass, packages (amsmath, unicode-math +
+% fontspec for the raw Unicode math symbols below — compile the master with
+% xelatex or lualatex), \begin{document}/\end{document}, and its own
+% \bibliographystyle/\bibliography pointing at "9 Reference.bib".
+
+\section{Dietary Requirements}
+
+The remaining bands set healthy daily ranges for diet composition rather than for the size of the energy deficit itself. Protein, dietary fiber, fat, and carbohydrate are each scaled to lean mass, body mass, or intake; the amino acids, fatty acids, water, vitamins, and minerals follow the Dietary Reference Intakes, whose tables here list adults, with ages 1–18 in the calculator of Appendix B. A final subsection then bounds the deficit itself, both in rate and in magnitude relative to BMR.
+
+\subsection{Protein Requirements}
+
+Protein is set per kg of fat-free (lean) mass, with a floor p\_min and ceiling p\_max of 1.8–2.2 g per kg per day. This sits below the 2.3–3.1 g per kg estimated for energy-restricted, resistance-trained individuals who are already lean, a need that rises with the severity of caloric restriction and leanness \cite{ref_helms2014}. The corresponding lower and upper healthy daily protein amounts, P\_min and P\_max, are given in eqn.~\eqref{eqn_pmin} and eqn.~\eqref{eqn_pmax}.
+
+\begin{equation}
+\label{eqn_pmin}
+P_{min} = p_{min} × LBM
+\end{equation}
+\begin{equation}
+\label{eqn_pmax}
+P_{max} = p_{max} × LBM
+\end{equation}
+
+\subsection{Dietary Fiber Requirements}
+
+Dietary fiber is set relative to energy intake via a floor coefficient b\_min of 17 g per 1,000 kcal consumed, above the 14 g per 1,000 kcal of the USDA Dietary Guidelines for Americans \cite{ref_usda2020}, while a practical upper ceiling b\_max of 0.5 g per kg is instead scaled to body mass. These two different bases give the lower and upper healthy daily dietary fiber amounts, F\_min and F\_max, in eqn.~\eqref{eqn_fmin} and eqn.~\eqref{eqn_fmax} respectively.
+
+\begin{equation}
+\label{eqn_fmin}
+F_{min} = b_{min} × \frac{TEI}{1000}
+\end{equation}
+\begin{equation}
+\label{eqn_fmax}
+F_{max} = b_{max} × m̄
+\end{equation}
+
+\subsection{Fat Requirements}
+
+Fat intake is recommended within an Acceptable Macronutrient Distribution Range (AMDR) of 20–35\% of total energy intake for adults \cite{ref_iom2005}, the floor and ceiling percentages denoted k\_min and k\_max. Converted to grams at fat's fixed energy density of 9 kcal/g, this range gives the lower and upper healthy daily fat amounts, G\_min and G\_max, in eqn.~\eqref{eqn_gmin} and eqn.~\eqref{eqn_gmax}.
+
+\begin{equation}
+\label{eqn_gmin}
+G_{min} = \frac{(k_{min}/100) × TEI}{9}
+\end{equation}
+\begin{equation}
+\label{eqn_gmax}
+G_{max} = \frac{(k_{max}/100) × TEI}{9}
+\end{equation}
+
+\subsection{Carbohydrate Requirements}
+
+Carbohydrate intake carries the same structure, set at 30–50\% of total energy intake, the floor and ceiling percentages denoted q\_min and q\_max. This is below the AMDR of 45–65\% for adults \cite{ref_iom2005}, to leave room for protein on an energy deficit. Converted to grams at carbohydrate's fixed energy density of 4 kcal/g, this range gives the lower and upper healthy daily carbohydrate amounts, C\_min and C\_max, in eqn.~\eqref{eqn_cmin} and eqn.~\eqref{eqn_cmax}.
+
+\begin{equation}
+\label{eqn_cmin}
+C_{min} = \frac{(q_{min}/100) × TEI}{4}
+\end{equation}
+\begin{equation}
+\label{eqn_cmax}
+C_{max} = \frac{(q_{max}/100) × TEI}{4}
+\end{equation}
+
+\subsection{Essential Amino Acid Requirements}
+
+Within the protein band, each essential amino acid has its own floor. The Recommended Dietary Allowance (RDA), the daily amount that covers 97–98\% of healthy people, is a rate e per kg of body mass (Table~\ref{tab_amino}), which gives the lower daily amount E\_min in eqn.~\eqref{eqn_emin}. Methionine with cysteine and phenylalanine with tyrosine are left out: the reports set them only as pairs \cite{ref_iom2005}.
+
+\begin{equation}
+\label{eqn_emin}
+E_{min} = \frac{e × m̄}{1000}
+\end{equation}
+
+\begin{table}
+\caption[Essential amino acids]{Essential amino acids: the RDA rate e for adults, in mg per kg of body mass per day \cite{ref_iom2005}.}
+\label{tab_amino}
+\begin{tabular}{lrrr}
+\hline
+Amino acid & Adult, 19+ & Pregnant & Breastfeeding \\
+\hline
+Histidine & 14 & 18 & 19 \\
+Isoleucine & 19 & 25 & 30 \\
+Leucine & 42 & 56 & 62 \\
+Lysine & 38 & 51 & 52 \\
+Threonine & 20 & 26 & 30 \\
+Tryptophan & 5 & 7 & 9 \\
+Valine & 24 & 31 & 35 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Essential Fatty Acid Requirements}
+
+The nutrients from here on share one structure. The lower daily amount N\_min in eqn.~\eqref{eqn_nmin} is the recommended amount R that the Dietary Reference Intakes (DRI) table for a person's sex, age, pregnancy, and breastfeeding: the RDA or, where there are too few studies to set one, the Adequate Intake (AI). The upper amount N\_max in eqn.~\eqref{eqn_nmax} is the Tolerable Upper Intake Level (UL), where one is set.
+
+\begin{equation}
+\label{eqn_nmin}
+N_{min} = R
+\end{equation}
+\begin{equation}
+\label{eqn_nmax}
+N_{max} = UL
+\end{equation}
+
+Two fatty acids cannot be made by the body, and both have an AI and no UL \cite{ref_iom2005}. For linoleic acid (omega-6), R is 17 g per day for men and 12 g for women, falling to 14 g and 11 g from age 51, and 13 g in pregnancy and breastfeeding. For α-linolenic acid (omega-3), R is 1.6 g per day for men and 1.1 g for women, 1.4 g in pregnancy, and 1.3 g in breastfeeding.
+
+\subsection{Water Requirements}
+
+The AI for water counts food and drinks together \cite{ref_iom2005water}. R is 3.7 L per day for men and 2.7 L for women, 3.0 L in pregnancy, and 3.8 L in breastfeeding, with no UL.
+
+\subsection{Vitamin Requirements}
+
+Table~\ref{tab_vitamins} gives R and UL for each vitamin, from the reports on the B vitamins and choline \cite{ref_iom1998}, vitamins C and E \cite{ref_iom2000}, vitamins A and K \cite{ref_iom2001}, and vitamin D \cite{ref_iom2011}. A smoker needs 35 mg more vitamin C per day \cite{ref_iom2000}, so the floor N\_C,min follows eqn.~\eqref{eqn_vitc}, held at the upper limit. Over age 50, most vitamin B12 should come from fortified food or a supplement, and anyone who could become pregnant needs 400 µg of folic acid per day from either, besides the folate in food \cite{ref_iom1998}.
+
+\begin{equation}
+\label{eqn_vitc}
+N_{C,min} = \min(R_{C} + 35, UL_{C})
+\end{equation}
+
+\begin{table}
+\caption[Vitamins]{Vitamins: recommended daily amount R and upper limit UL for adults. An asterisk marks an AI; the rest are RDAs. Two values are for 19–30/31–50 years. “suppl.” counts supplements and fortified food only, “retinol” preformed vitamin A only.}
+\label{tab_vitamins}
+\begin{tabular}{llrrrrrrrrrrl}
+\hline
+Vitamin & Unit & Male 19–30 & Male 31–50 & Male 51–70 & Male 71+ & Female 19–30 & Female 31–50 & Female 51–70 & Female 71+ & Pregnant & Breastfeeding & Max \\
+\hline
+Vitamin A (RAE) & µg & 900 & 900 & 900 & 900 & 700 & 700 & 700 & 700 & 770 & 1,300 & 3,000 retinol \\
+Vitamin C & mg & 90 & 90 & 90 & 90 & 75 & 75 & 75 & 75 & 85 & 120 & 2,000 \\
+Vitamin D & µg & 15 & 15 & 15 & 20 & 15 & 15 & 15 & 20 & 15 & 15 & 100 \\
+Vitamin E & mg & 15 & 15 & 15 & 15 & 15 & 15 & 15 & 15 & 15 & 19 & 1,000 suppl. \\
+Vitamin K* & µg & 120 & 120 & 120 & 120 & 90 & 90 & 90 & 90 & 90 & 90 & — \\
+Thiamin (B1) & mg & 1.2 & 1.2 & 1.2 & 1.2 & 1.1 & 1.1 & 1.1 & 1.1 & 1.4 & 1.4 & — \\
+Riboflavin (B2) & mg & 1.3 & 1.3 & 1.3 & 1.3 & 1.1 & 1.1 & 1.1 & 1.1 & 1.4 & 1.6 & — \\
+Niacin (B3) & mg & 16 & 16 & 16 & 16 & 14 & 14 & 14 & 14 & 18 & 17 & 35 suppl. \\
+Pantothenic acid (B5)* & mg & 5 & 5 & 5 & 5 & 5 & 5 & 5 & 5 & 6 & 7 & — \\
+Vitamin B6 & mg & 1.3 & 1.3 & 1.7 & 1.7 & 1.3 & 1.3 & 1.5 & 1.5 & 1.9 & 2 & 100 \\
+Biotin (B7)* & µg & 30 & 30 & 30 & 30 & 30 & 30 & 30 & 30 & 30 & 35 & — \\
+Folate (DFE) & µg & 400 & 400 & 400 & 400 & 400 & 400 & 400 & 400 & 600 & 500 & 1,000 suppl. \\
+Vitamin B12 & µg & 2.4 & 2.4 & 2.4 & 2.4 & 2.4 & 2.4 & 2.4 & 2.4 & 2.6 & 2.8 & — \\
+Choline* & mg & 550 & 550 & 550 & 550 & 425 & 425 & 425 & 425 & 450 & 550 & 3,500 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Mineral Requirements}
+
+Table~\ref{tab_minerals} gives R and UL for each mineral, from the reports on phosphorus, magnesium, and fluoride \cite{ref_iom1997}, selenium \cite{ref_iom2000}, the trace minerals \cite{ref_iom2001}, chloride \cite{ref_iom2005water}, calcium \cite{ref_iom2011}, and potassium \cite{ref_nasem2019}. Iron and zinc are absorbed less from plants, so for a vegetarian a factor v multiplies R, 1.8 for iron and up to 1.5 for zinc \cite{ref_iom2001}; otherwise v is 1. The floors N\_Fe,min and N\_Zn,min follow eqn.~\eqref{eqn_iron} and eqn.~\eqref{eqn_zinc}, held at the upper limit. For iron, the tables assume periods until age 50; a woman of 19 or older whose periods differ from that takes R\_Fe as 18 mg with periods and 8 mg without, a use of the reports' figures rather than a rule they state.
+
+\begin{equation}
+\label{eqn_iron}
+N_{Fe,min} = \min(v_{Fe} × R_{Fe}, UL_{Fe})
+\end{equation}
+\begin{equation}
+\label{eqn_zinc}
+N_{Zn,min} = \min(v_{Zn} × R_{Zn}, UL_{Zn})
+\end{equation}
+
+\begin{table}
+\caption[Minerals]{Minerals: recommended daily amount R and upper limit UL for adults. An asterisk marks an AI; the rest are RDAs. Two values are for 19–30/31–50 years. “suppl.” counts supplements only.}
+\label{tab_minerals}
+\begin{tabular}{llrrrrrrrrrrl}
+\hline
+Mineral & Unit & Male 19–30 & Male 31–50 & Male 51–70 & Male 71+ & Female 19–30 & Female 31–50 & Female 51–70 & Female 71+ & Pregnant & Breastfeeding & Max \\
+\hline
+Calcium & mg & 1,000 & 1,000 & 1,000 & 1,200 & 1,000 & 1,000 & 1,200 & 1,200 & 1,000 & 1,000 & 2,500 (2,000 from 51) \\
+Phosphorus & mg & 700 & 700 & 700 & 700 & 700 & 700 & 700 & 700 & 700 & 700 & 4,000 (3,000 from 71; 3,500 pregnant) \\
+Magnesium & mg & 400 & 420 & 420 & 420 & 310 & 320 & 320 & 320 & 350/360 & 310/320 & 350 suppl. \\
+Potassium* & mg & 3,400 & 3,400 & 3,400 & 3,400 & 2,600 & 2,600 & 2,600 & 2,600 & 2,900 & 2,800 & — \\
+Chloride* & mg & 2,300 & 2,300 & 2,000 & 1,800 & 2,300 & 2,300 & 2,000 & 1,800 & 2,300 & 2,300 & 3,600 \\
+Iron & mg & 8 & 8 & 8 & 8 & 18 & 18 & 8 & 8 & 27 & 9 & 45 \\
+Zinc & mg & 11 & 11 & 11 & 11 & 8 & 8 & 8 & 8 & 11 & 12 & 40 \\
+Copper & mg & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 & 1 & 1.3 & 10 \\
+Manganese* & mg & 2.3 & 2.3 & 2.3 & 2.3 & 1.8 & 1.8 & 1.8 & 1.8 & 2 & 2.6 & 11 \\
+Selenium & µg & 55 & 55 & 55 & 55 & 55 & 55 & 55 & 55 & 60 & 70 & 400 \\
+Iodine & µg & 150 & 150 & 150 & 150 & 150 & 150 & 150 & 150 & 220 & 290 & 1,100 \\
+Chromium* & µg & 35 & 35 & 30 & 30 & 25 & 25 & 20 & 20 & 30 & 45 & — \\
+Molybdenum & µg & 45 & 45 & 45 & 45 & 45 & 45 & 45 & 45 & 50 & 50 & 2,000 \\
+Fluoride* & µg & 4,000 & 4,000 & 4,000 & 4,000 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 & 10,000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Sodium, Caffeine, and Alcohol Limits}
+
+Three intakes have a ceiling to stay under. For sodium it is the Chronic Disease Risk Reduction Intake (CDRR), 2,300 mg per day from age 14 \cite{ref_nasem2019}. For caffeine it is 400 mg per day for adults and 200 mg in pregnancy and breastfeeding; under age 18, the ceiling X\_max scales with body mass at a rate x of 3 mg per kg, eqn.~\eqref{eqn_caffeine}, held at the adult figure \cite{ref_efsa2015}. For alcohol it is zero, as no amount is known to be safe \cite{ref_who2023}.
+
+\begin{equation}
+\label{eqn_caffeine}
+X_{max} = \min(x × m̄, 400)
+\end{equation}
+
+\subsection{Deficit Safety Limits}
+
+Beyond composition, the pace and depth of the deficit itself carry risk: too fast a rate of fat loss, or too deep a cut relative to BMR, accelerates lean-mass loss and metabolic adaptation. The weekly rate Δm\% (eqn.~\eqref{eqn_dmpc}) should stay within 0.5–1\%, the range shown to preserve fat-free mass and strength/power performance in trained individuals under caloric restriction \cite{ref_garthe2011}. The daily deficit expressed as a share of BMR, D\_bmr\%, given in eqn.~\eqref{eqn_dbmr}, should stay under 20\%, in line with the moderate, non-aggressive deficits recommended to protect fat-free mass and resting energy expenditure during contest-style caloric restriction \cite{ref_helms2014prep}.
+
+\begin{equation}
+\label{eqn_dbmr}
+D_{bmr}\% = 100 × \frac{BMR - TEI}{BMR}
+\end{equation}

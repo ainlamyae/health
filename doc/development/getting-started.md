@@ -1,0 +1,72 @@
+# Getting started
+
+[Docs](../README.md) › Development
+
+How to run your own copy of Health: Google Cloud credentials, `config.js`, a local server, the tests and API keys.
+
+## At a glance
+
+- **Who does this:** the developer, once; users only sign in and create or pick their sheet.
+- **What you need:** a Google Cloud project, Python 3 for the local server, and Node for the tests and the version hook.
+- **No build step:** edit a file, reload the page.
+- **Optional keys:** AI and USDA each need a key in **Settings**; everything else works without them.
+
+## Setup
+
+1. **Create the Google Cloud credentials:**
+   - enable the **Google Sheets API**, **Google Drive API** and **Google Picker API**;
+   - create an **OAuth 2.0 Client ID** (Web application) and add your origins, e.g. `https://<user>.github.io` and `http://localhost:8000`;
+   - on the same client add the app root, with its trailing slash, to **Authorized redirect URIs**, e.g. `https://<user>.github.io/<repo>/` and `http://localhost:8000/` (silent renewal and phone sign-in return there);
+   - create an **API key** restricted to the Picker API and the same origins;
+   - set the consent screen to **In production**, so people other than test users can sign in.
+2. **Fill in `asset/script/config.js`:** `CLIENT_ID` and `PICKER_API_KEY` (see [Configuration](configuration.md)).
+3. **Run it locally:** `python script/serve.py 8000`, then open `http://localhost:8000`.
+4. **Turn on the git hooks:** `git config core.hooksPath script/hook` (see [Versioning](versioning.md)).
+
+There is no template sheet to prepare: **Create my Health sheet** builds one from `asset/data/starter.json`.
+
+## Running locally
+
+- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/nutrition/onion/` load.
+- **Plain `http.server`:** `python -m http.server` serves every page but shows a 404 for those row addresses.
+- **No stale files:** `serve.py` sends `Cache-Control: no-cache`, so an edited file shows on the next reload.
+- **Scopes:** `drive.file` is not a sensitive scope, so the OAuth app needs no Google verification review.
+
+## Tests
+
+`node test/app.mjs` runs the app in headless Chrome against a fake Google (`test/fake-google.js`), so no account or real sheet is touched. Name groups to run only those: `node test/app.mjs reference menu`. `SHOTS=<folder>` also saves screenshots.
+
+| Group | Checks |
+|---|---|
+| `signedout` | The signed-out home page, tiles and footer |
+| `newuser` | Creating a sheet, logging a day, Food insight |
+| `pages` | Every address opens its page |
+| `phone` | Phone layout |
+| `paper` | The paper: sections, tables, sample day |
+| `crumb` | Breadcrumb and sidebar |
+| `reference` | DRI |
+| `stale` | Pages after an update |
+| `heatmap` | Daily Progress |
+| `layout` | Page width, no needless scrollbar, the Rotation cards' range |
+| `menu` | Account menu, Settings tabs, light and dark |
+| `offline` | Works offline: saving, sending, conflicts; the heartbeat |
+| `profile` | Settings, and what about you Tune and DRI save |
+| `merge` | Settings' JSON rows; the Settings, Tune and DRI pages; emoji buttons at work |
+
+## API keys
+
+Each key goes in **Settings → AI**, hidden until 👁️.
+
+| Setting key | Service | Used for |
+|---|---|---|
+| `GROQ_API_KEY` | [Groq](https://groq.com) | Calculate, Scan and Insight when `AI_PROVIDER` is `groq` |
+| `OPENROUTER_API_KEY` | [OpenRouter](https://openrouter.ai) | The same features when `AI_PROVIDER` is `openrouter` |
+| `USDA_FDC_API_KEY` | [USDA FoodData Central](https://fdc.nal.usda.gov) | Ingredient lookup and micronutrients |
+
+- **Without keys:** foods and exercises already in your tables still price; the features that need a key say which setting to add.
+
+## Related
+
+- [Configuration](configuration.md): `CONFIG`, `Setting` keys and browser storage.
+- [Deployment](deployment.md): GitHub Pages, OAuth origin, CSP upkeep.
+- [Security](security.md): scopes, secrets, what leaves the browser, CSP, pinned libraries.
