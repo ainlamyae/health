@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.35.3 | docs(license): add a copyright page and exclude the work of others |
+| (this commit) | 9.35.4 | fix(ui): keep the breadcrumb one colour |
+| `57e84f6` | 9.35.3 | docs(license): add a copyright page and exclude the work of others |
 | `c85ed82` | 9.35.2 | perf(motion): draw the heartbeat once and rest it when idle |
 | `78cb233` | 9.35.1 | perf: open pages at once from a copy kept in the tab |
 | `1c986b8` | **9.35.0** | feat(activity): play gym music in random order |
