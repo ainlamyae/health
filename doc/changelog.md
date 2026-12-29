@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 10.3.8 | refactor(log): draw a breakdown's rows and total in one function |
+| (this commit) | 10.3.9 | style(pantry): use a basket as the page's icon |
+| `c161453` | 10.3.8 | refactor(log): draw a breakdown's rows and total in one function |
 | `c4c0088` | 10.3.7 | fix(tune): leave the macronutrients out of the save message |
 | `f40e08e` | 10.3.6 | chore(cache): raise the file version to 66 |
 | `4c77aa6` | 10.3.5 | docs: describe the goal history and the merged settings |
