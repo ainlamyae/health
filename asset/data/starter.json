@@ -137,13 +137,6 @@
 ]},
 {"tab": "SETTINGS", "rows": [
 ["Key", "Value", "Notes"],
-["HEIGHT_CM", "", ""],
-["BIRTH_DATE", "", ""],
-["SEX", "", ""],
-["BODY_MASS_HEALTHY_KG", "", ""],
-["AI_PROVIDER", "groq", ""],
-["GROQ_API_KEY", "", ""],
-["GROQ_MODELS", "{\"text\": \"openai/gpt-oss-120b\", \"vision\": \"qwen/qwen3.8-27b\"}", ""],
-["USDA_FDC_API_KEY", "", ""]
+["AI_JSON", "{\"provider\":\"groq\",\"groq\":{\"models\":{\"text\":\"openai/gpt-oss-120b\",\"vision\":\"qwen/qwen3.8-27b\"}}}", ""]
 ]}
 ]

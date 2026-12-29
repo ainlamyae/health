@@ -94,7 +94,7 @@ async function refreshSettingsList(forceRefresh = false, read = getValues(SETTIN
 }
 
 // Credential keys, left out of the offline copy (offline.js).
-const SECRET_SETTING_KEY_PATTERN = /(API_KEY|_TOKEN|_SECRET)$/i;
+const SECRET_SETTING_KEY_PATTERN = /(API_KEY|_TOKEN|_SECRET)$|^AI_JSON$/i;
 
 function isSecretSettingKey(key) {
   return SECRET_SETTING_KEY_PATTERN.test(key);
@@ -466,10 +466,8 @@ async function reloadSettingsAfterWrite(rowsToRepair) {
 
 // The note a save writes into a blank Notes cell (a typed note is kept).
 const SETTING_DEFAULT_NOTES = {
-  AI_PROVIDER: 'groq or openrouter',
   CALORIE_DESIRED_KCAL: 'Desired daily intake (kcal) while your profile is incomplete; after that Tune works it out',
   CARB_DESIRED_G: 'Desired daily carbohydrate (g), used until Dietary Reference Intakes saves a range',
-  DAILY_SUPPLEMENTS: 'What you take every day beside your food, counted in the micronutrient totals',
   DISPLAY_JSON: 'Light or dark, and what shows on the home page, its pages and bottom bar, and in what order, saved by Display',
   FAT_DESIRED_G: 'Desired daily fat (g), used until Dietary Reference Intakes saves a range',
   FIBER_DESIRED_G: 'Desired daily dietary fiber (g), used until Dietary Reference Intakes saves a range',
@@ -477,22 +475,6 @@ const SETTING_DEFAULT_NOTES = {
   PROTEIN_DESIRED_G_PER_KG: 'Desired protein, g per kg of healthy body mass, e.g. 1.6-2; used until Dietary Reference Intakes saves a range',
   PROTEIN_DESIRED_G_PER_KG_MAX: 'The most protein, g per kg of healthy body mass; used until Dietary Reference Intakes saves a range',
   PROTEIN_DESIRED_G_PER_KG_MIN: 'The least protein, g per kg of healthy body mass; used until Dietary Reference Intakes saves a range',
-  BIRTH_DATE: 'Your birth date (YYYY-MM-DD); gives your age for the BMR formula and the Insight profile',
-  BODY_MASS_HEALTHY_KG: 'Your healthy body mass, kg',
-  GROQ_API_KEY: 'Groq API key for AI (Calculate, Scan, Insight) when AI_PROVIDER is groq',
-  GROQ_MODELS: 'text and vision model ids for Groq',
-  HEIGHT_CM: 'Your height, cm; for BMI, lean body mass and BMR',
-  HIP_CM: 'Hip circumference (cm) at the widest point — U.S. Navy body fat, women only',
-  NUTRIENT_DIET: 'Dietary Reference Intakes: mixed (omnivore, default) or vegetarian, which raises iron and zinc',
-  NUTRIENT_LIFE_STAGE: 'Dietary Reference Intakes: none (default), pregnant or lactating',
-  NUTRIENT_MENSTRUATION: 'Dietary Reference Intakes: auto (default, by age), yes or no; sets iron for women',
-  NUTRIENT_SMOKING: 'Dietary Reference Intakes: no (non-smoker, default) or yes, which adds 35 mg vitamin C',
-  NECK_CM: 'Neck circumference (cm), just below the larynx — U.S. Navy body fat (Hodgdon & Beckett)',
-  OPENROUTER_API_KEY: 'OpenRouter API key for AI (Calculate, Scan, Insight) when AI_PROVIDER is openrouter',
-  OPENROUTER_MODELS: 'text and vision model ids for OpenRouter',
-  SEX: 'Needed for the BMR formula\'s constant term',
-  USDA_FDC_API_KEY: 'USDA FoodData Central API key, for looking up ingredient nutrition and micronutrients',
-  WAIST_CM: 'Waist circumference (cm): at the navel for men, narrowest point for women — U.S. Navy body fat',
 };
 
 function settingDefaultNote(key) {

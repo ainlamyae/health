@@ -1,11 +1,13 @@
-// The settings Tune and DRI save, and Insight's answers, kept in the sheet as a few JSON rows
-// instead of one row each. The app still reads every setting by its own key: parseSettings() spreads the JSON
+// The profile, the settings Tune, DRI and AI save, and Insight's answers, kept in the sheet as
+// a few JSON rows instead of one row each. The app still reads every setting by its own key: parseSettings() spreads the JSON
 // over the keys, and a save gathers the keys back into it. TUNE_JSON holds every goal (goal.js).
 //
 // A sheet from before this has a row per key, or Tune's and DRI's in four rows. The first load of
 // Setting, or the first save, writes the JSON from them (setting.js).
 
 const DRI_MICRO_KEY = 'DRI_MICRO_JSON';
+const AI_KEY = 'AI_JSON';
+const PROFILE_KEY = 'PROFILE_JSON';
 const DESIRED_LIST_KEY = 'MICRONUTRIENT_DAILY_DESIRED_JSON';
 
 // Each field: its key, its place in the JSON, and its line on the Setting page (symbol, name,
@@ -73,6 +75,35 @@ const SETTING_GROUPS = {
     note: 'Every goal with the date it starts, and what their plans run on, saved by Tune and Dietary Reference Intakes',
     fields: [...GOAL_FIELDS, ...PARAMETER_FIELDS, ...MACRO_RULE_FIELDS],
   },
+  // What stays the same from day to day. Body mass, sleep and the like are the Log's.
+  [PROFILE_KEY]: {
+    note: 'Your sex, birth date, height, measurements, diet and daily supplements, saved by Tune and Dietary Reference Intakes',
+    fields: [
+      { key: 'SEX', path: 'sex', text: true },
+      { key: 'BIRTH_DATE', path: 'birth_date', text: true },
+      { key: 'HEIGHT_CM', path: 'height_cm' },
+      { key: 'NECK_CM', path: 'neck_cm' },
+      { key: 'WAIST_CM', path: 'waist_cm' },
+      { key: 'HIP_CM', path: 'hip_cm' },
+      { key: 'NUTRIENT_DIET', path: 'diet', text: true },
+      { key: 'NUTRIENT_SMOKING', path: 'smoking', text: true },
+      { key: 'NUTRIENT_LIFE_STAGE', path: 'life_stage', text: true },
+      { key: 'NUTRIENT_MENSTRUATION', path: 'menstruation', text: true },
+      { key: 'DAILY_SUPPLEMENTS', path: 'supplements', json: true },
+    ],
+  },
+  // Kept out of the offline copy for its API keys (setting.js, isSecretSettingKey).
+  [AI_KEY]: {
+    note: 'The AI provider with each one\'s API key and models, and the USDA API key, saved by AI',
+    fields: [
+      { key: 'AI_PROVIDER', path: 'provider', text: true },
+      { key: 'GROQ_API_KEY', path: 'groq.api_key', text: true },
+      { key: 'GROQ_MODELS', path: 'groq.models', json: true },
+      { key: 'OPENROUTER_API_KEY', path: 'openrouter.api_key', text: true },
+      { key: 'OPENROUTER_MODELS', path: 'openrouter.models', json: true },
+      { key: 'USDA_FDC_API_KEY', path: 'usda.api_key', text: true },
+    ],
+  },
   // The desired list less the four macronutrients, which are each goal's own.
   [DRI_MICRO_KEY]: {
     note: 'Desired daily amount of each vitamin, mineral and other nutrient, saved by Dietary Reference Intakes: amount is the minimum (or the limit), max the most a day',
@@ -95,7 +126,9 @@ const OLD_TUNE_ROWS = {
   DRI_MACRO_JSON: GOAL_FIELDS.filter(({ path }) => path.startsWith('macro_g.')).map((field) => ({ ...field, path: field.path.slice('macro_g.'.length) })),
 };
 
-const SHARED_GROUPS = [];
+// Ledger reads and writes the first two as well, in a sheet both use: what is only in an old row
+// is added to the JSON, and what this app doesn't know stays in it.
+const SHARED_GROUPS = [PROFILE_KEY, AI_KEY];
 // The rows deleted once the JSON row they went into is there.
 const MERGED_KEYS = {
   [TUNE_KEY]: [...Object.keys(OLD_TUNE_ROWS), 'BODY_MASS_HEALTHY_KG'],
