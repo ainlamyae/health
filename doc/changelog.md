@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 10.3.1 | fix(tune): open on the saved activity, sleep and TEF |
+| (this commit) | 10.3.2 | fix(tune): show the adaptation rows on Fat loss only |
+| `4e525c8` | 10.3.1 | fix(tune): open on the saved activity, sleep and TEF |
 | `0590506` | **10.3.0** | feat(home): name the goal on the Progress card |
 | `268ff14` | **10.2.0** | feat(tune): set your own weekly change in every goal |
 | `a673bfd` | **10.1.0** | feat(setting): keep the profile and the AI settings in one row each |

@@ -163,6 +163,9 @@ let fatLossRateTitles = null;
 function applyGoal() {
   const goal = tuneGoal();
   document.querySelectorAll('#health-tune-panel [data-goal]').forEach((el) => { el.hidden = el.dataset.goal !== goal; });
+  // Adaptation is a deficit's; elsewhere it counts only when picked as the plan's BMR.
+  const adapts = goal === 'fat-loss' || checkedRadioValue('formula-bmr-formula') === 'bmr_adp';
+  document.querySelectorAll('#health-tune-panel [data-adaptation]').forEach((el) => { el.hidden = !adapts; });
   const rows = GOAL_RATE_IDS.map((id) => document.getElementById(id).closest('.formula-row'));
   fatLossRateTitles ??= rows.map((row) => row.title);
   const kind = GOAL_RATE_NAMES[goal] ? goal : 'balance';
@@ -427,6 +430,7 @@ function initFormulaPlayground() {
       clearFieldError('formula-status');
       const value = checkedRadioValue('formula-bmr-formula');
       if (!BMR_BASIS_RADIO_VALUES.includes(value)) lastExplicitBmrFormula = value;
+      applyGoal();
       renderFormulaPreview();
     });
   });

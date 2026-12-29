@@ -989,21 +989,21 @@
                             <input type="text" id="formula-bmr-cal" inputmode="decimal" readonly>
                             <span class="formula-unit">kcal/day</span>
                         </label>
-                        <hr class="formula-divider">
-                        <!-- Adaptation pair and its effect on BMR by t. -->
-                        <label class="formula-row" title="Metabolic adaptation: on a sustained deficit, BMR falls faster than the lost mass alone explains — less leptin and T3, quieter sympathetic tone, cheaper movement. Roughly 1% of BMR per week on the diet, levelling off near 10–15%. Refeeds and diet breaks push it back toward 0, which is what setting this to 0 models.">
+                        <hr class="formula-divider" data-adaptation>
+                        <!-- Adaptation pair and its effect on BMR by t. Off Fat loss the pair shows only while the plan runs on BMR_adp. -->
+                        <label class="formula-row" data-adaptation title="Metabolic adaptation: on a sustained deficit, BMR falls faster than the lost mass alone explains — less leptin and T3, quieter sympathetic tone, cheaper movement. Roughly 1% of BMR per week on the diet, levelling off near 10–15%. Refeeds and diet breaks push it back toward 0, which is what setting this to 0 models.">
                             <span class="formula-sym">λ</span>
                             <span class="formula-name">weekly metabolic adaptation</span>
                             <input type="text" id="formula-adapt-per-week" inputmode="decimal">
                             <span class="formula-unit">% of BMR/week</span>
                         </label>
-                        <label class="formula-row" title="Where λt stops growing. The literature puts the floor around 10–15% below the predicted BMR, reached by week 10–12 — past that, further loss comes from mass rather than deepening adaptation.">
+                        <label class="formula-row" data-adaptation title="Where λt stops growing. The literature puts the floor around 10–15% below the predicted BMR, reached by week 10–12 — past that, further loss comes from mass rather than deepening adaptation.">
                             <span class="formula-sym">λt_max</span>
                             <span class="formula-name">adaptation ceiling</span>
                             <input type="text" id="formula-adapt-cap" inputmode="decimal">
                             <span class="formula-unit">% of BMR</span>
                         </label>
-                        <label class="formula-row" title="BMR_adapt(t) = BMR × (1 − λt), at the day count t above.">
+                        <label class="formula-row" data-goal="fat-loss" title="BMR_adapt(t) = BMR × (1 − λt), at the day count t above.">
                             <span class="formula-sym">BMR_adp</span>
                             <span class="formula-name">adapted BMR by t</span>
                             <input type="text" id="formula-bmr-adapt" inputmode="decimal" readonly>

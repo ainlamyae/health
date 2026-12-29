@@ -651,10 +651,10 @@ function renderCorrectionFields(plan) {
   const adaptedBmr = bmr * (1 - fraction);
   const lostPct = Math.round(fraction * 1000) / 10;
   setComputedField(bmrEl, String(Math.round(adaptedBmr)));
-  rows.push(['BMR_adp', `${Math.round(bmr)} × (1 − ${lostPct}/100)  =  ${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
 
-  // Only Fat loss travels to a mass.
+  // Only Fat loss travels to a mass, adapting on the way.
   if (tuneGoal() !== 'fat-loss') return rows;
+  rows.push(['BMR_adp', `${Math.round(bmr)} × (1 − ${lostPct}/100)  =  ${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
 
   // A proportional or straight-line journey has no plateau, so no overshoot.
   if (journey === 'pct' || journey === 'kg') {
