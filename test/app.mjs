@@ -1517,12 +1517,40 @@ const GROUPS = {
         .map((e) => e.innerText.replace(/\\s+/g, ' ').trim()).join(' | ');
     })()`);
     const says = async (name, goal, kg, want) => { const got = await card(goal, kg); t.check(name, want.test(got) || console.log(got)); };
-    for (const goal of ['maintenance', 'recomposition']) {
+    for (const goal of ['recomposition']) {
       await says(`${goal}: a gain reads as one`, goal, [75, 70.1, 70.4], /^\+0\.3 kg in 28 days \| 0\.4 kg above.*\| \d+ days? in band$/);
       await says(`${goal}: a loss reads as one`, goal, [75, 70.4, 69.8], /^-0\.6 kg in 28 days \| 0\.2 kg below/);
       await says(`${goal}: its own words before any reading`, goal, null, /^— in 28 days \| — from centre \| — in band$/);
     }
-    await card('maintenance', [75, 70.1, 70.4]); await t.shot('progress-maintenance');
+    await says('maintenance: the band\'s ends under the bar', 'maintenance', [75, 70.1, 70.4], /^70 - (\d(\.\d)?) \(6[78](\.\d)?\) kg min \| \d+ days? in band \| 70 \+ \1 \(7[12](\.\d)?\) kg max$/);
+    await says('maintenance: its own words before any reading', 'maintenance', null, /^— min \| — in band \| — max$/);
+    // Readings on the last days too, so m̄ has a spread to show.
+    const dashes = (goal, kg) => t.eval(`(() => {
+      currentSettings = { ...currentSettings, BODY_MASS_GOAL_MODE: '${goal}' };
+      const days = ${JSON.stringify(kg)}.map((amount, i, all) => ({ date: isoFromDate(daysAfter(new Date(), i - all.length + 1)), category: 'Body Mass', amount }));
+      storedMassByDate = () => new Map(days.map((d) => [d.date, { m_avg: d.amount }]));
+      storedMassAsOf = () => ({ m_avg: smoothedBodyMassKg(days) });
+      renderHealthProjectionChart(days);
+      const x = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
+      const dot = x($('#body-mass-progress-meter-fill')); const track = $('.body-mass-progress-meter-track').getBoundingClientRect();
+      const kgAt = (px) => maintenanceBand(days.at(-1).amount).lowKg + ((px - track.left) / track.width) * 2 * maintenanceBand(days.at(-1).amount).swingKg;
+      return { m: smoothedBodyMassKg(days), sd: bodyMassSdKg(days), dot: kgAt(dot), at: [...document.querySelectorAll('.body-mass-progress-meter-dash')].filter((e) => e.checkVisibility()).map((e) => kgAt(e.matches('.is-lowest') ? e.getBoundingClientRect().left : e.matches('.is-highest') ? e.getBoundingClientRect().right : x(e))) };
+    })()`);
+    const near = (a, b) => Math.abs(a - b) < 0.03;
+    const spread = await dashes('maintenance', [70.2, 71, 70.4, 71.2, 70.6, 71]);
+    t.check('maintenance: a dot at m̄ and a dash each side at the standard deviation', near(spread.dot, spread.m) && spread.sd > 0 && spread.at.length === 4 && near(spread.at[2], spread.m - spread.sd) && near(spread.at[3], spread.m + spread.sd) || console.log(spread));
+    t.check('maintenance: an arrowhead\'s tip on the lowest and the highest reading', near(spread.at[0], 70.2) && near(spread.at[1], 71.2) || console.log(spread));
+    t.check('maintenance: one bar, its days in band at the middle', await t.eval(`!shown('#time-progress-meter') && (() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; return Math.abs(mid($('#body-mass-progress-meter-held').parentElement) - mid($('.body-mass-progress-meter-track'))) < 6; })()`));
+    const lean = () => t.eval(`(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; const b = $('#body-mass-progress-meter-callout').getBoundingClientRect(); const w = $('.body-mass-progress-meter-track').getBoundingClientRect(); return { off: mid($('#body-mass-progress-meter-callout')) - mid($('#body-mass-progress-meter-fill')), inside: b.left >= w.left - 1 && b.right <= w.right + 1 }; })()`);
+    await sleep(500); const middle = await lean();
+    t.check('its bubble is centred on the dot', Math.abs(middle.off) < 1 && middle.inside || console.log(middle));
+    await t.shot('progress-maintenance');
+    await t.phone(); await sleep(300); await t.shot('progress-maintenance-phone');
+    await t.cdp('Emulation.clearDeviceMetricsOverride');
+    const above = await dashes('maintenance', [73, 74, 73.2, 74, 73.4, 74]); await sleep(500);
+    t.check('and stays on the bar at its ends', (await lean()).inside || console.log(await lean()));
+    t.check('maintenance: past the band, no mark is drawn', above.at.length === 0 || console.log(above));
+    t.check('recomposition has no dashes', (await dashes('recomposition', [70.2, 71, 70.4, 71.2, 70.6, 71])).at.length === 0);
     await says('lean gain: its own words before any reading', 'lean-gain', null, /^— gaining \| — target rate$/);
     await says('fat loss: kg lost', 'fat-loss', [80, 78, 76], /^4 kg lost \| 6 kg left/);
     await says('fat loss: a gain is not called lost', 'fat-loss', [80, 81, 82], /^2 kg gained \| 12 kg left/);
