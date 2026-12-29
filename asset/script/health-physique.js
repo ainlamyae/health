@@ -304,12 +304,12 @@ async function initPhysique(forceRefresh = false, read = undefined) {
     document.getElementById('add-physique-btn').addEventListener('click', () => openPhysiqueForm(null));
     // Today's address is its date, logged yet or not.
     document.getElementById('today-physique-btn').addEventListener('click', () => {
-      routeRecordEdit('physique', todayPhysiqueRouteStep());
+      routeRecordEdit('log', todayPhysiqueRouteStep());
       openPhysiqueForm(todaysPhysiqueDay());
     });
-    // health/physique/<date or pattern-N>/[duplicate]/; today's date
-    // (or the old …/today/) opens a new Log while today isn't logged.
-    registerRecordRoute('physique', (slug, sub) => {
+    // log/<date or pattern-N>/[duplicate]/; today's date
+    // (or the old …/today/) opens a new day while today isn't logged.
+    registerRecordRoute('log', (slug, sub) => {
       const today = todayPhysiqueRouteStep();
       if (!sub && (slug === 'today' || (slug === today.slug && !todaysPhysiqueDay()))) {
         openPhysiqueForm(todaysPhysiqueDay());
@@ -320,8 +320,8 @@ async function initPhysique(forceRefresh = false, read = undefined) {
       openPhysiqueForm(p, sub === 'duplicate');
       return physiqueRouteStep(p).label;
     });
-    // physique/micronutrients/<date or pattern-N>/: one day's 🧬.
-    registerRecordRoute('micronutrients', (slug) => {
+    // micronutrient/<date or pattern-N>/: one day's 🧬.
+    registerRecordRoute('micronutrient', (slug) => {
       const p = allPhysiqueEntries.find((e) => physiqueRouteStep(e).slug === slug);
       if (!p) return null;
       openPhysiqueMicronutrients(p);
@@ -332,7 +332,7 @@ async function initPhysique(forceRefresh = false, read = undefined) {
       document.getElementById(modalId).hidden = true;
     });
     closeOnClick('physique-micro-close-btn', 'physique-micro-modal');
-    registerPageShow('micronutrients', renderMicronutrientsRange);
+    registerPageShow('micronutrient', renderMicronutrientsRange);
     document.getElementById('physique-calc-btn').addEventListener('click', calculatePhysiqueDay);
     document.getElementById('physique-scan-btn').addEventListener('click', () => document.getElementById('physique-scan-input').click());
     document.getElementById('physique-scan-input').addEventListener('change', handlePhysiqueScanInput);
@@ -950,7 +950,7 @@ async function fillPhysiqueMissingTef() {
   await runPhysiqueBackfill(data, 'filled TEF for USDA/AI-priced rows');
 }
 
-// Settings that change a stored BMR or Deprivation.
+// Setting that change a stored BMR or Deprivation.
 const PHYSIQUE_BMR_SETTING_KEYS = ['HEIGHT_CM', 'BIRTH_DATE', 'SEX', BMR_FORMULA_KEY, BMR_BASIS_KEY,
   ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_CAP_KEY, BMR_CALIBRATION_PERIOD_COUNT_KEY,
   BMR_CALIBRATION_PERIOD_DAYS_KEY, BMR_CAL_LIMIT_PCT_KEY, 'SLEEP_DESIRED_HOURS', TEF_PERCENT_KEY];
@@ -961,7 +961,7 @@ const PHYSIQUE_BMR_SETTING_KEYS = ['HEIGHT_CM', 'BIRTH_DATE', 'SEX', BMR_FORMULA
 async function recomputeStoredPhysiqueBmr(changedKeys, { force = false } = {}) {
   if (physiqueBatchRunning) return 0;
   if (!force && !changedKeys.some((key) => PHYSIQUE_BMR_SETTING_KEYS.includes(key))) return 0;
-  // A page without Physique (e.g. Settings) never loaded it, but must still rewrite it.
+  // A page without Physique (e.g. Setting) never loaded it, but must still rewrite it.
   if (!physiqueDataLoaded) {
     await initActivities();
     await initPhysique();
@@ -1003,7 +1003,7 @@ function checkHealthReminder() {
   let badge = null;
   if (!logged) badge = { text: 'Log', title: "Today isn't logged", record: today };
   else if (weighDue) badge = { text: 'Weigh', title: `No body mass reading in ${daysSinceWeighed} days`, record: today };
-  setPageBadge('health', 'physique', badge);
+  setPageBadge('health', 'log', badge);
   if (weighDue) notifyOncePerDay('health_last_weigh_notified', today, `Weigh in: no body mass reading in ${daysSinceWeighed} days`);
 }
 
@@ -1214,7 +1214,7 @@ function getPhysiquePageEntries() {
 }
 
 function renderPhysiqueList() {
-  renderInBlock('physique', 'list', drawPhysiqueList);
+  renderInBlock('log', 'list', drawPhysiqueList);
 }
 
 function drawPhysiqueList() {
@@ -1225,7 +1225,7 @@ function drawPhysiqueList() {
 
   if (pageEntries.length === 0) {
     const message = allPhysiqueEntries.length === 0
-      ? 'No days logged yet — click "Log" in the panel heading to get started.'
+      ? 'No days logged yet — click ➕ to get started.'
       : 'No days match this filter.';
     tbody.appendChild(renderEmptyRow(PHYSIQUE_TABLE_COLUMNS, message));
   }
@@ -1294,15 +1294,15 @@ function drawPhysiqueList() {
     const actionsCell = document.createElement('td');
     actionsCell.append(
       makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => {
-        routeRecordEdit('physique', physiqueRouteStep(p));
+        routeRecordEdit('log', physiqueRouteStep(p));
         openPhysiqueForm(p);
       } }),
       // How a pattern becomes a day: the copy opens dated today.
       makeRowActionButton({ emoji: '📋', title: 'Duplicate', onClick: () => {
-        routeRecordEdit('physique', physiqueRouteStep(p), { slug: 'duplicate', label: 'Duplicate' });
+        routeRecordEdit('log', physiqueRouteStep(p), { slug: 'duplicate', label: 'Duplicate' });
         openPhysiqueForm(p, true);
       } }),
-      makeRowActionButton({ emoji: '🧬', title: 'Micronutrients', onClick: () => openPhysiqueMicronutrients(p, true) }),
+      makeRowActionButton({ emoji: '🧬', title: 'Micronutrient', onClick: () => openPhysiqueMicronutrients(p, true) }),
       makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deletePhysiqueEntry(p) }),
     );
     tr.appendChild(actionsCell);
@@ -1360,10 +1360,10 @@ function renderPhysiqueNutrientRows(tbodyId, nutrients, withPerDay, columns, emp
   nutrients.forEach((n, i) => tbody.appendChild(physiqueNutrientRow(nutrients, i, withPerDay)));
 }
 
-// The 🧬 row action: Health Insight's Micronutrients table for this one day (no
-// per-day column, as it equals the total). `routed`: open at …/micronutrients/<date>/.
+// The 🧬 row action: Health Insight's Micronutrient table for this one day (no
+// per-day column, as it equals the total). `routed`: open at …/micronutrient/<date>/.
 function openPhysiqueMicronutrients(p, routed = false) {
-  if (routed) routeRecordEdit('micronutrients', physiqueRouteStep(p));
+  if (routed) routeRecordEdit('micronutrient', physiqueRouteStep(p));
 
   // A Pattern has no date to look up, so it reads its own Breakdown.
   const data = p.date
@@ -1374,7 +1374,7 @@ function openPhysiqueMicronutrients(p, routed = false) {
   document.getElementById('physique-micro-modal').hidden = false;
 }
 
-// The Micronutrients page (/physique/micronutrients/): the same table over a picked
+// The Micronutrient page (/micronutrient/): the same table over a picked
 // range, with a per-day average beside each total.
 let micronutrientsRangeSlug = '1w';
 // Health Chart's ranges with 1d (today alone) in front.

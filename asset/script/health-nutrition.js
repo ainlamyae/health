@@ -336,7 +336,7 @@ function resolvedNutritionMacros(n) {
 
 const NUTRITION_TYPED_TOOLTIP = 'Typed by you.';
 const NUTRITION_ESTIMATE_TOOLTIP = 'Estimated from 🧬 Micronutrients — select this row and click Complete below if it hasn\'t been pulled yet.';
-const NUTRITION_TEF_ESTIMATE_TOOLTIP = 'Estimated: Protein (typed) plus Carb/Fat (typed or from 🧬 Micronutrients) at the Atwater/TEF-share rates set in Settings.';
+const NUTRITION_TEF_ESTIMATE_TOOLTIP = 'Estimated: Protein (typed) plus Carb/Fat (typed or from 🧬 Micronutrients) at the Atwater/TEF-share rates set in Setting.';
 
 // One Fiber/Fat/Carb/TEF table cell, its hover saying typed or estimated.
 function nutritionMacroCell(value, isTyped, typedTooltip = NUTRITION_TYPED_TOOLTIP, estimateTooltip = NUTRITION_ESTIMATE_TOOLTIP) {
@@ -614,7 +614,7 @@ function logToTodaysConsumption(lines, beforeOpen = () => {}) {
     .filter((part) => part.trim())
     .join('\n');
 
-  routeRecordEdit('physique', todayPhysiqueRouteStep());
+  routeRecordEdit('log', todayPhysiqueRouteStep());
   beforeOpen();
   openPhysiqueForm(today);
   if (today) setPhysiqueFormHint("Add to Today's Consumption");
@@ -692,7 +692,7 @@ function logNutritionFromForm() {
 
 // The Canadian Nutrition Facts lines, in order. `names` are the spellings a line may
 // carry (a top row's name, or USDA names, which vary by data source); the first one
-// present is used. Shown under `label` in the form, Micronutrients Insight and
+// present is used. Shown under `label` in the form, Micronutrient Insight and
 // Physique's 🧬 view; the saved data keeps its own names.
 const NUTRITION_FACTS_ORDER = [
   { label: 'Calories', names: ['Calories'] },
@@ -1375,7 +1375,7 @@ async function updateNutritionEntryAndPropagate() {
 
   const updatedEntry = { name: fields.name, amount: fields.amount, calories: fields.calories, protein: fields.protein };
   const candidates = allPhysiqueEntries.filter((p) => p.consumption.trim());
-  showToast(`Checking ${candidates.length} Physique day${nutritionPluralS(candidates.length)}…`);
+  showToast(`Checking ${candidates.length} logged day${nutritionPluralS(candidates.length)}…`);
 
   let linesChanged = 0;
   const edits = candidates.map((p) => {
@@ -1422,7 +1422,7 @@ async function updateNutritionEntryAndPropagate() {
   if (!edits.length) {
     closeNutritionForm();
     await refreshNutrition(true);
-    showToast(`Saved "${updatedEntry.name}" — no Physique day mentions "${oldName}" yet.`);
+    showToast(`Saved "${updatedEntry.name}" — no logged day mentions "${oldName}" yet.`);
     return;
   }
 
@@ -1434,7 +1434,7 @@ async function updateNutritionEntryAndPropagate() {
       succeeded.push({ row: e.row, values: e.snapshot });
     } finally {
       done += 1;
-      showToast(`Updating ${done}/${edits.length} Physique days…`);
+      showToast(`Updating ${done}/${edits.length} logged days…`);
     }
   }));
 
@@ -1446,7 +1446,7 @@ async function updateNutritionEntryAndPropagate() {
   const failed = results.filter((r) => r.status === 'rejected').length;
   const failedNote = failed ? `, ${failed} failed` : '';
   showUndoToast(
-    `"${updatedEntry.name}" updated — ${succeeded.length} Physique day${nutritionPluralS(succeeded.length)} (${linesChanged} line${nutritionPluralS(linesChanged)}) rewritten${failedNote}.`,
+    `"${updatedEntry.name}" updated — ${succeeded.length} logged day${nutritionPluralS(succeeded.length)} (${linesChanged} line${nutritionPluralS(linesChanged)}) rewritten${failedNote}.`,
     () => restorePhysiqueSnapshots(succeeded),
   );
 }
@@ -1720,7 +1720,7 @@ function findNutritionEntry(name) {
 
 // Banks a fallback-computed ingredient (Group left blank: there's no basis to guess
 // one). The caller refreshes once after a batch. The grid is widened only when
-// Fiber/Fat/Carb or Micronutrients is supplied.
+// Fiber/Fat/Carb or Micronutrient is supplied.
 async function addNutritionEntry({ name, amount, calories, protein, fiber, fat, carb, micronutrients }) {
   if (fiber !== undefined || fat !== undefined || carb !== undefined || micronutrients) await ensureNutritionColumns();
   await appendNutritionRow({ group: '', name, amount, calories, protein, fiber, fat, carb, micronutrients });

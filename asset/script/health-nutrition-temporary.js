@@ -134,7 +134,7 @@ async function rewriteLoggedDays(n, change) {
 function showLoggedRewrite(message, { succeeded, failed }) {
   const failedNote = failed ? `, ${failed} failed` : '';
   showUndoToast(
-    `${message} in ${succeeded.length} Physique day${nutritionPluralS(succeeded.length)}${failedNote}.`,
+    `${message} in ${succeeded.length} logged day${nutritionPluralS(succeeded.length)}${failedNote}.`,
     succeeded.length ? () => restorePhysiqueSnapshots(succeeded) : null,
     failed > 0,
   );
@@ -156,7 +156,7 @@ async function linkSavedTemporary(oldName, savedName) {
     });
     if (failed) throw new Error(`${failed} day${nutritionPluralS(failed)} not written`);
   } catch (err) {
-    showToast(`"${entry.name}" is in Nutrition, but Physique wasn't fully updated: ${err.message}`, true);
+    showToast(`"${entry.name}" is in Nutrition, but your log wasn't fully updated: ${err.message}`, true);
   }
 }
 
@@ -214,7 +214,7 @@ function setupNutritionSwap() {
     if (box.hidden) return;
     if (!nutritionLog(nutritionFormEntry).item) {
       box.hidden = true;
-      showFieldError('nutrition-form-error', `"${nutritionFormEntry.name}" isn't on any Physique day, so there's nothing to swap.`);
+      showFieldError('nutrition-form-error', `"${nutritionFormEntry.name}" isn't on any logged day, so there's nothing to swap.`);
       return;
     }
     renderNutritionSwapChoices();

@@ -2,7 +2,7 @@
 // each. The app still reads every setting by its own key: parseSettings() spreads the JSON
 // over the keys, and a save gathers the keys back into it.
 //
-// A sheet from before this has a row per key. The first load of Settings, or the first save,
+// A sheet from before this has a row per key. The first load of Setting, or the first save,
 // writes the JSON from them; the old rows stay, unread.
 
 const TUNE_GOAL_KEY = 'TUNE_GOAL_JSON';
@@ -12,7 +12,7 @@ const DRI_MACRO_KEY = 'DRI_MACRO_JSON';
 const DRI_MICRO_KEY = 'DRI_MICRO_JSON';
 const DESIRED_LIST_KEY = 'MICRONUTRIENT_DAILY_DESIRED_JSON';
 
-// Each field: its key, its place in the JSON, and its line on the Settings page (symbol, name,
+// Each field: its key, its place in the JSON, and its line on the Setting page (symbol, name,
 // unit, what it is for). `choices` makes a dropdown, `fallback` is what a blank one runs on.
 const SETTING_GROUPS = {
   [TUNE_GOAL_KEY]: {

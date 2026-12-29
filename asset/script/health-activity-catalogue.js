@@ -405,13 +405,13 @@ function logActivityFromForm() {
   }
 
   if (loggedWorkoutQuantities().has(name)) {
-    showToast(`"${name}" is already in today's workout — edit that line from the Physique panel to change it.`);
+    showToast(`"${name}" is already in today's workout — edit that line from the Log page to change it.`);
     return;
   }
 
   const line = `${workoutNoteQuantityForForm(activityFieldValue('unit'), amount)} ${name}`;
   // Set before the close, so this form hands its history entry to the day's.
-  routeRecordEdit('physique', todayPhysiqueRouteStep());
+  routeRecordEdit('log', todayPhysiqueRouteStep());
   closeActivityForm();
   applyWorkoutLines([line]);
 }
@@ -599,7 +599,7 @@ async function updateActivityAndPropagate() {
   // A day's own body mass, else the latest logged; null means rename only.
   const latestBodyMassKg = physiqueBodyMassKgFromLog();
   const candidates = allPhysiqueEntries.filter((p) => p.workout.trim());
-  showToast(`Checking ${pluralCount(candidates.length, 'Physique day')}…`);
+  showToast(`Checking ${pluralCount(candidates.length, 'logged day')}…`);
 
   let linesRenamed = 0;
   const edits = candidates.map((p) => {
@@ -633,7 +633,7 @@ async function updateActivityAndPropagate() {
 
   if (!edits.length) {
     closeActivityForm();
-    showToast(`Saved "${newName}" — no Physique day mentions "${oldName}" yet.`);
+    showToast(`Saved "${newName}" — no logged day mentions "${oldName}" yet.`);
     return;
   }
 
@@ -645,7 +645,7 @@ async function updateActivityAndPropagate() {
       succeeded.push({ row: e.row, values: e.snapshot });
     } finally {
       done += 1;
-      showToast(`Updating ${done}/${edits.length} Physique days…`);
+      showToast(`Updating ${done}/${edits.length} logged days…`);
     }
   }));
 
@@ -657,7 +657,7 @@ async function updateActivityAndPropagate() {
   const failed = results.filter((r) => r.status === 'rejected').length;
   const failedNote = failed ? `, ${failed} failed` : '';
   showUndoToast(
-    `"${newName}" updated — ${pluralCount(succeeded.length, 'Physique day')} repriced${renameNote}${failedNote}.`,
+    `"${newName}" updated — ${pluralCount(succeeded.length, 'logged day')} repriced${renameNote}${failedNote}.`,
     () => restorePhysiqueSnapshots(succeeded),
   );
 }

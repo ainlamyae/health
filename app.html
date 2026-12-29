@@ -24,7 +24,7 @@
     <!-- The app's two sections (section-page.js); never shown: tiles and sidebar lead to every page. -->
     <nav id="main-nav" class="nav">
         <a href="" data-section="health">Health</a>
-        <a href="setting/" data-section="setting" hidden>Settings</a>
+        <a href="setting/" data-section="setting" hidden>Setting</a>
     </nav>
     <div class="header-actions">
         <button id="signin-btn" class="btn" title="Sign in" aria-label="Sign in">🔑</button>
@@ -164,8 +164,7 @@
             <div id="today-micro-gaps" class="micro-gaps-rows"><div class="widget-row"><span>—</span></div></div>
         </div>
 
-        <!-- data-parent: a page under another block, at /physique/chart/ (router.js); Micronutrients too. -->
-        <div class="panel" data-route="chart" data-parent="physique">
+        <div class="panel" data-route="chart">
             <div class="panel-header">
                 <h2>Chart</h2>
             </div>
@@ -315,11 +314,11 @@
             </div>
         </div>
 
-        <div class="panel" data-route="physique">
+        <div class="panel" data-route="log">
             <div class="panel-header">
-                <h2>Physique</h2>
+                <h2>Log</h2>
                 <button id="today-physique-btn" class="btn btn-icon panel-header-btn" title="Open today's entry, or start one if today isn't logged yet" aria-label="Today">📍</button>
-                <button id="add-physique-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a day's body mass, consumption and workout" aria-label="Log">📝</button>
+                <button id="add-physique-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Log a day's body mass, consumption and workout" aria-label="Add">➕</button>
             </div>
 
             <div class="panel-section card">
@@ -386,9 +385,9 @@
                                 <th class="sortable" data-sort="fiber" title="Dietary Fiber (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">DF</th>
                                 <th class="sortable" data-sort="fat" title="Fat (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">Fat</th>
                                 <th class="sortable" data-sort="carb" title="Carbohydrate (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">Carb</th>
-                                <th class="sortable" data-sort="tef" title="Estimated Thermic Effect of Food (kcal) — your own typed figure if you've saved one, else Protein (typed) plus Carb/Fat at the Atwater/TEF-share rates set in Settings">TEF</th>
+                                <th class="sortable" data-sort="tef" title="Estimated Thermic Effect of Food (kcal) — your own typed figure if you've saved one, else Protein (typed) plus Carb/Fat at the Atwater/TEF-share rates set in Setting">TEF</th>
                                 <th class="sortable" data-sort="proteinPercent" title="Protein % — tracked by the Protein Source Rotation chart when set — the % of your desired protein this ingredient should cover">%</th>
-                                <th class="sortable" data-sort="eaten" title="Total eaten so far (g) — every logged Physique day through today">Eaten</th>
+                                <th class="sortable" data-sort="eaten" title="Total eaten so far (g) — every logged day through today">Eaten</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -456,9 +455,9 @@
         </div>
 
         <!-- Nutrient totals over a range of days (health-physique.js). -->
-        <div class="panel" data-route="micronutrients" data-parent="physique">
+        <div class="panel" data-route="micronutrient">
             <div class="panel-header">
-                <h2>Micronutrients</h2>
+                <h2>Micronutrient</h2>
             </div>
 
             <div class="panel-section card">
@@ -467,7 +466,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Micronutrients</h3>
+                <h3>Micronutrient</h3>
                 <div class="table-responsive">
                     <table id="micronutrients-table" class="table-compact">
                         <thead>
@@ -486,7 +485,7 @@
             </div>
         </div>
 
-        <div class="panel" id="insight-panel" data-route="insight" data-parent="physique">
+        <div class="panel" id="insight-panel" data-route="insight">
             <h2>Insight</h2>
             <p class="hint" id="insight-hint"></p>
 
@@ -558,7 +557,7 @@
 
             <div id="insight-preview-micronutrient" hidden>
                 <div class="panel-section card">
-                    <h3>Micronutrients</h3>
+                    <h3>Micronutrient</h3>
                     <div id="insight-micro-profile" class="insight-data-preview"></div>
                     <div class="table-responsive">
                         <table id="insight-micro-table" class="table-compact">
@@ -640,11 +639,11 @@
 
     <!-- data-solo: its first block is the section's own page, at /setting/ (router.js). -->
     <section id="setting" class="panel-group" data-solo>
-        <h2 class="panel-group-title"><a href="setting/">Settings</a></h2>
+        <h2 class="panel-group-title"><a href="setting/">Setting</a></h2>
 
         <div class="panel" data-route="settings">
             <div class="panel-header">
-                <h2>Settings</h2>
+                <h2>Setting</h2>
                 <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
                 <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
             </div>
@@ -978,7 +977,7 @@
                         <!-- End of the activity block. -->
                         <hr class="formula-divider">
                         <!-- Assumed sleep; defaults to desired (no effect). -->
-                        <label class="formula-row" title="How much sleep the plan assumes you're actually getting, compared against the desired sleep in Settings. Short of it and the Sleep Efficiency Factor η below 1 means the same weekly fat-loss rate needs a bigger real deficit — see the Deprivation Effect row right below. Defaults to the desired sleep itself, which is 0 effect.">
+                        <label class="formula-row" title="How much sleep the plan assumes you're actually getting, compared against the desired sleep in Setting. Short of it and the Sleep Efficiency Factor η below 1 means the same weekly fat-loss rate needs a bigger real deficit — see the Deprivation Effect row right below. Defaults to the desired sleep itself, which is 0 effect.">
                             <span class="formula-sym">s</span>
                             <span class="formula-name">sleep length</span>
                             <input type="text" id="formula-plan-sleep-hours" inputmode="decimal">
@@ -1461,7 +1460,7 @@
     </div>
 </div>
 
-<div id="physique-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a Physique" hidden>
+<div id="physique-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a day" hidden>
     <div class="modal-card">
         <form id="physique-form" class="app-form">
             <!-- Hidden on a Pattern; open on today only. -->
@@ -1560,7 +1559,7 @@
                             <th title="Fiber (g) — this ingredient's own typed Fiber if it has one, else read from its pulled 🧬 Micronutrients">DF</th>
                             <th title="Fat (g) — this ingredient's own typed Fat if it has one, else read from its pulled 🧬 Micronutrients">Fat</th>
                             <th title="Carbohydrate (g) — this ingredient's own typed Carb if it has one, else read from its pulled 🧬 Micronutrients">Crb</th>
-                            <th title="Estimated Thermic Effect of Food (kcal) — this ingredient's own typed TEF if it has one, else Protein 25%, Carbohydrate 7.5%, Fat 2% of that macro's own calories by default (tune under Settings: TEF_PROTEIN_PERCENT, TEF_CARB_PERCENT, TEF_FAT_PERCENT)">TEF</th>
+                            <th title="Estimated Thermic Effect of Food (kcal) — this ingredient's own typed TEF if it has one, else Protein 25%, Carbohydrate 7.5%, Fat 2% of that macro's own calories by default (tune under Setting: TEF_PROTEIN_PERCENT, TEF_CARB_PERCENT, TEF_FAT_PERCENT)">TEF</th>
                             <th title="✅ means the item was found in your own Nutrition table; anything else names the estimator that priced it, followed by 💾 to bank it for next time" aria-label="Source"></th>
                         </tr>
                     </thead>
@@ -1599,13 +1598,13 @@
                             <tr title="The L_p-day rolling average body-mass; Desire is the healthy body mass in Tune"><td>m̄</td><td id="physique-mass-mean"></td><td id="physique-mass-mean-desire"></td><td id="physique-mass-mean-remain"></td><td>kg</td><td></td></tr>
                             <tr title="The smoothed body-mass trend's change per day; Desire is the plan's own weekly fat-loss rate as a daily rate"><td>Δm</td><td id="physique-mass-delta"></td><td id="physique-mass-delta-desire"></td><td id="physique-mass-delta-remain"></td><td>kg</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="BMI at the rolling average body-mass; Desire is BMI at the healthy body mass"><td>BMI</td><td id="physique-mass-bmi"></td><td id="physique-mass-bmi-desire"></td><td id="physique-mass-bmi-remain"></td><td>kg/m²</td><td></td></tr>
-                            <tr title="Protein from the Consumption breakdown; Desire is the protein band (Settings/Tune), as the Macronutrient card shows it"><td>Pro</td><td id="physique-macro-protein"></td><td id="physique-macro-protein-desire"></td><td id="physique-macro-protein-remain"></td><td>g</td><td></td></tr>
+                            <tr title="Protein from the Consumption breakdown; Desire is the protein band (Setting/Tune), as the Macronutrient card shows it"><td>Pro</td><td id="physique-macro-protein"></td><td id="physique-macro-protein-desire"></td><td id="physique-macro-protein-remain"></td><td>g</td><td></td></tr>
                             <tr title="Dietary fibre from the Consumption breakdown; Desire is the fibre band"><td>DF</td><td id="physique-macro-fiber"></td><td id="physique-macro-fiber-desire"></td><td id="physique-macro-fiber-remain"></td><td>g</td><td></td></tr>
                             <tr title="Fat from the Consumption breakdown; Desire is the fat band"><td>Fat</td><td id="physique-macro-fat"></td><td id="physique-macro-fat-desire"></td><td id="physique-macro-fat-remain"></td><td>g</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="Carbohydrate from the Consumption breakdown; Desire is the carbohydrate band"><td>Crb</td><td id="physique-macro-carb"></td><td id="physique-macro-carb-desire"></td><td id="physique-macro-carb-remain"></td><td>g</td><td></td></tr>
-                            <tr title="Total Energy Intake — Calories In as typed so far; Desire is the desired intake (Settings/Tune)"><td>TEI</td><td id="physique-tei"></td><td id="physique-tei-desire"></td><td id="physique-tei-remain"></td><td>kcal</td><td></td></tr>
+                            <tr title="Total Energy Intake — Calories In as typed so far; Desire is the desired intake (Setting/Tune)"><td>TEI</td><td id="physique-tei"></td><td id="physique-tei-desire"></td><td id="physique-tei-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="Thermic Effect of Food — TEF as typed, else estimated off Calories In; Desire is TEF at the desired intake"><td>TEF</td><td id="physique-tef-derived"></td><td id="physique-tef-desire"></td><td id="physique-tef-derived-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="Active Energy Expenditure — Calories Out from the Workout breakdown; Desire is the desired activity (Settings)"><td>AEE</td><td id="physique-aee"></td><td id="physique-aee-desire"></td><td id="physique-aee-remain"></td><td>kcal</td><td></td></tr>
+                            <tr title="Active Energy Expenditure — Calories Out from the Workout breakdown; Desire is the desired activity (Setting)"><td>AEE</td><td id="physique-aee"></td><td id="physique-aee-desire"></td><td id="physique-aee-remain"></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="Sleep Deprivation Effect — how much a short night is costing (or adding to) this day's balance, off Bed and Wake; Desire is 0 — a full night costs nothing"><td>SD</td><td id="physique-sleep-deprivation"></td><td id="physique-sleep-deprivation-desire"></td><td id="physique-sleep-deprivation-remain"></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_mif</td><td id="physique-bmr-mif"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_kat</td><td id="physique-bmr-kat"></td><td></td><td></td><td>kcal</td><td></td></tr>
@@ -1627,10 +1626,10 @@
     </div>
 </div>
 
-<div id="physique-micro-modal" class="modal" role="dialog" aria-modal="true" aria-label="Micronutrients" hidden>
+<div id="physique-micro-modal" class="modal" role="dialog" aria-modal="true" aria-label="Micronutrient" hidden>
     <div class="modal-card">
         <div class="panel-section card">
-            <h3>Micronutrients</h3>
+            <h3>Micronutrient</h3>
             <div class="table-responsive">
                 <table id="physique-micro-table" class="table-compact">
                     <thead>
@@ -1742,7 +1741,7 @@
             <p id="activity-form-error" class="status" hidden></p>
 
             <div class="modal-actions">
-                <button type="button" id="activity-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every Physique day whose Workout mentions this activity's OLD name, rename those lines (if the name changed) and reprice that day's Duration and Calories Out at the new MET" aria-label="Update">🔄</button>
+                <button type="button" id="activity-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every logged day whose Workout mentions this activity's OLD name, rename those lines (if the name changed) and reprice that day's Duration and Calories Out at the new MET" aria-label="Update">🔄</button>
                 <button type="button" id="activity-log-btn" class="btn btn-icon" title="Log this activity as today's workout" aria-label="Log">📝</button>
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="activity-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
@@ -1826,9 +1825,9 @@
                 <input type="file" id="nutrition-scan-input" accept="image/*" hidden>
                 <button type="button" id="nutrition-scan-btn" class="btn btn-icon" title="Take a photo of the product's Nutrition Facts label — AI reads it and fills the values below (ticked rows are kept as typed)" aria-label="Scan">📷</button>
                 <button type="button" id="nutrition-pull-micros-single-btn" class="btn btn-icon" title="List the typed Name's top 10 USDA FoodData Central matches (branded foods too) and fill Calories, Protein and the full Micronutrients panel from the one you pick, scaled to Amount — Amount itself must already carry a real gram figure, and is never touched" aria-label="Complete">🧲</button>
-                <button type="button" id="nutrition-normalize-btn" class="btn btn-icon" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrients by the same factor — the gram rescale needs Amount to already carry a real gram figure" aria-label="Norm">📏</button>
-                <button type="button" id="nutrition-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every Physique day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated" aria-label="Update">🔄</button>
-                <button type="button" id="nutrition-swap-btn" class="btn btn-icon" hidden title="Swap for another ingredient, saved or not: every Physique day that logged this gets the amount with the same calories" aria-label="Swap">🔀</button>
+                <button type="button" id="nutrition-normalize-btn" class="btn btn-icon" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrient by the same factor — the gram rescale needs Amount to already carry a real gram figure" aria-label="Norm">📏</button>
+                <button type="button" id="nutrition-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every logged day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated" aria-label="Update">🔄</button>
+                <button type="button" id="nutrition-swap-btn" class="btn btn-icon" hidden title="Swap for another ingredient, saved or not: every logged day that logged this gets the amount with the same calories" aria-label="Swap">🔀</button>
                 <button type="button" id="nutrition-log-btn" class="btn btn-icon" title="Log this ingredient as today's Consumption" aria-label="Log">📝</button>
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="nutrition-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
@@ -1842,7 +1841,7 @@
         <button type="button" id="shortcuts-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
         <h2 id="shortcuts-modal-title">Keyboard Shortcuts</h2>
         <ul class="shortcuts-list">
-            <li><kbd>n</kbd> Log today's Physique</li>
+            <li><kbd>n</kbd> Log today</li>
             <li><kbd>Esc</kbd> Close a form or menu</li>
             <li><kbd>?</kbd> Show or hide this help</li>
         </ul>
@@ -1861,6 +1860,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous" defer></script>
+<script src="asset/script/route.js?v=health-64"></script>
 <script src="asset/script/config.js?v=health-64"></script>
 <script src="asset/script/auth.js?v=health-64"></script>
 <script src="asset/script/drive.js?v=health-64"></script>

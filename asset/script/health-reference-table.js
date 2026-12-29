@@ -31,7 +31,7 @@ const REFERENCE_GROUPS = [
 // Column order of every `upper` list: the UL goes by age alone.
 const REFERENCE_UPPER_AGES = [1, 4, 9, 14, 19, 31, 51, 71];
 
-// Keyed by USDA FoodData Central name, as the Micronutrients tables are. `amounts` are per
+// Keyed by USDA FoodData Central name, as the Micronutrient tables are. `amounts` are per
 // day in `unit`; `perKg` ones in mg per kg of body mass. `upperOf: 'supplements'`: the UL
 // counts supplements (and, but for magnesium, fortified food) only.
 // `kind`: as in health-nutrient-desired.js.

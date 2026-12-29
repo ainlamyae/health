@@ -81,7 +81,7 @@ function applyWorkoutLines(lines) {
   const today = todaysPhysiqueDay();
   const workout = appendWorkoutLines(today?.workout, lines);
 
-  routeRecordEdit('physique', todayPhysiqueRouteStep());
+  routeRecordEdit('log', todayPhysiqueRouteStep());
   openPhysiqueForm(today);
   if (today) setPhysiqueFormHint("Add to Today's Workout");
   physiqueField('workout').value = workout;

@@ -2,7 +2,7 @@
 // tables in health-reference-table.js, recomputed as the profile changes. Save writes them
 // to MICRONUTRIENT_DAILY_DESIRED_JSON, which every micronutrient table reads.
 
-// The profile's own dropdowns: Settings key, element, default.
+// The profile's own dropdowns: Setting key, element, default.
 const REFERENCE_CHOICES = [
   { key: 'NUTRIENT_LIFE_STAGE', id: 'reference-life-stage', field: 'lifeStage', fallback: 'none' },
   { key: 'NUTRIENT_MENSTRUATION', id: 'reference-menstruation', field: 'menstruation', fallback: 'auto' },
@@ -144,7 +144,7 @@ function readReferenceSupplements() {
   return { values: { [DAILY_SUPPLEMENTS_KEY]: supplementsValue(supplements) } };
 }
 
-// Fills the profile from Settings. Sex and age stay blank when unset: a guess here would
+// Fills the profile from Setting. Sex and age stay blank when unset: a guess here would
 // be someone else's requirements.
 function openReferenceIntakes() {
   const sex = getSettingString('SEX', null);
@@ -399,7 +399,7 @@ async function saveReferenceIntakes() {
     if (referenceTyped.has(id)) values[key] = formulaNumber(id);
     else if (saved() !== null) values[key] = '';
   });
-  // Every choice on screen is saved, so Settings lists it; a hidden one only if the sheet has it.
+  // Every choice on screen is saved, so Setting lists it; a hidden one only if the sheet has it.
   REFERENCE_CHOICES.forEach(({ key, id, field }) => {
     if (!document.getElementById(`${id}-row`).hidden || getSettingString(key, null) !== null) values[key] = profile[field];
   });
@@ -407,7 +407,7 @@ async function saveReferenceIntakes() {
   clearFieldError('reference-status');
   try {
     await saveSettingValues(values);
-    // Settings are already refreshed; Micronutrient Gaps and the charts follow them. The
+    // The settings are already refreshed; Micronutrient Gaps and the charts follow them. The
     // boxes stay as typed: a body mass tried here is no reading.
     renderHealthCharts(physiqueAsHealthEntries());
     fillReferenceSupplements();

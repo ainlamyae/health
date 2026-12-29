@@ -245,7 +245,7 @@ async function saveFormulaSettings() {
     const swing = readGlycogenSwingFormula();
     if (swing) overrides[GLYCOGEN_SWING_KEY] = swing.swingKg;
     await saveSettingValues(overrides);
-    // Settings are already refreshed; re-render so everything agrees with them.
+    // The settings are already refreshed; re-render so everything agrees with them.
     renderHealthCharts(physiqueAsHealthEntries());
     loadFormulaInputsFromSettings();
     applySolveForMode(currentSolveFor());

@@ -1142,7 +1142,7 @@ function healthyJourneyProjection({ intakeKcal, bodyMassKg, heightCm, age, sex, 
   return projectHealthyDays({ intakeKcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg });
 }
 
-// The same trajectory from saved Settings, so it matches Tune while its boxes hold the
+// The same trajectory from saved Setting, so it matches Tune while its boxes hold the
 // saved values. Null without a profile.
 function healthyProjectionFromSettings(entries, bodyMassKg, healthyKg) {
   const { heightCm, age, sex, complete } = bmrProfileFromSettings();

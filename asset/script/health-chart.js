@@ -157,7 +157,7 @@ function renderTodayMicronutrientGaps() {
   renderMicronutrientGaps(box, aggregateMicronutrientIntake(from, to), 'no logged days');
 }
 
-// Nutrients short of their desired amount in `data` (the Micronutrients tables' red), as
+// Nutrients short of their desired amount in `data` (the Micronutrient tables' red), as
 // average / desired per day. Supplements included, via aggregateMicronutrientIntake.
 function renderMicronutrientGaps(box, data, emptyText) {
   const gaps = data.nutrients.filter((n) => n.severity === 'severe' || n.severity === 'mild');

@@ -1,4 +1,4 @@
-// Desired amounts per day for the Micronutrients Insight table, keyed by exact FDC
+// Desired amounts per day for the Micronutrient Insight table, keyed by exact FDC
 // nutrient name: the FDA's 2016 Daily Values (21 CFR 101.9(c)) plus the NASEM
 // figures noted below. Not personalized. A nutrient with no published reference
 // (fatty-acid isomers, individual sugars...) is left out.

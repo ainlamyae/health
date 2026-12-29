@@ -229,10 +229,10 @@ function setupAccountMenu() {
 
 let currentSettings = {};
 
-// Last good Settings read, so a failed refresh doesn't wipe it.
+// Last good Setting read, so a failed refresh doesn't wipe it.
 let lastLoadedSettings = null;
 
-// The Settings tab is optional, so a failure never fails the dashboard. A failed
+// The Setting tab is optional, so a failure never fails the dashboard. A failed
 // read keeps the last good copy rather than wiping every setting in memory.
 async function loadSettings() {
   try {
@@ -314,7 +314,7 @@ async function loadDashboard(forceRefresh = false) {
 
     const section = window.healthSectionPage.section;
     const onHealth = section === 'health';
-    // Settings' Tune and DRI pages work from the log too.
+    // Setting's Tune and DRI pages work from the log too.
     const readsLog = onHealth || section === 'setting';
     const done = Promise.resolve();
 
@@ -346,7 +346,7 @@ async function loadDashboard(forceRefresh = false) {
           renderInstructionList();
         }),
       ] : []),
-      // Settings (saving a setting from anywhere loads it on its own).
+      // Setting (saving a setting from anywhere loads it on its own).
       ...(section === 'setting' ? [initSettingsPanel(forceRefresh)] : []),
     ];
 

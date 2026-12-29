@@ -19,7 +19,7 @@ function ageFromBirthDate(birthDateStr, asOf = new Date()) {
   return age;
 }
 
-// Age, sex, height, latest body mass and BMI, from Settings and the latest
+// Age, sex, height, latest body mass and BMI, from Setting and the latest
 // reading, so every mode describes the same person.
 function gatherProfileSnapshot() {
   const heightCm = getSetting('HEIGHT_CM', null);

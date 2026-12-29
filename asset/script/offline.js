@@ -207,7 +207,7 @@ async function sendEachOfflineDay() {
   let newConflicts = 0;
   let failure = null;
   try {
-    // The Settings page never loaded these.
+    // The Setting page never loaded these.
     if (!physiqueDataLoaded) {
       await initActivities();
       await initPhysique();

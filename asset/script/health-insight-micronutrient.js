@@ -269,7 +269,7 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
   };
 }
 
-// Per-macro TEF shares of that macro's own calories, as Settings (percent).
+// Per-macro TEF shares of that macro's own calories, as Setting (percent).
 const TEF_PROTEIN_SHARE_KEY = 'TEF_PROTEIN_PERCENT';
 const TEF_CARB_SHARE_KEY = 'TEF_CARB_PERCENT';
 const TEF_FAT_SHARE_KEY = 'TEF_FAT_PERCENT';

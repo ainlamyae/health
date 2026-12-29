@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.29.2 | fix(nutrition): correct the units of fluoride and vitamin E |
+| (this commit) | **9.30.0** | feat(nav): give every page its own address from one page list |
+| `5870d48` | 9.29.2 | fix(nutrition): correct the units of fluoride and vitamin E |
 | `c7a1079` | 9.29.1 | fix(home): word the Progress card for each goal |
 | `ae3bf06` | **9.29.0** | feat(tune): plan each goal by its own rate and rules |
 | `449a9c4` | 9.28.5 | refactor(tune): remove the average BMR |

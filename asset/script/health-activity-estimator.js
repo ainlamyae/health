@@ -4,7 +4,7 @@
 // METs come from the Activity sheet (exerciseMet, health-activity-catalogue.js).
 
 // Seconds per rep: a brisk lifting tempo. Override with WORKOUT_REP_SEC in
-// Settings. Only time under tension counts; rest between sets is left out.
+// Setting. Only time under tension counts; rest between sets is left out.
 const WORKOUT_REP_SEC_DEFAULT = 3;
 
 function workoutRepSec() {

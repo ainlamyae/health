@@ -1,13 +1,13 @@
 // Tune: the desired daily intake as an editable formula that recomputes as you type
-// and can save its inputs to Settings. "Solve for" picks the one unknown; the rest are
+// and can save its inputs to Setting. "Solve for" picks the one unknown; the rest are
 // typed. It runs the charts' own functions under a settings overlay, so the preview
 // can't drift from what saving produces.
 
-// What a fresh user (no Settings, no readings) sees in Tune's profile boxes.
+// What a fresh user (no Setting, no readings) sees in Tune's profile boxes.
 const TUNE_PROFILE_DEFAULTS = { heightCm: 170, age: 35, neckCm: 38, waistCm: 91, hipCm: 99, bodyMassKg: 78.9, smoothBodyMassKg: 79 };
 const WEEKLY_FAT_LOSS_PCT_DEFAULT = 1;
 
-// The calorie solve's inputs: Settings key, input, fallback. A blank one blocks the
+// The calorie solve's inputs: Setting key, input, fallback. A blank one blocks the
 // whole solve. Each but κ can become a mode's computed field.
 const FORMULA_FIELDS = [
   { key: 'KCAL_PER_MET_KG_MIN', inputId: 'formula-met-o2', fallback: () => MET_ML_O2_PER_KG_MIN_DEFAULT },
@@ -276,7 +276,7 @@ function currentLbmFormula() {
   return checkedRadioValue('formula-lbm-formula');
 }
 
-// `value` is for fields whose source isn't a Settings key (MET).
+// `value` is for fields whose source isn't a Setting key (MET).
 function formulaFieldValue(field) {
   if (field.value) return field.value();
   return getSetting(field.key, null) ?? field.fallback();

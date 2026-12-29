@@ -2080,7 +2080,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     color: var(--color-text);
 }
 
-/* Settings' own page has its tiles in it. */
+/* Setting's own page has its tiles in it. */
 html.section-pages .panel > .card > .page-tiles.icon-tiles {
     display: grid;
 }
@@ -2526,7 +2526,7 @@ html.section-pages[data-page="hub"] .page-tiles,
     background-repeat: no-repeat;
 }
 
-/* Settings → AI: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. Names,
+/* Setting → AI: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. Names,
    boxes and links are all one size, the boxes' own (16px on a phone). */
 #setting-ai {
     grid-template-columns: max-content max-content minmax(0, 22rem) max-content;
@@ -2900,7 +2900,7 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     cursor: pointer;
 }
 
-/* A tile's tint says what it opens (TILE_KINDS). */
+/* A tile's tint says what it opens (tint, route.js). */
 .page-tile[data-kind="form"] {
     --tile-tint: #34c759;
 }
@@ -2914,7 +2914,7 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     --tile-tint: var(--color-other);
 }
 
-/* A tile with an emoji (TILE_ICONS) is a home screen icon: a flat tinted square, its name
+/* A tile with an emoji (route.js) is a home screen icon: a flat tinted square, its name
    under it. :root outweighs the glass capsule above, dark theme included. */
 html.section-pages .page-tiles.icon-tiles {
     grid-template-columns: repeat(6, minmax(0, 1fr));

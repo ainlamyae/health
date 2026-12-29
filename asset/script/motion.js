@@ -669,11 +669,8 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   }
 
   function pageMove(from, to) {
-    // Settings' own page is the level above its other pages, as the hub is.
+    // Setting's own page is the level above its other pages, as the hub is.
     const below = (panel) => (panel && soloPanel(routedSectionId(panel)) === panel ? null : panel);
-    // A page under another (Chart, Physique's) is down from it.
-    if (to.panel && parentBlock(to.panel) === from.panel) return { move: 'down', side: 1 };
-    if (from.panel && parentBlock(from.panel) === to.panel) return { move: 'up', side: 1 };
     if (from.panel !== to.panel) return levelMove(below(from.panel), below(to.panel));
     if (from.view === to.view) return null;
     return levelMove(from.view, to.view);

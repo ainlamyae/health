@@ -1,5 +1,5 @@
 // A hub and pages: the app root shows the glance cards and one tile per block,
-// physique/ that block alone under a breadcrumb. Moving between them rewrites the
+// log/ that block alone under a breadcrumb. Moving between them rewrites the
 // address (router.js owns history). A wide screen gets a sidebar of every page; a
 // phone the tiles.
 
@@ -9,7 +9,7 @@ function pageNavSections() {
     label: link.textContent.trim(),
     href: link.getAttribute('href'),
     panels: [...document.querySelectorAll(`#${link.dataset.section} > .panel[data-route]`)],
-    // A hidden nav entry (Settings) gets no tiles of its own; Health's Settings tile leads to it.
+    // A hidden nav entry (Setting) gets no tiles of its own; Health's Setting tile leads to it.
     inMenu: link.hidden,
   }));
 }
@@ -19,7 +19,7 @@ function navSection(id) {
 }
 
 function pageHref(section, panel) {
-  return panel === soloPanel(section.id) ? section.href : `${section.href}${blockPath(panel)}/`;
+  return panel === soloPanel(section.id) ? section.href : `${section.href}${panel.dataset.route}/`;
 }
 
 // A tile or sidebar link to a block's page.
@@ -48,63 +48,24 @@ function onPageLinkClick(event, sectionId, panel) {
   else navigateSectionPage(panel);
 }
 
-// Quick-action tiles: on the section page each clicks its header button; from
-// home it goes to the form's address.
-const QUICK_ACTIONS = {
-  health: [
-    { key: 'today', label: 'Today', buttonId: 'today-physique-btn', href: () => `physique/${isoFromDate(new Date())}/` },
-    { key: 'workouts', label: 'Workouts', buttonId: 'activity-instruction-btn', href: () => 'activity/workouts/' },
-    { key: 'settings', label: 'Settings', href: () => 'setting/' },
-    // The model behind the app: a page of its own, open without signing in.
-    { key: 'paper', label: 'Paper', href: () => 'paper/', kind: 'chart' },
-  ],
-};
-
-// A hub's tile order, by page route or quick action key; unlisted tiles go last.
-const TILE_ORDER = {
-  health: ['paper', 'physique', 'chart', 'micronutrients', 'insight', 'activity', 'nutrition', 'settings', 'workouts', 'today'],
-  setting: ['tune', 'dri', 'ai'],
-};
-
-// Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
-const TILE_KINDS = {
-  'health/chart': 'chart',
-  'health/micronutrients': 'chart',
-  'health/insight': 'ai',
-  'setting/tune': 'form',
-  'setting/dri': 'form',
-  'setting/ai': 'ai',
-};
-
-// Each tile's emoji, by the same keys; Today, Workouts and Insight take the
-// ones their own buttons use.
-const TILE_ICONS = {
-  health: {
-    paper: '📄', chart: '📈', micronutrients: '🧬', activity: '🗂️', physique: '🧍', nutrition: '🥗',
-    workouts: '💪', settings: '⚙️', today: '📍', insight: '🤖',
-  },
-  setting: { tune: '🎛️', dri: '🎯', ai: '🤖' },
-};
-
-// In the hub's bottom bar and the sidebar only: no tile.
-const NO_TILE_KEYS = { health: ['workouts', 'today'] };
-
-// The hub's bottom bar: what has no tile on the page above it, by emoji alone.
-const HUB_BAR_KEYS = NO_TILE_KEYS;
-
-function buildHubBar(section) {
-  const keys = HUB_BAR_KEYS[section.id];
-  if (!keys) return;
-  const bar = document.createElement('div');
-  bar.className = 'panel-actions hub-actions';
-  const entries = sectionEntries(section);
-  keys.map((key) => entries.find((entry) => entry.key === key)).forEach((entry) => {
-    const link = Object.assign(document.createElement('a'), { className: 'btn btn-icon', textContent: TILE_ICONS[section.id][entry.key] });
+// What has no tile on the page above it, by emoji alone.
+function fillHubBar(section, bar) {
+  bar.querySelectorAll('[data-quick]').forEach((link) => link.remove());
+  sectionEntries(section).filter((entry) => entry.page.tile === false && !entry.hidden).forEach((entry) => {
+    const link = Object.assign(document.createElement('a'), { className: 'btn btn-icon', textContent: entry.page.icon });
     setEntryLink(link, section, entry);
     link.title = entry.label;
     link.setAttribute('aria-label', entry.label);
     bar.appendChild(link);
   });
+}
+
+// Home's alone, there even when all its links are hidden.
+function buildHubBar(section) {
+  if (!APP_SECTIONS[section.id].pages.some((page) => page.tile === false)) return;
+  const bar = document.createElement('div');
+  bar.className = 'panel-actions hub-actions';
+  fillHubBar(section, bar);
   document.getElementById(section.id).appendChild(bar);
 }
 
@@ -120,14 +81,16 @@ function createTile(className, label, setup) {
   return tile;
 }
 
-// A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER.
+// A section's tiles and sidebar links alike: its blocks, and shortcuts, which have no
+// panel. In the page list's order (route.js).
 function sectionEntries(section) {
-  const pages = section.panels.filter((panel) => panel !== soloPanel(section.id))
-    .map((panel) => ({ key: panel.dataset.route, label: routedHeadingText(panel), panel }));
-  const quick = (QUICK_ACTIONS[section.id] || []).map((action) => ({ key: action.key, label: action.label, action }));
-  const order = TILE_ORDER[section.id] || [];
-  const rank = (e) => (order.includes(e.key) ? order.indexOf(e.key) : order.length);
-  return [...pages, ...quick].sort((a, b) => rank(a) - rank(b));
+  const entries = APP_SECTIONS[section.id].pages.map((page) => ({
+    key: page.route,
+    label: page.name,
+    page,
+    panel: page.href ? null : section.panels.find((panel) => panel.dataset.route === page.route),
+  }));
+  return entries;
 }
 
 // Sets an entry's link attributes and click handling on `el`.
@@ -137,11 +100,12 @@ function setEntryLink(el, section, entry) {
     el.addEventListener('click', (event) => onPageLinkClick(event, section.id, entry.panel));
     return;
   }
-  // A quick action clicks its header button on its own section page.
-  const source = document.getElementById(entry.action.buttonId);
+  // A shortcut clicks its header button on its own section page; elsewhere it goes to the
+  // address.
+  const source = document.getElementById(entry.page.button);
   el.dataset.quick = entry.key;
   if (source?.title) el.title = source.title;
-  el.href = `${section.href}${entry.action.href()}`;
+  el.href = `${section.href}${entry.page.href()}`;
   el.addEventListener('click', (event) => {
     if (window.healthSectionPage?.section !== section.id || !source) return;
     if (!isPlainClick(event)) return;
@@ -150,17 +114,13 @@ function setEntryLink(el, section, entry) {
   });
 }
 
-function buildPageTiles(section) {
-  const group = document.getElementById(section.id);
-  const grid = document.createElement('nav');
-  grid.className = 'page-tiles';
-  grid.setAttribute('aria-label', `${section.label} pages`);
-  sectionEntries(section).filter((entry) => !NO_TILE_KEYS[section.id]?.includes(entry.key)).forEach((entry) => {
+function fillPageTiles(section, grid) {
+  grid.replaceChildren();
+  sectionEntries(section).filter((entry) => entry.page.tile !== false && !entry.hidden).forEach((entry) => {
     const tile = createTile(entry.panel ? 'page-tile' : 'page-tile quick-tile', entry.label, (el) => {
-      const kind = entry.panel ? TILE_KINDS[`${section.id}/${entry.key}`] : (entry.action.kind || 'form');
-      if (kind) el.dataset.kind = kind;
+      if (entry.page.tint) el.dataset.kind = entry.page.tint;
     });
-    const icon = TILE_ICONS[section.id]?.[entry.key];
+    const { icon } = entry.page;
     if (icon) {
       const span = Object.assign(document.createElement('span'), { className: 'page-tile-icon', textContent: icon });
       span.setAttribute('aria-hidden', 'true');
@@ -171,11 +131,19 @@ function buildPageTiles(section) {
     setEntryLink(tile, section, entry);
     grid.appendChild(tile);
   });
+}
+
+function buildPageTiles(section) {
+  const group = document.getElementById(section.id);
+  const grid = document.createElement('nav');
+  grid.className = 'page-tiles';
+  grid.setAttribute('aria-label', `${section.label} pages`);
+  fillPageTiles(section, grid);
   // One untitled card, above the section's own.
   const card = document.createElement('div');
   card.className = 'card';
   card.append(grid);
-  // In Settings' own page, so its other pages don't show it.
+  // In Setting's own page, so its other pages don't show it.
   const solo = soloPanel(section.id);
   if (solo) solo.querySelector(':scope > .panel-header').after(card);
   else group.insertBefore(card, group.querySelector(':scope > :is(.card, .cards)') || section.panels[0] || null);
@@ -287,10 +255,10 @@ function buildPageCrumb(section) {
   group.insertBefore(crumb, group.firstChild);
 }
 
-// A block's pages that its own buttons open: Log or Add.
+// A block's pages that its own buttons open (Add), not its views (Insight's modes).
 function buttonEntries(section, panel) {
-  const quick = (QUICK_ACTIONS[section.id] || []).map((action) => action.buttonId);
-  return [...(panel?.querySelectorAll('button[data-route]:not([hidden])') ?? [])]
+  const quick = APP_SECTIONS[section.id].pages.map((page) => page.button);
+  return [...(panel?.querySelectorAll('button[data-route]:not([hidden], [data-route-view])') ?? [])]
     .filter((button) => !quick.includes(button.id))
     .map((button) => ({ label: buttonStep(button).label, panel, button }));
 }
@@ -315,6 +283,14 @@ function buildSideNav(sections) {
   const links = document.createElement('div');
   links.className = 'side-nav-links';
   aside.appendChild(links);
+  fillSideNav(sections, links);
+  document.body.appendChild(aside);
+  document.body.classList.add('with-side-nav');
+  initSideNavToggle();
+}
+
+function fillSideNav(sections, links) {
+  links.replaceChildren();
   const add = (section, entry, depth) => {
     const link = document.createElement('a');
     link.className = depth ? 'side-nav-page side-nav-child' : 'side-nav-page';
@@ -325,11 +301,11 @@ function buildSideNav(sections) {
     links.appendChild(link);
   };
   // Same order as the section's tiles, each main page's own pages indented under it, one
-  // level only: what its buttons open (Log, Add), then the pages below it in the address.
-  const parentKey = (entry) => (entry.panel ? blockPath(entry.panel) : entry.action.href()).split('/').filter(Boolean).at(-2);
+  // level only: what its buttons open (Add), then the shortcuts below it in the address.
+  const parentKey = (entry) => (entry.panel ? '' : entry.page.href()).split('/').filter(Boolean).at(-2);
   const addUnder = (section, key, depth) => {
-    sectionEntries(section).filter((entry) => parentKey(entry) === key)
-      .sort((a, b) => (depth ? Boolean(a.panel) - Boolean(b.panel) : 0))
+    // A shortcut hidden from the bottom bar keeps its line here.
+    sectionEntries(section).filter((entry) => parentKey(entry) === key && !(entry.hidden && entry.page.tile !== false))
       .forEach((entry) => {
         add(section, entry, depth);
         if (depth) return;
@@ -339,9 +315,6 @@ function buildSideNav(sections) {
       });
   };
   sections.filter((s) => !s.inMenu).forEach((section) => addUnder(section, undefined, 0));
-  document.body.appendChild(aside);
-  document.body.classList.add('with-side-nav');
-  initSideNavToggle();
 }
 
 // The block a page closes to: a view's own, the one it sits under (Chart's Physique), or a
@@ -350,7 +323,6 @@ function buildSideNav(sections) {
 function parentPanel(panel) {
   if (!panel) return null;
   if (currentRouteView(panel)) return panel;
-  if (parentBlock(panel)) return parentBlock(panel);
   const solo = soloPanel(routedSectionId(panel));
   return solo !== panel ? solo : null;
 }
@@ -376,15 +348,15 @@ function updatePageNav(panel) {
   if (sectionId) {
     const section = navSection(sectionId);
     const view = panel && currentRouteView(panel);
-    // The pages above this one, each a link, between the section's and its own name.
+    // The page above this one, a link between the section's and its own name.
     const crumb = document.querySelector(`#${sectionId} > .page-crumb`);
     crumb.querySelectorAll('.page-crumb-block').forEach((el) => el.remove());
     const above = parentPanel(panel);
-    [parentBlock(above), above].filter(Boolean).forEach((block) => {
-      const link = Object.assign(document.createElement('a'), { className: 'page-crumb-block', href: pageHref(section, block), textContent: routedHeadingText(block) });
-      link.addEventListener('click', (event) => onPageLinkClick(event, section.id, block));
+    if (above) {
+      const link = Object.assign(document.createElement('a'), { className: 'page-crumb-block', href: pageHref(section, above), textContent: routedHeadingText(above) });
+      link.addEventListener('click', (event) => onPageLinkClick(event, section.id, above));
       crumb.querySelector('.page-crumb-current').before(link, crumbSeparator('page-crumb-block'));
-    });
+    }
     document.querySelector(`#${sectionId} .page-crumb-current`).textContent = view
       ? view.textContent.trim()
       : (panel ? routedHeadingText(panel) : section.label);
@@ -424,7 +396,7 @@ function formCrumbLink(text, href, onClick) {
   return a;
 }
 
-// "Health / Physique / Log" over a form page; its links close the form.
+// "Health / Physique / Add" over a form page; its links close the form.
 function updateFormCrumb(panel, steps) {
   const crumb = document.getElementById('form-crumb');
   const section = navSection(window.healthSectionPage?.section);
@@ -434,11 +406,11 @@ function updateFormCrumb(panel, steps) {
   if (section.id !== 'health') crumb.append(crumbHomeLink(), crumbSeparator());
   crumb.append(formCrumbLink(section.label, section.href, () => closeFormPages(null)));
   const blockHref = panel && pageHref(section, panel);
-  // The block, under its parent's (Physique / Micronutrients); the form may be over another page.
-  [parentBlock(panel), panel].filter(Boolean).forEach((block) => {
-    const close = () => closeFormPages(block, block === currentRoutedPanel() ? null : () => navigateSectionPage(block));
-    crumb.append(crumbSeparator(), formCrumbLink(routedHeadingText(block), pageHref(section, block), close));
-  });
+  // The form may be over another page than its own block.
+  if (panel) {
+    const close = () => closeFormPages(panel, panel === currentRoutedPanel() ? null : () => navigateSectionPage(panel));
+    crumb.append(crumbSeparator(), formCrumbLink(routedHeadingText(panel), blockHref, close));
+  }
   // Levels between the block and the current one link too.
   steps.forEach((step, i) => {
     if (i < steps.length - 1 && panel) {

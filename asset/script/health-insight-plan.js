@@ -1,6 +1,6 @@
 // The Health Insight panel's Plan mode: Tune's whole plan (formulas, inputs and
 // the figures they produce) beside Wellness's recent averages, asking whether it
-// is feasible. Built from the saved Settings, not Tune's boxes, through the same
+// is feasible. Built from the saved Setting, not Tune's boxes, through the same
 // functions Tune and the charts use, so the three can't disagree.
 
 // Glycogen knobs: Tune's hard-coded box defaults, so m_musc/m_gly/ΔM_gly match it.

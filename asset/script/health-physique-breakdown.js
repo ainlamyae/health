@@ -70,7 +70,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg)
     const desireMin = Math.round(getActivityDesiredMin(bodyMassKg));
     const desireKcal = Math.round(getActivityDesiredKcal(bodyMassKg));
     appendTableRow(tbody, 'calc-breakdown-desired', [
-      makeCell('Desire', 'Workout duration/burn goal — from Tune and Settings, not today\'s Workout'),
+      makeCell('Desire', 'Workout duration/burn goal — from Tune and Setting, not today\'s Workout'),
       makeCell(''),
       makeCell(''),
       makeCell(String(desireMin)),
@@ -662,7 +662,7 @@ function hideWorkoutSuggestions() {
 function openPhysiqueMicronutrientsFromForm() {
   const entry = allPhysiqueEntries.find((p) => p.row === editingPhysiqueRow);
   if (!entry) {
-    showFieldError('physique-form-error', 'Save this day first — Micronutrients reads the saved log.');
+    showFieldError('physique-form-error', 'Save this day first — Micronutrient reads the saved log.');
     return;
   }
   openPhysiqueMicronutrients(entry, true);

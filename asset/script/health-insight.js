@@ -78,7 +78,7 @@ const INSIGHT_MODES = {
   plan: {
     label: 'Plan',
     questionPlaceholder: 'e.g. Is the deficit too aggressive for this timeline?',
-    // The plan comes from Settings; the range only picks the actuals it's judged against.
+    // The plan comes from Setting; the range only picks the actuals it's judged against.
     gather: (from, to) => gatherPlanInsight(from, to),
     formatPrompt: (data) => formatPlanInsightPrompt(data),
     appendQuestion: true,
@@ -203,7 +203,7 @@ function loadInsightMode(modeKey) {
 
   // An unloaded table isn't "nothing logged"; don't preview zeros.
   if (!physiqueDataLoaded || (mode.needsNutrition && !nutritionDataLoaded)) {
-    showToast('Still loading your Physique data — try again in a moment.');
+    showToast('Still loading your log — try again in a moment.');
     return;
   }
 
@@ -388,7 +388,7 @@ function renderInsightGeneratedAt(page, timestamp) {
   el.textContent = `Last generated ${shortYearDate(timestamp)}`;
 }
 
-// The mode's last AI result from the in-memory Settings; no sheet read.
+// The mode's last AI result from the in-memory Setting; no sheet read.
 function renderSavedInsight(mode) {
   renderSavedInsightBody(HEALTH_INSIGHT_PAGE, getSettingString(mode.resultKey, null), getSettingString(mode.generatedAtKey, null));
 }

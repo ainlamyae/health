@@ -1,13 +1,12 @@
-// Addresses <block>/<button>/ (physique/log/) under the app root, from app.html's
+// Addresses <block>/<button>/ (log/add/) under the app root, from app.html's
 // data-route slugs; each is a real stub page, so a reload
 // lands on the same block or form. A block or view (data-route-view) rewrites the
 // address; a form adds a history step, so Back closes it.
 //
 // A row's Edit is <block>/<record>/[<view>/]: no stub, so 404.html loads
 // the section page and the block's registerRecordRoute opens the row.
-// A data-solo section's (Settings) first block is its own page: setting/<button>/, no block
-// slug. Its other blocks are pages under it: setting/tune/. A block with a data-parent is a
-// page under that block: physique/chart/.
+// A data-solo section's (Setting) first block is its own page: setting/<button>/, no block
+// slug. Its other blocks are pages under it: setting/tune/.
 // Forms can stack; history.state.depth counts the ones open at each step.
 
 const routerRoot = new URL('.', document.baseURI).href;
@@ -149,16 +148,6 @@ function soloPanel(sectionId) {
   return document.querySelector(`#${sectionId}[data-solo] > .panel[data-route]`);
 }
 
-// A block's own part of the address: its slug, under its parent's if it has one.
-function blockPath(panel) {
-  return [panel.dataset.parent, panel.dataset.route].filter(Boolean).join('/');
-}
-
-// The block a data-parent block sits under, or null.
-function parentBlock(panel) {
-  return panel?.dataset.parent ? panel.parentElement.querySelector(`:scope > .panel[data-route="${panel.dataset.parent}"]`) : null;
-}
-
 // A block's filter, kept as its address's #hash (forms and views carry none).
 const routeHashes = new Map(); // block slug -> '#…' or ''
 
@@ -177,7 +166,7 @@ function routeUrl(panel = null, steps = []) {
   const wrapper = document
     .querySelector(`#main-nav a[data-section="${sectionId}"]`)
     .getAttribute('href');
-  const block = panel && panel !== soloPanel(sectionId) ? blockPath(panel) : null;
+  const block = panel && panel !== soloPanel(sectionId) ? panel.dataset.route : null;
   const parts = [block, ...steps.map((step) => step.slug)]
     .filter(Boolean).map((slug) => `${slug}/`).join('');
   const hash = panel && !steps.length ? routeHash(panel.dataset.route) : '';
@@ -192,13 +181,12 @@ function routedHeadingText(panel) {
     .trim();
 }
 
-// "Log — Physique — Health": the address, nearest first.
+// "Add — Log — Health": the address, nearest first.
 function routeTitle(panel = null, steps = []) {
   const sectionId = routedSectionId(panel);
   const wrapper = sectionId === 'health' ? null : document.querySelector(`#${sectionId} .panel-group-title`);
   const block = panel && panel !== soloPanel(sectionId) ? routedHeadingText(panel) : null;
-  const above = parentBlock(panel);
-  return ['Health', wrapper?.textContent.trim(), above && routedHeadingText(above), block, ...steps.map((step) => step.label)]
+  return ['Health', wrapper?.textContent.trim(), block, ...steps.map((step) => step.label)]
     .filter(Boolean)
     .reverse()
     .join(' — ');
@@ -491,8 +479,6 @@ function routeFromLocation() {
   if (!solo) parts.unshift('');
   // An address that names none of a solo section's other blocks is its own page's.
   else if (!parts[1] || !routedPanel(parts[1])) parts.splice(1, 0, solo.dataset.route);
-  // physique/chart/: the block below, not a row of the one above.
-  if (parts[2] && routedPanel(parts[2])?.dataset.parent === parts[1]) parts.splice(1, 1);
   const [, blockSlug, buttonSlug, subSlug] = parts;
   const panel = blockSlug ? routedPanel(blockSlug) : null;
   const button = panel && buttonSlug ? panel.querySelector(`button[data-route="${buttonSlug}"]`) : null;

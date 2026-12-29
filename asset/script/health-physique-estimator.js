@@ -808,12 +808,12 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
     const dailyDesired = nutrientDailyDesired();
 
     const desireCalories = Math.round(calorieDesired.kcal);
-    // Null when Settings leaves the nutrient out: shown as —.
+    // Null when Setting leaves the nutrient out: shown as —.
     const desireFat = dailyDesired[USDA_MACRO_NUTRIENT.fat]?.amount ?? null;
     const desireCarb = dailyDesired[USDA_MACRO_NUTRIENT.carb]?.amount ?? null;
     const desireTef = Math.round(calorieDesired.kcal * (1 - tefDivisor()));
     appendTableRow(tbody, 'calc-breakdown-desired', [
-      makeCell('Desire', `${calorieDesired.full} desired calories, current protein/fiber band floors (${formatProteinDesiredBand(proteinBand)} / ${formatProteinDesiredBand(fiberBand)} full range), Fat/Carbohydrate FDA Daily Values and the TEF their own digestion costs — from Tune and Settings, not today's Consumption`),
+      makeCell('Desire', `${calorieDesired.full} desired calories, current protein/fiber band floors (${formatProteinDesiredBand(proteinBand)} / ${formatProteinDesiredBand(fiberBand)} full range), Fat/Carbohydrate FDA Daily Values and the TEF their own digestion costs — from Tune and Setting, not today's Consumption`),
       makeCell(''),
       makeCell(String(desireCalories)),
       makeCell(String(proteinBand.min)),
