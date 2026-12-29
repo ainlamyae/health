@@ -15,9 +15,11 @@ const INTAKE_MACROS = [
 function renderHealthIntakeChart(entries) {
   const ctx = document.getElementById('health-intake-chart');
 
-  const desired = getCalorieDesired(entries);
-
   const dates = healthCalorieChartDates(entries);
+  // Each day's desired figure and balance, on its own goal.
+  const desired = byGoalDay(entries, dates, (massKg) => ({ ...getCalorieDesired(entries, massKg), balanceKcal: desiredBalanceKcal(massKg) }));
+  const words = new Set(desired.map((d) => d.word));
+  const desiredName = words.size === 1 ? `Desired ${[...words][0]}` : 'Desired Intake';
   const byDate = new Map();
   calorieLogEntries(entries).forEach((e) => byDate.set(e.date, (byDate.get(e.date) || 0) + e.amount));
 
@@ -74,19 +76,18 @@ function renderHealthIntakeChart(entries) {
   const hasBmr = bmrByDate.size > 0;
 
   const desiredByDay = calorieDesiredSeries(entries, dates);
-  const dayDesired = (i) => ({ ...desired, kcal: desiredByDay[i].kcal });
+  const dayDesired = (i) => ({ ...desired[i], kcal: desiredByDay[i].kcal });
 
   // The TEI dot graded like Calorie Balance's bars (intakeDesiredR), coloured along the blend.
   const values = dates.map((d) => (byDate.has(d) ? byDate.get(d) : null));
   const weeklyAvg = emaSeries(values, bodyMassSmoothingDays());
-  const balanceKcal = desiredBalanceKcal(planBodyMassKg(entries));
+  const goalAvg = goalEmaSeries(values, dates, bodyMassSmoothingDays());
   // A two-way target's day is graded by its L_p-day average alone (the week, not the day).
-  const dotGrades = dates.map((d, i) => (desired.isTarget
-    ? (values[i] === null ? null : desiredGradeBlended(intakeDesiredR(weeklyAvg[i], dayDesired(i), balanceKcal)))
-    : desiredGradeBlended(
-      intakeDesiredR(values[i], dayDesired(i), balanceKcal),
-      intakeDesiredR(weeklyAvg[i], dayDesired(i), balanceKcal),
-    )) ?? { name: null, color: chartColor('--chart-good') });
+  const dotGrades = dates.map((d, i) => withGoalOf(d, () => {
+    const day = dayDesired(i);
+    if (day.isTarget) return values[i] === null ? null : desiredGradeBlended(intakeDesiredR(goalAvg[i], day, day.balanceKcal));
+    return desiredGradeBlended(intakeDesiredR(values[i], day, day.balanceKcal), intakeDesiredR(goalAvg[i], day, day.balanceKcal));
+  }) ?? { name: null, color: chartColor('--chart-good') });
   const dotColors = dotGrades.map((g) => g.color);
 
   // Hidden legend entries leave the axes too.
@@ -108,7 +109,7 @@ function renderHealthIntakeChart(entries) {
   const restingKcalValues = hidden.has(bmrName) ? [] : [...bmrByDate.values()];
   const axis = calorieAxisBounds(
     shownValues.filter((v) => v !== null).concat(stackTops.filter((v) => v > 0), hidden.has(healthAvgName()) ? [] : weeklyAvg.filter((v) => v !== null)),
-    (hidden.has(`Desired ${desired.word}`) ? [] : desiredByDay.map((b) => b.kcal)).concat(restingKcalValues),
+    (hidden.has(desiredName) ? [] : desiredByDay.map((b) => b.kcal)).concat(restingKcalValues),
   );
   const capHalf = (axis.max - axis.min) * 0.004;
   const capData = desiredByDay.map((b) => [b.kcal - capHalf, b.kcal + capHalf]);
@@ -121,8 +122,8 @@ function renderHealthIntakeChart(entries) {
         trendLineDataset(healthAvgName(), weeklyAvg, { yAxisID: 'y1', hidden: hidden.has(healthAvgName()) }),
         {
           type: 'bar',
-          label: `${desired.word} for the day`,
-          hidden: hidden.has(`Desired ${desired.word}`),
+          label: 'Desired for the day',
+          hidden: hidden.has(desiredName),
           data: capData,
           yAxisID: 'y1',
           backgroundColor: chartColor('--chart-cyan'),
@@ -177,7 +178,7 @@ function renderHealthIntakeChart(entries) {
             afterBody: (items) => {
               const i = items[0]?.dataIndex;
               if (i === undefined) return '';
-              const lines = [`Desired ${desired.word}: ${desiredByDay[i].kcal} kcal`];
+              const lines = [`Desired ${desired[i].word}: ${desiredByDay[i].kcal} kcal`];
               const kcal = bmrByDate.get(items[0].label);
               if (kcal !== undefined) lines.push(`${bmrHoverLabel(bmrKeyByDate.get(items[0].label))}: ${Math.round(kcal)} kcal`);
               if (weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
@@ -205,7 +206,7 @@ function renderHealthIntakeChart(entries) {
     ...INTAKE_MACROS.map(({ label }, m) => ({ name: label, color: macroColors[m] })),
     desiredGradeLegend('Total Energy Intake'),
     { name: healthAvgName(), color: desiredMarkColor() },
-    { name: `Desired ${desired.word}`, color: chartColor('--chart-cyan') },
+    { name: desiredName, color: chartColor('--chart-cyan') },
     ...(hasBmr ? [{ name: bmrName, color: bmrColor }] : []),
   ], () => renderHealthIntakeChart(entries));
 }

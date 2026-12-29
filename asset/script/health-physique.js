@@ -107,7 +107,12 @@ function updatePhysiqueSleepDuration() {
 
 // The form's live energy table (setStatusEnergyTile's figures) off the typed fields.
 // Blank where an input is missing. Returns the grams Δm′ is short of its desire, for the save's note.
+// Read against the goal of the form's day.
 function updatePhysiqueSleepDeprivation(sleepHours) {
+  return withGoalOf(physiqueField('date').value || localIso(), () => updatePhysiqueDayFigures(sleepHours));
+}
+
+function updatePhysiqueDayFigures(sleepHours) {
   const el = document.getElementById('physique-sleep-deprivation');
   if (!el) return null;
 
@@ -183,8 +188,8 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
   const heightCm = getSetting('HEIGHT_CM', null);
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const healthEntries = physiqueAsHealthEntries();
-  const planMassKg = planBodyMassKg(healthEntries);
-  const calDesired = getCalorieDesired(healthEntries);
+  const planMassKg = goalMassKg(healthEntries, day.date);
+  const calDesired = getCalorieDesired(healthEntries, planMassKg);
   const digDesired = physiqueTefKcal(calDesired.kcal);
   // At the latest reading on or before the day when it has none of its own.
   const actMassKg = day.bodyMass ?? physiqueBodyMassAsOf(day.date);
@@ -221,7 +226,7 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
 
   // Remain = Desire − Amount (a band's floor for macros); blank once Amount is past Desire.
   // `dir` is the way Amount moves toward Desire (+1 up, −1 down; kcal out are negative).
-  const downward = bodyMassHealthyIsDownward(healthEntries);
+  const downward = bodyMassHealthyIsDownward(healthEntries, planMassKg);
   const massDir = downward ? -1 : 1;
   const rateDir = (desire) => Math.sign(desire || 0) || massDir;
   const sdKcal = energy ? energy.deprivationKcal : sleepHours === null ? 0 : null;
@@ -748,7 +753,7 @@ function physiqueEnergyBalance(day, sleepHours, bmrFigures, { sleepOptional = fa
       day.caloriesOut ?? 0,
       tef,
       sleepHours,
-      getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT),
+      withGoalOf(day.date, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT)),
     ),
   };
 }

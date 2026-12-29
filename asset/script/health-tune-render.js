@@ -686,7 +686,7 @@ function tuneLeanBodyMassCoefficients(sex, heightCm) {
 
 // Every BMR, A and B on the sheet reads LBM, so the whole render runs on Tune's lean-mass choice.
 function renderFormulaPreview() {
-  withFormulaOverrides(tuneLeanOverrides(), renderFormulaPreviewOnLeanChoice);
+  withTuneGoal(() => withFormulaOverrides(tuneLeanOverrides(), renderFormulaPreviewOnLeanChoice));
 }
 
 function renderFormulaPreviewOnLeanChoice() {

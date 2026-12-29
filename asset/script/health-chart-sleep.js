@@ -51,12 +51,14 @@ function renderHealthSleepChart(entries) {
   const smoothingDays = bodyMassSmoothingDays();
   const bedWakeAvgName = healthAvgName(' Bed & Wake');
 
-  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
-
   const sleepEntries = entries.filter((e) => e.category === 'Sleep' && e.amount !== null);
   // The panel's shared dates, not this metric's own first log, so every chart picks the
   // same gridline dates.
   const dates = healthCalorieChartDates(entries);
+  // Each night's desired sleep and the plan's deficit, on its own goal.
+  const desired = byGoalDay(entries, dates, (massKg) => ({
+    hours: getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT), deficitKcal: desiredBalanceKcal(massKg),
+  }));
 
   // Only the longest entry with bed and wake times per date, so a separate nap doesn't
   // compete with the night. A date with only a duration is left as a gap.
@@ -86,7 +88,7 @@ function renderHealthSleepChart(entries) {
   const durations = dates.map((d) => shiftedByDate.get(d)?.e.amount ?? null);
   const durationAvg = emaSeries(durations, smoothingDays);
   const nightGrades = durations.map((hr, i) => (hr === null ? null
-    : desiredGradeBlended(hr / sleepDesired, durationAvg[i] === null ? null : durationAvg[i] / sleepDesired)));
+    : desiredGradeBlended(hr / desired[i].hours, durationAvg[i] === null ? null : durationAvg[i] / desired[i].hours)));
   const barColors = nightGrades.map((g) => g?.color ?? null);
 
   // Averaged in axis units, where midnight is already unwrapped.
@@ -95,13 +97,12 @@ function renderHealthSleepChart(entries) {
 
   // Deprivation Effect = Desired Deficit × (1 - Sleep Efficiency Factor): the kcal of the
   // plan's deficit a short night cost. Calorie Balance applies it to the day's actual balance.
-  const desiredDeficitKcal = desiredBalanceKcal(planBodyMassKg(entries));
   const sleepHoursByDate = dailyValues(sleepEntries, () => true, (e) => e.amount, sumDailyValues);
-  const deprivationEffectData = dates.map((d) => {
+  const deprivationEffectData = dates.map((d, i) => {
     const sleepHrs = sleepHoursByDate.get(d);
-    if (sleepHrs === undefined || desiredDeficitKcal === null) return null;
-    const factor = sleepEfficiencyFactor(sleepHrs, sleepDesired);
-    return Math.round(Math.abs(desiredDeficitKcal) * (1 - factor));
+    if (sleepHrs === undefined || desired[i].deficitKcal === null) return null;
+    const factor = sleepEfficiencyFactor(sleepHrs, desired[i].hours);
+    return Math.round(Math.abs(desired[i].deficitKcal) * (1 - factor));
   });
   const dotColors = deprivationEffectData.map((kcal) => (kcal === null ? null : sleepDeprivationDotColor(kcal)));
 
@@ -213,6 +214,6 @@ function renderHealthSleepChart(entries) {
   renderToggleLegend('health-sleep-legend', shiftedByDate.size === 0 ? [] : [
     desiredGradeLegend('Sleep'),
     { name: bedWakeAvgName, color: desiredMarkColor() },
-    ...(desiredDeficitKcal !== null ? [{ name: 'Sleep Deprivation Effect', color: sleepDeprivationDotColor(SLEEP_DEPRIVATION_DOT_FULL_RED_KCAL / 2) }] : []),
+    ...(desired.some((d) => d.deficitKcal !== null) ? [{ name: 'Sleep Deprivation Effect', color: sleepDeprivationDotColor(SLEEP_DEPRIVATION_DOT_FULL_RED_KCAL / 2) }] : []),
   ], () => renderHealthSleepChart(entries));
 }

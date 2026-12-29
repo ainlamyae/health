@@ -19,9 +19,7 @@ function renderHealthHeatmap(entries) {
     && entries.some((e) => e.category === 'Body Mass' && e.amount !== null);
   const balanceData = canCompute ? energyBalanceDays(entries, dates).balanceData : dates.map(() => null);
   const hasData = balanceData.some((v) => v !== null);
-  const desired = hasData ? desiredBalanceKcal(planBodyMassKg(entries)) : null;
-  const isCut = getCalorieDesiredKind(entries) === 'max';
-  const weeklyAvg = emaSeries(balanceData, bodyMassSmoothingDays());
+  const { desired, grades } = energyBalanceDesires(entries, dates, balanceData);
   const hidden = legendHiddenNames('health-heatmap-legend');
 
   grid.innerHTML = '';
@@ -52,7 +50,7 @@ function renderHealthHeatmap(entries) {
     if (balance === null) {
       cell.title = `${shortYearDate(iso)}: no calories logged`;
     } else {
-      const grade = energyBalanceGrade(balance, isCut, desired, weeklyAvg[i]);
+      const grade = grades[i];
       if (!hidden.has(grade.name)) {
         cell.className = 'heat-graded';
         cell.style.background = grade.color;
@@ -72,7 +70,7 @@ function renderHealthHeatmap(entries) {
 
   // Calorie Balance's swatches; clicking one empties its days.
   renderToggleLegend('health-heatmap-legend', !hasData ? [] : [
-    desired ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [
+    desired.some(Boolean) ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [
       { name: 'Toward desired', color: chartColor('--chart-good') },
       { name: 'Away from desired', color: chartColor('--chart-bad') },
     ]),

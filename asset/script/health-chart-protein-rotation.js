@@ -200,19 +200,18 @@ function actualProteinEatenBySource(from, to) {
 // protein over the window. Protein % is typed freely, so shares are taken of
 // their sum and always cover the whole desired figure.
 function computeProteinRotationRows(from, to) {
-  const lookbackDays = datesInRange(from, to).length;
+  const dates = datesInRange(from, to);
   const sources = trackedProteinSources();
   const proteinByName = actualProteinEatenBySource(from, to);
   const totalPercent = sources.reduce((sum, s) => sum + s.proteinPercent, 0);
   // The band's top: a share-of-desired split needs one denominator.
-  const dailyProteinDesired = getProteinDesiredBandG(physiqueAsHealthEntries()).max;
-  const weeklyProteinDesired = dailyProteinDesired * DAYS_PER_WEEK;
-  const totalDesiredForWindow = dailyProteinDesired * lookbackDays;
+  const entries = physiqueAsHealthEntries();
+  const totalDesiredForWindow = sumDailyValues(byGoalDay(entries, dates, () => getProteinDesiredBandG(entries).max));
 
   const rows = sources.map((s) => {
     const actualProteinG = proteinByName.get(proteinSourceKey(s.name)) || 0;
     const proteinPercent = (s.proteinPercent / totalPercent) * 100;
-    const desiredProteinG = (proteinPercent / 100) * weeklyProteinDesired * (lookbackDays / DAYS_PER_WEEK);
+    const desiredProteinG = (proteinPercent / 100) * totalDesiredForWindow;
     return {
       name: s.name,
       group: s.group,

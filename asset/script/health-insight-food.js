@@ -211,13 +211,16 @@ function renderFoodInsightPreview(rows, from, to) {
   // What this body aims for: Tune's calories and DRI's bands (until saved, the
   // FDA Daily Value for fat/carbohydrate). TEF has no desired figure.
   const healthEntries = physiqueAsHealthEntries();
-  const calorieDesired = getCalorieDesired(healthEntries);
-  const proteinBand = getProteinDesiredBandG(healthEntries);
-  const fiberBand = getFiberDesiredBandG(healthEntries);
-  const dailyDesired = nutrientDailyDesired();
+  // On the goal in force on the range's last day.
+  const { calorieDesired, proteinBand, fiberBand, dailyDesired } = withGoalOf(to, () => ({
+    calorieDesired: getCalorieDesired(healthEntries, goalMassKg(healthEntries, to)),
+    proteinBand: getProteinDesiredBandG(healthEntries),
+    fiberBand: getFiberDesiredBandG(healthEntries),
+    dailyDesired: nutrientDailyDesired(),
+  }));
 
   tbody.appendChild(foodTableRow('insight-food-ideal-row', [
-    makeCell('Ideal/day', `${calorieDesired.full} desired calories, current protein, fiber, fat and carbohydrate bands — from Tune and Dietary Reference Intakes, not this range's data`),
+    makeCell('Ideal/day', `${calorieDesired.full} desired calories, protein, fiber, fat and carbohydrate bands — from Tune and Dietary Reference Intakes, not this range's data`),
     makeCell(''),
     makeCell(formatThousands(calorieDesired.kcal)),
     makeCell(formatProteinDesiredBand(proteinBand)),

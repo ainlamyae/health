@@ -719,6 +719,32 @@
             </div>
 
             <div>
+                <!-- Every goal by its start date; the picked one is in the form below (health-tune.js). -->
+                <div class="card formula-card" id="goal-history">
+                    <h3>Goal</h3>
+                    <div class="table-responsive">
+                        <table class="table-compact">
+                            <thead>
+                                <tr>
+                                    <th>Start</th>
+                                    <th>Goal</th>
+                                    <th title="Desired daily intake, kcal">TEI</th>
+                                    <th><button type="button" id="goal-add-btn" class="btn row-action-btn" title="Add a goal, from a copy of today's" aria-label="Add">➕</button></th>
+                                </tr>
+                            </thead>
+                            <tbody id="goal-history-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="formula-inputs">
+                        <label class="formula-row" title="The first day this goal counts. It runs until the next goal starts.">
+                            <span class="formula-sym"></span>
+                            <span class="formula-name">start date</span>
+                            <input type="date" id="formula-goal-start">
+                            <span class="formula-unit" id="formula-goal-state"></span>
+                        </label>
+                    </div>
+                </div>
+
                 <!-- The plan's choices, together in one card. -->
                 <div class="card formula-card formula-choices">
                     <h3>Plan Choices</h3>
@@ -1926,6 +1952,7 @@
 <script src="asset/script/health-physique-breakdown.js?v=health-65"></script>
 <script src="asset/script/health-activity.js?v=health-65"></script>
 <script src="asset/script/health-activity-estimator.js?v=health-65"></script>
+<script src="asset/script/goal.js?v=health-65"></script>
 <script src="asset/script/setting-group.js?v=health-65"></script>
 <script src="asset/script/setting.js?v=health-65"></script>
 <script src="asset/script/health-insight-wellness.js?v=health-65"></script>

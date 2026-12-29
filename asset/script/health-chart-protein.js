@@ -30,21 +30,21 @@ function renderHealthMacroBandChart(entries, spec) {
   const desiredName = `Desired ${name}`;
   const bandName = `${desiredName} band`;
 
-  const band = spec.getBand(entries);
-  const hasBand = band.max > band.min;
-
   // Shared by every chart in the panel so their gridlines line up.
   const dates = healthCalorieChartDates(entries);
+  // Each day's band, on its own goal.
+  const bands = byGoalDay(entries, dates, () => spec.getBand(entries));
+  const hasBand = bands.some((band) => band.max > band.min);
+  const ends = (end) => bands.map((band) => band[end]);
   const byDate = new Map();
   entries.forEach((e) => {
     if (e.category === 'Calories; Protein' && e[spec.key] != null) byDate.set(e.date, (byDate.get(e.date) || 0) + e[spec.key]);
   });
-  const flat = (value) => new Array(dates.length).fill(value);
 
   const values = dates.map((d) => byDate.get(d) || 0);
   const barClasses = dates.map((d, i) => {
-    if (!byDate.has(d) || spec.withinBand(values[i], band)) return 'Within desired';
-    return values[i] > band.max ? 'Over desired' : 'Under desired';
+    if (!byDate.has(d) || spec.withinBand(values[i], bands[i])) return 'Within desired';
+    return values[i] > bands[i].max ? 'Over desired' : 'Under desired';
   });
   const classColors = {
     'Within desired': chartColor('--chart-good'),
@@ -55,10 +55,10 @@ function renderHealthMacroBandChart(entries, spec) {
 
   // Invisible-stroke lines whose `fill: '+1'` shades down to the NEXT dataset, so the
   // pair must stay adjacent and in this order. Green: the band is where you aim to land.
-  const bandFill = (value, extra = {}) => ({
+  const bandFill = (end, extra = {}) => ({
     type: 'line',
-    label: `${value} g band edge`,
-    data: flat(value),
+    label: `${end} band edge`,
+    data: ends(end),
     borderWidth: 0,
     pointRadius: 0,
     tension: 0,
@@ -68,13 +68,13 @@ function renderHealthMacroBandChart(entries, spec) {
   });
 
   // Zero-based and auto-topped, so the span is whatever is tallest: a bar or the band.
-  const capHalf = spec.mark === 'cap' ? desiredCapHalf(Math.max(band.max, ...values, 1)) : 0;
-  const desiredMark = (value, label) => (spec.mark === 'cap'
-    ? desiredCapDataset(label, flat(value), capHalf, { isDesiredLine: true, backgroundColor: chartColor('--chart-cyan') })
+  const capHalf = spec.mark === 'cap' ? desiredCapHalf(Math.max(...ends('max'), ...values, 1)) : 0;
+  const desiredMark = (end, label) => (spec.mark === 'cap'
+    ? desiredCapDataset(label, ends(end), capHalf, { isDesiredLine: true, backgroundColor: chartColor('--chart-cyan') })
     : {
       type: 'line',
       label,
-      data: flat(value),
+      data: ends(end),
       borderColor: chartColor('--chart-cyan'),
       borderWidth: 2,
       borderDash: [6, 4],
@@ -87,12 +87,12 @@ function renderHealthMacroBandChart(entries, spec) {
   // A zero-width band collapses to one mark with nothing to shade.
   const desiredDatasets = hasBand
     ? [
-      bandFill(band.max, { fill: '+1', backgroundColor: chartColor('--chart-good', 0.1) }),
-      bandFill(band.min),
-      desiredMark(band.max, `${band.max} g desired upper end`),
-      desiredMark(band.min, `${band.min} g desired floor`),
+      bandFill('max', { fill: '+1', backgroundColor: chartColor('--chart-good', 0.1) }),
+      bandFill('min'),
+      desiredMark('max', 'Desired upper end'),
+      desiredMark('min', 'Desired floor'),
     ]
-    : [desiredMark(band.min, `${band.min} g desired`)];
+    : [desiredMark('min', 'Desired')];
 
   // Logged days only, so the zero stand-ins don't pull the week under the floor.
   const weeklyAvg = emaSeries(dates.map((d) => (byDate.has(d) ? byDate.get(d) : null)), bodyMassSmoothingDays());
@@ -100,7 +100,7 @@ function renderHealthMacroBandChart(entries, spec) {
   // Legend entries switched off leave the axis too.
   const hidden = legendHiddenNames(legendId);
   const shownValues = maskHiddenClasses(values, barClasses, hidden);
-  const shownDesired = hidden.has(desiredName) && (!hasBand || hidden.has(bandName)) ? [] : [band.max, band.min];
+  const shownDesired = hidden.has(desiredName) && (!hasBand || hidden.has(bandName)) ? [] : [...ends('max'), ...ends('min')];
   const shownAvg = hidden.has(healthAvgName()) ? [] : weeklyAvg;
   const gTop = Math.max(...shownValues, ...shownAvg, ...shownDesired, 1);
   const gStep = MACRO_G_TICK_STEPS.find((s) => Math.ceil(gTop / s) <= BODY_MASS_MAX_GRIDLINES) ?? MACRO_G_TICK_STEPS[MACRO_G_TICK_STEPS.length - 1];
@@ -130,7 +130,7 @@ function renderHealthMacroBandChart(entries, spec) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          // Constant every day, so stated once by afterBody instead of as rows.
+          // Stated by afterBody instead of as rows.
           filter: (item) => !item.dataset.isDesiredLine && !item.dataset.isWeeklyAverage,
           callbacks: {
             title: (items) => formatIsoDateShort(items[0].label),
@@ -139,11 +139,13 @@ function renderHealthMacroBandChart(entries, spec) {
               return text;
             },
             afterBody: (items) => {
-              const lines = hasBand
+              const i = items[0]?.dataIndex;
+              const band = bands[i];
+              if (!band) return [];
+              const lines = band.max > band.min
                 ? [`${spec.symbol}_min (${desiredName}, lower end): ${band.min} g`, `${spec.symbol}_max (${desiredName}, upper end): ${band.max} g`]
                 : [`${spec.symbol}_min (${desiredName}): ${band.min} g`];
-              const i = items[0]?.dataIndex;
-              if (i !== undefined && weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} g`);
+              if (weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} g`);
               return lines;
             },
           },

@@ -31,6 +31,17 @@ function energyBalanceGrade(balance, isCut, desired, weeklyAvg) {
   return desiredGradeBlended(balance / desired, weeklyAvg === null || weeklyAvg === undefined ? null : weeklyAvg / desired);
 }
 
+// Each date's desired balance (null without one) and its balance's grade, on that date's goal.
+function energyBalanceDesires(entries, dates, balanceData) {
+  if (!balanceData.some((v) => v !== null)) return { desired: dates.map(() => null), grades: dates.map(() => energyBalanceGrade(null)) };
+  const days = byGoalDay(entries, dates, (massKg) => ({ desired: desiredBalanceKcal(massKg), isCut: bodyMassHealthyIsDownward(entries, massKg) }));
+  const goalAvg = goalEmaSeries(balanceData, dates, bodyMassSmoothingDays());
+  return {
+    desired: days.map((day) => day.desired),
+    grades: dates.map((date, i) => withGoalOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, goalAvg[i]))),
+  };
+}
+
 // Each label's sleep-adjusted balance (null with no food logged or no BMR) and the terms
 // behind it by date. Also read by the heatmap and Safe Pace.
 function energyBalanceDays(entries, labels) {
@@ -64,11 +75,11 @@ function energyBalanceDays(entries, labels) {
     (e) => e.amount,
     sumDailyValues,
   );
-  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesired = byGoalDay(entries, labels, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
 
   const detailByDate = new Map();
 
-  const balanceData = labels.map((date) => {
+  const balanceData = labels.map((date, i) => {
     // No food logged is no data, not a day of eating nothing.
     if (!intakeByDate.has(date)) return null;
 
@@ -82,7 +93,7 @@ function energyBalanceDays(entries, labels) {
     const tefMeasured = tefByDate.has(date);
     const tef = Math.round(tefMeasured ? tefByDate.get(date) : intake * (1 - tefDivisor()));
     const { rawBalance, deprivationKcal, balance } = dailyEnergyBalanceKcal(
-      intake, maintenance, activity, tef, sleepHoursByDate.get(date), sleepDesired,
+      intake, maintenance, activity, tef, sleepHoursByDate.get(date), sleepDesired[i],
     );
 
     detailByDate.set(date, {
@@ -113,15 +124,14 @@ function renderHealthEnergyBalanceChart(entries) {
   const canCompute = haveProfile && bodyMassEntries.length > 0;
   const labels = canCompute ? healthCalorieChartDates(entries) : [];
   const { balanceData, detailByDate } = energyBalanceDays(entries, labels);
-  // Which side of zero is progress, read as Caloric Intake reads it.
-  const isCut = getCalorieDesiredKind(entries) === 'max';
-
   const values = balanceData.filter((v) => v !== null);
   const hasData = values.length > 0;
 
-  // At the plan's body mass: one figure for the whole window.
-  const desired = hasData ? desiredBalanceKcal(planBodyMassKg(entries)) : null;
-  const desiredName = `Desired ${desired !== null && desired < 0 ? 'Deficit' : 'Surplus'}`;
+  // One figure per goal, at its body mass.
+  const { desired, grades } = energyBalanceDesires(entries, labels, balanceData);
+  const hasDesired = desired.some((v) => v !== null);
+  const signs = new Set(desired.filter((v) => v !== null).map((v) => (v < 0 ? 'Deficit' : 'Surplus')));
+  const desiredName = `Desired ${signs.size > 1 ? 'Balance' : [...signs][0] ?? 'Surplus'}`;
 
   const weeklyAvg = emaSeries(balanceData, bodyMassSmoothingDays());
 
@@ -129,7 +139,6 @@ function renderHealthEnergyBalanceChart(entries) {
   const hidden = legendHiddenNames('health-energy-balance-legend');
   const avgHidden = hidden.has(healthAvgName());
   const desiredHidden = hidden.has(desiredName);
-  const grades = balanceData.map((v, i) => energyBalanceGrade(v, isCut, desired, weeklyAvg[i]));
   const barColors = grades.map((g) => g.color);
   const barClasses = grades.map((g) => g.name);
 
@@ -137,7 +146,7 @@ function renderHealthEnergyBalanceChart(entries) {
   const shown = [
     ...shownBalance,
     ...(avgHidden ? [] : weeklyAvg),
-    ...(desired === null || desiredHidden ? [] : [desired]),
+    ...(desiredHidden ? [] : desired),
   ].filter((v) => v !== null);
   const maxDeficit = Math.max(0, ...shown.map((v) => -v));
   const maxSurplus = Math.max(0, ...shown);
@@ -159,9 +168,9 @@ function renderHealthEnergyBalanceChart(entries) {
         },
         trendLineDataset(healthAvgName(), weeklyAvg, { hidden: avgHidden }),
         // A dash per day, as Caloric Intake marks its desired intake.
-        ...(desired === null ? [] : [desiredCapDataset(
+        ...(!hasDesired ? [] : [desiredCapDataset(
           'Desired for the day',
-          labels.map(() => desired),
+          desired,
           (yMax - yMin) * ENERGY_BALANCE_DESIRED_CAP_FRACTION,
           // Cyan, so it can't pass for the average line.
           { backgroundColor: chartColor('--chart-cyan'), isDesiredLine: true, hidden: desiredHidden },
@@ -206,8 +215,8 @@ function renderHealthEnergyBalanceChart(entries) {
             },
             afterBody: (items) => {
               const lines = [];
-              if (desired !== null) lines.push(`D (${desiredName}): ${desired} kcal/day`);
               const i = items[0]?.dataIndex;
+              if (i !== undefined && desired[i] !== null) lines.push(`D (Desired ${desired[i] < 0 ? 'Deficit' : 'Surplus'}): ${desired[i]} kcal/day`);
               if (i !== undefined && weeklyAvg[i] !== null) {
                 lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
               }
@@ -241,8 +250,8 @@ function renderHealthEnergyBalanceChart(entries) {
   });
 
   renderToggleLegend('health-energy-balance-legend', labels.length === 0 ? [] : [
-    desired ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [true, false].map(energyBalanceSignGrade)),
+    desired.some(Boolean) ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [true, false].map(energyBalanceSignGrade)),
     { name: healthAvgName(), color: desiredMarkColor() },
-    ...(desired !== null ? [{ name: desiredName, color: chartColor('--chart-cyan') }] : []),
+    ...(hasDesired ? [{ name: desiredName, color: chartColor('--chart-cyan') }] : []),
   ], () => renderHealthEnergyBalanceChart(entries));
 }

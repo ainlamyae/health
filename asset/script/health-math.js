@@ -783,38 +783,34 @@ function activeCalorieDesiredPin() {
   return intakeIsTarget() ? null : pinnedCalorieDesiredKcal();
 }
 
-// TODAY's desired intake figure: pinned, else calculated at m̄ (Tune's basis too), else flat.
-// Which side to be on is getCalorieDesiredKind.
-function getCalorieDesiredKcal(entries) {
+// The goal's desired intake figure: pinned, else calculated at m̄ (Tune's basis too), else flat.
+// Which side to be on is getCalorieDesiredKind. `massKg` is another day's (goalMassKg).
+function getCalorieDesiredKcal(entries, massKg = planBodyMassKg(entries)) {
   return activeCalorieDesiredPin()
-    ?? calculatedCalorieDesiredKcal(planBodyMassKg(entries))
+    ?? calculatedCalorieDesiredKcal(massKg)
     ?? flatCalorieDesiredKcal();
 }
 
-// The desired intake per day, at that day's own body mass (it moves ~16 kcal/kg). bodyMassKg
-// rides along for the tooltip; null when the figure ignores it (pinned or flat).
+// The desired intake per day, on that day's goal at its own body mass (it moves ~16 kcal/kg).
+// bodyMassKg rides along for the tooltip; null when the figure ignores it (pinned or flat).
 function calorieDesiredSeries(entries, dates) {
-  const pinned = activeCalorieDesiredPin();
-  if (pinned !== null) return dates.map(() => ({ kcal: pinned, bodyMassKg: null }));
-
   const bodyMassForDate = carryForwardBodyMassByDate(bodyMassByDateMap(entries.filter(isBodyMassReading)), dates);
-  const flat = flatCalorieDesiredKcal();
-  // The balance goals correct on that day's stored m_avg, as today's target does on m̄.
-  const balanceGoal = isBalanceGoal();
 
-  return dates.map((date) => {
+  return dates.map((date) => withGoalOf(date, () => {
+    const pinned = activeCalorieDesiredPin();
+    if (pinned !== null) return { kcal: pinned, bodyMassKg: null };
     const bodyMassKg = bodyMassForDate.get(date) ?? null;
-    const rateMassKg = balanceGoal ? (storedMassAsOf(date)?.m_avg ?? null) : null;
+    // The balance goals correct on that day's stored m_avg, as today's target does on m̄.
+    const rateMassKg = isBalanceGoal() ? (storedMassAsOf(date)?.m_avg ?? null) : null;
     const kcal = calculatedCalorieDesiredKcal(bodyMassKg, storedBmrForDate(date), rateMassKg);
-    return kcal === null ? { kcal: flat, bodyMassKg: null } : { kcal, bodyMassKg };
-  });
+    return kcal === null ? { kcal: flatCalorieDesiredKcal(), bodyMassKg: null } : { kcal, bodyMassKg };
+  }));
 }
 
 // 'target' off Fat loss. On Fat loss: healthy vs m̄ while they're more than the swing apart;
 // within it, Δm's sign (so a cut stays a cap down to its arrival point); else 'max'.
-function getCalorieDesiredKind(entries) {
+function getCalorieDesiredKind(entries, currentKg = planBodyMassKg(entries)) {
   if (intakeIsTarget()) return 'target';
-  const currentKg = planBodyMassKg(entries);
   const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', null);
   const swingKg = glycogenSwingKg(currentKg, getSetting('HEIGHT_CM', null), getSettingString('SEX', null)) ?? 0;
   if (healthyKg !== null && currentKg !== null && Math.abs(healthyKg - currentKg) > Math.max(swingKg, BODY_MASS_AT_HEALTHY_TOLERANCE_KG)) {
@@ -825,10 +821,10 @@ function getCalorieDesiredKind(entries) {
 }
 
 // Figure, kind and display words together, so no label can describe them differently.
-function getCalorieDesired(entries) {
-  const kind = getCalorieDesiredKind(entries);
+function getCalorieDesired(entries, massKg = planBodyMassKg(entries)) {
+  const kind = getCalorieDesiredKind(entries, massKg);
   return {
-    kcal: getCalorieDesiredKcal(entries),
+    kcal: getCalorieDesiredKcal(entries, massKg),
     kind,
     isMax: kind === 'max',
     isTarget: kind === 'target',

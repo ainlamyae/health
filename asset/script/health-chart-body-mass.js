@@ -122,12 +122,12 @@ function calorieImpliedTrajectory(entries, bodyMassByDate, walkDates, startKg) {
       add(sleepHoursByDate, e.date, e.amount);
     }
   });
-  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesired = byGoalDay(entries, walkDates, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
 
   const kgByDate = new Map();
   const balanceGPerDay = new Map();
   let running = startKg;
-  walkDates.forEach((d) => {
+  walkDates.forEach((d, i) => {
     kgByDate.set(d, running);
     if (!intakeByDate.has(d)) return;
     const intake = intakeByDate.get(d);
@@ -135,7 +135,7 @@ function calorieImpliedTrajectory(entries, bodyMassByDate, walkDates, startKg) {
     if (maintenance === null) return;
     const activity = activityKcalByDate.get(d) || 0;
     const tef = tefByDate.has(d) ? tefByDate.get(d) : intake * (1 - tefDivisor());
-    const { balance } = dailyEnergyBalanceKcal(intake, maintenance, activity, tef, sleepHoursByDate.get(d), sleepDesired);
+    const { balance } = dailyEnergyBalanceKcal(intake, maintenance, activity, tef, sleepHoursByDate.get(d), sleepDesired[i]);
     balanceGPerDay.set(d, Math.round((balance / GENERIC_KCAL_PER_KG_FAT) * 1000));
     running += balance / GENERIC_KCAL_PER_KG_FAT;
   });
@@ -233,7 +233,7 @@ function renderHealthBodyMassChart(entries) {
 
   // Explicit bounds, not `grace`: the twin axis derives from them. Series switched off in
   // the legend leave the fit too.
-  const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  const healthyKg = byGoalDay(entries, dates, () => getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT));
   const hidden = legendHiddenNames('health-body-mass-legend');
   const dotClasses = values.map(() => 'Measured Body Mass');
   const shownValues = maskHiddenClasses(values, dotClasses, hidden);
@@ -245,7 +245,7 @@ function renderHealthBodyMassChart(entries) {
     // Muscle Loss fills down from the swing's lower edge, so either keeps it.
     ...(hidden.has('Glycogen + Water Swing') && hidden.has('Muscle Loss') ? [] : zoneLowerSeries),
     ...shownIf('Calorie Trend', calorieTrendSeries),
-    ...shownIf('Healthy Body Mass', [healthyKg]),
+    ...shownIf('Healthy Body Mass', healthyKg),
   ].filter((v) => v !== null);
   const kgLo = logged.length ? Math.min(...logged) : 0;
   const kgHi = logged.length ? Math.max(...logged) : 0;
@@ -303,8 +303,8 @@ function renderHealthBodyMassChart(entries) {
             order: 4,
           },
         )) : []),
-        ...(healthyKg !== null && dates.length
-          ? [desiredCapDataset('Healthy Body Mass', new Array(dates.length).fill(healthyKg), desiredCapHalf(yMax - yMin), { isDesiredLine: true, backgroundColor: BODY_MASS_HEALTHY_COLOR(), hidden: hidden.has('Healthy Body Mass') })]
+        ...(dates.length
+          ? [desiredCapDataset('Healthy Body Mass', healthyKg, desiredCapHalf(yMax - yMin), { isDesiredLine: true, backgroundColor: BODY_MASS_HEALTHY_COLOR(), hidden: hidden.has('Healthy Body Mass') })]
           : []),
         // Swing zone, Muscle Loss and the indigo trajectory, all off the calorie walk.
         // The '-1' chain runs upper → lower (yellow) → Muscle Loss (red); bands (3) sit behind the dots (2).
@@ -405,7 +405,7 @@ function renderHealthBodyMassChart(entries) {
   renderToggleLegend('health-body-mass-legend', [
     { name: 'Measured Body Mass', color: chartColor('--chart-neutral') },
     { name: trendName, color: desiredMarkColor() },
-    ...(healthyKg !== null ? [{ name: 'Healthy Body Mass', color: BODY_MASS_HEALTHY_COLOR() }] : []),
+    { name: 'Healthy Body Mass', color: BODY_MASS_HEALTHY_COLOR() },
     ...(heightCm !== null ? [{ name: BMI_HEALTHY_LEGEND_NAME, color: chartColor('--chart-good', 0.4) }] : []),
     ...(haveZones ? [
       { name: 'Calorie Trend', color: chartColor('--chart-indigo') },

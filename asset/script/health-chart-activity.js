@@ -100,7 +100,7 @@ function renderHealthActivityChart(entries) {
   // activity tile uses. No body mass, no figure: a gap rather than an invented one.
   const desiredBurnKcal = dates.map((date) => {
     const bodyMassKg = bodyMassForDate.get(date) ?? null;
-    return bodyMassKg === null ? null : getActivityDesiredKcal(bodyMassKg);
+    return bodyMassKg === null ? null : withGoalOf(date, () => getActivityDesiredKcal(bodyMassKg));
   });
 
   // Dots, not a line: unlogged days aren't a trend to bridge.

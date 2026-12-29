@@ -165,16 +165,35 @@ function macroInsightFigures(current, previous, name) {
   return { avg: cur ? cur.perDay : null, prevAvg: prev ? prev.perDay : null, desired: desired ? desired.amount : null };
 }
 
+// The desired figures are the goal's in force on the last day; `goals` tells of any earlier one.
 function gatherInsightMetrics(fromIso, toIso) {
+  // The State Trend & Forecast chart's own trajectory (health-math.js), on today's goal.
+  const projection = calcProjection(physiqueAsHealthEntries());
+  return withGoalOf(toIso, () => gatherGoalMetrics(fromIso, toIso, projection));
+}
+
+// One line per goal when the range holds more than one, each with its dates and figures.
+function goalPhaseLines(fromIso, toIso) {
+  const phases = goalPhases(fromIso, toIso);
+  if (phases.length < 2) return [];
+  const entries = physiqueAsHealthEntries();
+  return [
+    'The goal changed in this period. Judge each part by its own goal; the desired figures below are the last one\'s:',
+    ...phases.map(({ goal, from, to }) => withGoal(goal, () => {
+      const massKg = goalMassKg(entries, to);
+      const { kcal, kind } = getCalorieDesired(entries, massKg);
+      return `  ${from} to ${to}: ${BODY_MASS_GOAL_LABELS[bodyMassGoal()]}, calories ${kind} ${kcal} kcal/day, protein ${formatProteinDesiredBand(getProteinDesiredBandG(entries), '-')} g/day, activity ${Math.round(getActivityDesiredMin(massKg))} min/day, healthy body mass ${bodyMassHealthySettingKg()} kg`;
+    })),
+  ];
+}
+
+function gatherGoalMetrics(fromIso, toIso, projection) {
   const dates = datesInRange(fromIso, toIso);
   const lookbackDays = dates.length;
   const current = aggregateWindow(dates);
   const previousDates = previousDateRange(fromIso, toIso);
   const previous = aggregateWindow(previousDates);
   const entries = physiqueAsHealthEntries();
-
-  // The State Trend & Forecast chart's own trajectory (health-math.js).
-  const projection = calcProjection(entries);
 
   const microCurrent = aggregateMicronutrientIntake(fromIso, toIso);
   const microPrevious = previousDates.length
@@ -186,6 +205,7 @@ function gatherInsightMetrics(fromIso, toIso) {
 
   return {
     lookbackDays,
+    goals: goalPhaseLines(fromIso, toIso),
     profile: gatherProfileSnapshot(),
     bodyMassHealthyKg: bodyMassHealthySettingKg(),
     projection,
@@ -193,7 +213,7 @@ function gatherInsightMetrics(fromIso, toIso) {
     avgCalories: current.avgCalories,
     prevAvgCalories: previous.avgCalories,
     // {kcal, kind}: the prompt names it "max" or "min", since the figure is directional.
-    calorieDesired: getCalorieDesired(entries),
+    calorieDesired: getCalorieDesired(entries, goalMassKg(entries, toIso)),
     caloriesDaysLogged: current.caloriesDaysLogged,
 
     avgProtein: current.avgProtein,
@@ -204,7 +224,7 @@ function gatherInsightMetrics(fromIso, toIso) {
 
     avgActivityMins: current.avgActivityMins,
     prevAvgActivityMins: previous.avgActivityMins,
-    activityDesired: Math.round(getActivityDesiredMin(latestBodyMassKg(entries))),
+    activityDesired: Math.round(getActivityDesiredMin(isTodaysGoal(toIso) ? latestBodyMassKg(entries) : goalMassKg(entries, toIso))),
     activityDaysLogged: current.activityDaysLogged,
     avgActivityKcal: current.avgActivityKcal,
     prevAvgActivityKcal: previous.avgActivityKcal,
@@ -294,6 +314,7 @@ function formatInsightPrompt(m) {
   return [
     ...formatProfileLines(m.profile, m.bodyMassHealthyKg),
     formatTrajectoryLine(m.projection),
+    ...m.goals,
     line('Avg calorie intake', m.avgCalories, ' kcal/day', m.calorieDesired.kcal, m.caloriesDaysLogged, m.prevAvgCalories, m.calorieDesired.kind),
     line('Avg protein intake', m.avgProtein, ' g/day', m.proteinDesired, m.proteinDaysLogged, m.prevAvgProtein),
     line('Avg dietary fiber intake', m.avgFiber, ' g/day', m.fiberDesired, m.fiberDaysLogged, m.prevAvgFiber),

@@ -14,7 +14,19 @@ function missingSettingsTabMessage(purpose) {
   return `No "${CONFIG.SHEETS.SETTINGS}" tab found — add one with columns Key | Value | Notes to ${purpose}.`;
 }
 
-async function initSettingsPanel(forceRefresh = false) {
+// One at a time: its upkeep adds and deletes rows by number.
+let settingsPanelLoad = null;
+
+function initSettingsPanel(forceRefresh = false) {
+  const load = settingsPanelLoad
+    ? settingsPanelLoad.catch(() => {}).then(() => loadSettingsPanel(forceRefresh))
+    : loadSettingsPanel(forceRefresh);
+  settingsPanelLoad = load;
+  load.catch(() => {}).then(() => { if (settingsPanelLoad === load) settingsPanelLoad = null; });
+  return load;
+}
+
+async function loadSettingsPanel(forceRefresh) {
   // Asked for now, so it shares the load's one request; without the tab it isn't needed.
   const read = getValues(SETTINGS_PANEL_RANGE, VALUE_PARAMS);
   read.catch(() => {});
@@ -31,7 +43,9 @@ async function initSettingsPanel(forceRefresh = false) {
     await refreshSettingsList(forceRefresh, read);
     if (!usingOfflineCopy()) {
       await removeRetiredSettings();
+      await mergeTuneRows();
       await writeMissingSettingGroups();
+      await removeMergedRows();
       await fillBlankSettingNotes();
     }
   }
@@ -59,7 +73,7 @@ function isHealthSettingKey(key) {
   return Object.hasOwn(SETTING_DEFAULT_NOTES, key) || Object.hasOwn(SETTING_GROUPS, key);
 }
 
-// The key in lowercase, underscores kept (BODY_MASS_HEALTHY_KG -> body_mass_healthy_kg).
+// The key in lowercase, underscores kept (DISPLAY_JSON -> display_json).
 function settingRouteSlug(setting) {
   return setting.key.trim().toLowerCase();
 }
@@ -382,7 +396,7 @@ async function submitSettingForm(event) {
   }
 
   const typedValue = document.getElementById('setting-value').value.trim();
-  if (SETTING_GROUPS[key] && !parseJsonObject(typedValue)) {
+  if (SETTING_GROUPS[key] && !(key === TUNE_KEY ? parseTune : parseJsonObject)(typedValue)) {
     showFieldError('setting-form-error', 'The value is not valid JSON: check the quotes, commas and braces.');
     return;
   }
@@ -496,17 +510,19 @@ function settingDefaultNote(key) {
 // row delete shift the rows the other updates.
 let settingsSaveChain = Promise.resolve();
 
-function saveSettingValues(values) {
-  const saving = settingsSaveChain.then(() => writeSettingValues(values));
+// `goalEdit` saves Tune's values in another goal than today's (goal.js, editedTuneJson).
+function saveSettingValues(values, goalEdit = null) {
+  const saving = settingsSaveChain.then(() => writeSettingValues(values, goalEdit));
   settingsSaveChain = saving.catch(() => {});
   return saving;
 }
 
-async function writeSettingValues(values) {
+async function writeSettingValues(values, goalEdit) {
   await initSettingsPanel(true);
   if (settingsSheetMissing) {
     throw new Error(missingSettingsTabMessage('save this'));
   }
+  if (offlineNow() || usingOfflineCopy()) throw new Error('This change needs a connection.');
 
   const existingByKey = new Map(allSettingRows.map((r) => [r.key, r]));
   const changedKeys = [];
@@ -517,7 +533,14 @@ async function writeSettingValues(values) {
   Object.entries(values).forEach(([key, value]) => {
     if (String(saved[key] ?? '') !== String(value ?? '')) changedKeys.push(key);
   });
-  const rows = gatherSettingGroups(values, saved);
+  const rows = gatherSettingGroups(values, saved, goalEdit);
+  if (rows[TUNE_KEY]) {
+    const tune = parseTune(rows[TUNE_KEY]);
+    // The desired list's macronutrients are today's: another goal's grams stay in that goal.
+    if (goalEdit && goalToday(tune.goals).start !== (goalEdit.start ?? goalEdit.from)) delete rows[DRI_MICRO_KEY];
+    // Each day's Deprivation runs on its own goal's sleep.
+    if (sleepByGoal(tune.goals) !== sleepByGoal(parseTune(saved[TUNE_KEY])?.goals ?? [{ sleep_desired_h: saved.SLEEP_DESIRED_HOURS }])) changedKeys.push('SLEEP_DESIRED_HOURS');
+  }
   Object.entries(rows).forEach(([key, value]) => {
     const existing = existingByKey.get(key);
     const defaultNote = settingDefaultNote(key);
@@ -538,22 +561,60 @@ async function writeSettingValues(values) {
   return recomputeStoredPhysiqueBmr(changedKeys);
 }
 
+// Which sleep the goals desire from when, to tell whether a save changed any day's.
+function sleepByGoal(goals) {
+  const spans = goals.map(({ start, sleep_desired_h: hours }) => [start, Number(hours ?? SLEEP_DESIRED_HOURS_DEFAULT)]);
+  return JSON.stringify(spans.filter(([, hours], i) => i === 0 || hours !== spans[i - 1][1]).map(([start, hours], i) => [i && start, hours])); // the first covers every day before it
+}
+
+// The first logged day, or today without one.
+async function firstLoggedDate() {
+  const { values = [] } = await readPhysique().values;
+  const { date: at } = physiqueColumnsFromHeader(values[0] || []);
+  const dates = values.slice(1).map((row) => PHYSIQUE_CELL_PARSERS.date(row[at])).filter(Boolean).sort();
+  return dates[0] ?? isoFromDate(new Date());
+}
+
+// Once: the rows TUNE_JSON replaced become its first goal, from the first logged day.
+async function mergeTuneRows() {
+  const saved = savedSettings();
+  if (!isBlankSetting(saved[TUNE_KEY]) || SETTING_GROUPS[TUNE_KEY].fields.every(({ key }) => isBlankSetting(saved[key]))) return;
+  await writeNewRows([[TUNE_KEY, JSON.stringify(tuneFromKeys(saved, await firstLoggedDate())), settingDefaultNote(TUNE_KEY)]]);
+}
+
+// Fills the rows a sheet lacks, each [key, value, note], and checks that they read back whole.
+async function writeNewRows(lines) {
+  const rowOf = (key) => allSettingRows.find((setting) => setting.key.trim() === key);
+  const kept = lines.filter(([key]) => rowOf(key));
+  if (kept.length) await batchUpdateValues(kept.map((line) => ({ range: settingRange(`A${rowOf(line[0]).row}:C${rowOf(line[0]).row}`), values: [line] })), 'RAW');
+  const added = lines.filter(([key]) => !rowOf(key));
+  if (added.length) await appendValues(SETTINGS_PANEL_RANGE, added, 'RAW');
+  await refreshSettingsList(true);
+  const lost = lines.find(([key, value]) => rowOf(key)?.value !== value);
+  if (lost) throw new Error(`${lost[0]} didn't save. Your settings are as they were.`);
+}
+
+// Deletes the rows a JSON row has taken in, while that row is there and valid.
+async function removeMergedRows() {
+  const valueOf = (key) => allSettingRows.find((setting) => setting.key.trim() === key)?.value;
+  const keys = Object.entries(MERGED_KEYS)
+    .flatMap(([key, merged]) => ((key === TUNE_KEY ? parseTune : parseJsonObject)(valueOf(key)) ? merged : []));
+  if (await removeSettingRows(keys)) {
+    currentSettings = await loadSettings();
+    applySavedDisplay();
+  }
+}
+
 // Keys the app no longer reads (the walking MET is the Activity sheet's Walk row,
 // BMR_cal each Physique day's Derived cell, SHOW_BLOCKS went with Show blocks).
 // Any row still holding one is deleted on load.
 const RETIRED_SETTING_KEYS = ['ACTIVITY_MET', 'ACTIVITY_MET_DEFAULT', 'BMR_CALIBRATED_KCAL', 'BMR_CALIBRATED_OFFSET_KCAL', 'SHOW_BLOCKS'];
 
-// A sheet with a row per Tune, DRI and Insight setting gets their JSON rows, once; the old rows stay.
+// A sheet with a row per profile or AI setting, nutrient list or Insight answer gets their JSON rows, once.
 async function writeMissingSettingGroups() {
   const missing = missingSettingGroups(savedSettings());
-  const rowOf = (key) => allSettingRows.find((setting) => setting.key.trim() === key)?.row;
   const lines = Object.entries(missing).map(([key, json]) => [key, json, SETTING_GROUPS[key].note]);
-  if (!lines.length) return;
-  const kept = lines.filter(([key]) => rowOf(key));
-  if (kept.length) await batchUpdateValues(kept.map((line) => ({ range: settingRange(`A${rowOf(line[0])}:C${rowOf(line[0])}`), values: [line] })), 'RAW');
-  const added = lines.filter(([key]) => !rowOf(key));
-  if (added.length) await appendValues(SETTINGS_PANEL_RANGE, added, 'RAW');
-  await refreshSettingsList(true);
+  if (lines.length) await writeNewRows(lines);
 }
 
 // A row with a blank Notes cell gets its key's default note, once, on load.
@@ -567,14 +628,21 @@ async function fillBlankSettingNotes() {
   await refreshSettingsList(true);
 }
 
-async function removeRetiredSettings() {
+const removeRetiredSettings = () => removeSettingRows(RETIRED_SETTING_KEYS);
+
+// Whether there was any to delete.
+async function removeSettingRows(keys) {
+  if (settingsSheetId === null || !allSettingRows.some((setting) => keys.includes(setting.key.trim()))) return false;
+  // Read again, for the rows' numbers as they are now.
+  await refreshSettingsList(true);
   const rows = allSettingRows
-    .filter((setting) => RETIRED_SETTING_KEYS.includes(setting.key.trim()))
+    .filter((setting) => keys.includes(setting.key.trim()))
     .map((setting) => setting.row)
     // Bottom-up, so each deletion leaves the rows still to delete where they were.
     .sort((a, b) => b - a);
-  if (!rows.length || settingsSheetId === null) return;
+  if (!rows.length) return false;
   await batchUpdate(rows.map((row) => sheetRowDeleteRequest(settingsSheetId, row)));
-  console.info(`[settings] removed retired keys: ${RETIRED_SETTING_KEYS.join(', ')}`);
+  console.info(`[settings] removed rows no longer read: ${keys.join(', ')}`);
   await refreshSettingsList(true);
+  return true;
 }

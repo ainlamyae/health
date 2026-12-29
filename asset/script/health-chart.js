@@ -414,8 +414,8 @@ function healthCalorieChartDates(entries) {
 
 // Down on a cut, up on a bulk; via getCalorieDesiredKind so this and Caloric Intake's
 // max/min share one read of the healthy mass.
-function bodyMassHealthyIsDownward(entries) {
-  return getCalorieDesiredKind(entries) === 'max';
+function bodyMassHealthyIsDownward(entries, massKg = planBodyMassKg(entries)) {
+  return getCalorieDesiredKind(entries, massKg) === 'max';
 }
 
 // Boer 1984 (Am J Physiol 247:F632) lean body mass, regressed against measured lean mass.
