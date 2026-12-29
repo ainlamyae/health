@@ -723,8 +723,12 @@ function leanGainWeeklyPct() {
 // Recomposition's band centre: m̄ when the goal was saved (Tune writes it).
 const RECOMPOSITION_MASS_KEY = 'RECOMPOSITION_MASS_KG';
 
-// The balance goals' correction at the band's edge, kcal/day; above the intake tolerance, so a
-// steady bias inside it still settles inside the band.
+// The balance goals' weekly kg as typed in Tune (+ a loss, − a gain), used as it is. Unset, the
+// correction below.
+const BALANCE_RATE_KEY = 'BALANCE_WEEKLY_KG';
+
+// The balance goals' own correction at the band's edge, kcal/day; above the intake tolerance, so
+// a steady bias inside it still settles inside the band.
 const MAINTENANCE_CORRECTION_KCAL_MAX = 200;
 
 function activeWeeklyFatLossPct() {
@@ -746,7 +750,7 @@ function maintenanceBand(bodyMassKg) {
 
 // The weekly kg AT a body mass (positive a loss, negative a gain), by goal:
 //   Fat loss       WEEKLY_FAT_LOSS_KG, or the pinned % of that mass
-//   balance goals  MAINTENANCE_CORRECTION_KCAL_MAX × clamp((m − centre) / swing, ±1)
+//   balance goals  BALANCE_WEEKLY_KG, or MAINTENANCE_CORRECTION_KCAL_MAX × clamp((m − centre) / swing, ±1)
 //   Lean gain      −LEAN_GAIN_WEEKLY_PCT of that mass
 function weeklyFatLossKgAt(bodyMassKg) {
   const goal = bodyMassGoal();
@@ -755,6 +759,8 @@ function weeklyFatLossKgAt(bodyMassKg) {
     const pct = pinnedWeeklyFatLossPct();
     return pct !== null && bodyMassKg !== null ? weeklyFatLossKgFromPct(pct, bodyMassKg) : getSetting('WEEKLY_FAT_LOSS_KG', null);
   }
+  const typedKg = getSetting(BALANCE_RATE_KEY, null);
+  if (typedKg !== null) return typedKg;
   const band = bodyMassKg === null ? null : maintenanceBand(bodyMassKg);
   if (band === null) return 0;
   const share = Math.max(-1, Math.min(1, (bodyMassKg - band.centreKg) / band.swingKg));

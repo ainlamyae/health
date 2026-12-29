@@ -119,9 +119,19 @@ function loadFormulaInputsFromSettings() {
 function loadRateFields() {
   const goal = tuneGoal();
   const field = FORMULA_FIELDS.find(({ key }) => key === 'WEEKLY_FAT_LOSS_KG');
-  document.getElementById(field.inputId).value = formulaFieldValue(field);
+  // A balance goal's Δm is blank until one is typed; its own correction then shows in gray.
+  const box = document.getElementById(field.inputId);
+  box.value = isBalanceTuneGoal() ? getSetting(BALANCE_RATE_KEY, '') : formulaFieldValue(field);
+  box.placeholder = '';
+  const pctBox = document.getElementById('formula-weekly-loss-pct');
+  pctBox.placeholder = '';
+  if (isBalanceTuneGoal()) {
+    weeklyLossKnownField = 'kg';
+    return;
+  }
   const pct = goal === 'lean-gain' ? leanGainWeeklyPct() : pinnedWeeklyFatLossPct();
-  if (pct !== null) document.getElementById('formula-weekly-loss-pct').value = pct;
+  if (pct !== null) pctBox.value = pct;
+  if (goal === 'lean-gain') weeklyLossKnownField = 'pct';
   // Calories computes Eᵢₙ from Δm, so a pinned intake sets the Δm that gives it back.
   const pinnedEin = pinnedCalorieDesiredKcal();
   if (pinnedEin !== null && currentSolveFor() === 'EIN' && goal === 'fat-loss') seedLossFromIntake(pinnedEin);
@@ -131,18 +141,18 @@ function loadRateFields() {
 const GOAL_RATE_NAMES = {
   'fat-loss': ['weekly fat loss, as a share of body mass', 'weekly fat loss', 'daily energy deficit'],
   'lean-gain': ['weekly gain, as a share of body mass', 'weekly gain', 'daily energy surplus'],
-  balance: ['weekly correction, as a share of body mass', 'weekly correction toward the band (− is a gain)', 'daily correction toward the band (− is a surplus)'],
+  balance: ['weekly loss, as a share of body mass', 'weekly loss (− is a gain)', 'daily energy deficit (− is a surplus)'],
 };
 const GOAL_RATE_TITLES = {
   'lean-gain': [
     'How fast to gain. 0.25–0.5% of body mass a week suits novice to intermediate lifters (Iraki et al. 2019); faster adds mostly fat. Needs resistance training.',
-    'Δm% of m̄, in kilograms. The scale counts lean and fat mass together.',
+    'How fast to gain, in kilograms: type it here or as a % above; the other follows. The scale counts lean and fat mass together.',
     'What the gain takes above maintenance: D = Δm × ρ / 7. An estimate: ρ is fat\'s energy density, and lean tissue holds less.',
   ],
   balance: [
-    'The correction below, as a share of body mass.',
-    '0 at the middle of the maintenance band; at its edges, what 200 kcal/day changes in a week.',
-    '0 at the middle of the maintenance band, up to 200 kcal/day at its edges, so body mass drifts back.',
+    'How fast you want to change, as a share of body mass: 0 holds, above 0 loses, below 0 gains. Type it here or in kilograms below; the other follows.',
+    'How fast you want to change: 0 holds, above 0 loses, below 0 gains. It stays as typed. Blank: the gray figure, which eases back to the target body mass.',
+    'What Δm takes off maintenance: D = Δm × ρ / 7.',
   ],
 };
 const GOAL_RATE_IDS = ['formula-weekly-loss-pct', 'formula-weekly-loss', 'formula-deficit'];

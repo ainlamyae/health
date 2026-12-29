@@ -27,6 +27,7 @@ const GOAL_FIELDS = [
   { key: 'INTAKE_TOLERANCE_KCAL', path: 'intake_tolerance_kcal', name: 'intake tolerance', unit: '± kcal/day', min: 1, max: 2000, fallback: () => INTAKE_TOLERANCE_KCAL_DEFAULT, title: 'Maintenance, lean gain and recomposition: how far from the target still counts as on it' },
   { key: 'LEAN_GAIN_WEEKLY_PCT', path: 'lean_gain_weekly_pct', name: 'lean gain', unit: '%/week', min: 0.01, max: 5, fallback: () => LEAN_GAIN_WEEKLY_PCT_DEFAULT, title: 'Lean gain: how much body mass to add a week, as a share of it' },
   { key: 'RECOMPOSITION_MASS_KG', path: 'recomposition_mass_kg', name: 'recomposition body mass', unit: 'kg', min: 10, max: 500, title: 'Recomposition: the body mass to hold, your average when the goal was saved' },
+  { key: 'BALANCE_WEEKLY_KG', path: 'balance_weekly_kg', sym: 'Δm', name: 'weekly change', unit: 'kg/week', min: -5, max: 5, title: 'Maintenance and Recomposition: your own weekly loss (− a gain)' },
   { key: 'BODY_MASS_HEALTHY_KG', path: 'body_mass_healthy_kg', sym: 'm_des', name: 'healthy body mass', unit: 'kg', min: 10, max: 500, fallback: () => BODY_MASS_HEALTHY_KG_DEFAULT, title: 'The body mass the plan heads for, or holds' },
   { key: 'NUTRIENT_LBM_KG', path: 'lbm_kg', sym: 'LBM', name: 'your own lean body mass', unit: 'kg', min: 1, max: 300, title: 'In place of the calculated one. Blank: calculated' },
   { key: 'NUTRIENT_TEI_KCAL', path: 'tei_kcal', sym: 'TEI', name: 'your own daily intake', unit: 'kcal/day', min: 1, max: 10000, title: 'In place of the plan\'s. Blank: the plan\'s' },
@@ -120,7 +121,7 @@ const SETTING_GROUPS = {
 
 // The rows TUNE_JSON replaced, with the fields each held.
 const OLD_TUNE_ROWS = {
-  TUNE_GOAL_JSON: GOAL_FIELDS.filter(({ key, path }) => !/^(macro_g\.|lbm_kg|tei_kcal)/.test(path) && key !== 'BODY_MASS_HEALTHY_KG'),
+  TUNE_GOAL_JSON: GOAL_FIELDS.filter(({ key, path }) => !/^(macro_g\.|lbm_kg|tei_kcal|balance_weekly_kg)/.test(path) && key !== 'BODY_MASS_HEALTHY_KG'),
   TUNE_PARAMETERS_JSON: PARAMETER_FIELDS,
   DRI_PARAMETERS_JSON: [...MACRO_RULE_FIELDS, ...GOAL_FIELDS.filter(({ path }) => /^(lbm_kg|tei_kcal)$/.test(path))],
   DRI_MACRO_JSON: GOAL_FIELDS.filter(({ path }) => path.startsWith('macro_g.')).map((field) => ({ ...field, path: field.path.slice('macro_g.'.length) })),

@@ -347,11 +347,19 @@ function renderHealthyBmiField() {
 }
 
 // A typed Δm% → Δm at the current m̄, so 1% keeps meaning 1% as the mass changes.
+// Lean gain is kept as its %, so there typed kilograms go the other way.
 function syncWeeklyLossFromPct() {
+  if (tuneGoal() === 'lean-gain' && weeklyLossKnownField === 'kg') {
+    const gainKg = formulaNumber('formula-weekly-loss');
+    const massKg = formulaBodyMassKg();
+    const pct = gainKg === null || !(massKg > 0) ? '' : Math.round((gainKg / massKg) * 100000) / 1000;
+    document.getElementById('formula-weekly-loss-pct').value = String(pct);
+    return;
+  }
   if (!weeklyLossPctIsTyped()) return;
   const kg = weeklyFatLossKgFromPct(formulaNumber('formula-weekly-loss-pct'), formulaBodyMassKg());
-  if (kg === null) return;
-  document.getElementById('formula-weekly-loss').value = String(kg);
+  if (kg === null && !isBalanceTuneGoal()) return;
+  document.getElementById('formula-weekly-loss').value = String(kg ?? '');
 }
 
 // Whether t is measured along a proportional journey: when the % is held (FIXED_PCT or a %
@@ -412,22 +420,24 @@ function weeklyLossPctVerdict(pct) {
 const LEAN_GAIN_PCT_FLOOR = 0.25;
 const LEAN_GAIN_PCT_CEILING = 0.5;
 
-// Off Fat loss, Δm and Δm% are the goal's own: a gain as positive figures on Lean gain, else
-// the correction toward the band (+ a loss, − a gain).
+// Off Fat loss: a gain as positive figures on Lean gain; else + a loss, − a gain, with the goal's
+// own correction in gray while both boxes are blank.
 function renderGoalRateFields(weeklyLossKg, bodyMassKg) {
   const pctEl = document.getElementById('formula-weekly-loss-pct');
   if (tuneGoal() === 'lean-gain') {
     const pct = formulaNumber('formula-weekly-loss-pct');
     const gainKg = Math.abs(weeklyLossKg);
     const over = pct > LEAN_GAIN_PCT_CEILING;
-    setComputedField('formula-weekly-loss', String(gainKg));
+    if (weeklyLossKnownField === 'pct') setComputedField('formula-weekly-loss', String(gainKg));
     pctEl.classList.toggle('formula-pct-over', over);
     const verdict = over ? 'above' : pct < LEAN_GAIN_PCT_FLOOR ? 'under' : 'in';
     return [['Δm', `${pct}% × ${bodyMassKg}  =  ${gainKg} kg/week gained — ${verdict} the ${LEAN_GAIN_PCT_FLOOR}–${LEAN_GAIN_PCT_CEILING}%/week band`]];
   }
   const pct = weeklyFatLossPct(weeklyLossKg, bodyMassKg);
-  setComputedField('formula-weekly-loss', String(weeklyLossKg));
-  setComputedField('formula-weekly-loss-pct', String(pct));
+  const kgEl = document.getElementById('formula-weekly-loss');
+  kgEl.placeholder = String(weeklyLossKg);
+  pctEl.placeholder = String(pct);
+  if (!weeklyLossPctIsTyped()) setComputedField('formula-weekly-loss-pct', kgEl.value.trim() ? String(pct) : '');
   pctEl.classList.remove('formula-pct-over');
   return [['Δm%', `100 × ${weeklyLossKg} / ${bodyMassKg}  =  ${pct} %/week`]];
 }

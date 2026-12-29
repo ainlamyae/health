@@ -86,8 +86,8 @@ function healthyBmiIsTyped() {
 }
 
 function weeklyLossPctIsTyped() {
-  if (tuneGoal() !== 'fat-loss') return false;
-  if (currentSolveFor() === 'FIXED_PCT') return true;
+  if (tuneGoal() === 'lean-gain') return false;
+  if (tuneGoal() === 'fat-loss' && currentSolveFor() === 'FIXED_PCT') return true;
   return weeklyLossKnownField === 'pct';
 }
 
@@ -99,6 +99,8 @@ function checkedRadioValue(name) {
 function tuneGoal() {
   return checkedRadioValue('formula-goal-mode');
 }
+
+const isBalanceTuneGoal = () => ['maintenance', 'recomposition'].includes(tuneGoal());
 
 // What the picked goal sets, to preview or save. Recomposition holds the mass it starts at.
 function tuneGoalOverrides(bodyMassKg) {
@@ -156,20 +158,8 @@ function isDualSolveMode(mode) {
   return mode === 'TAU';
 }
 
-// The rate boxes the goal fills itself: Lean gain types its %, the balance goals type neither.
-const GOAL_COMPUTED_IDS = {
-  'fat-loss': [],
-  'lean-gain': ['formula-weekly-loss'],
-  maintenance: ['formula-weekly-loss', 'formula-weekly-loss-pct'],
-  recomposition: ['formula-weekly-loss', 'formula-weekly-loss-pct'],
-};
-
-// The mode's own field, plus exactly one of Eᵢₙ or t, plus the goal's.
+// The mode's own field, plus exactly one of Eᵢₙ or t.
 function computedIdsForMode(mode) {
-  return [...solveComputedIds(mode), ...GOAL_COMPUTED_IDS[tuneGoal()]];
-}
-
-function solveComputedIds(mode) {
   if (!isDualSolveMode(mode)) return FORMULA_COMPUTED_IDS[mode];
   const other = dualKnownField[mode] === 'ein' ? ['formula-days', 'formula-eta'] : ['formula-ein'];
   return [...FORMULA_DUAL_OWN_IDS[mode], ...other];
@@ -249,7 +239,8 @@ Daily energy deficit implied by the desired weekly fat loss, short sleep needs m
     D     =  (Δm × ρ / 7) / η
 Off Fat loss the goal sets D; a negative D is a surplus
     D     =  −(Δm%/100 × m̄) × ρ / 7                         Lean gain, 0.25–0.5%/week (Iraki et al. 2019)
-    D     =  200 × clamp((m̄ − c) / ΔM_gly, −1, 1)           Maintenance, c = m_des;  Recomposition, c = m̄ when it was picked
+    D     =  Δm × ρ / 7                                       Maintenance and Recomposition, Δm as typed
+    D     =  200 × clamp((m̄ − c) / ΔM_gly, −1, 1)           with Δm blank:  Maintenance, c = m_des;  Recomposition, c = m̄ when it was picked
 Sleep Deprivation Effect — the part of D that only makes up for short sleep
     SD    =  D  −  Δm × ρ / 7
 Thermic effect of food — a share of the very intake being solved for
@@ -351,12 +342,19 @@ function readFormulaInputs() {
   const invalid = [];
   const goal = tuneGoal();
   FORMULA_FIELDS.forEach((field) => {
-    // Off Fat loss the goal gives the rate; the box only shows it.
+    // The other goals' rates have their own settings.
     if (goal !== 'fat-loss' && field.key === 'WEEKLY_FAT_LOSS_KG') return;
     const num = formulaNumber(field.inputId);
     if (num === null) invalid.push(field.key);
     else overrides[field.key] = num;
   });
+
+  // Blank boxes leave a balance goal to its own correction.
+  if (isBalanceTuneGoal()) {
+    const typedId = weeklyLossPctIsTyped() ? 'formula-weekly-loss-pct' : 'formula-weekly-loss';
+    if (formulaNumber(typedId) === null && document.getElementById(typedId).value.trim()) invalid.push('Δm% or Δm (weekly loss)');
+    else overrides[BALANCE_RATE_KEY] = formulaNumber('formula-weekly-loss') ?? '';
+  }
 
   const bodyMassKg = formulaBodyMassKg();
   const heightCm = formulaNumber('formula-height');
