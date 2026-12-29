@@ -17,7 +17,7 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `app.html` | Every page, form and dialog, the CSP and the script order |
 | `index.html` | The home page's stub |
-| `activity/`, `chart/`, `insight/`, `log/`, `micronutrient/`, `pantry/`, `setting/` | Page folders, written by `script/page.cjs`; not edited by hand |
+| `activity/`, `chart/`, `insight/`, `log/`, `meal/`, `micronutrient/`, `pantry/`, `setting/` | Page folders, written by `script/page.cjs`; not edited by hand |
 | `404.html` | Serves row addresses (`/pantry/<name>/`); one inline script, allowed by hash |
 | `paper/` | The paper, the author's own work and not open for changes |
 | `privacy/` | What the app reads, keeps and sends |
@@ -76,6 +76,7 @@ Every folder and file in the repository, one line each.
 | `health-nutrition.js` | Nutrition block: table, Group, USDA lookup, merge, Pull Micronutrients |
 | `health-physique-estimator.js` | Calculate for food: split, table-first lookup, USDA fallback |
 | `health-physique.js` | Physique block: one row per day, form, and the entries every chart reads |
+| `health-meal.js` | Meal page: a card per dateless row, and adding the ticked ones to a day |
 | `health-physique-breakdown.js` | Physique's Calculate, Combine & Sort (merged rows summed), line sums (`300-100g`), split rounding, toast order, Consumption autocomplete |
 | `health-activity-catalogue.js` | `Activity` tab catalogue: plan table, Workout, MET and muscle lookups |
 | `health-activity.js` | Activity block: logged-today ticks, Log a Workout |

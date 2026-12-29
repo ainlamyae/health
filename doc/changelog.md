@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.0.1 | test: cover the Meal page |
+| (this commit) | 11.0.2 | docs: describe the Meal page |
+| `1392e0e` | 11.0.1 | test: cover the Meal page |
 | `ef7ccc0` | **11.0.0** | feat!: add a Meal page for prepared food |
 | `7d36dde` | 10.3.9 | style(pantry): use a basket as the page's icon |
 | `c161453` | 10.3.8 | refactor(log): draw a breakdown's rows and total in one function |

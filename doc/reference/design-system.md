@@ -174,7 +174,6 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | ✏️ | Edit | 📋 | Duplicate |
 | 🗑️ | Delete | 🔗 | Merge Selected |
 | ↩️ | Undo | 📝 | Log ticked |
-| 🔁 | Make Pattern (day → Pattern) | 📅 | Make Day (Pattern → day) |
 | 👁️ | Show a key | 🙈 | Hide it |
 
 - **Selection bars:** 🧮 Calculate on Log; 🔗 Merge, 🔠 Capitalize and 🧲 Complete on Pantry.

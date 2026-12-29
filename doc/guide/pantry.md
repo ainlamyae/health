@@ -28,7 +28,7 @@ Pantry is your ingredient catalogue: the foods Log's Calculate prices Consumptio
 | % | Protein %: its share of your desired protein, for Protein Source Rotation |
 | Eaten | Total grams over every logged day through today; `×N` for servings of a food whose Amount has no weight |
 
-- **Temporary rows:** tinted orange and listed first: foods on a saved logged day or Pattern that USDA or the AI priced and Pantry doesn't have. Hover the name for the source and days.
+- **Temporary rows:** tinted orange and listed first: foods on a saved logged day or meal that USDA or the AI priced and Pantry doesn't have. Hover the name for the source and days.
 - **Default order:** Eaten, high to low, then Name A–Z. Ingredients in today's Consumption are tinted green.
 - **Protein Source Rotation:** a copy of the Chart page's card, on the same range, below the table.
 - **Add/Edit form:** Group, Name, Protein % and Amount, then one row per value: tick, name, box, unit.

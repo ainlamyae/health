@@ -35,10 +35,13 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | `<activity>` | Row | `/activity/<activity>/` | Row ✏️ |
 | Duplicate | Sub-page | `/activity/<activity>/duplicate/` | Row 📋 |
 | Micronutrient | Page | `/micronutrient/` | Tile |
+| Meal | Page | `/meal/` | Tile |
+| Add | Form | `/meal/add/` | ➕ |
+| `<number>` | Row | `/meal/<number>/` | Card ✏️ |
 | Log | Page | `/log/` | Tile |
 | Add | Form | `/log/add/` | ➕ |
-| `<date>` or `pattern-<n>` | Row | `/log/<date>/` | Row ✏️; 📍 Today opens today's |
-| `<date>` | Row | `/micronutrient/<date>/` | Row 🧬 |
+| `<date>` | Row | `/log/<date>/` | Row ✏️; 📍 Today opens today's |
+| `<date>` or `<number>` | Row | `/micronutrient/<date>/` | Row or meal card 🧬 |
 | Duplicate | Sub-page | `/log/<date>/duplicate/` | Row 📋 |
 | Pantry | Page | `/pantry/` | Tile |
 | Add | Form | `/pantry/add/` | ➕ |

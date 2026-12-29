@@ -24,14 +24,14 @@ Every tab of the Google Sheet behind Health, column by column.
 ## Physique
 
 - **Rows:** one per date; saving onto a logged date merges into that row instead of adding one.
-- **Pattern rows:** a blank Date is a reusable pattern; kept at the top and left out of every chart and Insight mode.
+- **Meals:** a row with a blank Date is a prepared meal, shown on the [Meal](../guide/meal.md) page and left out of Log, every chart and Insight. Only Consumption, Breakdown and their totals are filled.
 - **Columns by header:** found by row-1 name, so they can move; old names still match; unknown columns are left alone.
 - **Hidden totals:** TEI to TEF and Duration/AEE are filled by 🧮 Calculate; the form shows them only in its breakdown tables.
 - **Arithmetic:** every number field accepts an expression such as `30+15`.
 
 | Column | Header (old name) | Type | Notes |
 |---|---|---|---|
-| A | Date | Date | ISO; blank marks a pattern |
+| A | Date | Date | ISO; blank marks a meal |
 | B | Body Mass | Number | kg |
 | C | Derived (BMR) | JSON | The day's BMR and body-mass figures; see below |
 | D | Bed (Bedtime) | Time | `HH:MM` |

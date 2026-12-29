@@ -20,6 +20,7 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | [Chart](guide/chart.md) | Every chart on one range, with desired grades |
 | [Insight](guide/insight.md) | Seven AI reads of your data |
 | [Activity](guide/activity.md) | Exercise plan as picture cards or a table, with a rest timer and gym music |
+| [Meal](guide/meal.md) | Prepared meals, one card each, added to any day |
 | [Log](guide/log.md) | The daily log, its day form and the Micronutrient views |
 | [Pantry](guide/pantry.md) | The ingredient catalogue, USDA lookup and label scan |
 | [Tune](guide/tune.md) | Your goals by start date, the plan's settings, and the arithmetic behind each desired figure |
