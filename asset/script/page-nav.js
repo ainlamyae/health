@@ -339,7 +339,7 @@ function parentPanel(panel) {
 }
 
 // Lights the sidebar's deepest page on the address, as the breadcrumb reads it: a day of
-// Physique lights Physique, a Workouts group lights Workouts.
+// Log lights Log, a group of Activity lights Activity.
 function markSideNav() {
   const links = [...document.querySelectorAll('#side-nav a')];
   const here = links.filter((link) => location.pathname.startsWith(link.pathname))
@@ -390,6 +390,7 @@ function initPageNav() {
   buildPageTiles(section);
   if (section.id === 'health') {
     layoutHomeCards();
+    showActivityView(pickedActivityView());
     matchBodyMassCardHeight();
   }
   buildHubBar(section);
@@ -430,11 +431,7 @@ function updateFormCrumb(panel, steps) {
   steps.forEach((step, i) => {
     if (i < steps.length - 1 && panel) {
       const href = `${blockHref}${steps.slice(0, i + 1).map((s) => `${s.slug}/`).join('')}`;
-      // A form's own top level (Workouts) goes back to it in place.
-      const onClick = step.view
-        ? () => formSubViews.get(step.slug)?.show(null)
-        : () => openFormStep(panel, step);
-      crumb.append(crumbSeparator(), formCrumbLink(step.label, href, onClick));
+      crumb.append(crumbSeparator(), formCrumbLink(step.label, href, () => openFormStep(panel, step)));
       return;
     }
     const current = document.createElement('span');

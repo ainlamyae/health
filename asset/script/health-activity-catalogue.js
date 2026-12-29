@@ -1,5 +1,5 @@
 // The exercise catalogue: one row per movement on the 'Activity' sheet tab. The
-// one source for the plan table, Workouts, METs, muscle groups and figures.
+// one source for the plan table, the cards, METs, muscle groups and figures.
 //
 // Columns: Category · Group · Name · Unit · "Sets x Reps, Rest" · Image · MET ·
 // Muscle Group · Load (the sheet's Weight) · Weekly Desired. Name is the join key:
@@ -96,9 +96,11 @@ async function initActivities(forceRefresh = false) {
   if (!activityListenersAttached) {
     activityListenersAttached = true;
     document.getElementById('add-activity-btn').addEventListener('click', () => openActivityForm(null));
-    // health/activity/<name>/ opens that activity's Edit, …/duplicate/ its 📋.
+    // activity/<group>/ opens the group's cards, activity/<name>/ that activity's Edit,
+    // …/duplicate/ its 📋.
+    registerRecordRoute('activity', (slug, sub) => (sub ? null : openGuideGroup(slug)));
     registerRecordRoute('activity', (slug, sub) => {
-      const activity = allActivities.find((a) => routeSlug(a.name) === slug);
+      const activity = allActivities.find((a) => activityRouteStep(a).slug === slug);
       if (!activity || (sub && sub !== 'duplicate')) return null;
       openActivityForm(activity, Boolean(sub));
       return activity.name;
@@ -215,9 +217,10 @@ const ACTIVITY_PLAN_META_COLUMNS = [
   { visibleKey: 'rest', label: 'Rest', cell: (a) => makeCell(a.rest) },
 ];
 
-// The route step for an activity's own form page.
+// The route step for an activity's own form page. One named as a group makes way for it.
 function activityRouteStep(activity) {
-  return { slug: routeSlug(activity.name), label: activity.name };
+  const slug = routeSlug(activity.name);
+  return { slug: guideGroupName(slug) === null ? slug : `${slug}-exercise`, label: activity.name };
 }
 
 // Opens an activity's Edit (or Duplicate) as a routed page.
@@ -293,7 +296,7 @@ function makeActivityTable(rows, columnVisibility) {
 }
 
 // Least-done Group (biggest rotation gap) first; untracked Groups last, in
-// sheet order. Shared by the plan table and Workouts.
+// sheet order. Shared by the plan table and the cards.
 function sortActivitiesByRotation(activities) {
   const { from, to } = healthDateRange();
   const rotationRows = computeActivityRotationRows(from, to);
@@ -305,15 +308,19 @@ function sortActivitiesByRotation(activities) {
   });
 }
 
+function noActivitiesHint() {
+  const empty = document.createElement('p');
+  empty.className = 'hint';
+  empty.textContent = `No activities yet — click ➕ below, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired).`;
+  return empty;
+}
+
 function renderActivityPlanTables() {
   const container = document.getElementById('activity-plan-tables');
   container.innerHTML = '';
 
   if (!allActivities.length) {
-    const empty = document.createElement('p');
-    empty.className = 'hint';
-    empty.textContent = `No activities yet — click "Add Activity" above, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired).`;
-    container.appendChild(empty);
+    container.appendChild(noActivitiesHint());
     return;
   }
 
@@ -684,31 +691,46 @@ function instructionPrescription(activity) {
   return [activity.weight, prescription].filter(Boolean).join(' · ');
 }
 
-// --- Workouts -------------------------------------------------------------
+// --- The cards ------------------------------------------------------------
 //
-// One tile per Group; a group's activities on its own page,
-// …/activity/workouts/<group>/ (registerFormSubView, router.js).
-let guideGroupSlug = null;
+// The Activity page as cards: one tile per Group, and a group's exercises on a page of
+// their own, …/activity/<group>/. Setting → Display picks these or the table.
+let guideGroupSlug = null; // the group shown last
 
 const GUIDE_TICKED_SELECTOR = '#instruction-body .instruction-check:checked';
+const NO_GROUP_NAME = 'Other';
 
+// Group name -> its activities, the group most behind first; those without one last.
 function guideGroups() {
-  return groupInOrder(sortActivitiesByRotation(allActivities), 'group');
+  const groups = groupInOrder(sortActivitiesByRotation(allActivities), 'group');
+  const without = groups.get('');
+  if (!without) return groups;
+  groups.delete('');
+  return groups.set(NO_GROUP_NAME, [...(groups.get(NO_GROUP_NAME) ?? []), ...without]);
 }
 
-// The group a page slug names, or null.
+// The group an address names, or null.
 function guideGroupName(slug) {
   return [...guideGroups().keys()].find((g) => routeSlug(g) === slug) ?? null;
 }
 
-// Shows a group's page (or the tiles alone, for null) and puts it in the address.
-function showGuideGroup(slug) {
+// Opens a group's page; its name, or null when there is no such group.
+function openGuideGroup(slug) {
   const name = guideGroupName(slug);
-  guideGroupSlug = name === null ? null : slug;
+  if (name === null) return null;
+  guideGroupSlug = slug;
   renderInstructionList();
-  if (!document.getElementById('activity-instruction-modal').hidden) {
-    setFormSubView(guideGroupSlug, name);
-  }
+  document.getElementById('activity-instruction-modal').hidden = false;
+  return name;
+}
+
+// The Activity page as its cards or its table, as picked on Setting → Display.
+function showActivityView(view) {
+  const table = view === 'table';
+  document.getElementById('instruction-groups-card').hidden = table;
+  document.getElementById('activity-plan-tables').hidden = !table;
+  // It logs the table's ticks; a group's page has its own.
+  document.getElementById('log-workout-btn').hidden = !table;
 }
 
 // The figure, or an empty box of the same size when there's no image or it 404s.
@@ -779,22 +801,21 @@ function renderInstructionList() {
   tiles.innerHTML = '';
   body.innerHTML = '';
   const groups = guideGroups();
-  // The tiles (with the Rotation card) alone on Workouts' page, a group's list alone on its own.
-  document.getElementById('instruction-groups-card').hidden = guideGroupSlug !== null;
-  body.hidden = guideGroupSlug === null;
-  document.getElementById('instruction-rotation-card').hidden = guideGroupSlug !== null;
+  if (!groups.size) tiles.append(noActivitiesHint());
 
   groups.forEach((rows, group) => {
     const slug = routeSlug(group);
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'page-tile';
-    tile.setAttribute('aria-pressed', String(slug === guideGroupSlug));
     const title = document.createElement('span');
     title.className = 'page-tile-title';
     title.textContent = group;
     tile.appendChild(title);
-    tile.addEventListener('click', () => showGuideGroup(slug));
+    tile.addEventListener('click', () => {
+      routeRecordEdit('activity', { slug, label: group });
+      openGuideGroup(slug);
+    });
     tiles.appendChild(tile);
   });
 
@@ -810,11 +831,10 @@ function renderInstructionList() {
   updateGuideLogButton();
 }
 
-// 📝 shows on a group's page and is live once something is ticked.
+// A group page's 📝 is live once something is ticked.
 function updateGuideLogButton() {
   const btn = document.getElementById('guide-log-btn');
   const ticked = document.querySelectorAll(GUIDE_TICKED_SELECTOR).length;
-  btn.hidden = guideGroupSlug === null;
   btn.disabled = ticked === 0;
   btn.title = ticked ? `Log ${ticked} ticked to today's workout` : 'Tick activities to log them';
 }

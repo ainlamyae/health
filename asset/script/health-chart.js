@@ -48,8 +48,6 @@ function renderProteinRotations() {
 
 function renderActivityRotations() {
   renderInBlock('chart', 'activity rotation', () => renderActivityRotationChart(healthDateRange()));
-  // Workouts opens over any page.
-  renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
   renderInBlock('activity', 'activity rotation', () => renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS));
 }
 

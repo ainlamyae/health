@@ -1,6 +1,6 @@
 // The Activity Plan: tick what was done, then hand the note lines and a duration
 // to the Physique form (health-physique.js) for review, or save them straight to
-// today's row (Workouts' 📝). Durations come from activeSecondsForNoteLine
+// today's row (a group page's 📝). Durations come from activeSecondsForNoteLine
 // (health-activity-estimator.js).
 
 // A plan row's exercise name, the key the sheet and the note lines share.
@@ -92,7 +92,7 @@ function applyWorkoutLines(lines) {
   if (messages.length) showToast(messages.join(' '));
 }
 
-// Workouts' 📝: the same appended lines, priced and saved straight to today's
+// A group page's 📝: the same appended lines, priced and saved straight to today's
 // row. Undo writes the day back (or empties a row this created).
 async function quickLogWorkoutLines(lines) {
   const today = todaysPhysiqueDay();
@@ -168,20 +168,8 @@ function renderWorkoutPlanProgress() {
 function initWorkoutPlan() {
   document.getElementById('log-workout-btn').addEventListener('click', logWorkout);
 
-  // The button sits beside the <h2>, not in it: the h2 toggles the panel.
-  const instructionModal = document.getElementById('activity-instruction-modal');
-  document.getElementById('activity-instruction-btn').addEventListener('click', () => {
-    // Opens on the tiles, or on a group when its address was loaded (…/workouts/push/).
-    const sub = takeInitialFormSub('workouts');
-    guideGroupSlug = sub && guideGroupName(sub) !== null ? sub : null;
-    renderInstructionList();
-    instructionModal.hidden = false;
-  });
-  registerFormSubView('workouts', showGuideGroup, guideGroupName);
   document.getElementById('guide-log-btn').addEventListener('click', logGuideTicks);
-  // ❌ goes back one level: a group's page to the tiles, the tiles out of Workouts.
   document.getElementById('activity-instruction-close-btn').addEventListener('click', () => {
-    if (guideGroupSlug !== null) showGuideGroup(null);
-    else instructionModal.hidden = true;
+    document.getElementById('activity-instruction-modal').hidden = true;
   });
 }

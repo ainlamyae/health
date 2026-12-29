@@ -62,18 +62,14 @@ function computeActivityRotationRows(from, to) {
   return rows.sort((a, b) => compareUnclassifiedLast(a.classification, b.classification) || gap(b) - gap(a));
 }
 
-// Separate chart handles per copy (Chart panel, GYM modal, Activity page), or
+// Separate chart handles per copy (Chart, Activity), or
 // redrawing one copy would destroy another's chart.
 const activityRotationCharts = {
   chart: { chart: null, donut: null },
-  gym: { chart: null, donut: null },
   activity: { chart: null, donut: null },
 };
 const ACTIVITY_ROTATION_DEFAULT_IDS = {
   chart: 'activity-rotation-chart', donut: 'activity-rotation-donut', legend: 'activity-rotation-legend',
-};
-const ACTIVITY_ROTATION_GYM_IDS = {
-  chart: 'activity-rotation-chart-gym', donut: 'activity-rotation-donut-gym', legend: 'activity-rotation-legend-gym',
 };
 const ACTIVITY_ROTATION_ACTIVITY_IDS = {
   chart: 'activity-rotation-chart-activity', donut: 'activity-rotation-donut-activity', legend: 'activity-rotation-legend-activity',

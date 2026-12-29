@@ -463,9 +463,6 @@ const AUTH_GATED_SELECTOR = [
   '#reference-save-btn',          // DRI's Save
 ].join(', ');
 
-// Reads but never writes: the Instruction modal is the Activities tab already in memory.
-const AUTH_GATE_EXEMPT_IDS = ['activity-instruction-btn'];
-
 // Gets a live token BEFORE a form opens, so an expired one can't fail a filled-in
 // Save. A capture-phase listener stops the click, awaits the token, then
 // re-dispatches it; matching on class covers rows rendered later.
@@ -474,7 +471,7 @@ function setupAuthGatedActions() {
     // Works offline: forms open on the device's copy.
     if (offlineNow()) return;
     const btn = event.target.closest(AUTH_GATED_SELECTOR);
-    if (!btn || AUTH_GATE_EXEMPT_IDS.includes(btn.id) || btn.dataset.noAuth === '1') return;
+    if (!btn || btn.dataset.noAuth === '1') return;
     // authChecked marks the re-dispatched click; authPending swallows the impatient
     // second click while the first one's token request is still open.
     if (btn.dataset.authChecked === '1' || btn.dataset.authPending === '1' || btn.disabled) return;

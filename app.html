@@ -436,13 +436,16 @@
             <div class="panel-header">
                 <h2>Activity</h2>
                 <!-- Short labels; tooltips hold the full wording. -->
-                <button type="button" id="activity-instruction-btn" data-route="workouts" class="btn btn-icon panel-header-btn" title="How to run the activities in this plan" aria-label="Workouts">💪</button>
                 <button type="button" id="log-workout-btn" class="btn btn-icon panel-header-btn" title="Log the ticked activities as today's workout" aria-label="Log">📝</button>
                 <button type="button" id="add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
             </div>
 
-            <!-- Built from the Activity tab (health-activity-catalogue.js). -->
-            <div id="activity-plan-tables"></div>
+            <!-- Both are built from the Activity tab (health-activity-catalogue.js); Setting → Display picks which shows. -->
+            <div class="card" id="instruction-groups-card">
+                <h3>Plan</h3>
+                <div class="page-tiles instruction-groups" id="instruction-groups"></div>
+            </div>
+            <div id="activity-plan-tables" hidden></div>
 
             <!-- Copy of Health → Chart's Activity Rotation card. -->
             <div class="body-mass-projection-wrap card page-rotation-card">
@@ -685,6 +688,13 @@
                         <label title="Light or dark with your phone or computer"><input type="radio" name="display-theme" value="system"> Same as device</label>
                         <label><input type="radio" name="display-theme" value="light"> Light</label>
                         <label><input type="radio" name="display-theme" value="dark"> Dark</label>
+                    </div>
+                </div>
+                <div class="panel-section card">
+                    <h3>Activity Page</h3>
+                    <div class="display-theme" role="radiogroup" aria-label="Activity Page">
+                        <label title="A tile per group, then a picture card per exercise"><input type="radio" name="display-activity" value="cards"> Cards</label>
+                        <label title="Every exercise in one table"><input type="radio" name="display-activity" value="table"> Table</label>
                     </div>
                 </div>
                 <div class="panel-section card">
@@ -1692,33 +1702,12 @@
     </div>
 </div>
 
-<div id="activity-instruction-modal" class="modal" role="dialog" aria-modal="true" aria-label="Instructions on the Activities" hidden>
+<div id="activity-instruction-modal" class="modal" role="dialog" aria-modal="true" aria-label="Exercises" hidden>
     <div class="modal-card">
-        <!-- One tile per Group (renderInstructionList). -->
-        <div class="card" id="instruction-groups-card">
-            <h3>Workouts</h3>
-            <div class="page-tiles instruction-groups" id="instruction-groups"></div>
-        </div>
-
-        <!-- Copy of Indicator's Activity Rotation; hidden on a Group page. -->
-        <div class="body-mass-projection-wrap card page-rotation-card" id="instruction-rotation-card">
-            <h3>Activity Rotation (<span data-health-range></span>)</h3>
-
-            <div class="protein-rotation-charts">
-                <div class="chart-box chart-box-flush">
-                    <canvas id="activity-rotation-chart-gym"></canvas>
-                </div>
-                <div class="chart-box chart-box-flush">
-                    <canvas id="activity-rotation-donut-gym"></canvas>
-                </div>
-            </div>
-
-            <div class="donut-legend" id="activity-rotation-legend-gym"></div>
-        </div>
         <div class="instruction-body" id="instruction-body"></div>
 
         <div class="modal-actions">
-            <button type="button" id="guide-log-btn" class="btn btn-icon" title="Tick activities to log them" aria-label="Log ticked" hidden disabled>📝</button>
+            <button type="button" id="guide-log-btn" class="btn btn-icon" title="Tick activities to log them" aria-label="Log ticked" disabled>📝</button>
             <button type="button" id="activity-instruction-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
         </div>
     </div>
