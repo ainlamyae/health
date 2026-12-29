@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **10.2.0** | feat(tune): set your own weekly change in every goal |
+| (this commit) | **10.3.0** | feat(home): name the goal on the Progress card |
+| `268ff14` | **10.2.0** | feat(tune): set your own weekly change in every goal |
 | `a673bfd` | **10.1.0** | feat(setting): keep the profile and the AI settings in one row each |
 | `6801255` | **10.0.0** | feat!: keep a history of goals by start date |
 | `7ea2267` | **9.36.0** | feat(nav): rename the Nutrition page to Pantry |

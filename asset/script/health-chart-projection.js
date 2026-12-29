@@ -48,6 +48,7 @@ function renderHealthProjectionChart(entries) {
   plateauNote.classList.remove('warning');
   // The goal's own words from the first day, before there are readings to fill them.
   const goal = bodyMassGoal();
+  document.querySelector('#body-mass-progress-meter h3').textContent = `Progress (${BODY_MASS_GOAL_LABELS[goal]})`;
   meterDoneLabel.textContent = goal === 'fat-loss' ? 'lost' : goal === 'lean-gain' ? 'gaining' : `in ${dayCount(MASS_CHANGE_SPAN_DAYS)}`;
   meterRemainingLabel.textContent = goal === 'fat-loss' ? 'left' : goal === 'lean-gain' ? 'target rate' : 'from centre';
   timeElapsedLabel.textContent = isBalanceGoal() ? 'in band' : 'elapsed';
