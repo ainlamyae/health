@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 9.35.1 | perf: open pages at once from a copy kept in the tab |
+| (this commit) | 9.35.2 | perf(motion): draw the heartbeat once and rest it when idle |
+| `78cb233` | 9.35.1 | perf: open pages at once from a copy kept in the tab |
 | `1c986b8` | **9.35.0** | feat(activity): play gym music in random order |
 | `fb4a7cf` | **9.34.0** | feat(activity): count down each rest with three beeps and vibration |
 | `acf44fd` | **9.33.0** | feat(activity): merge Workouts into the Activity page |

@@ -167,13 +167,29 @@ html.section-pages .panel.page-active:hover {
 
 /* A table row pointed out: a soft tint that fades (highlightRow) */
 .row-highlight > td { animation: row-highlight 1.8s ease-out; }
-/* Lub-dub. */
-@keyframes heartbeat { 0%, 100% { scale: 1; } 20% { scale: 1.25; } 45% { scale: 1; } 65% { scale: 1.15; } }
-.heartbeat-icon { animation: heartbeat .5s ease-in-out; }
 .heartbeat {
   position: absolute;
   height: 48px;
+  overflow: hidden;
+  contain: strict;
   pointer-events: none;
+}
+.heartbeat > * { position: absolute; top: 0; left: 0; }
+.heartbeat-lit {
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .25) 50%, #000);
+  mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .25) 50%, #000);
+}
+.heartbeat-lit canvas { display: block; }
+/* The dot in its glow: faint rings, as a blur costs far more. */
+.heartbeat-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-danger) 34%, transparent), 0 0 0 4px color-mix(in srgb, var(--color-danger) 12%, transparent);
 }
 @media print { .heartbeat { display: none; } }
 @keyframes row-highlight { 0%, 30% { background-color: rgba(255, 149, 0, .3); } }
@@ -918,128 +934,152 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   // While `connected()`, a red dot sweeps a heart monitor's trace along the breadcrumb's
   // own line, from where its text ends, over and over; the health icon beats with each pulse.
 
-  const BEATS_PER_MINUTE = 50;
-  const BEAT_PX = 190; // from one pulse to the next
-  const BEAT_SPEED = (BEAT_PX * BEATS_PER_MINUTE) / 60000; // px per ms
+  // The trace is drawn once and only transforms run, so the page's own thread is free. The
+  // screen is still redrawn at every step, which over hours drains a battery: untouched for
+  // BEAT_REST_MS, it holds still until the next touch, key or scroll.
+
+  const BEAT_MS = 1200; // from one pulse to the next: 50 a minute
+  const BEAT_PX = 190; // about how far apart they are; a line holds whole beats
   const BEAT_GAP_PX = 30; // cleared ahead of the dot
   const BEAT_TRAIL_PX = 130; // behind the dot, where the trace is gone
-  const BEAT_CHUNK_PX = 8; // drawn in one shade
   const BEAT_START_PX = 8; // after the breadcrumb's text
   const BEAT_SHORTEST_PX = 60; // less room than this shows none
   const BEAT_MIDDLE_PX = 24; // .heartbeat's half height
-  // It never stops while connected, so it is drawn no oftener than it needs to look
-  // smooth, and the breadcrumb is measured only now and then.
-  const BEAT_FRAME_MS = 50;
-  const BEAT_PLACE_MS = 500;
+  const BEAT_PLACE_MS = 500; // how often the breadcrumb is looked at
+  const BEAT_REST_MS = 10 * 1000;
   // One pulse, P to T: px along the line, px above it.
   const PULSE = [[0, 0], [6, 2.5], [12, 0], [18, 0], [21, -3], [27, 14], [33, -7], [37, 0], [47, 0], [55, 4], [63, 0]];
+  const PULSE_PX = 63;
   const PULSE_PEAK_PX = 27;
 
-  // The trace's height `d` px into the sweep; the first pulse comes half a beat in.
-  function pulseHeight(d) {
-    const at = (d + BEAT_PX / 2) % BEAT_PX;
-    const next = PULSE.findIndex(([px]) => px > at);
-    if (next < 1) return 0;
-    const [x0, y0] = PULSE[next - 1];
-    const [x1, y1] = PULSE[next];
-    return y0 + ((y1 - y0) * (at - x0)) / (x1 - x0);
+  // The trace's corners over a line `width` px long, each beat's pulse in its middle.
+  function tracePoints(width, beats) {
+    const beat = width / beats;
+    const scale = Math.min(1, beat / (PULSE_PX + 4)); // squeezed into a short line
+    const points = [[0, 0]];
+    for (let i = 0; i < beats; i++) {
+      const at = (i + .5) * beat - PULSE_PEAK_PX * scale;
+      PULSE.forEach(([x, y]) => points.push([at + x * scale, y]));
+    }
+    return [...points, [width, 0]].map(([x, y]) => [x, BEAT_MIDDLE_PX - y]);
+  }
+
+  function drawTrace(canvas, points, width, colour) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = BEAT_MIDDLE_PX * 2 * dpr;
+    Object.assign(canvas.style, { width: `${width}px`, height: `${BEAT_MIDDLE_PX * 2}px` });
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    points.forEach((point) => ctx.lineTo(...point));
+    ctx.stroke();
   }
 
   function heartbeat(connected) {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'heartbeat';
-    canvas.setAttribute('aria-hidden', 'true');
-    const ctx = canvas.getContext('2d');
-    let head = 0; // px swept so far, over every line
-    let beats = 0;
-    let last = null;
-    let width = 0;
-    let placedAt = -Infinity;
-    let colour = '';
+    const line = document.createElement('div');
+    line.className = 'heartbeat';
+    line.setAttribute('aria-hidden', 'true');
+    let shown = ''; // what the running trace was made for
+    let running = [];
+    let usedAt = performance.now();
+    let resting = false;
 
-    // On the open form's breadcrumb, else the page's; its line's width, 0 if none shows.
+    // Where it goes: on the open form's breadcrumb, else the page's; null if none has room.
     function place() {
       const crumb = [...document.querySelectorAll('.page-crumb')].reverse().find((el) => el.checkVisibility());
-      if (!crumb) return 0;
-      if (canvas.parentElement !== crumb) crumb.append(canvas);
+      if (!crumb) return null;
       const box = crumb.getBoundingClientRect();
-      const parts = [...crumb.children].filter((el) => el !== canvas).map((el) => el.getBoundingClientRect()).filter((r) => r.width);
-      if (!parts.length) return 0;
+      const parts = [...crumb.children].filter((el) => el !== line).map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+      if (!parts.length) return null;
       // A long breadcrumb wraps: its last line.
       const lowest = parts.reduce((a, b) => (b.top + b.height / 2 > a.bottom || (b.bottom > a.top && b.right > a.right) ? b : a));
       const left = Math.ceil(lowest.right - box.left + BEAT_START_PX);
-      canvas.style.top = `${Math.round(lowest.top + lowest.height / 2 - box.top - BEAT_MIDDLE_PX)}px`;
       const width = Math.floor(box.width) - left;
-      if (!(width >= BEAT_SHORTEST_PX)) return 0;
-      canvas.style.left = `${left}px`;
-      canvas.style.width = `${width}px`;
-      const dpr = window.devicePixelRatio || 1;
-      if (canvas.width !== Math.round(width * dpr)) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = BEAT_MIDDLE_PX * 2 * dpr;
-        ctx.scale(dpr, dpr);
-      }
-      return width;
+      return width >= BEAT_SHORTEST_PX
+        ? { crumb, left, width, top: Math.round(lowest.top + lowest.height / 2 - box.top - BEAT_MIDDLE_PX) } : null;
     }
 
-    function draw() {
-      const point = (d) => [d % width, BEAT_MIDDLE_PX - pulseHeight(d)];
-      ctx.clearRect(0, 0, width, BEAT_MIDDLE_PX * 2);
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = 'round';
-      const oldest = Math.max(0, Math.ceil(head - Math.min(width - BEAT_GAP_PX, BEAT_TRAIL_PX)));
-      // Whole pixels between chunks, so their joins don't show.
-      for (let to = head, from; to > oldest; to = from) {
-        from = Math.max(oldest, (Math.ceil(to / BEAT_CHUNK_PX) - 1) * BEAT_CHUNK_PX);
-        ctx.globalAlpha = Math.max(0, 1 - (head - to) / BEAT_TRAIL_PX) ** 2;
-        ctx.beginPath();
-        let x = Infinity;
-        for (let d = from; ; d = Math.min(d + 1, to)) {
-          const at = point(d);
-          if (at[0] < x) ctx.moveTo(...at); // the first, or back at the line's start
-          else ctx.lineTo(...at);
-          [x] = at;
-          if (d >= to) break;
-        }
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = colour;
-      // The dot in its glow: faint rings, as a blur costs far more.
-      [[7, .12], [5, .25], [3, 1]].forEach(([radius, alpha]) => {
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(...point(head), radius, 0, 2 * Math.PI);
-        ctx.fill();
+    function stop() {
+      running.forEach((animation) => animation.cancel());
+      running = [];
+      line.remove();
+      shown = '';
+      resting = false;
+    }
+
+    function start({ crumb, left, width, top }, colour) {
+      stop();
+      const beats = Math.max(1, Math.round(width / BEAT_PX));
+      const sweep = { duration: beats * BEAT_MS, iterations: Infinity };
+      const points = tracePoints(width, beats);
+      const trail = Math.min(width - BEAT_GAP_PX, BEAT_TRAIL_PX);
+      Object.assign(line.style, { left: `${left}px`, top: `${top}px`, width: `${width}px` });
+      line.replaceChildren();
+      crumb.append(line);
+      const slide = (el, from) => running.push(el.animate(
+        [{ transform: `translateX(${from}px)` }, { transform: `translateX(${from + width}px)` }], sweep));
+      // A fading window sweeps along with the dot at its right edge, the trace inside it held
+      // still by the opposite move; a second one is a line ahead, for the trail left at the end.
+      [-trail, width - trail].forEach((from) => {
+        const lit = document.createElement('div');
+        const trace = document.createElement('canvas');
+        lit.className = 'heartbeat-lit';
+        lit.style.width = `${trail}px`;
+        drawTrace(trace, points, width, colour);
+        lit.append(trace);
+        line.append(lit);
+        slide(lit, from);
+        running.push(trace.animate(
+          [{ transform: `translateX(${-from}px)` }, { transform: `translateX(${-from - width}px)` }], sweep));
       });
-      ctx.globalAlpha = 1;
+      const dot = document.createElement('div');
+      dot.className = 'heartbeat-dot';
+      line.append(dot);
+      running.push(dot.animate(points.map(([x, y]) => ({ offset: x / width, transform: `translate(${x}px, ${y}px)` })), sweep));
+      // Lub-dub, from each pulse's peak.
+      const icon = crumb.querySelector('.page-crumb-icon img');
+      if (icon) {
+        running.push(icon.animate([
+          { scale: 1, offset: 0 }, { scale: 1.25, offset: .08 }, { scale: 1, offset: .19 }, { scale: 1.15, offset: .27 }, { scale: 1, offset: .42 }, { scale: 1, offset: 1 },
+        ], { duration: BEAT_MS, iterations: Infinity, delay: BEAT_MS / 2 }));
+      }
     }
 
-    function frame(now) {
-      if (now - placedAt >= BEAT_PLACE_MS || !canvas.checkVisibility()) {
-        width = connected() ? place() : 0;
-        colour = getComputedStyle(html).getPropertyValue('--color-danger');
-        placedAt = now;
-      }
-      if (width) {
-        // A tab left in the background goes on where it was.
-        head += Math.min(now - (last ?? now), 100) * BEAT_SPEED;
-        last = now;
-        draw();
-        const pulses = Math.floor((head + BEAT_PX / 2 - PULSE_PEAK_PX) / BEAT_PX);
-        const icon = canvas.parentElement.querySelector('.page-crumb-icon img');
-        if (pulses > beats && icon) playClass(icon, 'heartbeat-icon');
-        beats = pulses;
-        setTimeout(() => requestAnimationFrame(frame), BEAT_FRAME_MS);
-      } else {
-        canvas.remove();
-        last = null;
-        placedAt = -Infinity;
-        setTimeout(() => requestAnimationFrame(frame), 500);
-      }
+    function wake() {
+      usedAt = performance.now();
+      if (!resting) return;
+      resting = false;
+      running.forEach((animation) => animation.play());
     }
-    requestAnimationFrame(frame);
+
+    function look() {
+      if (document.hidden) return;
+      const at = connected() ? place() : null;
+      if (!at) {
+        if (shown) stop();
+        return;
+      }
+      const colour = getComputedStyle(html).getPropertyValue('--color-danger');
+      const now = [at.left, at.top, at.width, colour, window.devicePixelRatio].join();
+      if (now === shown && line.parentElement === at.crumb) {
+        if (!resting && performance.now() - usedAt > BEAT_REST_MS) {
+          resting = true;
+          running.forEach((animation) => animation.pause());
+        }
+        return;
+      }
+      start(at, colour);
+      shown = now;
+      usedAt = performance.now();
+    }
+    ['pointerdown', 'keydown', 'scroll'].forEach((type) => addEventListener(type, wake, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', wake);
+    look();
+    setInterval(look, BEAT_PLACE_MS);
   }
 
   // ── Start ─────────────────────────────────────────────────────────────────
