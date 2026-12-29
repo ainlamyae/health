@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 10.3.2 | fix(tune): show the adaptation rows on Fat loss only |
+| (this commit) | 10.3.3 | fix(home): drop the Body Mass card's popup text |
+| `7d7faf3` | 10.3.2 | fix(tune): show the adaptation rows on Fat loss only |
 | `4e525c8` | 10.3.1 | fix(tune): open on the saved activity, sleep and TEF |
 | `0590506` | **10.3.0** | feat(home): name the goal on the Progress card |
 | `268ff14` | **10.2.0** | feat(tune): set your own weekly change in every goal |
