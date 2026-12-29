@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 10.3.6 | chore(cache): raise the file version to 66 |
+| (this commit) | 10.3.7 | fix(tune): leave the macronutrients out of the save message |
+| `f40e08e` | 10.3.6 | chore(cache): raise the file version to 66 |
 | `4c77aa6` | 10.3.5 | docs: describe the goal history and the merged settings |
 | `17b135d` | 10.3.4 | test: cover the goal history and the merged settings |
 | `bd7fd42` | 10.3.3 | fix(home): drop the Body Mass card's popup text |

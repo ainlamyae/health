@@ -335,13 +335,13 @@ function readTunePlan() {
   const swing = tuneGoalLastDay() === null ? readGlycogenSwingFormula() : null;
   if (swing) overrides[GLYCOGEN_SWING_KEY] = swing.swingKg;
 
-  return { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, bands, calibration };
+  return { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, calibration };
 }
 
 async function saveFormulaSettings() {
   const plan = withTuneGoal(readTunePlan);
   if (!plan) return;
-  const { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, bands, calibration } = plan;
+  const { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, calibration } = plan;
 
   const saveBtn = document.getElementById('formula-save-btn');
   const statusEl = document.getElementById('formula-status');
@@ -361,15 +361,13 @@ async function saveFormulaSettings() {
     renderFormulaPreview();
     renderGoalHistory();
     statusEl.classList.add('status-ok');
-    // One short line: what was pinned, the new bands, the BMR model.
-    const band = (name, b) => (b === null ? `${name} unchanged` : `${name} ${b.minG}–${b.maxG} g`);
+    // One short line of what is set here; the macronutrients are DRI's.
     const tefSaved = formulaNumber('formula-tef-pct');
     const notes = [
       pinned ? `Intake pinned at ${einKcal} kcal` : null,
       pctPinned && !pinned ? `Fat loss pinned at ${pctToPin}%/week` : null,
       goalChanged ? `Goal: ${BODY_MASS_GOAL_LABELS[goalMode]}` : null,
       activityPinned ? `Activity pinned at ${activityKcalToPin} kcal/day` : null,
-      ...bands.map(({ label, values }) => band(label, values)),
       `BMR: ${currentBmrFormula() === 'katch' ? 'Katch-McArdle' : 'Mifflin-St Jeor'}`,
       tefSaved ? `TEF ${tefSaved}%` : null,
       !calibration ? null : calibration.result.ok

@@ -1255,7 +1255,7 @@ const GROUPS = {
       await t.click('#formula-save-btn'); await t.until(`$('#undo-toast-message').textContent && !$('#formula-save-btn').disabled`);
       const said = await t.eval(`$('#undo-toast-message').textContent`);
       const after = await t.eval(plan);
-      t.check(`${goal} saves what it showed, its bands on its own calories`, said.startsWith('Saved') && (fat || !/pinned/.test(said)) && after === picked && await t.eval(`bodyMassGoal() === '${goal}' && getSetting('CARB_DESIRED_G_MIN', null) === Math.round(0.01 * getSetting('CARB_PCT_OF_KCAL_MIN', null) * $('#formula-ein').value / 4) && calorieDesiredDetail(formulaBodyMassKg()).kcal === +$('#formula-ein').value`) || console.log(said, picked, after));
+      t.check(`${goal} saves what it showed, its bands on its own calories`, said.startsWith('Saved') && !/Protein|Fat \d/.test(said) && (fat || !/pinned/.test(said)) && after === picked && await t.eval(`bodyMassGoal() === '${goal}' && getSetting('CARB_DESIRED_G_MIN', null) === Math.round(0.01 * getSetting('CARB_PCT_OF_KCAL_MIN', null) * $('#formula-ein').value / 4) && calorieDesiredDetail(formulaBodyMassKg()).kcal === +$('#formula-ein').value`) || console.log(said, picked, after));
       await t.open('setting/tune/'); await t.loaded(); await sleep(200);
       t.check(`${goal} reopens the same`, await t.eval(plan) === picked || console.log(await t.eval(plan), picked));
       await t.shot(`goal-${goal}`);
