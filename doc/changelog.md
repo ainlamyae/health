@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **9.29.0** | feat(tune): plan each goal by its own rate and rules |
+| (this commit) | 9.29.1 | fix(home): word the Progress card for each goal |
+| `ae3bf06` | **9.29.0** | feat(tune): plan each goal by its own rate and rules |
 | `449a9c4` | 9.28.5 | refactor(tune): remove the average BMR |
 | `f0f6cb4` | 9.28.4 | refactor: use singular names for every folder and file |
 | `b0dff22` | 9.28.3 | chore(cache): raise the file version to 64 |

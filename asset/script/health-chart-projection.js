@@ -46,13 +46,15 @@ function renderHealthProjectionChart(entries) {
   [meterDone, meterRemaining, timeElapsed, timeRemaining].forEach((el) => { el.textContent = '—'; });
   [meterCallout, meterHealthy, timeEta, etaEl, plateauNote].forEach((el) => { el.textContent = ''; });
   plateauNote.classList.remove('warning');
-  meterDoneLabel.textContent = 'lost';
-  meterRemainingLabel.textContent = 'left';
-  timeElapsedLabel.textContent = 'elapsed';
+  // The goal's own words from the first day, before there are readings to fill them.
+  const goal = bodyMassGoal();
+  meterDoneLabel.textContent = goal === 'fat-loss' ? 'lost' : goal === 'lean-gain' ? 'gaining' : `in ${dayCount(MASS_CHANGE_SPAN_DAYS)}`;
+  meterRemainingLabel.textContent = goal === 'fat-loss' ? 'left' : goal === 'lean-gain' ? 'target rate' : 'from centre';
+  timeElapsedLabel.textContent = isBalanceGoal() ? 'in band' : 'elapsed';
   timeRemainingLabel.textContent = 'ahead';
   meterWrap.classList.remove('is-band');
-  timeWrap.hidden = false;
-  timeRemaining.parentElement.hidden = false;
+  timeWrap.hidden = goal === 'lean-gain';
+  timeRemaining.parentElement.hidden = isBalanceGoal();
 
   const bodyMassEntries = entries
     .filter((e) => e.category === 'Body Mass' && e.amount !== null)
@@ -88,15 +90,20 @@ function renderHealthProjectionChart(entries) {
   // Lost and left by m̄, the mass the ETA counts down, not the day's reading.
   const currentKg = Number.isFinite(mBar) ? mBar : lastBodyMass;
 
-  if (!isLeanGain && Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
-    showText(meterDone, `${round1(Math.abs(startBodyMass - currentKg))} kg`);
-    meterDoneLabel.textContent = totalDelta > 0 ? 'lost' : 'gained';
+  // The way it really went; the goal's way when it hasn't moved.
+  if (!isBalance && !isLeanGain && Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
+    const lostKg = round1(startBodyMass - currentKg);
+    showText(meterDone, `${Math.abs(lostKg)} kg`);
+    meterDoneLabel.textContent = (lostKg || totalDelta) > 0 ? 'lost' : 'gained';
   }
 
   if (isBalance) {
     // A dot at m̄ on the maintenance band, one mark at its centre; days in band below.
-    timeElapsedLabel.textContent = 'in band';
-    timeRemaining.parentElement.hidden = true;
+    const change = storedMassChange(storedMassByDate(), todayIso);
+    if (change !== null) {
+      showText(meterDone, `${withExplicitSign(round1(change.changeKg))} kg`);
+      meterDoneLabel.textContent = `in ${dayCount(change.days)}`;
+    }
     if (band !== null && Number.isFinite(mBar)) {
       const inBand = band.contains(mBar);
       meterWrap.classList.add('is-band');
@@ -119,8 +126,6 @@ function renderHealthProjectionChart(entries) {
     // as %/week, a dot on 0 to 2× LEAN_GAIN_WEEKLY_PCT.
     const targetPct = leanGainWeeklyPct();
     const change = storedMassChange(storedMassByDate(), todayIso);
-    timeWrap.hidden = true;
-    meterRemainingLabel.textContent = 'target rate';
     showText(meterRemaining, `${targetPct}%/week`);
     if (change === null || !Number.isFinite(mBar)) {
       showText(etaEl, `The measured rate needs ${MASS_CHANGE_SPAN_DAYS} days of readings`);
