@@ -1926,7 +1926,10 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 /* Room for the callout, placed here since the track's overflow would clip it. */
 .body-mass-progress-meter-track-wrap {
     position: relative;
-    padding-top: var(--space-xl);
+    /* 1cqw is 1% of the track, for the callout. */
+    container-type: inline-size;
+    /* The callout, then its whole pointer. */
+    padding-top: calc(var(--space-xl) + 4px);
 }
 
 .body-mass-progress-meter-track {
@@ -1948,13 +1951,19 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
         var(--color-surface) calc(var(--mark-step, 10) * 1% - 2px) calc(var(--mark-step, 10) * 1%));
 }
 
+/* A band has one mark, at its centre, so both of its ends stay round. */
+.is-band > .body-mass-progress-meter-track-wrap .body-mass-progress-meter-track::after {
+    background: linear-gradient(var(--color-surface) 0 0) center / 2px 100% no-repeat;
+}
+
 /* The current reading over the fill's edge, in the fill's colour. */
 .body-mass-progress-meter-callout {
     position: absolute;
     top: 0;
-    /* Shifted back by the same share of its own width, so it never leaves the track. */
-    left: calc(var(--meter-pct, 0) * 1%);
-    transform: translateX(calc(var(--meter-pct, 0) * -1%));
+    /* Centred over the reading, but never past the track's ends. */
+    --at: calc(var(--meter-pct, 0) * 1cqw);
+    left: var(--at);
+    transform: translateX(clamp(-1 * var(--at), -50%, 100cqw - var(--at) - 100%));
     background: var(--meter-tone);
     color: #fff;
     font-size: var(--text-small);
@@ -1970,7 +1979,8 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     content: '';
     position: absolute;
     top: 100%;
-    left: clamp(6px, var(--meter-pct, 0) * 1%, 100% - 6px);
+    /* Over the reading: the middle, unless an end holds the callout back. */
+    left: clamp(6px, clamp(100% - 100cqw + var(--at), 50%, var(--at)), 100% - 6px);
     transform: translateX(-50%);
     border: 4px solid transparent;
     border-top-color: var(--meter-tone);
