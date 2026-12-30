@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.9.2 | docs: describe phases, Time per Unit, lock-screen controls and Insight by phase |
+| (this commit) | 11.9.3 | chore(cache): raise the file version to 68 |
+| `5533bd5` | 11.9.2 | docs: describe phases, Time per Unit, lock-screen controls and Insight by phase |
 | `b258010` | 11.9.1 | test: cover phases, Time per Unit, lock-screen controls and the sidebar |
 | `317ef1d` | **11.9.0** | feat(insight): tell the AI the current phase and any earlier one in range |
 | `14f918b` | **11.8.0** | feat(nav): list every page's child pages in the sidebar |
