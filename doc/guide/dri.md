@@ -41,7 +41,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 
 ## Reading the table
 
-- **Min** and **Max**: the least to get and the most to have. Type your own in any box; clear it to bring the calculated one back. Protein, fiber, fat and carbohydrate change through their rules instead. Above the published limit, a box turns red.
+- **Min** and **Max**: the least to get and the most to have. Type your own in any box. Clear a box to stop tracking that end: it reads **Off**, and a nutrient with no minimum is never a gap. To track it again, type an amount; hover the box, or read **Ref**, for the calculated one. Protein, fiber, fat and carbohydrate change through their rules instead. Above the published limit, a box turns red.
 - **Saved**: the amounts in force now, bold where Save would change them. "Suppl." and "retinol" mark a maximum that counts only supplements (and, except for magnesium, fortified food) or only preformed vitamin A.
 - **Ref**: links to the report behind the figure. *RDA* covers 97–98% of healthy people. *Adequate Intake* is the same reports' figure where there are too few studies for an RDA.
 - **Name**: hover (tap on a phone) for what the nutrient is and which foods are high in it.
@@ -60,11 +60,11 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 
 | Field | Meaning |
 |---|---|
-| `amount` | The minimum; on a `ceiling`, the limit |
+| `amount` | The minimum; on a `ceiling`, the limit. Missing when you cleared it |
 | `max` | The most a day, where there is one |
 | `maxFrom` | The maximum counts only `supplements` or `preformed` vitamin A |
 | `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged) |
-| `custom` | Which of `amount` and `max` you typed yourself |
+| `custom` | Which of `amount` and `max` you typed or cleared yourself |
 
 The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's phase, and the conditions and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
 

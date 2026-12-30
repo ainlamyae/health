@@ -33,6 +33,7 @@ Limits to stay under
     Alcohol  =  0`;
 
 // The amounts typed over the calculated ones: nutrient -> { amount, max }, either or both.
+// null is a cleared box: that end isn't tracked.
 let referenceEdits = {};
 
 // LBM and TEI: calculated, unless the user types their own.
@@ -198,7 +199,8 @@ function showReferenceQuestions() {
   document.getElementById('reference-menstruation-row').hidden = sex !== 'female' || lifeStage !== 'none' || !(age >= 19);
 }
 
-// The saved list's own typed-over ends (`custom`), in the units this page shows.
+// The saved list's own typed-over ends (`custom`), in the units this page shows; one with no
+// amount was cleared.
 function savedReferenceEdits() {
   const units = Object.fromEntries(REFERENCE_NUTRIENTS.flatMap((s) => s.rows).map((row) => [row.name, row.unit]));
   const edits = {};
@@ -206,7 +208,7 @@ function savedReferenceEdits() {
     if (!units[name] || !Array.isArray(entry?.custom)) return;
     entry.custom.forEach((end) => {
       const value = inReferenceUnit(name, entry, end, units[name]);
-      if (value !== null) edits[name] = { ...edits[name], [end]: value };
+      if (value !== null || (entry[end] ?? null) === null) edits[name] = { ...edits[name], [end]: value };
     });
   });
   return edits;
@@ -222,16 +224,16 @@ function inReferenceUnit(name, entry, end, unit) {
 // A row with the user's own ends laid over the calculated ones.
 function referenceRowInForce(row) {
   const edits = referenceEdits[row.name] || {};
-  return { ...row, amount: edits.amount ?? row.amount, max: edits.max ?? row.upper, custom: Object.keys(edits) };
+  return { ...row, amount: row.amount, max: row.upper, ...edits, custom: Object.keys(edits) };
 }
 
 // What Save writes for a row, over whatever the list held: unit included, since the saved
 // entry may use another. A `kind` the user changed stays.
 function referenceDesiredEntry(row, previous) {
   const { amount, max, custom, unit, kind, upperOf } = referenceRowInForce(row);
-  const { max: oldMax, maxFrom, custom: oldCustom, ...kept } = previous || {};
+  const { amount: oldAmount, max: oldMax, maxFrom, custom: oldCustom, ...kept } = previous || {};
   return {
-    ...kept, unit, amount,
+    ...kept, unit, ...(amount === null ? {} : { amount }),
     ...(max === null ? {} : { max }), ...(max !== null && upperOf ? { maxFrom: upperOf } : {}),
     kind: kept.kind || kind, ...(custom.length ? { custom } : {}),
   };
@@ -253,11 +255,12 @@ function refreshReferenceRow(tr, row, saved) {
   const ends = row.savedBand
     ? { amount: row.savedBand.min, max: row.savedBand.max }
     : { amount, max: inReferenceUnit(row.name, entry, 'max', row.unit), maxFrom: entry?.maxFrom };
-  savedCell.textContent = ends.amount !== null ? referenceEndsText(ends) : (entry ? `${entry.amount} ${entry.unit}` : '');
+  const cleared = !!entry && (entry.amount ?? null) === null;
+  savedCell.textContent = ends.amount !== null || cleared ? referenceEndsText(ends) || 'Off' : (entry ? `${entry.amount} ${entry.unit}` : '');
   const same = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) < 1e-6);
   const unsaved = !same(ends.amount, inForce.amount) || !same(ends.max, inForce.max) || !same(amount, inForce.amount)
     || (entry?.custom ?? []).join() !== inForce.custom.join();
-  savedCell.classList.toggle('reference-changed', inForce.amount !== null && unsaved);
+  savedCell.classList.toggle('reference-changed', (inForce.amount !== null || inForce.custom.length > 0) && unsaved);
 
   const basis = REFERENCE_BASIS_LABELS[row.basis] || row.basis;
   const calculated = row.amount === null ? '—' : referenceEndsText({ amount: row.amount, max: row.upper, maxFrom: row.upperOf });
@@ -273,7 +276,11 @@ function refreshReferenceRow(tr, row, saved) {
     const publishedMax = input.dataset.end === 'max' ? row.upper : limit;
     const over = !row.fixed && publishedMax !== null && typed !== null && typed > publishedMax;
     input.classList.toggle('formula-out-of-band', over || input.dataset.invalid === 'true');
-    input.title = over ? `Above the published limit of ${publishedMax} ${row.unit}` : '';
+    const usual = input.dataset.end === 'max' ? row.upper : row.amount;
+    const off = typed === null && usual !== null && !row.fixed;
+    input.placeholder = off ? 'Off' : '';
+    input.title = over ? `Above the published limit of ${publishedMax} ${row.unit}`
+      : off ? `Not tracked. Type ${usual} for the calculated amount.` : '';
   });
 }
 
@@ -295,14 +302,14 @@ function renderReferenceRow(row, saved) {
       input.dataset.invalid = String(!valid);
       const { [end]: dropped, ...rest } = referenceEdits[row.name] || {};
       const calculated = end === 'max' ? row.upper : row.amount;
-      const edits = valid && text !== '' && value !== calculated ? { ...rest, [end]: value } : rest;
+      // Cleared: that end is off until an amount is typed again.
+      const typed = text === '' ? null : value;
+      const edits = valid && typed !== calculated ? { ...rest, [end]: typed } : rest;
       if (Object.keys(edits).length) referenceEdits[row.name] = edits;
       else delete referenceEdits[row.name];
       clearFieldError('reference-status');
       refreshReferenceRow(tr, row, saved);
     });
-    // Cleared: the calculated amount comes back once the box is left.
-    input.addEventListener('change', () => { if (input.value.trim() === '') input.value = inForce(); });
     td.appendChild(input);
     return td;
   };
@@ -349,11 +356,12 @@ function renderReferenceIntakes() {
 }
 
 // The saved list with this profile's amounts laid over it. A nutrient without an amount here
-// keeps what it has.
+// keeps what it has, unless its box was cleared.
 function referenceDesiredJson(sections) {
   const desired = { ...nutrientDailyDesired() };
   sections.flatMap((s) => s.rows).forEach((row) => {
-    if (referenceRowInForce(row).amount !== null) desired[row.name] = referenceDesiredEntry(row, desired[row.name]);
+    const { amount, custom } = referenceRowInForce(row);
+    if (amount !== null || custom.includes('amount')) desired[row.name] = referenceDesiredEntry(row, desired[row.name]);
   });
   return JSON.stringify(desired);
 }

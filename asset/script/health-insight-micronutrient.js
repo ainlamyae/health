@@ -227,7 +227,7 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
         sources: v.sources
           .map((s) => ({ from: s.from, amount: roundThousandth(s.amount) }))
           .sort((a, b) => b.amount - a.amount),
-        ideal: desired ? desired.amount : null,
+        ideal: desired?.amount ?? null,
         idealMax: desired?.max ?? null,
         idealMaxFrom: desired?.maxFrom ?? null,
         idealUnit: desired ? desired.unit : null,
@@ -419,9 +419,10 @@ const nutrientAmountText = (value) => (value !== null ? String(formatNutrientAmo
 // another unit converts; one that can't keeps its own unit.
 function nutrientAmountCells(n, withPerDay) {
   const inRowUnit = (value) => (value === null || n.idealUnit === n.unit ? value : convertNutrientAmount(n.name, value, n.idealUnit, n.unit));
-  const converts = n.ideal === null || inRowUnit(n.ideal) !== null;
+  const end = n.ideal ?? n.idealMax;
+  const converts = end === null || inRowUnit(end) !== null;
   const shown = (value) => (converts ? inRowUnit(value) : value);
-  const idealText = n.ideal === null ? ''
+  const idealText = end === null ? ''
     : desiredAmountText({ amount: shown(n.ideal), max: shown(n.idealMax), maxFrom: n.idealMaxFrom }, nutrientAmountText) + (converts ? '' : ` ${n.idealUnit}`);
   return [
     makeCell(nutrientAmountText(n.total)),
@@ -466,9 +467,9 @@ function formatMicronutrientInsightPrompt(data, { from, to, question }) {
   const body = data.nutrients.length
     ? data.nutrients.map((n) => {
       const avgPart = n.perDay !== null ? `${n.perDay} ${n.unit}/day avg` : 'no logged days to average over';
-      const idealPart = n.ideal !== null
-        ? `, ideal ${n.ideal} ${n.idealUnit}/day (${n.kind === 'ceiling' ? 'limit' : n.kind})${n.idealMax === null ? '' : `, maximum ${n.idealMax} ${n.idealUnit}/day${{ supplements: ' from supplements and fortified food only', preformed: ' as preformed vitamin A only' }[n.idealMaxFrom] ?? ''}`}`
-        : ', no established daily value';
+      const idealPart = n.ideal !== null || n.idealMax !== null
+        ? `, ${n.ideal === null ? 'no minimum tracked' : `ideal ${n.ideal} ${n.idealUnit}/day (${n.kind === 'ceiling' ? 'limit' : n.kind})`}${n.idealMax === null ? '' : `, maximum ${n.idealMax} ${n.idealUnit}/day${{ supplements: ' from supplements and fortified food only', preformed: ' as preformed vitamin A only' }[n.idealMaxFrom] ?? ''}`}`
+        : n.kind ? ', not tracked, by the user\'s choice' : ', no established daily value';
       const gapPart = n.severity ? `, ${n.severity.toUpperCase()} GAP` : '';
       return `  - ${n.displayName}: ${n.total} ${n.unit} total (${avgPart})${idealPart}${gapPart}`;
     }).join('\n')

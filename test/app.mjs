@@ -798,12 +798,19 @@ const GROUPS = {
     t.check('above the published limit is marked', await t.eval(`$('#reference-body tr[data-nutrient="Iron, Fe"] input').classList.contains('formula-out-of-band')`));
     await t.set(box('Iron, Fe', 'amount'), '');
     await t.eval(`($('#reference-body tr[data-nutrient="Iron, Fe"] input').dispatchEvent(new Event('change')), true)`);
-    t.check('clearing a box brings the calculated amount back', await target('Iron, Fe') === '45');
+    t.check('a cleared box stays clear and says it is off', await t.eval(`(() => { const e = $('#reference-body tr[data-nutrient="Iron, Fe"] input'); return e.value === '' && e.placeholder === 'Off' && e.title === 'Not tracked. Type 45 for the calculated amount.'; })()`));
+    await t.set(box('Iron, Fe', 'amount'), '45');
+    t.check('typing the calculated amount tracks it again, as the page\'s own', await t.eval(`!referenceEdits['Iron, Fe'] && $('#reference-body tr[data-nutrient="Iron, Fe"] input').placeholder === ''`));
+    // Off: a minimum, a maximum, both ends, and a limit to stay under.
+    for (const [name, end] of [['Potassium, K', 'amount'], ['Selenium, Se', 'max'], ['Copper, Cu', 'amount'], ['Copper, Cu', 'max'], ['Sodium, Na', 'amount']]) await t.set(box(name, end), '');
     await t.click('#reference-save-btn');
     await t.until(`JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON)['Calcium, Ca'].amount === 1200`);
     await t.until(`!$('#reference-save-btn').dataset.busy`);
     t.check('the tables use it at once', await t.eval(`nutrientDailyDesired()['Folate, DFE'].amount === 600 && !$('#reference-body .reference-changed')`));
+    t.check('a cleared end is saved as no amount', await t.eval(`(() => { const d = nutrientDailyDesired(); const has = (n) => ['amount', 'max'].filter((end) => end in d[n]).join(); return [has('Potassium, K'), has('Selenium, Se'), has('Copper, Cu'), has('Sodium, Na'), d['Copper, Cu'].custom.join()].join('|'); })()`) === '|amount|||amount,max');
+    t.check('and is not a gap', await t.eval(`nutrientGapSeverity('floor', 1, nutrientDailyDesired()['Potassium, K'].amount) === null && desiredAmountText(nutrientDailyDesired()['Copper, Cu']) === '' && desiredAmountText({ max: 350, maxFrom: 'supplements' }) === 'max 350 suppl.'`));
     await t.open('setting/dri/'); await t.loaded();
+    t.check('cleared boxes are still clear after a refresh', await t.eval(`(() => { const v = (n) => [...document.querySelectorAll('#reference-body tr[data-nutrient="' + n + '"] input')].map((e) => e.value + e.placeholder).join('/'); return [v('Potassium, K'), v('Selenium, Se'), v('Copper, Cu'), v('Sodium, Na'), $('#reference-body tr[data-nutrient="Copper, Cu"]').cells[3].textContent, document.querySelectorAll('#reference-body .reference-changed').length].join('|'); })()`) === 'Off/|60/Off|Off/Off|Off|Off|0' || console.log(await t.eval(`[...document.querySelectorAll('#reference-body .reference-changed')].map((e) => e.closest('tr').dataset.nutrient + e.textContent).join()`)));
     t.check('the profile comes back', await t.eval(`$('#reference-sex').value === 'female' && $('#reference-age').value === '30' && $('#reference-height').value === '175' && $('#reference-life-stage').value === 'pregnant' && $('#reference-smoking').value === 'yes'`));
     t.check('your own amounts come back too', await t.eval(`$('#reference-tei').value === '1900' && $('${'#reference-body tr[data-nutrient="Calcium, Ca"] input'}').value === '1200' && [...document.querySelectorAll('#reference-body tr[data-nutrient="Zinc, Zn"] input')][1].value === '30'`));
     await t.eval(`(() => { const e = $('#reference-tei'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);

@@ -162,7 +162,7 @@ function macroInsightFigures(current, previous, name) {
   const cur = findMicronutrient(current, name);
   const prev = findMicronutrient(previous, name);
   const desired = nutrientDailyDesired()[name];
-  return { avg: cur ? cur.perDay : null, prevAvg: prev ? prev.perDay : null, desired: desired ? desired.amount : null };
+  return { avg: cur ? cur.perDay : null, prevAvg: prev ? prev.perDay : null, desired: desired?.amount ?? null };
 }
 
 // The desired figures are the phase's in force on the last day. When the range holds more than one

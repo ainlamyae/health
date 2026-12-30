@@ -79,8 +79,10 @@ function nutrientDailyDesired() {
 }
 
 // "1000~2500", or "420 (max 350 suppl.)" where the maximum counts only part of the intake.
+// Without a minimum "max 2500"; with neither, nothing.
 const DESIRED_MAX_FROM_LABELS = { supplements: 'suppl.', preformed: 'retinol' };
-function desiredAmountText({ amount, max = null, maxFrom = null }, format = String) {
+function desiredAmountText({ amount = null, max = null, maxFrom = null }, format = String) {
+  if (amount === null) return max === null ? '' : `max ${format(max)}${maxFrom ? ` ${DESIRED_MAX_FROM_LABELS[maxFrom]}` : ''}`;
   if (max === null) return format(amount);
   if (maxFrom) return `${format(amount)} (max ${format(max)} ${DESIRED_MAX_FROM_LABELS[maxFrom]})`;
   return max > amount ? `${format(amount)}~${format(max)}` : format(amount);
