@@ -122,7 +122,7 @@ function calorieImpliedTrajectory(entries, bodyMassByDate, walkDates, startKg) {
       add(sleepHoursByDate, e.date, e.amount);
     }
   });
-  const sleepDesired = byGoalDay(entries, walkDates, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
+  const sleepDesired = byPhaseDay(entries, walkDates, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
 
   const kgByDate = new Map();
   const balanceGPerDay = new Map();
@@ -233,7 +233,7 @@ function renderHealthBodyMassChart(entries) {
 
   // Explicit bounds, not `grace`: the twin axis derives from them. Series switched off in
   // the legend leave the fit too.
-  const healthyKg = byGoalDay(entries, dates, () => getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT));
+  const healthyKg = byPhaseDay(entries, dates, () => getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT));
   const hidden = legendHiddenNames('health-body-mass-legend');
   const dotClasses = values.map(() => 'Measured Body Mass');
   const shownValues = maskHiddenClasses(values, dotClasses, hidden);

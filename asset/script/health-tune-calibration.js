@@ -98,7 +98,7 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
       if (maintenanceForDay !== null) {
         const activity = p.caloriesOut ?? 0;
         const sleepHours = p.sleep ?? physiqueSleepHours(p);
-        const sleepDesired = withGoalOf(date, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
+        const sleepDesired = withPhaseOf(date, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
         const balance = dailyEnergyBalanceKcal(p.caloriesIn, maintenanceForDay, activity, tef, sleepHours, sleepDesired);
         deficit = Math.round(balance.balance);
         if (sleepHours !== null) sd = Math.round(balance.deprivationKcal);

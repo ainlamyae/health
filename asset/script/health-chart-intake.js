@@ -16,8 +16,8 @@ function renderHealthIntakeChart(entries) {
   const ctx = document.getElementById('health-intake-chart');
 
   const dates = healthCalorieChartDates(entries);
-  // Each day's desired figure and balance, on its own goal.
-  const desired = byGoalDay(entries, dates, (massKg) => ({ ...getCalorieDesired(entries, massKg), balanceKcal: desiredBalanceKcal(massKg) }));
+  // Each day's desired figure and balance, on its own phase.
+  const desired = byPhaseDay(entries, dates, (massKg) => ({ ...getCalorieDesired(entries, massKg), balanceKcal: desiredBalanceKcal(massKg) }));
   const words = new Set(desired.map((d) => d.word));
   const desiredName = words.size === 1 ? `Desired ${[...words][0]}` : 'Desired Intake';
   const byDate = new Map();
@@ -81,12 +81,12 @@ function renderHealthIntakeChart(entries) {
   // The TEI dot graded like Calorie Balance's bars (intakeDesiredR), coloured along the blend.
   const values = dates.map((d) => (byDate.has(d) ? byDate.get(d) : null));
   const weeklyAvg = emaSeries(values, bodyMassSmoothingDays());
-  const goalAvg = goalEmaSeries(values, dates, bodyMassSmoothingDays());
+  const phaseAvg = phaseEmaSeries(values, dates, bodyMassSmoothingDays());
   // A two-way target's day is graded by its L_p-day average alone (the week, not the day).
-  const dotGrades = dates.map((d, i) => withGoalOf(d, () => {
+  const dotGrades = dates.map((d, i) => withPhaseOf(d, () => {
     const day = dayDesired(i);
-    if (day.isTarget) return values[i] === null ? null : desiredGradeBlended(intakeDesiredR(goalAvg[i], day, day.balanceKcal));
-    return desiredGradeBlended(intakeDesiredR(values[i], day, day.balanceKcal), intakeDesiredR(goalAvg[i], day, day.balanceKcal));
+    if (day.isTarget) return values[i] === null ? null : desiredGradeBlended(intakeDesiredR(phaseAvg[i], day, day.balanceKcal));
+    return desiredGradeBlended(intakeDesiredR(values[i], day, day.balanceKcal), intakeDesiredR(phaseAvg[i], day, day.balanceKcal));
   }) ?? { name: null, color: chartColor('--chart-good') });
   const dotColors = dotGrades.map((g) => g.color);
 

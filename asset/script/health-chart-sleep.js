@@ -55,8 +55,8 @@ function renderHealthSleepChart(entries) {
   // The panel's shared dates, not this metric's own first log, so every chart picks the
   // same gridline dates.
   const dates = healthCalorieChartDates(entries);
-  // Each night's desired sleep and the plan's deficit, on its own goal.
-  const desired = byGoalDay(entries, dates, (massKg) => ({
+  // Each night's desired sleep and the plan's deficit, on its own phase.
+  const desired = byPhaseDay(entries, dates, (massKg) => ({
     hours: getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT), deficitKcal: desiredBalanceKcal(massKg),
   }));
 

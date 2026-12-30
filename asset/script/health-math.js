@@ -795,19 +795,19 @@ function activeCalorieDesiredPin() {
 }
 
 // The goal's desired intake figure: pinned, else calculated at m̄ (Tune's basis too), else flat.
-// Which side to be on is getCalorieDesiredKind. `massKg` is another day's (goalMassKg).
+// Which side to be on is getCalorieDesiredKind. `massKg` is another day's (phaseMassKg).
 function getCalorieDesiredKcal(entries, massKg = planBodyMassKg(entries)) {
   return activeCalorieDesiredPin()
     ?? calculatedCalorieDesiredKcal(massKg)
     ?? flatCalorieDesiredKcal();
 }
 
-// The desired intake per day, on that day's goal at its own body mass (it moves ~16 kcal/kg).
+// The desired intake per day, on that day's phase at its own body mass (it moves ~16 kcal/kg).
 // bodyMassKg rides along for the tooltip; null when the figure ignores it (pinned or flat).
 function calorieDesiredSeries(entries, dates) {
   const bodyMassForDate = carryForwardBodyMassByDate(bodyMassByDateMap(entries.filter(isBodyMassReading)), dates);
 
-  return dates.map((date) => withGoalOf(date, () => {
+  return dates.map((date) => withPhaseOf(date, () => {
     const pinned = activeCalorieDesiredPin();
     if (pinned !== null) return { kcal: pinned, bodyMassKg: null };
     const bodyMassKg = bodyMassForDate.get(date) ?? null;

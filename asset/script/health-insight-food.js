@@ -212,8 +212,8 @@ function renderFoodInsightPreview(rows, from, to) {
   // FDA Daily Value for fat/carbohydrate). TEF has no desired figure.
   const healthEntries = physiqueAsHealthEntries();
   // On the goal in force on the range's last day.
-  const { calorieDesired, proteinBand, fiberBand, dailyDesired } = withGoalOf(to, () => ({
-    calorieDesired: getCalorieDesired(healthEntries, goalMassKg(healthEntries, to)),
+  const { calorieDesired, proteinBand, fiberBand, dailyDesired } = withPhaseOf(to, () => ({
+    calorieDesired: getCalorieDesired(healthEntries, phaseMassKg(healthEntries, to)),
     proteinBand: getProteinDesiredBandG(healthEntries),
     fiberBand: getFiberDesiredBandG(healthEntries),
     dailyDesired: nutrientDailyDesired(),

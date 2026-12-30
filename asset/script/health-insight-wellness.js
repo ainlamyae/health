@@ -169,25 +169,25 @@ function macroInsightFigures(current, previous, name) {
 function gatherInsightMetrics(fromIso, toIso) {
   // The State Trend & Forecast chart's own trajectory (health-math.js), on today's goal.
   const projection = calcProjection(physiqueAsHealthEntries());
-  return withGoalOf(toIso, () => gatherGoalMetrics(fromIso, toIso, projection));
+  return withPhaseOf(toIso, () => gatherPhaseMetrics(fromIso, toIso, projection));
 }
 
 // One line per goal when the range holds more than one, each with its dates and figures.
 function goalPhaseLines(fromIso, toIso) {
-  const phases = goalPhases(fromIso, toIso);
+  const phases = phaseSpans(fromIso, toIso);
   if (phases.length < 2) return [];
   const entries = physiqueAsHealthEntries();
   return [
     'The goal changed in this period. Judge each part by its own goal; the desired figures below are the last one\'s:',
-    ...phases.map(({ goal, from, to }) => withGoal(goal, () => {
-      const massKg = goalMassKg(entries, to);
+    ...phases.map(({ phase: goal, from, to }) => withPhase(goal, () => {
+      const massKg = phaseMassKg(entries, to);
       const { kcal, kind } = getCalorieDesired(entries, massKg);
       return `  ${from} to ${to}: ${BODY_MASS_GOAL_LABELS[bodyMassGoal()]}, calories ${kind} ${kcal} kcal/day, protein ${formatProteinDesiredBand(getProteinDesiredBandG(entries), '-')} g/day, activity ${Math.round(getActivityDesiredMin(massKg))} min/day, healthy body mass ${bodyMassHealthySettingKg()} kg`;
     })),
   ];
 }
 
-function gatherGoalMetrics(fromIso, toIso, projection) {
+function gatherPhaseMetrics(fromIso, toIso, projection) {
   const dates = datesInRange(fromIso, toIso);
   const lookbackDays = dates.length;
   const current = aggregateWindow(dates);
@@ -213,7 +213,7 @@ function gatherGoalMetrics(fromIso, toIso, projection) {
     avgCalories: current.avgCalories,
     prevAvgCalories: previous.avgCalories,
     // {kcal, kind}: the prompt names it "max" or "min", since the figure is directional.
-    calorieDesired: getCalorieDesired(entries, goalMassKg(entries, toIso)),
+    calorieDesired: getCalorieDesired(entries, phaseMassKg(entries, toIso)),
     caloriesDaysLogged: current.caloriesDaysLogged,
 
     avgProtein: current.avgProtein,
@@ -224,7 +224,7 @@ function gatherGoalMetrics(fromIso, toIso, projection) {
 
     avgActivityMins: current.avgActivityMins,
     prevAvgActivityMins: previous.avgActivityMins,
-    activityDesired: Math.round(getActivityDesiredMin(isTodaysGoal(toIso) ? latestBodyMassKg(entries) : goalMassKg(entries, toIso))),
+    activityDesired: Math.round(getActivityDesiredMin(isTodaysPhase(toIso) ? latestBodyMassKg(entries) : phaseMassKg(entries, toIso))),
     activityDaysLogged: current.activityDaysLogged,
     avgActivityKcal: current.avgActivityKcal,
     prevAvgActivityKcal: previous.avgActivityKcal,

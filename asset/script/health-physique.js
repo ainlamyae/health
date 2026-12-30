@@ -107,9 +107,9 @@ function updatePhysiqueSleepDuration() {
 
 // The form's live energy table (setStatusEnergyTile's figures) off the typed fields.
 // Blank where an input is missing. Returns the grams Δm′ is short of its desire, for the save's note.
-// Read against the goal of the form's day.
+// Read against the phase of the form's day.
 function updatePhysiqueSleepDeprivation(sleepHours) {
-  return withGoalOf(physiqueField('date').value || localIso(), () => updatePhysiqueDayFigures(sleepHours));
+  return withPhaseOf(physiqueField('date').value || localIso(), () => updatePhysiqueDayFigures(sleepHours));
 }
 
 function updatePhysiqueDayFigures(sleepHours) {
@@ -188,7 +188,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   const heightCm = getSetting('HEIGHT_CM', null);
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const healthEntries = physiqueAsHealthEntries();
-  const planMassKg = goalMassKg(healthEntries, day.date);
+  const planMassKg = phaseMassKg(healthEntries, day.date);
   const calDesired = getCalorieDesired(healthEntries, planMassKg);
   const digDesired = physiqueTefKcal(calDesired.kcal);
   // At the latest reading on or before the day when it has none of its own.
@@ -753,7 +753,7 @@ function physiqueEnergyBalance(day, sleepHours, bmrFigures, { sleepOptional = fa
       day.caloriesOut ?? 0,
       tef,
       sleepHours,
-      withGoalOf(day.date, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT)),
+      withPhaseOf(day.date, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT)),
     ),
   };
 }

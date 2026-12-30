@@ -745,9 +745,9 @@
             </div>
 
             <div>
-                <!-- Every goal by its start date; the picked one is in the form below (health-tune.js). -->
-                <div class="card formula-card" id="goal-history">
-                    <h3>Goal</h3>
+                <!-- Every phase by its start date; the picked one is in the form below (health-tune.js). -->
+                <div class="card formula-card" id="phase-history">
+                    <h3>Phase</h3>
                     <div class="table-responsive">
                         <table class="table-compact">
                             <thead>
@@ -755,18 +755,18 @@
                                     <th>Start</th>
                                     <th>Goal</th>
                                     <th title="Desired daily intake, kcal">TEI</th>
-                                    <th><button type="button" id="goal-add-btn" class="btn row-action-btn" title="Add a goal, from a copy of today's" aria-label="Add">➕</button></th>
+                                    <th><button type="button" id="phase-add-btn" class="btn row-action-btn" title="Add a phase, from a copy of today's" aria-label="Add">➕</button></th>
                                 </tr>
                             </thead>
-                            <tbody id="goal-history-body"></tbody>
+                            <tbody id="phase-history-body"></tbody>
                         </table>
                     </div>
                     <div class="formula-inputs">
-                        <label class="formula-row" title="The first day this goal counts. It runs until the next goal starts.">
+                        <label class="formula-row" title="The first day this phase counts. It runs until the next phase starts.">
                             <span class="formula-sym"></span>
                             <span class="formula-name">start date</span>
-                            <input type="date" id="formula-goal-start">
-                            <span class="formula-unit" id="formula-goal-state"></span>
+                            <input type="date" id="formula-phase-start">
+                            <span class="formula-unit" id="formula-phase-state"></span>
                         </label>
                     </div>
                 </div>
@@ -1961,7 +1961,7 @@
 <script src="asset/script/health-meal.js?v=health-67"></script>
 <script src="asset/script/health-activity.js?v=health-67"></script>
 <script src="asset/script/health-activity-estimator.js?v=health-67"></script>
-<script src="asset/script/goal.js?v=health-67"></script>
+<script src="asset/script/phase.js?v=health-67"></script>
 <script src="asset/script/setting-group.js?v=health-67"></script>
 <script src="asset/script/setting.js?v=health-67"></script>
 <script src="asset/script/health-insight-wellness.js?v=health-67"></script>

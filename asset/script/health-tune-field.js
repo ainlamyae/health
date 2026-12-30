@@ -109,7 +109,7 @@ function tuneGoalOverrides(bodyMassKg) {
   const gainPct = goal === 'lean-gain' ? formulaNumber('formula-weekly-loss-pct') : null;
   if (gainPct !== null) overrides[LEAN_GAIN_WEEKLY_PCT_KEY] = gainPct;
   if (goal === 'recomposition' && bodyMassKg !== null
-    && (goal !== bodyMassGoal() || tuneGoalEdit.add || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
+    && (goal !== bodyMassGoal() || tunePhaseEdit.add || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
     overrides[RECOMPOSITION_MASS_KEY] = Math.round(bodyMassKg * 10) / 10;
   }
   return overrides;

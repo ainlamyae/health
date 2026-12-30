@@ -32,8 +32,8 @@ function renderHealthMacroBandChart(entries, spec) {
 
   // Shared by every chart in the panel so their gridlines line up.
   const dates = healthCalorieChartDates(entries);
-  // Each day's band, on its own goal.
-  const bands = byGoalDay(entries, dates, () => spec.getBand(entries));
+  // Each day's band, on its own phase.
+  const bands = byPhaseDay(entries, dates, () => spec.getBand(entries));
   const hasBand = bands.some((band) => band.max > band.min);
   const ends = (end) => bands.map((band) => band[end]);
   const byDate = new Map();

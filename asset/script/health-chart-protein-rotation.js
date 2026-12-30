@@ -206,7 +206,7 @@ function computeProteinRotationRows(from, to) {
   const totalPercent = sources.reduce((sum, s) => sum + s.proteinPercent, 0);
   // The band's top: a share-of-desired split needs one denominator.
   const entries = physiqueAsHealthEntries();
-  const totalDesiredForWindow = sumDailyValues(byGoalDay(entries, dates, () => getProteinDesiredBandG(entries).max));
+  const totalDesiredForWindow = sumDailyValues(byPhaseDay(entries, dates, () => getProteinDesiredBandG(entries).max));
 
   const rows = sources.map((s) => {
     const actualProteinG = proteinByName.get(proteinSourceKey(s.name)) || 0;

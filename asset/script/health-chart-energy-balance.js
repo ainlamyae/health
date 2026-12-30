@@ -31,14 +31,14 @@ function energyBalanceGrade(balance, isCut, desired, weeklyAvg) {
   return desiredGradeBlended(balance / desired, weeklyAvg === null || weeklyAvg === undefined ? null : weeklyAvg / desired);
 }
 
-// Each date's desired balance (null without one) and its balance's grade, on that date's goal.
+// Each date's desired balance (null without one) and its balance's grade, on that date's phase.
 function energyBalanceDesires(entries, dates, balanceData) {
   if (!balanceData.some((v) => v !== null)) return { desired: dates.map(() => null), grades: dates.map(() => energyBalanceGrade(null)) };
-  const days = byGoalDay(entries, dates, (massKg) => ({ desired: desiredBalanceKcal(massKg), isCut: bodyMassHealthyIsDownward(entries, massKg) }));
-  const goalAvg = goalEmaSeries(balanceData, dates, bodyMassSmoothingDays());
+  const days = byPhaseDay(entries, dates, (massKg) => ({ desired: desiredBalanceKcal(massKg), isCut: bodyMassHealthyIsDownward(entries, massKg) }));
+  const phaseAvg = phaseEmaSeries(balanceData, dates, bodyMassSmoothingDays());
   return {
     desired: days.map((day) => day.desired),
-    grades: dates.map((date, i) => withGoalOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, goalAvg[i]))),
+    grades: dates.map((date, i) => withPhaseOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, phaseAvg[i]))),
   };
 }
 
@@ -75,7 +75,7 @@ function energyBalanceDays(entries, labels) {
     (e) => e.amount,
     sumDailyValues,
   );
-  const sleepDesired = byGoalDay(entries, labels, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
+  const sleepDesired = byPhaseDay(entries, labels, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
 
   const detailByDate = new Map();
 
@@ -127,7 +127,7 @@ function renderHealthEnergyBalanceChart(entries) {
   const values = balanceData.filter((v) => v !== null);
   const hasData = values.length > 0;
 
-  // One figure per goal, at its body mass.
+  // One figure per phase, at its body mass.
   const { desired, grades } = energyBalanceDesires(entries, labels, balanceData);
   const hasDesired = desired.some((v) => v !== null);
   const signs = new Set(desired.filter((v) => v !== null).map((v) => (v < 0 ? 'Deficit' : 'Surplus')));

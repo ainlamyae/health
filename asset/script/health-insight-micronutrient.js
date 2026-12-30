@@ -186,7 +186,7 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
   });
 
   // Read once: nutrientDailyDesired() re-parses a Setting on every call.
-  const dailyDesired = withGoalOf(to, nutrientDailyDesired);
+  const dailyDesired = withPhaseOf(to, nutrientDailyDesired);
 
   // Supplements add amount × days, in the unit food already uses for that
   // nutrient (else its desired unit); a unit that can't convert is skipped.

@@ -492,14 +492,14 @@ function settingDefaultNote(key) {
 // row delete shift the rows the other updates.
 let settingsSaveChain = Promise.resolve();
 
-// `goalEdit` saves Tune's values in another goal than today's (goal.js, editedTuneJson).
-function saveSettingValues(values, goalEdit = null) {
-  const saving = settingsSaveChain.then(() => writeSettingValues(values, goalEdit));
+// `phaseEdit` saves Tune's values in another phase than today's (phase.js, editedTuneJson).
+function saveSettingValues(values, phaseEdit = null) {
+  const saving = settingsSaveChain.then(() => writeSettingValues(values, phaseEdit));
   settingsSaveChain = saving.catch(() => {});
   return saving;
 }
 
-async function writeSettingValues(values, goalEdit) {
+async function writeSettingValues(values, phaseEdit) {
   await initSettingsPanel(true);
   if (settingsSheetMissing) {
     throw new Error(missingSettingsTabMessage('save this'));
@@ -515,13 +515,13 @@ async function writeSettingValues(values, goalEdit) {
   Object.entries(values).forEach(([key, value]) => {
     if (String(saved[key] ?? '') !== String(value ?? '')) changedKeys.push(key);
   });
-  const rows = gatherSettingGroups(values, saved, goalEdit);
+  const rows = gatherSettingGroups(values, saved, phaseEdit);
   if (rows[TUNE_KEY]) {
     const tune = parseTune(rows[TUNE_KEY]);
-    // The desired list's macronutrients are today's: another goal's grams stay in that goal.
-    if (goalEdit && goalToday(tune.goals).start !== (goalEdit.start ?? goalEdit.from)) delete rows[DRI_MICRO_KEY];
-    // Each day's Deprivation runs on its own goal's sleep.
-    if (sleepByGoal(tune.goals) !== sleepByGoal(parseTune(saved[TUNE_KEY])?.goals ?? [{ sleep_desired_h: saved.SLEEP_DESIRED_HOURS }])) changedKeys.push('SLEEP_DESIRED_HOURS');
+    // The desired list's macronutrients are today's: another phase's grams stay in that phase.
+    if (phaseEdit && phaseToday(tune.goals).start !== (phaseEdit.start ?? phaseEdit.from)) delete rows[DRI_MICRO_KEY];
+    // Each day's Deprivation runs on its own phase's sleep.
+    if (sleepByPhase(tune.goals) !== sleepByPhase(parseTune(saved[TUNE_KEY])?.goals ?? [{ sleep_desired_h: saved.SLEEP_DESIRED_HOURS }])) changedKeys.push('SLEEP_DESIRED_HOURS');
   }
   Object.entries(rows).forEach(([key, value]) => {
     const existing = existingByKey.get(key);
@@ -543,9 +543,9 @@ async function writeSettingValues(values, goalEdit) {
   return recomputeStoredPhysiqueBmr(changedKeys);
 }
 
-// Which sleep the goals desire from when, to tell whether a save changed any day's.
-function sleepByGoal(goals) {
-  const spans = goals.map(({ start, sleep_desired_h: hours }) => [start, Number(hours ?? SLEEP_DESIRED_HOURS_DEFAULT)]);
+// Which sleep the phases desire from when, to tell whether a save changed any day's.
+function sleepByPhase(phases) {
+  const spans = phases.map(({ start, sleep_desired_h: hours }) => [start, Number(hours ?? SLEEP_DESIRED_HOURS_DEFAULT)]);
   return JSON.stringify(spans.filter(([, hours], i) => i === 0 || hours !== spans[i - 1][1]).map(([start, hours], i) => [i && start, hours])); // the first covers every day before it
 }
 

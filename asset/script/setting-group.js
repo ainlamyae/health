@@ -13,8 +13,8 @@ const DESIRED_LIST_KEY = 'MICRONUTRIENT_DAILY_DESIRED_JSON';
 // Each field: its key, its place in the JSON, and its line on the Setting page (symbol, name,
 // unit, what it is for). `choices` makes a dropdown, `fallback` is what a blank one runs on.
 
-// What each goal has of its own.
-const GOAL_FIELDS = [
+// What each phase has of its own.
+const PHASE_FIELDS = [
   { key: 'BODY_MASS_GOAL_MODE', path: 'goal', name: 'goal', title: 'What the plan aims for', fallback: () => 'fat-loss', choices: { 'fat-loss': 'fat loss', maintenance: 'maintenance', 'lean-gain': 'lean gain', recomposition: 'recomposition' } },
   { key: 'TUNE_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Tune works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', FIXED_PCT: 'weekly fat loss %' } },
   { key: 'WEEKLY_FAT_LOSS_KG', path: 'weekly_fat_loss_kg', sym: 'Δm', name: 'weekly fat loss', unit: 'kg/week', min: -5, max: 5, title: 'Your desired rate of loss. Used unless a % or a daily intake is pinned' },
@@ -26,7 +26,7 @@ const GOAL_FIELDS = [
   { key: 'PLAN_SLEEP_HOURS', path: 'plan_sleep_h', sym: 's', name: 'sleep the plan assumes', unit: 'h', min: 0, max: 24, title: 'Less than your desired sleep raises the deficit needed. Blank: your desired sleep' },
   { key: 'INTAKE_TOLERANCE_KCAL', path: 'intake_tolerance_kcal', name: 'intake tolerance', unit: '± kcal/day', min: 1, max: 2000, fallback: () => INTAKE_TOLERANCE_KCAL_DEFAULT, title: 'Maintenance, lean gain and recomposition: how far from the target still counts as on it' },
   { key: 'LEAN_GAIN_WEEKLY_PCT', path: 'lean_gain_weekly_pct', name: 'lean gain', unit: '%/week', min: 0.01, max: 5, fallback: () => LEAN_GAIN_WEEKLY_PCT_DEFAULT, title: 'Lean gain: how much body mass to add a week, as a share of it' },
-  { key: 'RECOMPOSITION_MASS_KG', path: 'recomposition_mass_kg', name: 'recomposition body mass', unit: 'kg', min: 10, max: 500, title: 'Recomposition: the body mass to hold, your average when the goal was saved' },
+  { key: 'RECOMPOSITION_MASS_KG', path: 'recomposition_mass_kg', name: 'recomposition body mass', unit: 'kg', min: 10, max: 500, title: 'Recomposition: the body mass to hold, your average when the phase was saved' },
   { key: 'BALANCE_WEEKLY_KG', path: 'balance_weekly_kg', sym: 'Δm', name: 'weekly change', unit: 'kg/week', min: -5, max: 5, title: 'Maintenance and Recomposition: your own weekly loss (− a gain)' },
   { key: 'BODY_MASS_HEALTHY_KG', path: 'body_mass_healthy_kg', sym: 'm_des', name: 'healthy body mass', unit: 'kg', min: 10, max: 500, fallback: () => BODY_MASS_HEALTHY_KG_DEFAULT, title: 'The body mass the plan heads for, or holds' },
   { key: 'NUTRIENT_LBM_KG', path: 'lbm_kg', sym: 'LBM', name: 'your own lean body mass', unit: 'kg', min: 1, max: 300, title: 'In place of the calculated one. Blank: calculated' },
@@ -36,7 +36,7 @@ const GOAL_FIELDS = [
     { key: `${prefix}_DESIRED_G_${end}`, path: `macro_g.${prefix.toLowerCase()}.${end.toLowerCase()}` }))),
 ];
 
-// What the plan's equations run on, for every goal.
+// What the plan's equations run on, for every phase.
 const PARAMETER_FIELDS = [
   { key: 'BMR_FORMULA', path: 'bmr_formula', name: 'BMR equation', title: 'The basal metabolic rate equation. Katch-McArdle uses lean body mass', fallback: () => BMR_FORMULA_DEFAULT, choices: { mifflin: 'Mifflin-St Jeor', katch: 'Katch-McArdle' } },
   { key: 'BMR_BASIS', path: 'bmr_basis', name: 'BMR in the plan', title: 'The equation as it is, calibrated from your logs, or adapted to dieting', fallback: () => BMR_BASIS_DEFAULT, choices: { bmr: 'equation', bmr_cal: 'calibrated', bmr_adp: 'adapted' } },
@@ -57,7 +57,7 @@ const PARAMETER_FIELDS = [
   { key: 'WORKOUT_STEPS_PER_MIN', path: 'steps_per_min', name: 'walking pace', unit: 'steps/min', min: 1, max: 300, fallback: () => WORKOUT_STEPS_PER_MIN_DEFAULT, title: 'Turns logged steps into active minutes' },
 ];
 
-// The rules behind the macronutrients' grams, for every goal.
+// The rules behind the macronutrients' grams, for every phase.
 const MACRO_RULE_FIELDS = [
   { key: 'PROTEIN_G_PER_KG_LBM_MIN', path: 'protein_g_per_kg_lbm.min', sym: 'p_min', name: 'protein, minimum', unit: 'g/kg LBM', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_LBM_MIN_DEFAULT, title: 'Grams per kg of lean body mass' },
   { key: 'PROTEIN_G_PER_KG_LBM_MAX', path: 'protein_g_per_kg_lbm.max', sym: 'p_max', name: 'protein, maximum', unit: 'g/kg LBM', min: 0, max: 10, fallback: () => PROTEIN_G_PER_KG_LBM_MAX_DEFAULT, title: 'Grams per kg of lean body mass' },
@@ -73,8 +73,8 @@ const MACRO_RULE_FIELDS = [
 
 const SETTING_GROUPS = {
   [TUNE_KEY]: {
-    note: 'Every goal with the date it starts, and what their plans run on, saved by Tune and Dietary Reference Intakes',
-    fields: [...GOAL_FIELDS, ...PARAMETER_FIELDS, ...MACRO_RULE_FIELDS],
+    note: 'Every phase with the date it starts, and what their plans run on, saved by Tune and Dietary Reference Intakes',
+    fields: [...PHASE_FIELDS, ...PARAMETER_FIELDS, ...MACRO_RULE_FIELDS],
   },
   // What stays the same from day to day. Body mass, sleep and the like are the Log's.
   [PROFILE_KEY]: {
@@ -105,7 +105,7 @@ const SETTING_GROUPS = {
       { key: 'USDA_FDC_API_KEY', path: 'usda.api_key', text: true },
     ],
   },
-  // The desired list less the four macronutrients, which are each goal's own.
+  // The desired list less the four macronutrients, which are each phase's own.
   [DRI_MICRO_KEY]: {
     note: 'Desired daily amount of each vitamin, mineral and other nutrient, saved by Dietary Reference Intakes: amount is the minimum (or the limit), max the most a day',
     fields: [{ key: DESIRED_LIST_KEY }],
@@ -121,10 +121,10 @@ const SETTING_GROUPS = {
 
 // The rows TUNE_JSON replaced, with the fields each held.
 const OLD_TUNE_ROWS = {
-  TUNE_GOAL_JSON: GOAL_FIELDS.filter(({ key, path }) => !/^(macro_g\.|lbm_kg|tei_kcal|balance_weekly_kg)/.test(path) && key !== 'BODY_MASS_HEALTHY_KG'),
+  TUNE_GOAL_JSON: PHASE_FIELDS.filter(({ key, path }) => !/^(macro_g\.|lbm_kg|tei_kcal|balance_weekly_kg)/.test(path) && key !== 'BODY_MASS_HEALTHY_KG'),
   TUNE_PARAMETERS_JSON: PARAMETER_FIELDS,
-  DRI_PARAMETERS_JSON: [...MACRO_RULE_FIELDS, ...GOAL_FIELDS.filter(({ path }) => /^(lbm_kg|tei_kcal)$/.test(path))],
-  DRI_MACRO_JSON: GOAL_FIELDS.filter(({ path }) => path.startsWith('macro_g.')).map((field) => ({ ...field, path: field.path.slice('macro_g.'.length) })),
+  DRI_PARAMETERS_JSON: [...MACRO_RULE_FIELDS, ...PHASE_FIELDS.filter(({ path }) => /^(lbm_kg|tei_kcal)$/.test(path))],
+  DRI_MACRO_JSON: PHASE_FIELDS.filter(({ path }) => path.startsWith('macro_g.')).map((field) => ({ ...field, path: field.path.slice('macro_g.'.length) })),
 };
 
 // Ledger reads and writes the first two as well, in a sheet both use: what is only in an old row
@@ -186,10 +186,10 @@ function putSettingFields(json, fields, values) {
   return json;
 }
 
-// One goal over the keys, and the desired list, which takes the macronutrients from its bands.
-function spreadGoal(settings, goal) {
-  settings[GOAL_IN_FORCE] = goal.start;
-  spreadSettingFields(settings, GOAL_FIELDS, goal);
+// One phase over the keys, and the desired list, which takes the macronutrients from its bands.
+function spreadPhase(settings, phase) {
+  settings[PHASE_IN_FORCE] = phase.start;
+  spreadSettingFields(settings, PHASE_FIELDS, phase);
   return spreadDesiredList(settings);
 }
 
@@ -219,7 +219,7 @@ function expandSettingGroups(settings) {
   if (tune) {
     spreadSettingFields(settings, PARAMETER_FIELDS, tune.parameters);
     spreadSettingFields(settings, MACRO_RULE_FIELDS, tune.macro_rules);
-    return spreadGoal(settings, goalToday(tune.goals));
+    return spreadPhase(settings, phaseToday(tune.goals));
   }
   Object.entries(OLD_TUNE_ROWS).forEach(([rowKey, fields]) => {
     const json = parseJsonObject(settings[rowKey]);
@@ -247,17 +247,17 @@ function settingGroupJson(groupKey, settings) {
 }
 
 // What to write for `values`: each group's keys as its JSON, the rest as they are. `saved` is
-// every setting by key; `goalEdit` is editedTuneJson's `edit`, for a goal other than today's.
-function gatherSettingGroups(values, saved, goalEdit = null) {
+// every setting by key; `phaseEdit` is editedTuneJson's `edit`, for a phase other than today's.
+function gatherSettingGroups(values, saved, phaseEdit = null) {
   const next = { ...saved, ...values };
   const rows = Object.fromEntries(Object.entries(values).filter(([key]) => !SETTING_GROUP_OF_KEY[key]));
   const groups = new Set(Object.keys(values).map((key) => SETTING_GROUP_OF_KEY[key]).filter(Boolean));
-  if (goalEdit) groups.add(TUNE_KEY);
+  if (phaseEdit) groups.add(TUNE_KEY);
   // Its old rows are gone, so writing over a damaged one would lose the rest of it.
   const damaged = SHARED_GROUPS.find((key) => groups.has(key) && !isBlankSetting(saved[key]) && !parseJsonObject(saved[key]));
   if (damaged) throw new Error(damagedRow(damaged));
   groups.forEach((groupKey) => {
-    rows[groupKey] = groupKey === TUNE_KEY ? editedTuneJson(values, saved, goalEdit ?? {}) : settingGroupJson(groupKey, next) ?? '';
+    rows[groupKey] = groupKey === TUNE_KEY ? editedTuneJson(values, saved, phaseEdit ?? {}) : settingGroupJson(groupKey, next) ?? '';
   });
   return rows;
 }

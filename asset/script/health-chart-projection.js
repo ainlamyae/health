@@ -416,7 +416,7 @@ function suggestMaintenanceMode(todayIso) {
   } catch (e) {}
   showUndoToast('Desired mass reached. Switch the goal to Maintenance?', async () => {
     try {
-      // A new goal from today, so the days behind keep theirs.
+      // A new phase from today, so the days behind keep theirs.
       await saveSettingValues({ [BODY_MASS_GOAL_MODE_KEY]: 'maintenance' }, { start: todayIso, add: true });
       renderHealthCharts(physiqueAsHealthEntries());
       showToast('Goal set to Maintenance');
