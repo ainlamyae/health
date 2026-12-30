@@ -87,7 +87,8 @@ function parseBibtex(text) {
   while ((entryMatch = entryRegex.exec(text))) {
     const [, type, key, body] = entryMatch;
     const fields = {};
-    const fieldRegex = /(\w+)\s*=\s*\{([^}]*)\}/g;
+    // A second pair of braces keeps an organization's name whole in BibTeX.
+    const fieldRegex = /(\w+)\s*=\s*\{\{?([^{}]*)\}/g;
     let fieldMatch;
     while ((fieldMatch = fieldRegex.exec(body))) {
       fields[fieldMatch[1]] = fieldMatch[2].replace(/\\&/g, '&').replace(/--/g, '–').trim();
@@ -115,11 +116,12 @@ function formatIeeeReference(entry, number) {
   const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   const date = [f.month, f.year].filter(Boolean).join(' ');
   const doi = f.doi ? `, doi: ${link(`https://doi.org/${f.doi}`, f.doi)}` : '';
+  const online = f.url && !f.doi ? ` [Online]. Available: ${link(f.url, f.url)}` : '';
   const cite = (text) => `[${number}] ${author}, ${text}`;
 
   if (entry.type === 'article') {
-    const where = [f.note, f.volume && `vol. ${f.volume}`, f.number && `no. ${f.number}`, f.articleno && `Art. no. ${f.articleno}`, f.pages && `pp. ${f.pages}`];
-    return cite(`“${f.title},” ${[`<i>${f.journal}</i>`, ...where, date].filter(Boolean).join(', ')}${doi}.`);
+    const where = [f.note, f.volume && `vol. ${f.volume}`, f.number && `no. ${f.number}`, f.pages && `pp. ${f.pages}`];
+    return cite(`“${f.title},” ${[`<i>${f.journal}</i>`, ...where, date, f.articleno && `Art. no. ${f.articleno}`].filter(Boolean).join(', ')}${doi}.`);
   }
 
   if (entry.type === 'inproceedings') {
@@ -129,12 +131,13 @@ function formatIeeeReference(entry, number) {
   if (entry.type === 'book') {
     const edition = f.edition ? `, ${f.edition} ed` : '';
     const publisher = f.publisher ? `: ${f.publisher}` : '';
-    return cite(`<i>${f.title}</i>${edition}. ${f.address}${publisher}, ${date}${doi}.`);
+    const pages = f.pages ? `, ${/\D/.test(f.pages) ? 'pp.' : 'p.'} ${f.pages}` : '';
+    return cite(`<i>${f.title}</i>${edition}. ${f.address}${publisher}, ${date}${pages}${doi}.${online}`);
   }
 
   if (entry.type === 'techreport') {
     const report = [f.type, f.number].filter(Boolean).join(' ');
-    return cite(`“${f.title},” ${[f.author && f.institution, f.address, report, date].filter(Boolean).join(', ')}.`);
+    return cite(`“${f.title},” ${[f.author && f.institution, f.address, report, date, f.pages && `${/\D/.test(f.pages) ? 'pp.' : 'p.'} ${f.pages}`].filter(Boolean).join(', ')}${doi}.${online}`);
   }
 
   return `[${number}] ${author}. “${f.title}.” ${f.howpublished}. Accessed: ${f.urldate}. [Online]. Available: ${link(f.url, f.url)}`;
@@ -201,6 +204,7 @@ function stripLatexEscapes(text) {
 // \frac/sub/sup pass in renderEquationMath.
 function stripEquationMacros(text) {
   return text
+    .replace(/\\bar\{m\}/g, 'm̄')
     .replace(/\\quad/g, ' ')
     .replace(/\\text\{([^{}]*)\}/g, '$1')
     .replace(/\\left([[(])/g, '$1')
@@ -268,7 +272,7 @@ function renderReadmeLatex(texSource, citationNumberByKey, equationNumberByLabel
   const lines = texSource.split('\n');
 
   function resolveRefs(text) {
-    return stripLatexEscapes(text)
+    return stripLatexEscapes(text.replace(/\\bar\{m\}/g, 'm̄'))
       .replace(/\{,\}/g, ',')
       .replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>')
       .replace(/\$([^$]+)\$/g, (match, math) => renderEquationMath(math))
