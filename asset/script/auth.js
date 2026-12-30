@@ -287,7 +287,9 @@ function renewOnReturn(event) {
   if (event.type === 'pageshow' && !event.persisted) return;
   if (!authStarted || leavingPage || document.hidden) return;
   const stored = loadStoredToken();
-  if (stored && stored.expiresAt - Date.now() > RENEW_AHEAD_MS) {
+  // Renewing leaves the page, which would stop the gym music: not before it must.
+  const ahead = window.isGymMusicOn?.() ? 0 : RENEW_AHEAD_MS;
+  if (stored && stored.expiresAt - Date.now() > ahead) {
     if (stored.token !== accessToken) adoptToken(stored);
     return;
   }

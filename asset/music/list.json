@@ -1,22 +1,102 @@
 [
-  "gym-music-01.mp3",
-  "gym-music-02.mp3",
-  "gym-music-03.mp3",
-  "gym-music-04.mp3",
-  "gym-music-05.mp3",
-  "gym-music-06.mp3",
-  "gym-music-07.mp3",
-  "gym-music-08.mp3",
-  "gym-music-09.mp3",
-  "gym-music-10.mp3",
-  "gym-music-11.mp3",
-  "gym-music-12.mp3",
-  "gym-music-13.mp3",
-  "gym-music-14.mp3",
-  "gym-music-15.mp3",
-  "gym-music-16.mp3",
-  "gym-music-17.mp3",
-  "gym-music-18.mp3",
-  "gym-music-19.mp3",
-  "gym-music-20.mp3"
+  {
+    "file": "gym-music-01.mp3",
+    "title": "200% Production",
+    "artist": "section31"
+  },
+  {
+    "file": "gym-music-02.mp3",
+    "title": "A Flawless Getaway",
+    "artist": "vitalezzz"
+  },
+  {
+    "file": "gym-music-03.mp3",
+    "title": "Brute Force",
+    "artist": "vitalezzz"
+  },
+  {
+    "file": "gym-music-04.mp3",
+    "title": "City on Speed",
+    "artist": "section31"
+  },
+  {
+    "file": "gym-music-05.mp3",
+    "title": "Gravity Turn",
+    "artist": "vitalezzz"
+  },
+  {
+    "file": "gym-music-06.mp3",
+    "title": "Hit and Run",
+    "artist": "section31"
+  },
+  {
+    "file": "gym-music-07.mp3",
+    "title": "Let the Games Begin",
+    "artist": "section31"
+  },
+  {
+    "file": "gym-music-08.mp3",
+    "title": "Neon Hyperdrive",
+    "artist": "Adiutorium"
+  },
+  {
+    "file": "gym-music-09.mp3",
+    "title": "Net Infiltration",
+    "artist": "vitalezzz"
+  },
+  {
+    "file": "gym-music-10.mp3",
+    "title": "New Factory",
+    "artist": "tricksntraps"
+  },
+  {
+    "file": "gym-music-11.mp3",
+    "title": "Return of Tower Defense Theme",
+    "artist": "DST"
+  },
+  {
+    "file": "gym-music-12.mp3",
+    "title": "Robotic City",
+    "artist": "section31"
+  },
+  {
+    "file": "gym-music-13.mp3",
+    "title": "Signal Pursuit",
+    "artist": "vitalezzz"
+  },
+  {
+    "file": "gym-music-14.mp3",
+    "title": "Techno 6",
+    "artist": "Pro Sensory"
+  },
+  {
+    "file": "gym-music-15.mp3",
+    "title": "Techno 7",
+    "artist": "Pro Sensory"
+  },
+  {
+    "file": "gym-music-16.mp3",
+    "title": "Technomania101",
+    "artist": "Fupi"
+  },
+  {
+    "file": "gym-music-17.mp3",
+    "title": "The Gears of Progress",
+    "artist": "section31"
+  },
+  {
+    "file": "gym-music-18.mp3",
+    "title": "The Rush",
+    "artist": "tebruno99"
+  },
+  {
+    "file": "gym-music-19.mp3",
+    "title": "Tower Defense Theme 3",
+    "artist": "DST"
+  },
+  {
+    "file": "gym-music-20.mp3",
+    "title": "Tower Defense Theme",
+    "artist": "DST"
+  }
 ]

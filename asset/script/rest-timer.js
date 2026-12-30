@@ -15,12 +15,17 @@ const REST_BEEP_AHEAD_SEC = 1.25;
 const REST_TICK_MS = 200;
 // Woken this late (a locked phone), the moment has passed: no beeps.
 const REST_BEEP_LATE_MS = 3000;
+// The sound stays on this long for a log to save and start the timer, and for the last beep to end.
+const REST_AUDIO_START_MS = 15000;
+const REST_AUDIO_END_MS = 1500;
 
-let restTimer = null; // { name, sets, phases: [{ kind, set, endsAt }], at, tick }
+let restTimer = null; // { name, sets, startedAt, phases: [{ kind, set, endsAt }], at, tick }
+let restBtn = null; // kept here: the section it was last in may be off the page
 let restAudio = null;
 let restTones = []; // the last countdown's, sounding or still to come
 let restCues = []; // timeouts: the music's fade before them, and the vibration
 let restWakeLock = null;
+let restAudioIdle = null;
 
 // Browsers allow sound only from a click, so logging calls this before it saves.
 function prepareRestBeep() {
@@ -28,6 +33,13 @@ function prepareRestBeep() {
   if (!Audio) return;
   restAudio ??= new Audio();
   restAudio.resume().catch(() => {});
+  letRestAudioSleep(REST_AUDIO_START_MS);
+}
+
+// Left running with nothing to beep, an iPhone takes it for a live sound of its own.
+function letRestAudioSleep(afterMs) {
+  clearTimeout(restAudioIdle);
+  restAudioIdle = setTimeout(() => { if (!restTimer) restAudio?.suspend().catch(() => {}); }, afterMs);
 }
 
 // The countdown's beeps, `secLeft` before zero, timed by the sound clock rather than the
@@ -74,10 +86,10 @@ function cancelRestTimer() {
 }
 
 // One set's seconds, as Calculate counts them (activeSecondsForNoteLine).
-function setSeconds({ reps, hold }) {
+function setSeconds({ name, quantity: { reps, hold } }) {
   return hold !== undefined
     ? activeSecondsForNoteLine({ type: 'hold', seconds: hold })
-    : activeSecondsForNoteLine({ type: 'reps', reps });
+    : activeSecondsForNoteLine({ type: 'reps', reps, name });
 }
 
 // A rest before every set but the first, and the sets between two rests.
@@ -89,7 +101,7 @@ function restPhases(activity, startAt) {
     endsAt += activity.restSec * 1000;
     phases.push({ kind: 'rest', set, endsAt });
     if (set === sets) break;
-    endsAt += setSeconds(activity.quantity) * 1000;
+    endsAt += setSeconds(activity) * 1000;
     phases.push({ kind: 'set', set, endsAt });
   }
   return phases;
@@ -99,7 +111,7 @@ function restPhases(activity, startAt) {
 function startRestTimer(activity) {
   if (!activity.restSec || !(activity.quantity.sets > 1)) return;
   cancelRestTimer();
-  restTimer = { name: activity.name, sets: activity.quantity.sets, phases: restPhases(activity, Date.now()), at: 0 };
+  restTimer = { name: activity.name, sets: activity.quantity.sets, startedAt: Date.now(), phases: restPhases(activity, Date.now()), at: 0 };
   restTimer.tick = setInterval(tickRestTimer, REST_TICK_MS);
   keepScreenOn();
   tickRestTimer();
@@ -109,10 +121,29 @@ function stopRestTimer() {
   if (!restTimer) return;
   clearInterval(restTimer.tick);
   restTimer = null;
-  document.getElementById('rest-timer-btn')?.remove();
+  restBtn?.remove();
+  restBtn = null;
   restWakeLock?.release().catch(() => {});
   restWakeLock = null;
+  letRestAudioSleep(REST_AUDIO_END_MS);
+  showOnLockScreen();
 }
+
+// What a phone's lock screen shows of the countdown (gym-music.js), or null without one.
+function restCountdown() {
+  const phase = restTimer?.phases[restTimer.at];
+  if (!phase) return null;
+  const startedAt = restTimer.at ? restTimer.phases[restTimer.at - 1].endsAt : restTimer.startedAt;
+  const left = Math.max(0, phase.endsAt - Date.now());
+  return {
+    name: restTimer.name,
+    text: `${restClock(phase, left)} · ${phase.kind === 'rest' ? 'Rest before set' : 'Set'} ${phase.set}/${restTimer.sets}`,
+    duration: (phase.endsAt - startedAt) / 1000,
+    position: (phase.endsAt - startedAt - left) / 1000,
+  };
+}
+
+const restClock = ({ kind }, leftMs) => `${kind === 'rest' ? '⏱️' : '💪'} ${Math.ceil(leftMs / 1000)}`;
 
 // A phone that locks itself would stop the countdown and its beep.
 async function keepScreenOn() {
@@ -146,9 +177,9 @@ function tickRestTimer() {
 
 // In whichever bottom bar is on screen, so it follows from page to page.
 function showRestTimer({ kind, set, endsAt }, now) {
-  let btn = document.getElementById('rest-timer-btn');
+  let btn = restBtn;
   if (!btn) {
-    btn = document.createElement('button');
+    btn = restBtn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'rest-timer-btn';
     btn.className = 'btn rest-timer';
@@ -162,7 +193,11 @@ function showRestTimer({ kind, set, endsAt }, now) {
     else bar.append(btn);
   }
   btn.dataset.kind = kind;
-  btn.firstChild.textContent = `${kind === 'rest' ? '⏱️' : '💪'} ${Math.ceil((endsAt - now) / 1000)}`;
+  const clock = restClock({ kind }, endsAt - now);
+  if (btn.firstChild.textContent !== clock) {
+    btn.firstChild.textContent = clock;
+    showOnLockScreen();
+  }
   btn.lastChild.textContent = `Set ${set}/${restTimer.sets}`;
   btn.title = `${restTimer.name}: ${kind === 'rest' ? `rest before set ${set}` : `set ${set}`} of ${restTimer.sets}. Tap to stop.`;
   btn.setAttribute('aria-label', btn.title);

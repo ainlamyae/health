@@ -3,7 +3,8 @@
 //   - each page's folder: a copy of index.html with its own <base> and <title>
 //   - 404.html: its list of pages, its script's hash and the security policy
 //   - app.html: each page's name and the security policy
-//   - asset/music/list.json: the songs in that folder (a site can't list a folder itself)
+//   - asset/music/list.json: the songs in that folder (a site can't list a folder itself),
+//     each with its title and artist from CREDIT.md, for a phone's lock screen
 // and removes the folder of a page that has left the list.
 //
 // Usage:
@@ -125,7 +126,11 @@ const pages = folders();
 const files = new Map(pages.map((page) => [`${page.path}index.html`, stub(page)]));
 files.set('404.html', notFoundPage());
 files.set('app.html', appPage());
-const songs = fs.readdirSync(path.join(ROOT, 'asset/music')).filter((name) => /\.(mp3|m4a)$/i.test(name)).sort();
+const credits = new Map([...read('asset/music/CREDIT.md').matchAll(/^\| `([^`]+)` \| ([^|]+) \| ([^|]+) \|/gm)]
+  .map(([, file, title, artist]) => [file, { title: title.trim(), artist: artist.trim() }]));
+const songs = fs.readdirSync(path.join(ROOT, 'asset/music')).filter((name) => /\.(mp3|m4a)$/i.test(name)).sort()
+  .map((file) => ({ file, ...credits.get(file) }));
+songs.filter((song) => !song.title).forEach(({ file }) => problems.push(`asset/music/CREDIT.md: ${file} is missing`));
 files.set('asset/music/list.json', `${JSON.stringify(songs, null, 2)}\n`);
 
 const siteMap = read('doc/reference/site-map.md');
