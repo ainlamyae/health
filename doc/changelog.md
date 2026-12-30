@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.4.1 | style(activity): reorder the activity form's fields |
+| (this commit) | **11.5.0** | feat(activity): add a Time per Unit to each activity |
+| `25ae8d0` | 11.4.1 | style(activity): reorder the activity form's fields |
 | `0ce1593` | **11.4.0** | feat(home): draw each phase's healthy body mass on the Body Mass card |
 | `90db323` | **11.3.0** | feat(home): show only the rolling average on the Progress bubble |
 | `46bb024` | **11.2.0** | feat(tune): type the calories of activity or digestion |

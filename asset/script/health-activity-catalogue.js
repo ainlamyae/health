@@ -2,12 +2,14 @@
 // one source for the plan table, the cards, METs, muscle groups and figures.
 //
 // Columns: Category · Group · Name · Unit · "Sets x Reps, Rest" · Image · MET ·
-// Muscle Group · Load (the sheet's Weight) · Weekly Desired. Name is the join key:
-// it must match what the workout note lines carry.
+// Muscle Group · Load (the sheet's Weight) · Weekly Desired · Time per Unit. Name is
+// the join key: it must match what the workout note lines carry.
 
 // Sheet row of the first catalogue entry; row 1 is the header.
 const ACTIVITY_FIRST_ROW = 2;
-const ACTIVITIES_RANGE = sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${ACTIVITY_FIRST_ROW}:J`);
+const ACTIVITIES_RANGE = sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${ACTIVITY_FIRST_ROW}:K`);
+const ACTIVITY_COLUMN_COUNT = 11;
+const ACTIVITY_TIME_HEADER = 'Time per Unit';
 
 // Compendium 02054 general value, for a name the sheet doesn't price. Not
 // health-math.js's ACTIVITY_MET_FALLBACK, which is the daily activity's intensity.
@@ -83,6 +85,8 @@ function activityFromSheetRow(row, i) {
     // Desired sessions/week for the row's Group (Activity Rotation chart). Every
     // row in a Group carries it; see trackedActivityGroups.
     weeklyDesired: activityCellNumber(row, 9),
+    // Seconds one rep or step takes; null uses Setting's pace (activeSecondsForNoteLine).
+    unitSec: activityCellNumber(row, 10),
   };
 }
 
@@ -305,7 +309,7 @@ function sortActivitiesByRotation(activities) {
 function noActivitiesHint() {
   const empty = document.createElement('p');
   empty.className = 'hint';
-  empty.textContent = `No activities yet — click ➕ below, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired).`;
+  empty.textContent = `No activities yet — click ➕ below, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired, ${ACTIVITY_TIME_HEADER}).`;
   return empty;
 }
 
@@ -360,6 +364,7 @@ function openActivityForm(activity, duplicate = false) {
   setActivityField('muscle-group', activity?.muscleGroup);
   setActivityField('weight', activity?.weight);
   setActivityField('weekly-desired', activity?.weeklyDesired);
+  setActivityField('unit-sec', Number.isFinite(activity?.unitSec) ? `${activity.unitSec} sec` : '');
   renderActivityImagePreview();
 
   renderActivityDatalist('activity-category-options', 'category');
@@ -466,8 +471,7 @@ function closeActivityForm() {
 
 // An optional numeric field: its value (null when blank) and whether what's
 // typed failed to parse.
-function readActivityNumberField(id) {
-  const raw = activityFieldValue(id);
+function readActivityNumberField(id, raw = activityFieldValue(id)) {
   const value = raw ? evaluateNumberExpression(raw) : null;
   return { value, invalid: Boolean(raw) && value === null };
 }
@@ -504,6 +508,13 @@ function readActivityFormFields() {
     return { ok: false };
   }
 
+  // "3", "3 sec" or "525/1000 sec".
+  const unitSec = readActivityNumberField('unit-sec', activityFieldValue('unit-sec').replace(/\s*(?:s|secs?|seconds?)$/i, ''));
+  if (unitSec.invalid || (unitSec.value !== null && unitSec.value <= 0)) {
+    showFieldError('activity-form-error', 'Time per Unit must be the seconds one rep or step takes (e.g. 3 sec), or blank to use the pace on the Setting page.');
+    return { ok: false };
+  }
+
   // Column E holds both halves, split on its last comma, so join them the same way.
   const amountAndRest = [activityFieldValue('amount'), activityFieldValue('rest')].filter(Boolean).join(', ');
 
@@ -518,16 +529,35 @@ function readActivityFormFields() {
     activityFieldValue('muscle-group'),
     activityFieldValue('weight'),
     weeklyDesired.value ?? '',
+    unitSec.value ?? '',
   ];
 
   return { ok: true, name, met: met.value, values };
 }
 
+// A sheet from before Time per Unit: widened to hold it (Sheets rejects writes past the
+// grid) and its header written, once per spreadsheet.
+let activityTimeColumnIn = null;
+async function ensureActivityTimeColumn() {
+  const spreadsheetId = getActiveSpreadsheetId();
+  if (activityTimeColumnIn === spreadsheetId) return;
+  const metadata = await getSpreadsheetMetadata();
+  const sheetId = findSheetId(metadata, CONFIG.SHEETS.ACTIVITIES);
+  const { columnCount } = metadata.sheets.find((s) => s.properties.sheetId === sheetId).properties.gridProperties;
+  if (columnCount < ACTIVITY_COLUMN_COUNT) {
+    await batchUpdate([{ appendDimension: { sheetId, dimension: 'COLUMNS', length: ACTIVITY_COLUMN_COUNT - columnCount } }]);
+  }
+  const header = sheetRange(CONFIG.SHEETS.ACTIVITIES, 'K1');
+  if (!(await getValues(header, VALUE_PARAMS)).values?.[0]?.[0]) await updateValues(header, [[ACTIVITY_TIME_HEADER]], 'RAW');
+  activityTimeColumnIn = spreadsheetId;
+}
+
 // Writes `values` over editingActivityRow, or appends a new row. RAW: nothing is a
 // date or formula, so "3-4" or "-20 lbs" stays as typed.
 async function saveActivityFormFields(values) {
+  await ensureActivityTimeColumn();
   if (editingActivityRow !== null) {
-    await updateValues(sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${editingActivityRow}:J${editingActivityRow}`), [values], 'RAW');
+    await updateValues(sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${editingActivityRow}:K${editingActivityRow}`), [values], 'RAW');
   } else {
     await appendValues(ACTIVITIES_RANGE, [values], 'RAW');
   }
@@ -561,7 +591,7 @@ async function submitActivityForm(event) {
 
 // --- Update: propagate an edited activity into Physique -------------------
 //
-// Calculate never re-checks an unchanged day, so a renamed or re-MET'd exercise
+// Calculate never re-checks an unchanged day, so a renamed, re-MET'd or re-timed exercise
 // would leave past days wrong. Update renames every Workout line under the OLD
 // name and reprices those days locally (no AI call).
 

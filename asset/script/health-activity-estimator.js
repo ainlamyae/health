@@ -3,8 +3,8 @@
 // "Nsec Name" (a hold), "Nmin Name" (a duration) or "Nstep Name" (steps).
 // METs come from the Activity sheet (exerciseMet, health-activity-catalogue.js).
 
-// Seconds per rep: a brisk lifting tempo. Override with WORKOUT_REP_SEC in
-// Setting. Only time under tension counts; rest between sets is left out.
+// Seconds per rep: a brisk lifting tempo, for an exercise with no Time per Unit of its
+// own. Override with WORKOUT_REP_SEC in Setting. Only time under tension counts; rest between sets is left out.
 const WORKOUT_REP_SEC_DEFAULT = 3;
 
 function workoutRepSec() {
@@ -53,9 +53,12 @@ function unparsedWorkoutLines(notes) {
 }
 
 // A parsed line's active seconds, net of rest. Shared by Log Workout's prefill
-// and Calculate so they can't drift. Steps convert via toActivityMinutes (health-chart.js).
+// and Calculate so they can't drift. A rep or a step takes the exercise's Time per Unit, else
+// Setting's pace; steps then convert via toActivityMinutes (health-chart.js).
 function activeSecondsForNoteLine(line) {
-  if (line.type === 'reps') return line.reps * workoutRepSec();
+  const unitSec = activityByName(line.name)?.unitSec;
+  if (line.type === 'reps') return line.reps * (unitSec || workoutRepSec());
+  if (line.type === 'steps' && unitSec) return line.steps * unitSec;
   if (line.type === 'steps') return toActivityMinutes(line.steps, 'steps') * 60;
   if (line.type === 'hold') return line.seconds;
   return line.minutes * 60;
