@@ -1485,6 +1485,19 @@ const GROUPS = {
       try { renderBodyMassSpark([100, 60, 0].map((n, i) => ({ date: ago(n), category: 'Body Mass', amount: 80 - i }))); } finally { currentSettings = kept; }
       return [...document.querySelectorAll('.body-mass-spark-healthy')].map((e) => e.getAttribute('d').match(/[\\d.]+/g).map(Number)); })()`);
     t.check('Body Mass: a healthy line for each phase, broken where the next one starts', phased.length === 2 && phased[0][0] === 0 && phased[0][2] < 50 && phased[1][0] === 50 && phased[1][2] === 100 && phased[0][1] > phased[1][1] || console.log(phased));
+    const goalColors = await t.eval(`(() => { const kept = currentSettings; const ago = (n) => isoFromDate(daysAfter(new Date(), -n)); const goals = ['fat-loss', 'maintenance', 'recomposition', 'lean-gain'];
+      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', TUNE_JSON: JSON.stringify({ goals: goals.map((goal, i) => ({ start: ago(100 - i * 25), goal, body_mass_healthy_kg: 76 - i * 2 })) }) };
+      try { renderBodyMassSpark([100, 60, 0].map((n, i) => ({ date: ago(n), category: 'Body Mass', amount: 80 - i }))); } finally { currentSettings = kept; }
+      const probe = document.body.appendChild(document.createElement('i'));
+      const want = ['bad', 'good', 'yellow', 'blue'].map((name) => { probe.style.color = 'var(--chart-' + name + ')'; return getComputedStyle(probe).color; }); probe.remove();
+      return { want, got: [...document.querySelectorAll('.body-mass-spark-healthy')].map((e) => getComputedStyle(e).stroke), label: $('#body-mass-spark').getAttribute('aria-label') }; })()`);
+    t.check('Body Mass: each phase in its goal\'s colour: red, green, yellow, blue', goalColors.got.join() === goalColors.want.join() && new Set(goalColors.got).size === 4 && goalColors.label.endsWith('76 kg (Fat loss), then 74 kg (Maintenance), then 72 kg (Recomposition), then 70 kg (Lean gain)') || console.log(goalColors));
+    const adaptation = await t.eval(`(() => { const kept = currentSettings; const ago = (n) => isoFromDate(daysAfter(new Date(), -n)); const goals = ['fat-loss', 'maintenance', 'fat-loss', 'lean-gain'];
+      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', TUNE_JSON: JSON.stringify({ goals: goals.map((goal, i) => ({ start: ago(100 - i * 25), goal })) }) };
+      try { return [100, 86, 76, 75, 60, 50, 43, 25, 0].map((n) => daysOnDiet(ago(200), ago(n))).join(); } finally { currentSettings = kept; } })()`);
+    t.check('the days on the diet start over with each Fat loss phase, and are 0 in the others', adaptation === '0,14,24,0,0,0,7,0,0' || console.log(adaptation));
+    t.check('with no phase saved they count from the first weigh-in', await t.eval(`(() => { const kept = currentSettings; currentSettings = { ...kept, TUNE_JSON: '' }; try { return daysOnDiet(isoFromDate(daysAfter(new Date(), -30))) === (bodyMassGoal() === 'fat-loss' ? 30 : 0) && daysOnDiet(null) === null; } finally { currentSettings = kept; } })()`));
+    await sleep(200); await t.shot('body-mass-phases');
     await spark([82, 81, 81.5, 80, 79, 78.2], 60);
     t.check('no home card has a popup text of its own', await t.eval(`!$('#health [data-card][title]')`));
     t.check('Body Mass is right under Progress, as tall, and above Status', await t.eval(`${box('mass')}.top > ${box('progress')}.bottom && ${box('mass')}.top - ${box('progress')}.bottom < 20 && Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1 && ${box('status')}.top > ${box('mass')}.bottom`));
