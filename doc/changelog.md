@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.13.0** | feat(paper): add a section on phases and extend the case study |
+| (this commit) | **11.14.0** | feat(paper): redraw the case-study figures from every day |
+| `505eb15` | **11.13.0** | feat(paper): add a section on phases and extend the case study |
 | `be2618e` | **11.12.0** | feat(paper): show page numbers and links in the references |
 | `43eea79` | 11.11.2 | fix(paper): hide the phase history in the interactive calculator |
 | `c385133` | 11.11.1 | test: cover the phase colours and the adaptation restart |
