@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.10.2 | fix(tune): start metabolic adaptation over with each phase |
+| (this commit) | **11.11.0** | feat(home): colour each phase's healthy body mass by its goal |
+| `9869cc2` | 11.10.2 | fix(tune): start metabolic adaptation over with each phase |
 | `b91da33` | 11.10.1 | fix(tune): count the thermic effect of food in the forecast's rate |
 | `4c59790` | **11.10.0** | feat(dri): let a cleared minimum or maximum stay off |
 | `b79b9af` | 11.9.3 | chore(cache): raise the file version to 68 |

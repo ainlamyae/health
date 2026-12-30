@@ -69,6 +69,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--chart-good-light` | `#4ADE80` | Fat over band |
 | `--chart-near` | `#A3E635` | Near desired |
 | `--chart-warn` | `#F59E0B` | Short of desired, Gaining zone |
+| `--chart-yellow` | `#EAB308` | Recomposition phase on Home's Body Mass card |
 | `--chart-bad` | `--color-danger` | Missed desired, Too Fast zone |
 | `--chart-orange` | `#D97706` | Accent series |
 | `--chart-neutral` | `#9CA3AF` | Unscored (grey) |

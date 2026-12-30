@@ -85,6 +85,7 @@ textarea {
     --chart-near: #a3e635;
     --chart-bad: var(--color-danger);
     --chart-warn: #f59e0b;
+    --chart-yellow: #eab308;
     --chart-orange: #d97706;
     --chart-neutral: #9ca3af;
     --chart-blue: var(--color-primary);
@@ -1475,10 +1476,23 @@ th.sortable:hover {
     stroke-width: 8;
 }
 
+/* Each phase in its goal's colour; Fat loss is the first. */
 .body-mass-spark .body-mass-spark-healthy {
-    stroke: var(--chart-cyan);
+    stroke: var(--chart-bad);
     stroke-dasharray: 6 6;
     stroke-linecap: butt;
+}
+
+.body-mass-spark .body-mass-spark-healthy[data-goal="maintenance"] {
+    stroke: var(--chart-good);
+}
+
+.body-mass-spark .body-mass-spark-healthy[data-goal="recomposition"] {
+    stroke: var(--chart-yellow);
+}
+
+.body-mass-spark .body-mass-spark-healthy[data-goal="lean-gain"] {
+    stroke: var(--chart-blue);
 }
 
 /* What Display leaves alone on its line. */

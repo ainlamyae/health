@@ -23,7 +23,7 @@ const BODY_MASS_HEALTHY_COLOR = () => chartColor('--chart-cyan');
 const BODY_MASS_RUN_MAX_GAP_DAYS = 14;
 
 // Home's Body Mass card: the last year's readings by date as one line, a dot on the latest, and each
-// phase's healthy body mass dashed over its own days. No axes or figures; the svg stretches to the card.
+// phase's healthy body mass dashed over its own days, in its goal's colour. No axes or figures; the svg stretches to the card.
 const BODY_MASS_SPARK_PAD = 8;
 const BODY_MASS_SPARK_DAYS = 365;
 // The break before the next phase's dashes, in % of the card.
@@ -40,10 +40,10 @@ function renderBodyMassSpark(entries) {
   const lastReading = readings.at(-1)?.[0] ?? today;
   const lastDate = phaseToday()?.start > lastReading ? today : lastReading;
   const days = daysBetween(firstDate, lastDate);
-  const healthyKgNow = () => getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  const healthyNow = () => ({ kg: getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT), goal: bodyMassGoal() });
   // Readings on one day leave no width to split, so today's phase alone.
-  const phases = days ? phaseSpans(firstDate, lastDate).map(({ phase, from: start }) => ({ start, kg: withPhase(phase, healthyKgNow) })) : [];
-  if (!phases.length) phases.push({ start: firstDate, kg: healthyKgNow() });
+  const phases = days ? phaseSpans(firstDate, lastDate).map(({ phase, from: start }) => ({ start, ...withPhase(phase, healthyNow) })) : [];
+  if (!phases.length) phases.push({ start: firstDate, ...healthyNow() });
   const shown = [...phases.map(({ kg }) => kg), ...readings.map(([, kg]) => kg)];
   const lowKg = Math.min(...shown);
   const spanKg = Math.max(...shown) - lowKg;
@@ -57,16 +57,18 @@ function renderBodyMassSpark(entries) {
     return el;
   };
   const points = readings.map(([date, kg]) => [x(date), y(kg)]);
-  svg.replaceChildren(...phases.map(({ start, kg }, i) => {
+  svg.replaceChildren(...phases.map(({ start, kg, goal }, i) => {
     const left = i ? x(start) : 0;
     const right = phases[i + 1] ? Math.max(left, x(phases[i + 1].start) - BODY_MASS_SPARK_GAP) : 100;
-    return path('body-mass-spark-healthy', [[left, y(kg)], [right, y(kg)]]);
+    const line = path('body-mass-spark-healthy', [[left, y(kg)], [right, y(kg)]]);
+    line.dataset.goal = goal;
+    return line;
   }));
   if (points.length > 1) svg.append(path('body-mass-spark-line', points));
   // A line of no length with round ends: a dot the stretching can't flatten.
   if (points.length) svg.append(path('body-mass-spark-latest', [points.at(-1), points.at(-1)]));
   svg.setAttribute('aria-label', readings.length
-    ? `Body mass from ${readings[0][1]} to ${readings.at(-1)[1]} kg; healthy body mass ${phases.map(({ kg }) => kg).join(', then ')} kg`
+    ? `Body mass from ${readings[0][1]} to ${readings.at(-1)[1]} kg; healthy body mass ${phases.map(({ kg, goal }) => `${kg} kg (${BODY_MASS_GOAL_LABELS[goal]})`).join(', then ')}`
     : 'Body mass: no readings in the last year');
 }
 
