@@ -1751,26 +1751,26 @@
 <div id="activity-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add Activity" hidden>
     <div class="modal-card">
         <form id="activity-form" class="app-form">
-            <div class="form-row form-row-3">
-                <label>Category
-                    <input type="text" id="activity-category" list="activity-category-options" placeholder="e.g. Strength, Cardio, NEAT">
+            <div class="form-row">
+                <label>Name
+                    <input type="text" id="activity-name" placeholder="e.g. Seated Row machine">
                 </label>
-                <label>Weekly Desired
-                    <input type="text" id="activity-weekly-desired" placeholder="optional — sessions/week this Group should hit, e.g. 7 for NEAT — same on every row of the Group, leave blank to exclude from Activity Rotation">
-                </label>
-                <label>Group
-                    <input type="text" id="activity-group" list="activity-group-options" placeholder="e.g. Push, Pull, Legs">
+                <label>Muscle Group
+                    <input type="text" id="activity-muscle-group" list="activity-muscle-group-options" placeholder="e.g. Back">
                 </label>
             </div>
-            <datalist id="activity-category-options"></datalist>
-            <datalist id="activity-group-options"></datalist>
-            <label>Name
-                <input type="text" id="activity-name" placeholder="e.g. Seated Row machine">
-            </label>
-            <div class="form-row">
-                <label>Muscle Group
-                    <input type="text" id="activity-muscle-group" list="activity-muscle-group-options" placeholder="e.g. Back, Chest, Core">
+            <div class="form-row form-row-3">
+                <label>Category
+                    <input type="text" id="activity-category" list="activity-category-options" placeholder="e.g. Strength">
                 </label>
+                <label>Group
+                    <input type="text" id="activity-group" list="activity-group-options" placeholder="e.g. Push">
+                </label>
+                <label title="Sessions a week this Group should hit, the same on each of its rows. Blank leaves the Group out of Activity Rotation">Weekly Desired
+                    <input type="text" id="activity-weekly-desired" placeholder="e.g. 2">
+                </label>
+            </div>
+            <div class="form-row form-row-3">
                 <label>Unit
                     <select id="activity-unit">
                         <option value="x">x — reps</option>
@@ -1779,24 +1779,25 @@
                         <option value="min">min — fixed duration</option>
                     </select>
                 </label>
-            </div>
-            <datalist id="activity-muscle-group-options"></datalist>
-            <div class="form-row">
                 <label>Sets x Reps
-                    <input type="text" id="activity-amount" placeholder="e.g. 3 x 10, or 6000 step">
+                    <input type="text" id="activity-amount" placeholder="e.g. 3 x 10">
                 </label>
                 <label>Rest
                     <input type="text" id="activity-rest" placeholder="e.g. 90 sec">
                 </label>
             </div>
-            <div class="form-row">
+            <div class="form-row form-row-3">
                 <label>Load
-                    <input type="text" id="activity-weight" placeholder="e.g. 30kg or 60lb">
+                    <input type="text" id="activity-weight" placeholder="e.g. 30kg">
                 </label>
-                <label>MET
-                    <input type="text" id="activity-met" placeholder="e.g. 5 — blank uses the default">
+
+                <label title="How hard it is, for the calories burned. Blank uses 3.5">MET
+                    <input type="text" id="activity-met" placeholder="e.g. 5">
                 </label>
             </div>
+            <datalist id="activity-category-options"></datalist>
+            <datalist id="activity-group-options"></datalist>
+            <datalist id="activity-muscle-group-options"></datalist>
             <label>Image
                 <input type="text" id="activity-image" placeholder="e.g. asset/image/activity/seated-row.gif">
             </label>

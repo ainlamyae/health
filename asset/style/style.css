@@ -1663,9 +1663,9 @@ td .btn {
     margin-top: var(--space-s);
 }
 
-/* Edit Activity's preview, as the Instruction modal shows it. */
+/* Edit Activity's preview, under its path. */
 .activity-image-preview {
-    margin-top: calc(-1 * var(--space-s));
+    margin-top: var(--space-s);
     margin-bottom: var(--space-m);
 }
 
@@ -1705,7 +1705,7 @@ td .btn {
     gap: 0 var(--field-pair-gap);
 }
 
-/* Three fields on one line; one column below 420px like .form-row. */
+/* Three short fields on one line, on a phone too. */
 .form-row-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1835,6 +1835,12 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 .app-form select {
     width: auto;
     min-width: 45%;
+}
+
+/* In a row it fills its column, as the boxes beside it do. */
+.form-row select {
+    width: 100%;
+    min-width: 0;
 }
 
 .app-form textarea,
@@ -2483,7 +2489,7 @@ html.section-pages[data-page="hub"] .page-tiles,
     }
 
     /* Half this width can't fit a date picker: one field per line. */
-    .form-row {
+    .form-row:not(.form-row-3) {
         grid-template-columns: 1fr;
     }
 }
