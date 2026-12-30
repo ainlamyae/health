@@ -424,6 +424,7 @@ const GROUPS = {
     await t.click('.page-crumb-icon'); await t.until(`!(${sidebar})`); await t.click('.page-crumb-icon'); await t.until(sidebar);
     t.check('its icon opens and closes the sidebar, as in the app', await t.eval(`location.pathname === '/paper/'`));
     t.check('it calls the system single-output throughout', await t.eval(`!/multi-output|MIMO/i.test($('#sheet-root').textContent) && $('#sheet-root').textContent.match(/\\(MISO\\)/g).length === 2`));
+    t.check('the plan calculator hides the phase history and the buttons that need a sheet', await t.until(`$('#plan-calculator #phase-history')?.hidden && $('#plan-calculator #formula-save-btn').hidden`).then(() => true, () => false));
     t.check('three appendices, part of the page', await t.eval(`document.querySelectorAll('.appendix-heading').length === 3 && ['plan', 'dri', 'day'].every((id, i) => document.querySelectorAll('.appendix-heading')[i].compareDocumentPosition($('#' + id + '-calculator')) & 4) && [...document.querySelectorAll('.toc a')].at(-1).textContent.includes('Appendix C') && !$('iframe') && !!$('#sheet-root #formula-ein')`));
     await t.shot('paper');
     t.check('Section 5 covers every nutrient DRI does', await t.eval(`['Essential Amino Acid', 'Essential Fatty Acid', 'Water', 'Vitamin', 'Mineral'].every((s) => [...document.querySelectorAll('.sheet h3')].some((h) => h.textContent === s + ' Requirements')) && !/\\\\(ref|cite|eqref|label)|undefined/.test($('#sheet-root').innerText)`));

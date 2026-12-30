@@ -124,7 +124,7 @@ async function buildAppendix() {
   initFormulaPlayground();
   openFormulaPlayground();
   // The equations are the paper's own sections; saving and calibrating need a log.
-  hide(plan, '.panel-header, #goal-history, #formula-save-btn, #formula-update-btn, .page-action-close, .formula-card:has(#formula-expression), h4, .table-responsive');
+  hide(plan, '.panel-header, #phase-history, #formula-save-btn, #formula-update-btn, .page-action-close, .formula-card:has(#formula-expression), h4, .table-responsive');
 
   initReferenceIntakes();
   linkDriToPlan(plan, dri);
