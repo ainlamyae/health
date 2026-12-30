@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.1.5 | fix(dri): give a kept macronutrient entry its phase's own grams |
+| (this commit) | **11.2.0** | feat(tune): type the calories of activity or digestion |
+| `fdf74e0` | 11.1.5 | fix(dri): give a kept macronutrient entry its phase's own grams |
 | `925f233` | 11.1.4 | refactor(sheet): stop translating old column, setting and image names |
 | `1dda55b` | 11.1.3 | refactor(tune): call each dated plan a phase |
 | `e8a3ac2` | 11.1.2 | docs: describe the maintenance band in the Today guide |

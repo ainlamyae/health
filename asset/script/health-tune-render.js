@@ -316,6 +316,38 @@ function renderNavyFields() {
 // The unit-pair syncs write the kilograms themselves, not via setComputedField: those
 // boxes are settings-backed.
 
+// A typed AEE → τ at the MET, κ and m̄ in the boxes (activityMinutesFromKcal's inverse), before
+// anything reads τ. To 0.1 min, so the burn comes back as typed; blank when it can't be worked out.
+function syncActivityMinFromKcal() {
+  if (!activityKcalIsTyped()) return;
+  const kcal = formulaNumber('formula-activity-kcal');
+  const perMin = formulaNumber('formula-met') * formulaBodyMassKg() * formulaNumber('formula-met-o2') / ML_O2_PER_KCAL;
+  const minutes = kcal !== null && kcal >= 0 && perMin > 0 ? String(Math.round((kcal / perMin) * 10) / 10) : '';
+  setComputedField('formula-activity-min', minutes);
+}
+
+// A typed TEF → f. Where Eᵢₙ is typed too, f = TEF / Eᵢₙ. Else Eᵢₙ = net + TEF, net being
+// BMR + AEE − D, so f = TEF / (net + TEF); an adapted BMR moves with f, so it is worked out until
+// it settles. To 0.01%, so TEF comes back as typed; blank when no f up to its limit gives it.
+function syncTefPctFromKcal() {
+  if (!tefKcalIsTyped()) return;
+  const tefKcal = formulaNumber('formula-tef');
+  const { preview, bodyMassKg, einKcal } = readFormulaInputs();
+  const einIsTyped = !computedIdsForMode(currentSolveFor()).includes('formula-ein');
+  let pct = null;
+  if (tefKcal !== null && tefKcal >= 0) {
+    for (let i = 0; i < 20; i += 1) {
+      const detail = einIsTyped ? null : withFormulaOverrides({ ...preview, ...(pct === null ? {} : { [TEF_PERCENT_KEY]: pct }) }, () => calorieDesiredDetail(bodyMassKg));
+      const intakeKcal = einIsTyped ? einKcal : detail && detail.bmr + detail.activityKcal - detail.deficit + tefKcal;
+      const next = intakeKcal > 0 ? Math.round((tefKcal / intakeKcal) * 10000) / 100 : null;
+      if (next === pct) break;
+      pct = next;
+      if (pct === null) break;
+    }
+  }
+  setComputedField('formula-tef-pct', pct !== null && pct <= TEF_PERCENT_MAX ? String(pct) : '');
+}
+
 // A typed BMI_g → m_g, before anything reads m_g.
 function syncHealthyMassFromBmi() {
   if (!healthyBmiIsTyped()) return;
@@ -535,7 +567,7 @@ function readTefFormula() {
 
 function renderTefField() {
   const tef = readTefFormula();
-  setComputedFields(['formula-tef'], tef && [tef.tefKcal]);
+  if (!tefKcalIsTyped()) setComputedFields(['formula-tef'], tef && [tef.tefKcal]);
   // No row at f = 0.
   if (tef === null || tef.tefKcal <= 0) return [];
   const { einKcal, tefPct, tefKcal } = tef;
@@ -628,7 +660,7 @@ function renderCorrectionFields(plan) {
   const { pctPerWeek, pctCap } = readAdaptationInputs();
 
   if (plan === null) {
-    setComputedFields(['formula-bmr-mifflin', 'formula-bmr-katch', 'formula-activity-kcal', 'formula-maintenance', 'formula-deficit', bmrEl, plateauEl], null);
+    setComputedFields(['formula-bmr-mifflin', 'formula-bmr-katch', ...(activityKcalIsTyped() ? [] : ['formula-activity-kcal']), 'formula-maintenance', 'formula-deficit', bmrEl, plateauEl], null);
     renderSleepDeprivationField(null);
     return [];
   }
@@ -637,7 +669,7 @@ function renderCorrectionFields(plan) {
   const rows = [];
 
   // Boxes only; the modes print their rows.
-  setComputedField('formula-activity-kcal', String(Math.round(activityKcal)));
+  if (!activityKcalIsTyped()) setComputedField('formula-activity-kcal', String(Math.round(activityKcal)));
   setComputedField('formula-maintenance', String(Math.round(bmr + activityKcal)));
   setComputedField('formula-deficit', String(Math.round(tuneGoal() === 'lean-gain' ? -deficit : deficit)));
 
@@ -701,8 +733,10 @@ function renderFormulaPreview() {
 
 function renderFormulaPreviewOnLeanChoice() {
   // Unit pairs first, so a typed BMI_g or Δm% is in kilograms before anything reads them.
+  syncActivityMinFromKcal();
   syncHealthyMassFromBmi();
   syncWeeklyLossFromPct();
+  syncTefPctFromKcal(); // last: it needs the others
   const { mode, preview, bodyMassKg, heightCm, age, sex, formula, einKcal, days, invalid } = readFormulaInputs();
   const noteEl = document.getElementById('formula-profile-note');
   const saveBtn = document.getElementById('formula-save-btn');

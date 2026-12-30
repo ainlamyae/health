@@ -60,8 +60,8 @@ const FORMULA_SOLVE_FIELD_ID = {
 };
 
 // Every box that can go readonly in some mode. Each unit pair (t/date, Δm/Δm%,
-// m_g/BMI_g) is typed or computed together.
-const FORMULA_TOGGLE_IDS = [...Object.values(FORMULA_SOLVE_FIELD_ID), 'formula-days', 'formula-eta', 'formula-weekly-loss', 'formula-weekly-loss-pct', 'formula-healthy-bmi'];
+// m_g/BMI_g, τ/AEE, f/TEF) is typed or computed together.
+const FORMULA_TOGGLE_IDS = [...Object.values(FORMULA_SOLVE_FIELD_ID), 'formula-days', 'formula-eta', 'formula-weekly-loss', 'formula-weekly-loss-pct', 'formula-healthy-bmi', 'formula-activity-kcal', 'formula-tef'];
 
 // Computed boxes in the fixed modes. FIXED_PCT is EIN's twin: Δm% is held and the
 // kilograms, intake and day count follow from it.
@@ -76,9 +76,20 @@ const FORMULA_COMPUTED_IDS = {
 const dualKnownField = { TAU: 'ein' };
 
 // Which box of a unit pair was typed last; the other is rewritten from it each render.
-// FIXED_PCT always types the %, HEALTHY_MASS computes both m_g boxes.
+// FIXED_PCT always types the %, HEALTHY_MASS computes both m_g boxes, TAU both activity ones.
 let weeklyLossKnownField = 'kg';   // 'kg' | 'pct'
 let healthyMassKnownField = 'kg';   // 'kg' | 'bmi'
+let activityKnownField = 'min';   // 'min' | 'kcal'
+let tefKnownField = 'pct';   // 'pct' | 'kcal'
+
+// Solving for activity computes both of its boxes.
+function activityKcalIsTyped() {
+  return currentSolveFor() !== 'TAU' && activityKnownField === 'kcal';
+}
+
+// Solving for activity from t works Eᵢₙ out from f, so f is the only one to type there.
+const activityFromDays = () => currentSolveFor() === 'TAU' && dualKnownField.TAU === 'days';
+const tefKcalIsTyped = () => !activityFromDays() && tefKnownField === 'kcal';
 
 function healthyBmiIsTyped() {
   if (currentSolveFor() === 'HEALTHY_MASS') return false;
@@ -149,19 +160,19 @@ function weeklyLossPctInPlay(weeklyLossKg, bodyMassKg) {
     : weeklyFatLossPct(weeklyLossKg, bodyMassKg);
 }
 
-// TAU's own computed box.
+// TAU's own computed boxes.
 const FORMULA_DUAL_OWN_IDS = {
-  TAU: ['formula-activity-min'],
+  TAU: ['formula-activity-min', 'formula-activity-kcal'],
 };
 
 function isDualSolveMode(mode) {
   return mode === 'TAU';
 }
 
-// The mode's own field, plus exactly one of Eᵢₙ or t.
+// The mode's own field, plus exactly one of Eᵢₙ (and its TEF) or t.
 function computedIdsForMode(mode) {
   if (!isDualSolveMode(mode)) return FORMULA_COMPUTED_IDS[mode];
-  const other = dualKnownField[mode] === 'ein' ? ['formula-days', 'formula-eta'] : ['formula-ein'];
+  const other = dualKnownField[mode] === 'ein' ? ['formula-days', 'formula-eta'] : ['formula-ein', 'formula-tef'];
   return [...FORMULA_DUAL_OWN_IDS[mode], ...other];
 }
 

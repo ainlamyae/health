@@ -215,6 +215,8 @@ function fillTuneForm() {
   dualKnownField.TAU = 'ein';
   weeklyLossKnownField = pctPinned ? 'pct' : 'kg';
   healthyMassKnownField = 'kg';
+  activityKnownField = 'min';
+  tefKnownField = 'pct';
   const check = (name, value) => { document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
   // The radios show what's saved; Save keeps the two pins exclusive.
   check('formula-pin-mode', pctPinned ? 'pct' : (pinnedCalorieDesiredKcal() !== null ? 'intake' : 'deficit'));
@@ -409,8 +411,8 @@ function initFormulaPlayground() {
     if (tunePhaseLastDay() === null) seedLoggedAverageFields(healthEntries, days);
   });
 
-  // Δm and m_g are wired with their unit pairs below, which record the known first.
-  const pairedIds = ['formula-weekly-loss', 'formula-healthy'];
+  // Δm, m_g, τ and f are wired with their unit pairs below, which record the known first.
+  const pairedIds = ['formula-weekly-loss', 'formula-healthy', 'formula-activity-min', 'formula-tef-pct'];
   [...ALL_FORMULA_FIELDS.map((f) => f.inputId).filter((id) => !pairedIds.includes(id)),
     'formula-body-mass-smooth', 'formula-height', 'formula-age',
     'formula-glycogen-skeletal-frac', 'formula-glycogen-per-kg-muscle', 'formula-glycogen-liver',
@@ -448,6 +450,10 @@ function initFormulaPlayground() {
     ['formula-weekly-loss-pct', () => { weeklyLossKnownField = 'pct'; }],
     ['formula-healthy', () => { healthyMassKnownField = 'kg'; }],
     ['formula-healthy-bmi', () => { healthyMassKnownField = 'bmi'; }],
+    ['formula-activity-min', () => { activityKnownField = 'min'; }],
+    ['formula-activity-kcal', () => { activityKnownField = 'kcal'; }],
+    ['formula-tef-pct', () => { tefKnownField = 'pct'; }],
+    ['formula-tef', () => { tefKnownField = 'kcal'; }],
     ['formula-ein', () => markDualKnown('ein')],
     ['formula-days', () => markDualKnown('days')],
   ].forEach(([id, markKnown]) => {
