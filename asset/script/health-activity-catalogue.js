@@ -62,12 +62,6 @@ function activityCellNumber(row, index) {
   return (row[index] !== undefined && row[index] !== '') ? Number(row[index]) : null;
 }
 
-// Sheets filled before the figures' folder was renamed still name the old one; saving the
-// activity writes the new path.
-function currentImagePath(image) {
-  return image.replace(/^(\.?\/)?assets\/images\/activities\//, 'asset/image/activity/');
-}
-
 function activityFromSheetRow(row, i) {
   const unit = activityCellText(row, 3).toLowerCase();
   const { amount, rest, restSec } = splitAmountAndRest(row[4]);
@@ -82,7 +76,7 @@ function activityFromSheetRow(row, i) {
     rest,
     restSec,
     quantity: parseActivityAmount(amount, unit),
-    image: currentImagePath(activityCellText(row, 5)),
+    image: activityCellText(row, 5),
     met: activityCellNumber(row, 6),
     muscleGroup: activityCellText(row, 7),
     weight: activityCellText(row, 8),

@@ -51,7 +51,6 @@ function temporaryNutritionEntry(item) {
     protein: from.protein ?? null,
     ...newRowOptionalMacros(from),
     tef: null,
-    verified: false,
     proteinPercent: null,
     micronutrients: '',
   };

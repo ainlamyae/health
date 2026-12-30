@@ -299,11 +299,9 @@ function setLastUpdated() {
 // Runs when the page has nothing more urgent to do.
 const whenIdle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 200);
 
-// The one-off fills and renames, for rows just read from the sheet.
+// The one-off fills, for rows just read from the sheet.
 function repairSheet() {
   backfillPhysiqueDerivedFigures();
-  renameLegacyGroupHeader(nutritionHeaderRow);
-  migrateNutritionAmountOrder();
   fillBreakdowns();
   seedGlycogenSwingSetting().catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err));
 }

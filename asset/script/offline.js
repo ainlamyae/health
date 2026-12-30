@@ -308,7 +308,7 @@ function reportOfflineDays(sent, newConflicts, failure) {
 
 // --- The Offline days dialog -------------------------------------------------
 
-const OFFLINE_FIELD_LABELS = () => Object.fromEntries(PHYSIQUE_COLUMNS.map(({ key, headers }) => [key, headers[0]]));
+const OFFLINE_FIELD_LABELS = () => Object.fromEntries(PHYSIQUE_COLUMNS.map(({ key, header }) => [key, header]));
 
 function openOfflineDays(note = '') {
   const days = offlineDays();

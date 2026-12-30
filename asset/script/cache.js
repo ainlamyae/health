@@ -1,19 +1,3 @@
-// Earlier versions cached sheet data under these keys; the sheet is now read every load.
-const LEGACY_CACHE_PREFIX = 'health_cache_';
-
-function clearLegacyCacheKeys() {
-  Object.keys(localStorage)
-    .filter((key) => key.startsWith(LEGACY_CACHE_PREFIX))
-    .forEach((key) => localStorage.removeItem(key));
-}
-
-// So a stale copy can't linger in browser storage.
-try {
-  clearLegacyCacheKeys();
-} catch {
-  // Storage blocked: nothing could have been stored there either.
-}
-
 // A numeric field's value, allowing arithmetic with an optional "=" (e.g.
 // "=5000-1234.56"); null if it isn't a number or expression.
 function evaluateNumberExpression(input) {
@@ -58,7 +42,7 @@ function evaluateArithmetic(input) {
   }
 }
 
-// The account menu's Clear cache: drops Cache Storage, service workers, legacy keys
+// The account menu's Clear cache: drops Cache Storage, service workers
 // and the HTTP cache's copy of every own script/stylesheet, then reloads, so old
 // scripts can't outlive an update. Sign-in, preferences and days saved offline are kept.
 async function clearCacheAndReload() {
@@ -75,7 +59,6 @@ async function clearCacheAndReload() {
       const registrations = await navigator.serviceWorker.getRegistrations();
       await Promise.all(registrations.map((reg) => reg.unregister()));
     }
-    clearLegacyCacheKeys();
 
     const ownFiles = [
       location.href,

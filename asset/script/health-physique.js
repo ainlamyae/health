@@ -4,29 +4,28 @@
 // Read with its header row, so columns are found by name, not position.
 const PHYSIQUE_RANGE = sheetRange(CONFIG.SHEETS.PHYSIQUE, 'A1:ZZ');
 
-// Sheet columns by header: current name first, then older ones. This order is
-// the fallback when there's no header row.
+// Sheet columns by header. This order is the fallback when there's no header row.
 const PHYSIQUE_COLUMNS = [
-  { key: 'date', headers: ['Date'] },
-  { key: 'bodyMass', headers: ['Body Mass'] },
+  { key: 'date', header: 'Date' },
+  { key: 'bodyMass', header: 'Body Mass' },
   // JSON of the day's BMR figures and body-mass figures (see "Stored BMR" / "Stored body mass").
-  { key: 'bmr', headers: ['Derived', 'BMR'] },
-  { key: 'bedtime', headers: ['Bed', 'Bedtime'] },
-  { key: 'wakeTime', headers: ['Wake', 'Wake-up Time'] },
+  { key: 'bmr', header: 'Derived' },
+  { key: 'bedtime', header: 'Bed' },
+  { key: 'wakeTime', header: 'Wake' },
   // Written on every save (physiqueRowValues), not recomputed per render.
-  { key: 'sleep', headers: ['Sleep'] },
-  { key: 'deprivation', headers: ['Deprivation'] },
-  { key: 'consumption', headers: ['Consumption'] },
-  { key: 'breakdown', headers: ['Breakdown'] },
-  { key: 'caloriesIn', headers: ['TEI', 'Calories In'] },
-  { key: 'proteinIn', headers: ['Protein', 'Protein In'] },
-  { key: 'fiber', headers: ['Dietary Fiber', 'Fiber'] },
-  { key: 'fat', headers: ['Fat'] },
-  { key: 'carbohydrate', headers: ['Carbohydrate'] },
-  { key: 'tef', headers: ['TEF'] },
-  { key: 'workout', headers: ['Workout'] },
-  { key: 'duration', headers: ['Duration', 'Activity Duration'] },
-  { key: 'caloriesOut', headers: ['AEE', 'Calories Out'] },
+  { key: 'sleep', header: 'Sleep' },
+  { key: 'deprivation', header: 'Deprivation' },
+  { key: 'consumption', header: 'Consumption' },
+  { key: 'breakdown', header: 'Breakdown' },
+  { key: 'caloriesIn', header: 'TEI' },
+  { key: 'proteinIn', header: 'Protein' },
+  { key: 'fiber', header: 'Dietary Fiber' },
+  { key: 'fat', header: 'Fat' },
+  { key: 'carbohydrate', header: 'Carbohydrate' },
+  { key: 'tef', header: 'TEF' },
+  { key: 'workout', header: 'Workout' },
+  { key: 'duration', header: 'Duration' },
+  { key: 'caloriesOut', header: 'AEE' },
 ];
 const PHYSIQUE_DEFAULT_COLUMNS = Object.fromEntries(PHYSIQUE_COLUMNS.map(({ key }, i) => [key, i]));
 // key -> 0-based column, from the header row (refreshPhysique).
@@ -449,8 +448,8 @@ async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
 function physiqueColumnsFromHeader(headerRow) {
   const names = headerRow.map((h) => String(h ?? '').trim().toLowerCase());
   const index = {};
-  PHYSIQUE_COLUMNS.forEach(({ key, headers }) => {
-    const i = names.findIndex((name) => headers.some((h) => h.toLowerCase() === name));
+  PHYSIQUE_COLUMNS.forEach(({ key, header }) => {
+    const i = names.indexOf(header.toLowerCase());
     if (i !== -1) index[key] = i;
   });
   return index.date === undefined ? PHYSIQUE_DEFAULT_COLUMNS : index;

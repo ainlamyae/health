@@ -1,9 +1,6 @@
 // The profile, the settings Tune, DRI and AI save, and Insight's answers, kept in the sheet as
 // a few JSON rows instead of one row each. The app still reads every setting by its own key: parseSettings() spreads the JSON
-// over the keys, and a save gathers the keys back into it. TUNE_JSON holds every goal (goal.js).
-//
-// A sheet from before this has a row per key, or Tune's and DRI's in four rows. The first load of
-// Setting, or the first save, writes the JSON from them (setting.js).
+// over the keys, and a save gathers the keys back into it. TUNE_JSON holds every phase (phase.js).
 
 const DRI_MICRO_KEY = 'DRI_MICRO_JSON';
 const AI_KEY = 'AI_JSON';
@@ -110,32 +107,15 @@ const SETTING_GROUPS = {
     note: 'Desired daily amount of each vitamin, mineral and other nutrient, saved by Dietary Reference Intakes: amount is the minimum (or the limit), max the most a day',
     fields: [{ key: DESIRED_LIST_KEY }],
   },
-  // Insight's last answer in each mode and its time. `oldName`: what the key was called before.
-  ...Object.fromEntries(Object.entries({
-    ACTIVITY: 'ACTIVITY_INSIGHT', FOOD: 'FOOD_INSIGHT', MICRONUTRIENT: 'INSIGHT_MICRONUTRIENTS', PATTERN: 'INSIGHT_PATTERNS', PLAN: null, PROTEIN: null, WELLNESS: 'WELLNESS_INSIGHT',
-  }).map(([mode, old]) => [`INSIGHT_${mode}_JSON`, {
+  // Insight's last answer in each mode and its time.
+  ...Object.fromEntries(['ACTIVITY', 'FOOD', 'MICRONUTRIENT', 'PATTERN', 'PLAN', 'PROTEIN', 'WELLNESS'].map((mode) => [`INSIGHT_${mode}_JSON`, {
     note: `Insight's last ${mode.toLowerCase()} answer and when it was generated`,
-    fields: ['LAST_GENERATED_AT', 'LAST_RESULT'].map((path) => ({ key: `INSIGHT_${mode}_${path}`, path, text: true, oldName: old && `${old}_${path}` })),
+    fields: ['LAST_GENERATED_AT', 'LAST_RESULT'].map((path) => ({ key: `INSIGHT_${mode}_${path}`, path, text: true })),
   }])),
 };
 
-// The rows TUNE_JSON replaced, with the fields each held.
-const OLD_TUNE_ROWS = {
-  TUNE_GOAL_JSON: PHASE_FIELDS.filter(({ key, path }) => !/^(macro_g\.|lbm_kg|tei_kcal|balance_weekly_kg)/.test(path) && key !== 'BODY_MASS_HEALTHY_KG'),
-  TUNE_PARAMETERS_JSON: PARAMETER_FIELDS,
-  DRI_PARAMETERS_JSON: [...MACRO_RULE_FIELDS, ...PHASE_FIELDS.filter(({ path }) => /^(lbm_kg|tei_kcal)$/.test(path))],
-  DRI_MACRO_JSON: PHASE_FIELDS.filter(({ path }) => path.startsWith('macro_g.')).map((field) => ({ ...field, path: field.path.slice('macro_g.'.length) })),
-};
-
-// Ledger reads and writes the first two as well, in a sheet both use: what is only in an old row
-// is added to the JSON, and what this app doesn't know stays in it.
+// Ledger reads and writes these as well, in a sheet both use: what this app doesn't know stays in them.
 const SHARED_GROUPS = [PROFILE_KEY, AI_KEY];
-// The rows deleted once the JSON row they went into is there.
-const MERGED_KEYS = {
-  [TUNE_KEY]: [...Object.keys(OLD_TUNE_ROWS), 'BODY_MASS_HEALTHY_KG'],
-  ...Object.fromEntries(SHARED_GROUPS.map((groupKey) => [groupKey, SETTING_GROUPS[groupKey].fields.map(({ key }) => key)])),
-};
-
 const SETTING_GROUP_OF_KEY = Object.fromEntries(Object.entries(SETTING_GROUPS)
   .flatMap(([groupKey, { fields }]) => fields.map(({ key }) => [key, groupKey])));
 
@@ -160,12 +140,12 @@ function macroDesiredEntry({ nutrient, prefix }, settings) {
 
 const sameDesiredEntry = (a, b) => Object.keys({ ...a, ...b }).every((field) => a[field] === b[field]);
 
-// Sets each field's key from its place in the JSON; one missing there is unset, unless `keepRows`.
-function spreadSettingFields(settings, fields, json, keepRows = false) {
+// Sets each field's key from its place in the JSON; one missing there is unset.
+function spreadSettingFields(settings, fields, json) {
   fields.forEach(({ key, path, json: isJson }) => {
     const value = path.split('.').reduce((part, name) => part?.[name], json);
     if (!isBlankSetting(value)) settings[key] = isJson && typeof value === 'object' ? JSON.stringify(value) : value;
-    else if (!keepRows) delete settings[key];
+    else delete settings[key];
   });
 }
 
@@ -202,29 +182,18 @@ function spreadDesiredList(settings) {
   return settings;
 }
 
-// Spreads each JSON row over its keys. A key missing from the JSON is unset, whatever an old
-// row says; without a JSON row, the old rows count.
+// Spreads each JSON row over its keys. A key missing from the JSON is unset, whatever a row of
+// its own says.
 function expandSettingGroups(settings) {
   Object.entries(SETTING_GROUPS).forEach(([groupKey, { fields }]) => {
-    if (groupKey === TUNE_KEY || groupKey === DRI_MICRO_KEY) return;
-    const json = parseJsonObject(settings[groupKey]);
-    if (json) {
-      spreadSettingFields(settings, fields, json, SHARED_GROUPS.includes(groupKey));
-      return;
-    }
-    fields.filter(({ key, oldName }) => oldName && isBlankSetting(settings[key]) && !isBlankSetting(settings[oldName]))
-      .forEach(({ key, oldName }) => { settings[key] = settings[oldName]; });
+    if (groupKey !== TUNE_KEY && groupKey !== DRI_MICRO_KEY) spreadSettingFields(settings, fields, parseJsonObject(settings[groupKey]));
   });
   const tune = parseTune(settings[TUNE_KEY]);
-  if (tune) {
-    spreadSettingFields(settings, PARAMETER_FIELDS, tune.parameters);
-    spreadSettingFields(settings, MACRO_RULE_FIELDS, tune.macro_rules);
-    return spreadPhase(settings, phaseToday(tune.goals));
-  }
-  Object.entries(OLD_TUNE_ROWS).forEach(([rowKey, fields]) => {
-    const json = parseJsonObject(settings[rowKey]);
-    if (json) spreadSettingFields(settings, fields, json);
-  });
+  spreadSettingFields(settings, PARAMETER_FIELDS, tune?.parameters);
+  spreadSettingFields(settings, MACRO_RULE_FIELDS, tune?.macro_rules);
+  delete settings[DESIRED_LIST_KEY];
+  if (tune) return spreadPhase(settings, phaseToday(tune.goals));
+  spreadSettingFields(settings, PHASE_FIELDS, null);
   return spreadDesiredList(settings);
 }
 
@@ -253,21 +222,11 @@ function gatherSettingGroups(values, saved, phaseEdit = null) {
   const rows = Object.fromEntries(Object.entries(values).filter(([key]) => !SETTING_GROUP_OF_KEY[key]));
   const groups = new Set(Object.keys(values).map((key) => SETTING_GROUP_OF_KEY[key]).filter(Boolean));
   if (phaseEdit) groups.add(TUNE_KEY);
-  // Its old rows are gone, so writing over a damaged one would lose the rest of it.
+  // Writing over a damaged one would lose the rest of it.
   const damaged = SHARED_GROUPS.find((key) => groups.has(key) && !isBlankSetting(saved[key]) && !parseJsonObject(saved[key]));
   if (damaged) throw new Error(damagedRow(damaged));
   groups.forEach((groupKey) => {
     rows[groupKey] = groupKey === TUNE_KEY ? editedTuneJson(values, saved, phaseEdit ?? {}) : settingGroupJson(groupKey, next) ?? '';
   });
   return rows;
-}
-
-const sameJson = (a, b) => JSON.stringify(parseJsonObject(a)) === JSON.stringify(parseJsonObject(b));
-
-// The JSON rows but TUNE_JSON a sheet from before them still needs, as { key: JSON }.
-function missingSettingGroups(saved) {
-  return Object.fromEntries(Object.keys(SETTING_GROUPS)
-    .filter((groupKey) => groupKey !== TUNE_KEY && (isBlankSetting(saved[groupKey]) || (SHARED_GROUPS.includes(groupKey) && parseJsonObject(saved[groupKey]))))
-    .map((groupKey) => [groupKey, settingGroupJson(groupKey, saved)])
-    .filter(([groupKey, json]) => json && !sameJson(json, saved[groupKey])));
 }

@@ -660,7 +660,6 @@ function makeEditNewRowButton(row, breakdown, form) {
         protein: row.newRow.protein,
         ...newRowOptionalMacros(row.newRow),
         tef: null,
-        verified: false,
         proteinPercent: null,
         micronutrients: null,
       }, (saved) => applyEditedRowToBreakdown(row, saved, consumedAmount, breakdown, form));

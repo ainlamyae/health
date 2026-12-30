@@ -124,7 +124,7 @@ function editedTuneJson(values, saved, { from, start, add = false, remove = fals
   const today = isoFromDate(new Date());
   const old = parseTune(saved[TUNE_KEY]);
   if (!old && !isBlankSetting(saved[TUNE_KEY])) throw new Error(damagedRow(TUNE_KEY));
-  const tune = old ? structuredClone(old) : tuneFromKeys(saved, start ?? physiqueDatedAscending()[0]?.date ?? today);
+  const tune = old ? structuredClone(old) : { goals: [{ start: start ?? physiqueDatedAscending()[0]?.date ?? today }] };
   let phase = old && from !== undefined ? tune.goals.find((g) => g.start === from) : phaseOn(tune.goals, today);
   if (!phase) throw new Error('That phase was changed or removed elsewhere. Reload the page.');
   if (remove) {
@@ -144,13 +144,4 @@ function editedTuneJson(values, saved, { from, start, add = false, remove = fals
   putSettingFields(tune.macro_rules ??= {}, MACRO_RULE_FIELDS, values);
   tune.goals = sortPhases(tune.goals);
   return JSON.stringify(tune);
-}
-
-// The row from settings kept by key: one phase, from `start`.
-function tuneFromKeys(saved, start) {
-  return {
-    goals: [putSettingFields({ start }, PHASE_FIELDS, saved)],
-    parameters: putSettingFields({}, PARAMETER_FIELDS, saved),
-    macro_rules: putSettingFields({}, MACRO_RULE_FIELDS, saved),
-  };
 }

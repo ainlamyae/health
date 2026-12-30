@@ -17,14 +17,11 @@ const NUTRITION_COLUMNS = [
   { key: 'micronutrients', header: 'Micronutrients' },
 ];
 const NUTRITION_DEFAULT_COLUMNS = Object.fromEntries(NUTRITION_COLUMNS.map(({ key }, i) => [key, i]));
-// key -> 0-based column, from the header row. `legacyVerified` is the old Verification column.
+// key -> 0-based column, from the header row.
 let nutritionColumnIndex = NUTRITION_DEFAULT_COLUMNS;
 // The header row and widest row as last read, for ensureNutritionColumns.
 let nutritionHeaderRow = null;
 let nutritionUsedWidth = 0;
-// Row deletes sent, and the count when the last read started (migrateNutritionAmountOrder).
-let nutritionRowDeletes = 0;
-let nutritionRowDeletesAtRead = 0;
 const N_PAGE_SIZE = 25;
 
 // The optional typed macros (form/table label for each); null falls back to an estimate.
@@ -189,16 +186,13 @@ function selectedNutritionEntries() {
 async function refreshNutrition(forceRefresh = false) {
   // Re-resolved on use, so a spreadsheet switch can't keep the old tab's id.
   nutritionSheetId = null;
-  const deletesAtRead = nutritionRowDeletes;
   const resp = await getValues(NUTRITION_RANGE, VALUE_PARAMS);
-  nutritionRowDeletesAtRead = deletesAtRead;
   const values = resp.values || [];
   const header = values[0] || [];
 
   nutritionColumnIndex = nutritionColumnsFromHeader(header);
   nutritionHeaderRow = header;
   nutritionUsedWidth = Math.max(0, ...values.map((row) => row.length));
-  renameLegacyGroupHeader(header);
   const cell = (row, key) => (nutritionColumnIndex[key] === undefined ? undefined : row[nutritionColumnIndex[key]]);
   const numberOrNull = (v) => (v !== undefined && v !== '' ? Number(v) : null);
 
@@ -218,15 +212,12 @@ async function refreshNutrition(forceRefresh = false) {
       fat: numberOrNull(cell(row, 'fat')),
       carb: numberOrNull(cell(row, 'carb')),
       tef: numberOrNull(cell(row, 'tef')),
-      // Old Verification column: "1" locks Amount–Carbohydrates (nutritionLockedNames).
-      verified: cellText(cell(row, 'legacyVerified')).trim() === '1',
       // % of desired protein this ingredient should cover; blank = untracked by Protein Source Rotation.
       proteinPercent: numberOrNull(cell(row, 'proteinPercent')),
       // JSON: the six top values, then the micronutrients, each with its lock tick.
       micronutrients: cellText(cell(row, 'micronutrients')).trim(),
     }))
     .filter((n) => n.name);
-  migrateNutritionAmountOrder();
 
   nutritionDataLoaded = true;
   renderNutritionList();
@@ -242,33 +233,7 @@ function nutritionColumnsFromHeader(headerRow) {
     const i = names.indexOf(header.toLowerCase());
     if (i !== -1) index[key] = i;
   });
-  const legacy = names.indexOf('verification');
-  if (legacy !== -1) index.legacyVerified = legacy;
-  // Group was called Classification (renameLegacyGroupHeader renames it).
-  const classification = names.indexOf('classification');
-  if (index.group === undefined && classification !== -1) index.group = classification;
   return index.name === undefined ? NUTRITION_DEFAULT_COLUMNS : index;
-}
-
-// Renames an old "Classification" header cell to Group; a failure retries next load.
-function renameLegacyGroupHeader(headerRow) {
-  if (rowsMayBeOld()) return;
-  const i = headerRow.findIndex((h) => String(h ?? '').trim().toLowerCase() === 'classification');
-  if (i === -1) return;
-  updateValues(nutritionA1(`${sheetColumnLetter(i)}1`), [['Group']]).catch(() => {});
-}
-
-// Rewrites old count-first Amounts ("1x (325g)") grams-first, in one batch; a
-// failed write retries next load.
-function migrateNutritionAmountOrder() {
-  if (nutritionColumnIndex.amount === undefined || rowsMayBeOld()) return;
-  const changed = allNutritionEntries.filter((n) => gramsFirstAmount(n.amount) !== n.amount);
-  if (changed.length === 0) return;
-  changed.forEach((n) => { n.amount = gramsFirstAmount(n.amount); });
-  // A delete sent since the read shifts the rows; its reload migrates instead.
-  if (nutritionRowDeletes !== nutritionRowDeletesAtRead) return;
-  batchUpdateValues(changed.map((n) => ({ range: nutritionCellRange('amount', n.row), values: [[n.amount]] })), 'RAW')
-    .catch(() => {});
 }
 
 // Column letter(s) for a 0-based index (0 -> A, 26 -> AA), for any tab.
@@ -429,7 +394,7 @@ function readMicronutrients(raw) {
     if (!parsed || typeof parsed !== 'object') return null;
     const nutrients = {};
     Object.entries(parsed).forEach(([name, info]) => {
-      if (name === NUTRITION_LOCK_KEY || !info || typeof info !== 'object') return;
+      if (!info || typeof info !== 'object') return;
       const top = nutritionTopRow(name);
       if ((top && !top.panel) || info.amount === null) return;
       nutrients[top ? top.panel : name] = { amount: info.amount, unit: standardUnit(info.unit) };
@@ -440,9 +405,7 @@ function readMicronutrients(raw) {
   }
 }
 
-// Form rows: a ticked row is locked and Complete never overwrites it. "_locked"
-// is the old lock list, still read from cells saved before per-entry ticks.
-const NUTRITION_LOCK_KEY = '_locked';
+// Form rows: a ticked row is locked and Complete never overwrites it.
 const NUTRITION_TOP_ROWS = [
   { name: 'Calories', unit: 'kcal', key: 'calories', inputId: 'nutrition-calories', lockId: 'nutrition-lock-calories' },
   { name: 'Protein', unit: 'g', key: 'protein', inputId: 'nutrition-protein', lockId: 'nutrition-lock-protein', panel: 'Protein' },
@@ -451,8 +414,6 @@ const NUTRITION_TOP_ROWS = [
   { name: 'Carbohydrates', unit: 'g', key: 'carb', inputId: 'nutrition-carb', lockId: 'nutrition-lock-carb', panel: 'Carbohydrate, by difference' },
   { name: 'TEF', unit: 'kcal', key: 'tef', inputId: 'nutrition-tef', lockId: 'nutrition-lock-tef' },
 ];
-// What an old "Verified" ✓ vouched for: the label's own figures, not TEF.
-const NUTRITION_LABEL_ROWS = ['Calories', 'Protein', 'Dietary Fiber', 'Fat', 'Carbohydrates'];
 const NUTRITION_TOP_PANEL_KEYS = new Set([...NUTRITION_TOP_ROWS.map((r) => r.panel).filter(Boolean), 'Energy']);
 
 function nutritionTopRow(name) {
@@ -464,17 +425,11 @@ function nutritionPanelName(name) {
   return name === 'Calories' ? 'Energy' : nutritionTopRow(name)?.panel ?? name;
 }
 
-// A row's locked names: each entry's own `locked` flag, else the older "_locked"
-// list, else an old Verified meaning Amount–Carbohydrates.
+// A row's locked names, from each entry's own `locked` flag.
 function nutritionLockedNames(n) {
   let raw = null;
   try { raw = JSON.parse(n.micronutrients || 'null'); } catch { raw = null; }
-  if (raw && typeof raw === 'object') {
-    const flagged = Object.entries(raw).filter(([, info]) => info && typeof info === 'object' && 'locked' in info);
-    if (flagged.length) return new Set(flagged.filter(([, info]) => info.locked).map(([name]) => name));
-    if (Array.isArray(raw[NUTRITION_LOCK_KEY])) return new Set(raw[NUTRITION_LOCK_KEY]);
-  }
-  return new Set(n.verified ? NUTRITION_LABEL_ROWS : []);
+  return new Set(Object.entries(raw ?? {}).filter(([, info]) => info?.locked).map(([name]) => name));
 }
 
 // The six top values as the form shows them, keyed by row name.
@@ -1470,7 +1425,6 @@ async function updateNutritionEntryAndPropagate() {
 async function deleteNutritionEntry(entry) {
   await confirmAndDelete(`Delete "${entry.name}" from Pantry?`, async () => {
     if (nutritionSheetId === null) nutritionSheetId = await fetchNutritionSheetId();
-    nutritionRowDeletes += 1;
     await batchUpdate([sheetRowDeleteRequest(nutritionSheetId, entry.row)]);
     selectedNutritionRows.delete(entry.row);
     await refreshNutrition(true);
@@ -1508,7 +1462,6 @@ async function mergeSelectedNutritionEntries() {
         .map((o) => o.row)
         .sort((a, b) => b - a)
         .map((row) => sheetRowDeleteRequest(nutritionSheetId, row));
-      nutritionRowDeletes += 1;
       await batchUpdate(deleteRequests);
 
       selectedNutritionRows.clear();
