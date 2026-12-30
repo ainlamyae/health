@@ -259,8 +259,8 @@ Thermic effect of food — a share of the very intake being solved for
 Desired daily intake — TEF folded in by solving, not by adding
     TEI   =  BMR  +  AEE  +  TEF  −  D    =    (BMR  +  AEE  −  D) / (1 − f)
 Exponential decay toward m∞ when TEI is pinned, not linear loss
-    m(t)  =  m∞  +  (m − m∞) × e^(−B×t/ρ)
-    t     =  (ρ / B) × ln[ (m − m∞) / (m_des − m∞) ]
+    m(t)  =  m∞  +  (m − m∞) × e^(−B×(1 − f)×t/ρ)
+    t     =  (ρ / (B × (1 − f))) × ln[ (m − m∞) / (m_des − m∞) ]
 Proportional journey instead, when Δm% is what's held — no plateau, so no m∞
     m(t)  =  m × (1 − Δm%/100)^(t/7)
     t     =  7 × ln(m / m_des) / −ln(1 − Δm%/100)

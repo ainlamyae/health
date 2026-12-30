@@ -278,8 +278,8 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | A (Katch) | (370 + 21.6·(c_h·h + c_0)) / (1 − f) |
 | B (Katch) | (21.6·c_m + MET·τ·κ/ε) / (1 − f) |
 | m∞ | (E_in − A) / B |
-| m(t) | m∞ + (m̄ − m∞)·e^(−B·t/ρ) |
-| t | (ρ / B) · ln[(m̄ − m∞) / (m_des − m∞)] |
+| m(t) | m∞ + (m̄ − m∞)·e^(−B·(1 − f)·t/ρ) |
+| t | (ρ / (B·(1 − f))) · ln[(m̄ − m∞) / (m_des − m∞)] |
 
 - **Katch coefficients:** c_m, c_h, c_0 are LBM's per-kg, per-cm and constant terms; on Navy, c_m = 1 − BF%/100 and c_h = c_0 = 0.
 - **Basis:** `bmr_adp` scales the BMR parts of A and B by (1 − λt); `bmr_cal` scales them by a fixed ratio.

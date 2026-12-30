@@ -201,7 +201,7 @@ function planSubstitutedLines(p) {
   } else if (p.projection.status === 'ok' && straightLine) {
     lines.push(`t: 7 × (${p.bodyMassKg} − ${p.healthyKg}) / ${p.projection.weeklyKg} = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: the intake is recalculated at every reading, so the weekly kg holds all the way)`);
   } else if (p.projection.status === 'ok') {
-    lines.push(`t: (7700 / ${p.b}) × ln[(${p.bodyMassKg} − ${p.equilibriumKg}) / (${p.healthyKg} − ${p.equilibriumKg})] = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso}`);
+    lines.push(`t: (7700 / (${p.b} × ${Math.round(p.projection.tefDivisor * 1000) / 1000})) × ln[(${p.bodyMassKg} − ${p.equilibriumKg}) / (${p.healthyKg} − ${p.equilibriumKg})] = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso}`);
   } else if (p.projection.status === 'unreachable' && (proportional || straightLine)) {
     lines.push(`t: never — ${p.projection.reason}`);
   } else if (p.projection.status === 'unreachable') {

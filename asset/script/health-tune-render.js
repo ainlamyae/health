@@ -109,7 +109,7 @@ function projectionDays(proj) {
   return proj?.status === 'ok' ? proj.days : null;
 }
 
-// TAU with a typed t has no closed form: D×(1 − e^(−B×t/ρ)) = (m − m_g)×B has B inside and
+// TAU with a typed t has no closed form: D×(1 − e^(−B×t/rho)) = (m − m_g)×B, rho = ρ/(1 − f), has B inside and
 // outside the exponential. Bisection finds it (one sign change over B ≥ minB), or null
 // when no τ ≥ 0 works. `minB` is B at τ = 0: the BMR's per-kg term over (1 − f).
 function solveBForTypedDays({ deficit, massToLose, t, rho, minB = 10 }) {
@@ -431,7 +431,8 @@ function formulaDaysRow(proj, { bodyMassKg, healthyKg, weeklyPct, bRounded, eqRo
   if (proj.journey === 'kg') {
     return [['t', `7 × (${bodyMassKg} − ${healthyKg}) / ${proj.weeklyKg}  =  ${Math.round(proj.days)} days`]];
   }
-  return [['t', `(7700 / ${bRounded}) × ln[(${bodyMassKg} − ${eqRounded}) / (${healthyKg} − ${eqRounded})]  =  ${Math.round(proj.days)} days`]];
+  const oneMinusF = Math.round(proj.tefDivisor * 1000) / 1000;
+  return [['t', `(7700 / (${bRounded} × ${oneMinusF})) × ln[(${bodyMassKg} − ${eqRounded}) / (${healthyKg} − ${eqRounded})]  =  ${Math.round(proj.days)} days`]];
 }
 
 // The 0.5–1%/week band's verdict on a rate. Only `over` warns: slow is fine, and a
@@ -886,7 +887,7 @@ function solveTuneActivity(c) {
       deficit: deficit / divisor,
       massToLose: bodyMassKg - healthyKg,
       t: days,
-      rho: GENERIC_KCAL_PER_KG_FAT,
+      rho: GENERIC_KCAL_PER_KG_FAT / divisor,
       minB: shape.bBmr / divisor,
     });
     tau = B === null ? NaN : Math.round((B * divisor - shape.bBmr) / ((met * kappa) / ML_O2_PER_KCAL));
@@ -932,9 +933,9 @@ function solveTuneHealthyMass(c) {
   const { preview, bodyMassKg, basisBmr, einKcal, days } = c;
   const tau = preview.ACTIVITY_DESIRED_MIN;
   const coefficients = c.coefficientsAt(tau);
-  const { a, b } = coefficients;
+  const { a, b, tefDivisor: divisor } = coefficients;
   const equilibriumKg = (einKcal - a) / b;
-  const mG = equilibriumKg + (bodyMassKg - equilibriumKg) * Math.exp((-b * days) / GENERIC_KCAL_PER_KG_FAT);
+  const mG = equilibriumKg + (bodyMassKg - equilibriumKg) * Math.exp((-b * divisor * days) / GENERIC_KCAL_PER_KG_FAT);
   if (!Number.isFinite(mG)) return null;
   const mGRounded = Math.round(mG * 10) / 10;
   setComputedField('formula-healthy', String(mGRounded));
@@ -953,7 +954,7 @@ function solveTuneHealthyMass(c) {
     rows: [
       ...renderTefField(),
       ...c.plateauRows(plan, tau),
-      ['m_des', `${eqRounded} + (${bodyMassKg} − ${eqRounded}) × e^(−${bRounded}×${days}/7700)  =  ${mGRounded} kg`],
+      ['m_des', `${eqRounded} + (${bodyMassKg} − ${eqRounded}) × e^(−${bRounded}×${Math.round(divisor * 1000) / 1000}×${days}/7700)  =  ${mGRounded} kg`],
       ...sleep.rows,
       ...renderHealthyBmiField(),
       ...renderWeeklyLossPctField(),

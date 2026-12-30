@@ -1049,12 +1049,12 @@ function daysAfter(from, days) {
 }
 
 // The DESIRED trajectory at constant Eᵢₙ, shared with Tune. Closed form of the linear ODE
-// dm/dt = (Eᵢₙ − A − B·m)/ρ. Only masses between m and m∞ are reachable; past the
+// dm/dt = (1 − f)(Eᵢₙ − A − B·m)/ρ: A and B are intakes, so TEF comes off the gap. Only masses between m and m∞ are reachable; past the
 // asymptote is reported, not extrapolated. `formula`/`tef` only pass through to A and B.
 function projectHealthyDays({
   intakeKcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg, formula, tef,
 }) {
-  const { a, b } = maintenanceAffineCoefficients({ heightCm, age, sex, met, tau, kappa, formula, tef, bodyMassKg });
+  const { a, b, tefDivisor: divisor } = maintenanceAffineCoefficients({ heightCm, age, sex, met, tau, kappa, formula, tef, bodyMassKg });
   const equilibriumKg = (intakeKcal - a) / b;
 
   if (Math.abs(bodyMassKg - healthyKg) < BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
@@ -1066,10 +1066,11 @@ function projectHealthyDays({
     return { a, b, equilibriumKg, status: 'unreachable' };
   }
 
-  const days = (GENERIC_KCAL_PER_KG_FAT / b) * Math.log(ratio);
-  // decayPerKg is the drawn exponential's coefficient: B here, unrelated to B for the pct journey.
+  const decayPerKg = b * divisor;
+  const days = (GENERIC_KCAL_PER_KG_FAT / decayPerKg) * Math.log(ratio);
+  // decayPerKg is the drawn exponential's coefficient: B(1 − f) here, unrelated to B for the pct journey.
   return {
-    a, b, decayPerKg: b, equilibriumKg, days, etaIso: isoFromDate(daysAfter(new Date(), Math.round(days))), status: 'ok', journey: 'intake',
+    a, b, tefDivisor: divisor, decayPerKg, equilibriumKg, days, etaIso: isoFromDate(daysAfter(new Date(), Math.round(days))), status: 'ok', journey: 'intake',
   };
 }
 
@@ -1221,7 +1222,7 @@ function calcProjection(entries) {
     if (healthyProjection.status === 'reached') return { status: 'reached' };
 
     // Rate at m̄, for the ETA line's note.
-    const slope = (calorieDesired - (healthyProjection.a + healthyProjection.b * planMass)) / GENERIC_KCAL_PER_KG_FAT;
+    const slope = (tefDivisor() * (calorieDesired - (healthyProjection.a + healthyProjection.b * planMass))) / GENERIC_KCAL_PER_KG_FAT;
 
     if (healthyProjection.status === 'unreachable') {
       return { status: 'asymptote', method: 'healthy', slope, equilibriumKg: healthyProjection.equilibriumKg };
