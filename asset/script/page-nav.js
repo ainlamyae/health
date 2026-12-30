@@ -255,12 +255,10 @@ function buildPageCrumb(section) {
   group.insertBefore(crumb, group.firstChild);
 }
 
-// A block's pages that its own buttons open (Add), not its views (Insight's modes).
-function buttonEntries(section, panel) {
-  const quick = APP_SECTIONS[section.id].pages.map((page) => page.button);
-  return [...(panel?.querySelectorAll('button[data-route]:not([hidden], [data-route-view])') ?? [])]
-    .filter((button) => !quick.includes(button.id))
-    .map((button) => ({ label: buttonStep(button).label, panel, button }));
+// The pages one folder below a block's (route.js), each with the button that opens it.
+function childEntries({ page, panel }) {
+  return (panel && page.children ? page.children : [])
+    .map(({ route, name }) => ({ label: name, panel, button: panel.querySelector(`button[data-route="${route}"]`) }));
 }
 
 function setButtonLink(link, section, { panel, button }) {
@@ -269,8 +267,13 @@ function setButtonLink(link, section, { panel, button }) {
   link.addEventListener('click', (event) => {
     if (window.healthSectionPage?.section !== section.id || !isPlainClick(event)) return;
     event.preventDefault();
-    if (routedForms.length) closeFormPages(panel, () => button.click());
-    else button.click();
+    // A view opens over its block's page; a form over any.
+    const open = () => {
+      if (isRouteView(button) && currentRoutedPanel() !== panel) navigateSectionPage(panel);
+      button.click();
+    };
+    if (routedForms.length) closeFormPages(panel, open);
+    else open();
   });
 }
 
@@ -300,8 +303,8 @@ function fillSideNav(sections, links) {
     link.textContent = entry.label;
     links.appendChild(link);
   };
-  // Same order as the section's tiles, each main page's own pages indented under it, one
-  // level only: what its buttons open (Add), then the shortcuts below it in the address.
+  // Same order as the section's tiles, and one level under each main page, by address as the
+  // breadcrumb has it: its children, the shortcuts below it, or the section it leads to.
   const parentKey = (entry) => (entry.panel ? '' : entry.page.href()).split('/').filter(Boolean).at(-2);
   const addUnder = (section, key, depth) => {
     // A shortcut hidden from the bottom bar keeps its line here.
@@ -309,9 +312,10 @@ function fillSideNav(sections, links) {
       .forEach((entry) => {
         add(section, entry, depth);
         if (depth) return;
-        buttonEntries(section, entry.panel).forEach((child) => add(section, child, depth + 1));
+        childEntries(entry).forEach((child) => add(section, child, depth + 1));
         addUnder(section, entry.key, depth + 1);
-        if (entry.key === 'settings') sectionEntries(navSection('setting')).forEach((child) => add(navSection('setting'), child, depth + 1));
+        const below = !entry.panel && sections.find(({ href }) => href && href === entry.page.href());
+        if (below) sectionEntries(below).forEach((child) => add(below, child, depth + 1));
       });
   };
   sections.filter((s) => !s.inMenu).forEach((section) => addUnder(section, undefined, 0));
