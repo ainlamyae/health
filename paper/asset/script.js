@@ -423,9 +423,10 @@ function renderReferencesSection(bibText) {
 // content/, numbered in page order: 0 the abstract, 1 the introduction, 2 the
 // literature review, 3 the system diagram (LaTeX fragment plus its own hand-
 // authored SVGs, one per raw TikZ figure renderReadmeLatex can't parse —
-// see the FIGURE placeholders below), 4 the model text, 5 the dietary
-// requirements, 6 the case study, 7 the conclusion (LaTeX fragments), 8 the
-// glossary (LaTeX fragment), 9 the bibliography (BibTeX), 10 the appendix (the
+// see the FIGURE placeholders below), 4 the model text, 5 the phases of
+// body mass control, 6 the dietary requirements, 7 the case study, 8 the
+// conclusion (LaTeX fragments), 9 the glossary (LaTeX fragment), 10 the
+// bibliography (BibTeX), 11 the appendix (the
 // Health app's calculators, appendix.js).
 // README.md is never fetched here. All are spliced together in that order
 // before the init logic below runs.
@@ -440,6 +441,7 @@ async function loadSheet() {
     inverseDiagramHtml,
     fullLoopDiagramHtml,
     texSource,
+    phasesSource,
     dietaryRequirementsSource,
     caseStudySource,
     conclusionSource,
@@ -455,12 +457,13 @@ async function loadSheet() {
     fetch('content/3 Inverse System Diagram.html', { cache: 'no-store' }).then((response) => response.text()),
     fetch('content/3 Full Loop Diagram.html', { cache: 'no-store' }).then((response) => response.text()),
     fetch('content/4 Human Metabolic System Model.tex', { cache: 'no-store' }).then((response) => response.text()),
-    fetch('content/5 Dietary Requirement.tex', { cache: 'no-store' }).then((response) => response.text()),
-    fetch('content/6 Case Study.tex', { cache: 'no-store' }).then((response) => response.text()),
-    fetch('content/7 Conclusion.tex', { cache: 'no-store' }).then((response) => response.text()),
-    fetch('content/8 Glossary.tex', { cache: 'no-store' }).then((response) => response.text()),
-    fetch('content/9 Reference.bib', { cache: 'no-store' }).then((response) => response.text()),
-    fetch('content/10 Appendix Interactive Calculation Sheet.html', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/5 Phases of Body Mass Control.tex', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/6 Dietary Requirement.tex', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/7 Case Study.tex', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/8 Conclusion.tex', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/9 Glossary.tex', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/10 Reference.bib', { cache: 'no-store' }).then((response) => response.text()),
+    fetch('content/11 Appendix Interactive Calculation Sheet.html', { cache: 'no-store' }).then((response) => response.text()),
   ]);
 
   const citationNumberByKey = {};
@@ -471,10 +474,10 @@ async function loadSheet() {
   // \label defined in another (e.g. the Model text) with the same number
   // the reader sees printed on that equation's own box.
   const equationNumberByLabel = buildEquationNumberByLabel([
-    diagramTexSource, texSource, dietaryRequirementsSource, caseStudySource, conclusionSource,
+    diagramTexSource, texSource, phasesSource, dietaryRequirementsSource, caseStudySource, conclusionSource,
   ]);
   figureNumberByLabel = buildFigureNumberByLabel([
-    diagramTexSource, texSource, dietaryRequirementsSource, caseStudySource, conclusionSource,
+    literatureReviewSource, diagramTexSource, texSource, phasesSource, dietaryRequirementsSource, caseStudySource, conclusionSource,
   ]);
 
   sheetRoot.insertAdjacentHTML('beforeend', renderReadmeLatex(abstractSource, citationNumberByKey, equationNumberByLabel));
@@ -493,6 +496,7 @@ async function loadSheet() {
   const modelNodes = [...new DOMParser().parseFromString(modelHtml, 'text/html').body.childNodes];
   modelNodes.forEach((node) => sheetRoot.appendChild(document.importNode(node, true)));
 
+  sheetRoot.insertAdjacentHTML('beforeend', renderReadmeLatex(phasesSource, citationNumberByKey, equationNumberByLabel));
   sheetRoot.insertAdjacentHTML('beforeend', renderReadmeLatex(dietaryRequirementsSource, citationNumberByKey, equationNumberByLabel));
   sheetRoot.insertAdjacentHTML('beforeend', renderReadmeLatex(caseStudySource, citationNumberByKey, equationNumberByLabel));
   sheetRoot.insertAdjacentHTML('beforeend', renderReadmeLatex(conclusionSource, citationNumberByKey, equationNumberByLabel));

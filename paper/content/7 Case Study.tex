@@ -1,0 +1,188 @@
+% A content fragment, meant to be \input{} or \include{}d from a master
+% document that supplies \documentclass, packages (graphicx, amsmath,
+% unicode-math + fontspec — compile the master with xelatex or lualatex),
+% \begin{document}/\end{document}, and its own bibliography.
+
+\section{Case Study}
+
+This is a retrospective, uncontrolled record of one person. It is used to answer three questions: how closely the energy log reproduces the measured body mass, how well the model forecasts body mass, and how the logged diet compares with the ranges of Section 6. It is neither a trial nor a validation.
+
+\subsection{Participant and Ethics}
+
+One participant took part, a man aged 35 years and 170 cm tall, who recorded the data personally and agreed to their publication. The participant reported no health condition, medicine, or side effect of note during the study. No ethics review was sought for this self-tracked record, and no clinician supervised the weight loss. Readers should not copy the diet described here without professional advice; Section 8.3 states who should not use the model. The record covers the whole fat-loss phase of Section 5, 184 consecutive days from 29 June to 29 December 2026. A maintenance phase began on the next day and is not analyzed.
+
+\subsection{Data}
+
+Every day had a morning body mass, a food log, an activity log, and bed and wake times, so no rule for missing days was needed. Some quantities were measured and others only calculated:
+
+\begin{description}
+\item[Measured] Body mass on a home scale, the weight or count of each food, the duration of each activity, and the bed and wake times.
+\item[Calculated] Energy and nutrients, from food-composition data; TEF, from the macronutrients of each food (13.2\% of TEI on average); AEE, from tabulated MET values by eqn.~\eqref{eqn_eact}; and BMR, from the equations of Section 4.2.
+\item[Body composition] The U.S. Navy method, from a neck of 36 cm and a waist of 82 cm at the end of the study, gives 17.0\% body fat and an LBM of 59.1 kg. An earlier estimate, on 5 November at 76.2 kg, was 22.2\% and 59.3 kg. No circumference was measured at the start.
+\item[Food values] Energy, protein, fat, carbohydrate, and fiber were typed from the label of the product that was eaten, because brands differ. Foods without a label, such as fruit, used USDA FoodData Central. The log was analyzed as recorded; no value was changed.
+\item[Micronutrients] The foods matched to USDA FoodData Central supplied 98\% of the logged energy. A constant daily amount for supplements and drinks, as saved at the end of the study, was added to every day.
+\end{description}
+
+Because no starting circumference exists, the initial LBM is unknown. The Boer equation gives 64.0 kg, and this value is used as a rough estimate only.
+
+\subsection{Analysis}
+
+Body mass was rebuilt with eqns.~\eqref{eqn_ebal}–\eqref{eqn_mupd}. The simulation started from the first full 7-day average, 92.8 kg on day 7, and then used only logged intake, activity, TEF, and sleep; BMR and AEE were computed at the simulated mass, never at the measured one. The primary analysis uses the Mifflin-St Jeor equation, because it is the model's default. Four alternatives are reported beside it. The difference is the simulated minus the measured average body mass, over days 8 to 184.
+
+Forecasts were tested from 18 starting days, one week apart, from day 35. Each forecast started from the measured average on that day and ran for 28 days, or for 56 days from 14 starting days. It used the intake and activity logged afterwards, so it tests the model and not the person's adherence. Three forecasts were compared: the plain equation; the equation with an offset fitted to the 28 days before the start, a simpler form of the calibration of Section 4.2.3; and a straight line through the change of those same 28 days. Because the test periods overlap, the errors are not independent, and no significance test was made. These are data from a person, not from a machine. Appetite, water, digestion, sleep, and movement change from day to day, and no log captures them fully. An exact match is therefore not expected, and the main comparison is of pattern: whether the simulated and the measured body mass move in the same direction, at a similar pace, and with a similar shape. The numerical differences are reported so that readers can judge the size of the disagreement, not as a test that the model passes or fails.
+
+The calculations were made on 30 December 2026 by a separate script that read the log in the Health app (version 11.9.3).
+
+The figures show every day. Each curve is a local linear regression with a Gaussian kernel (standard deviation 6 days), and its shaded band is ±1 standard deviation (SD) of the daily values around the curve, with the same weights. The SD is shown, and not the standard error, because the question is how much one day differs from the next and not how exactly the mean is known. The curves serve for display only; all errors were computed from the 7-day averages. For the primary simulation, the band is ±1 SD of the 4,000 runs of Section 7.6. A single SD over the whole study, given as mean ± SD, includes any trend.
+
+\subsection{Results: Body Mass}
+
+Body mass was 94.0 kg on the first day, a BMI of 32.5 kg/m², in class I obesity \cite{ref_who1995}. Its 7-day average fell from 92.8 kg on day 7 to 71.2 kg on day 184, a BMI of 24.6 kg/m². The loss of 21.7 kg (from unrounded values) corresponds to 0.86 kg, or 1.05\%, per week. The weekly loss exceeded 1\% in 13 of 25 weeks and ranged from 0.2\% to 1.6\%. With the Boer estimate for the start, about 23\% of the loss would be lean mass; this share is uncertain, because it compares two different methods.
+
+Fig.~\ref{fig_casebodymass} and Table~\ref{tab_recon} compare the simulations with the measurement. The pattern agrees. Simulated and measured body mass fell in every 28-day period, and over the whole study they fell by 0.78 and 0.86 kg per week. The pace differed most in the first month, when the measured loss was faster (1.05 against 0.70 kg per week), as expected when water is lost early. The finer ups and downs agreed only moderately: the correlation between the simulated and the measured 28-day rates was 0.57.
+
+The level agrees less well. With the Mifflin-St Jeor equation the simulated mass ended 2.0 kg too high, 9\% of the loss, and every plausible starting LBM also gave too small a loss. The smallest gap, −0.2 kg, came from assuming 17\% body fat throughout. That assumption is not plausible: it would put the initial LBM at 77 kg and make 83\% of the loss lean tissue. Its good fit is therefore most likely a cancellation of errors. Assumed metabolic adaptation, at the rate of Section 4.2.4, gave the largest gap. Single readings scattered by 0.28 kg (SD) around their smooth trend, far less than the differences between the simulations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{asset/figure/case-study-body-mass.png}
+\caption[Body mass over the case study, measured and simulated.]{Body mass over the 184-day study: the measured 7-day average $\bar{m}$ of eqn.~\eqref{eqn_msmo} (black), the daily readings (dots), and four simulations from the energy log, which all start from the measured average on day 7. (a) Body mass; the average looks back over seven days and so runs slightly above the falling readings. (b) Simulated minus measured. Shaded: ±1 SD of the primary simulation under the input errors of Section 7.6; the other simulations carry a similar uncertainty. The dashed line assumes 17\% body fat throughout and is shown only because an earlier version of this paper relied on it.}
+\label{fig_casebodymass}
+\end{figure}
+
+\begin{table}
+\caption[Difference between simulated and measured body mass.]{Difference between the simulated body mass and the measured 7-day average, in kg, for each BMR estimate. End gap: simulated minus measured on day 184. RMSE: root-mean-square error; MAE: mean absolute error.}
+\label{tab_recon}
+\begin{tabular}{lrrrrr}
+\hline
+BMR estimate & End gap & Mean difference & MAE & RMSE & Largest difference \\
+\hline
+Mifflin-St Jeor (default) & +2.0 & +1.5 & 1.5 & 1.6 & 2.6 \\
+Katch-McArdle, LBM from 64.0 to 59.1 kg & +2.4 & +1.9 & 1.9 & 2.0 & 3.0 \\
+Katch-McArdle, Boer LBM & +3.1 & +2.1 & 2.1 & 2.2 & 3.6 \\
+Mifflin-St Jeor, adapted & +5.2 & +2.9 & 2.9 & 3.2 & 5.4 \\
+Katch-McArdle, 17\% body fat throughout & −0.2 & 0.0 & 0.4 & 0.5 & 0.9 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Results: Energy, Activity, and Sleep}
+
+Intake averaged 1,386 ± 213 kcal per day (mean ± standard deviation), AEE 346 ± 92 kcal, active time 93 ± 22 minutes, and sleep 7.1 ± 1.0 hours (Fig.~\ref{fig_casecaloriebalance}, Fig.~\ref{fig_casephysicalactivity}, and Fig.~\ref{fig_casesleep}). At ρ = 7,700 kcal/kg the measured loss needs a mean deficit of 942 kcal per day, whereas the log and the Mifflin-St Jeor equation give 853 over the same days, 8 to 184. The sleep term lowers the logged value by a further 24 kcal, so about 110 kcal per day is missing. It cannot be assigned to one cause: under-estimated expenditure, over-recorded food, water loss, and a lower energy density of the lost tissue would all have the same effect.
+
+Intake was on average 19\% below the Mifflin-St Jeor BMR, and more than 20\% below it on 100 of 184 days. It was under 1,200 kcal on 10 days and above expenditure on four. Intake varied most in the first three weeks and again after day 160, whereas expenditure stayed within a narrow band. The study thus passed both cautions of Section 6.11, on pace and on intake, for about half of its duration.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{asset/figure/case-study-calorie-balance.png}
+\caption[Daily energy intake, expenditure, and balance.]{(a) Energy intake TEI and total expenditure (BMR + AEE + TEF), with the Mifflin-St Jeor BMR at the measured 7-day average. (b) Daily energy balance, intake minus expenditure, without the sleep term. Dots: one day. Line: smoothed mean. Shaded: ±1 SD of the daily values around it.}
+\label{fig_casecaloriebalance}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{asset/figure/case-study-physical-activity.png}
+\caption[Daily activity.]{(a) Activity energy expenditure AEE of eqn.~\eqref{eqn_eact} and (b) active time τ. Dots: one day. Line: smoothed mean. Shaded: ±1 SD of the daily values around it.}
+\label{fig_casephysicalactivity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{asset/figure/case-study-sleep.png}
+\caption[Sleep per night.]{Sleep duration s against the 8-hour desired sleep $s_{des}$ (dashed). Sleep was shorter than 7 hours on 76 of 184 nights. Dots: one day. Line: smoothed mean. Shaded: ±1 SD of the daily values around it.}
+\label{fig_casesleep}
+\end{figure}
+
+\subsection{Results: Sensitivity and Uncertainty}
+
+Table~\ref{tab_sens} changes one assumption at a time in the primary analysis. Small systematic errors matter over half a year: 5\% more or less food moves the end point by 1.3 kg.
+
+BMR is the largest unknown, because it was not measured. In a test against indirect calorimetry, the Mifflin-St Jeor equation came within 10\% of the measured rate in 87\% of adults without obesity and 75\% of those with obesity \cite{ref_frankenfield2013}; the others were further off. An error of 10\% moves the end point by about 3.3 kg and an error of 20\% by about 6.6 kg, more than any difference between the equations in Table~\ref{tab_recon}. A BMR only 6\% higher would have closed the gap completely. The record therefore cannot show which equation is right for this person. The calibrated offset does not solve this: it reacts late, since it averages up to 28 past days, and between separate 28-day windows it moved from −139 to +395 kcal per day.
+
+To combine these uncertainties, 4,000 simulations drew systematic errors with assumed standard deviations of 5\% for intake, 20\% for activity, 8\% for BMR, and 400 kcal/kg for ρ. The end gap then had a median of +2.1 kg and a 95\% range from −4.4 to +8.9 kg. The observed 2.0 kg gap is therefore well within the uncertainty of the inputs, and one end point cannot tell a good model from a poor one.
+
+\begin{table}
+\caption[Sensitivity of the end gap.]{End gap of the Mifflin-St Jeor simulation, in kg, when one assumption changes. The unchanged gap is +2.0 kg.}
+\label{tab_sens}
+\begin{tabular}{lrr}
+\hline
+Assumption changed & Lower value & Higher value \\
+\hline
+Food intake, −5\% and +5\% & +0.7 & +3.3 \\
+Activity energy, −20\% and +20\% & +3.4 & +0.7 \\
+BMR, −5\% and +5\% & +3.7 & +0.4 \\
+BMR, −10\% and +10\% & +5.3 & −1.2 \\
+BMR, −20\% and +20\% & +8.7 & −4.4 \\
+Energy density ρ, 7,000 and 8,000 kcal/kg & +0.4 & +2.6 \\
+Sleep rate γ, 0 and 10\% per hour & +1.6 & +3.1 \\
+Activity net of rest, (MET − 1) at κ = 3.5 & +3.6 & — \\
+Start on day 21 in place of day 7 & +1.5 & — \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Results: Forecasts}
+
+Table~\ref{tab_forecast} gives the forecast errors. Over 28 days the plain Mifflin-St Jeor equation had an RMSE of 0.5 kg, against 0.8 kg for the straight line, on a mean loss of 3.4 kg. Fitting an offset to the previous 28 days did not help: it left the mean error about as large at 28 days, removed most of it at 56 days, and made single forecasts worse at both. The reason is noise. In six successive 28-day periods the fitted offset was +395, +87, −139, +179, +198, and −53 kcal per day, and it was largest in the first weeks, when water is lost fastest. An offset fitted once, to days 7 to 35, and then frozen gave an error of −5.5 kg at day 184; the plain equation from the same day gave +1.0 kg. For comparison, a constant loss of 0.9\% per week, the rate saved in the plan at the end of the study, would have ended at 73.9 kg.
+
+\begin{table}
+\caption[Forecast errors.]{Forecast error for body mass, in kg, from 18 starting days (28 days ahead) and 14 starting days (56 days ahead), given the intake and activity logged later.}
+\label{tab_forecast}
+\begin{tabular}{lrrrrrr}
+\hline
+Forecast & Mean, 28 days & RMSE, 28 days & Largest, 28 days & Mean, 56 days & RMSE, 56 days & Largest, 56 days \\
+\hline
+Mifflin-St Jeor & +0.2 & 0.5 & 0.9 & +0.5 & 0.8 & 1.3 \\
+Katch-McArdle, Boer LBM & +0.4 & 0.6 & 1.1 & +0.8 & 1.0 & 1.6 \\
+Mifflin-St Jeor + fitted offset & −0.2 & 0.8 & 1.4 & −0.1 & 1.6 & 2.9 \\
+Straight line & −0.4 & 0.8 & 1.4 & −0.7 & 1.4 & 2.5 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Results: Nutrients}
+
+Protein averaged 134 g per day, 1.6 g per kg of body mass and above the band of 106–130 g from the final LBM. Fiber averaged 27 g, fat 52 g (34\% of energy), and carbohydrate 141 g (41\%), all within their mean bands (Fig.~\ref{fig_casemacronutrients}). The means hide single days: protein was above its band on 116 days and below it on 20, fat was above its band on 85, and fiber was below its floor on 65, mostly in the first two months.
+
+The logged energy and the logged macronutrients do not fully agree. At 4, 9, and 4 kcal per gram, protein, fat, and carbohydrate add up to 1,567 kcal per day, or 1,458 kcal if fiber gives no energy, against 1,386 kcal logged. Most of the difference comes from a few foods, more than half of it from chicken breast, whose recorded fat and carbohydrate hold more energy than its recorded calories. Label rounding is too small to explain this, and the labels were not available for a second reading. As a check, USDA values were used for seven of the foods that disagreed, and two others were adjusted to their energy or portion. The sum was then 1,411 kcal, or 1,304 kcal without fiber, on either side of the logged energy; fat averaged 41 g and carbohydrate 127 g, and the end gap changed by only 0.1 kg. If instead the macronutrients were right and the energy wrong, the end gap would be 3.5–5.6 kg.
+
+Table~\ref{tab_intake} compares the mean intakes with the recommended amounts for a man aged 31 to 50. Linoleic acid reached 51\% of its AI, choline 68\%, α-linolenic acid 76\%, vitamin E 77\% of its RDA, and calcium 94\%; the same five stayed below the recommended amount in the check with USDA values. Sodium was 1.7 times its limit as logged, but 1,871 mg, below the limit, in that check, because one database entry for chicken breast supplied almost half of it. Salt added in cooking was not logged either, so the true sodium intake is not known. Vitamin D, vitamin C, vitamin B12, vitamin B6, and most of the iodine came mainly from supplements; without them, vitamin D would have been short, and so would iodine, although food data for iodine are incomplete. No mean intake exceeded a U.S. upper limit, but vitamin B6, at 13 mg, was slightly above the lower European limit of 12 mg. A mean below an RDA or AI does not prove a deficiency, and no blood marker was measured. Chromium, molybdenum, fluoride, and biotin are left out, because food-composition data for them are too sparse. Thiamin, riboflavin, niacin, pantothenic acid, phosphorus, manganese, chloride, water, and the amino acids are not reported.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{asset/figure/case-study-macronutrient.png}
+\caption[Daily macronutrient intake.]{Daily intake of (a) protein, (b) dietary fiber, (c) fat, and (d) carbohydrate against the recommended range of Section 6 (gray). Dots: one day. Line: smoothed mean. Shaded: ±1 SD of the daily values around it. The protein range uses the final LBM throughout, because the initial LBM is not known; the drawn fiber, fat, and carbohydrate ranges follow the smoothed intake and the body mass. Days were counted against the range of that same day.}
+\label{fig_casemacronutrients}
+\end{figure}
+
+\begin{table}
+\caption[Mean nutrient intake over the case study.]{Mean daily intake over 184 days, with the part from the constant supplement and drink entry, against the recommended amount R and the upper limit for a man aged 31–50. “suppl.” marks a limit that counts supplements and fortified food only.}
+\label{tab_intake}
+\begin{tabular}{llrrrr}
+\hline
+Nutrient & Unit & Mean intake & Of which supplements & R & Upper limit \\
+\hline
+Linoleic acid & g & 8.7 & 0 & 17 & — \\
+α-Linolenic acid & g & 1.2 & 0 & 1.6 & — \\
+Choline & mg & 376 & 0 & 550 & 3,500 \\
+Vitamin E & mg & 11.6 & 0 & 15 & 1,000 suppl. \\
+Calcium & mg & 943 & 50 & 1,000 & 2,500 \\
+Potassium & mg & 4,269 & 194 & 3,400 & — \\
+Magnesium & mg & 685 & 260 & 420 & 350 suppl. \\
+Iron & mg & 12.5 & 0 & 8 & 45 \\
+Zinc & mg & 15.3 & 2 & 11 & 40 \\
+Copper & mg & 3.1 & 0 & 0.9 & 10 \\
+Selenium & µg & 141 & 0 & 55 & 400 \\
+Iodine & µg & 162 & 145 & 150 & 1,100 \\
+Vitamin A (RAE) & µg & 2,367 & 0 & 900 & 3,000 retinol \\
+Vitamin C & mg & 1,176 & 1,000 & 90 & 2,000 \\
+Vitamin D & µg & 56 & 50 & 15 & 100 \\
+Vitamin K & µg & 187 & 0 & 120 & — \\
+Vitamin B6 & mg & 13.1 & 10 & 1.3 & 100 \\
+Vitamin B12 & µg & 38.6 & 25 & 2.4 & — \\
+Folate (DFE) & µg & 607 & 170 & 400 & 1,000 folic acid \\
+Sodium & mg & 3,927 & 780 & 1,500 & 2,300 \\
+Saturated fat & g & 14.9 & 0 & — & 15.4 \\
+\hline
+\end{tabular}
+\end{table}

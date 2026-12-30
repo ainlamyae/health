@@ -18,13 +18,15 @@
 \item[DFE] Dietary folate equivalents.
 \item[DRI] Dietary Reference Intakes.
 \item[EFSA] European Food Safety Authority.
+\item[EB] Energy balance.
 \item[GLP-1] Glucagon-like peptide-1.
-\item[IOM] Institute of Medicine.
 \item[LBM] Lean body mass.
 \item[MET] Metabolic equivalent of task.
+\item[MAE] Mean absolute error.
 \item[MISO] Multi-input single-output.
 \item[RAE] Retinol activity equivalents.
 \item[RDA] Recommended Dietary Allowance.
+\item[RMSE] Root-mean-square error.
 \item[SD] Sleep deprivation effect.
 \item[TEF] Thermic effect of food.
 \item[TEI] Total energy intake.
@@ -36,15 +38,15 @@
 \subsection{Symbols and Variables}
 
 \begin{description}
-\item[$A$] Affine maintenance coefficient (intercept), $M(m̄) = A + B×m̄$.
+\item[$A$] Affine maintenance coefficient (intercept), $M(\bar{m}) = A + B×\bar{m}$.
 \item[$AEE$] Daily activity energy expenditure (kcal/day).
-\item[$B$] Affine maintenance coefficient (slope), $M(m̄) = A + B×m̄$.
+\item[$B$] Affine maintenance coefficient (slope), $M(\bar{m}) = A + B×\bar{m}$.
 \item[$BF\%$] Body-fat percentage, U.S. Navy estimate (\%).
 \item[$a$] Age (years).
 \item[$BMI_{des}$] Body mass index at $m_{des}$ (kg/m$^2$).
 \item[$BMR$] Basal metabolic rate (kcal/day).
 \item[$BMR_{adp}$] Adapted basal metabolic rate (kcal/day).
-\item[$BMR_{cal}$] Calibrated basal metabolic rate (kcal/day).
+\item[$BMR_{cal}$] BMR with the calibrated maintenance offset (kcal/day).
 \item[$BMR_{kat}$] Katch-McArdle basal metabolic rate (kcal/day).
 \item[$BMR_{mif}$] Mifflin-St Jeor basal metabolic rate (kcal/day).
 \item[$b$] Dietary fiber coefficient (g per 1{,}000 kcal; g/kg).
@@ -55,9 +57,11 @@
 \item[$c_{m}$] Boer lean-body-mass mass coefficient.
 \item[$c_{h}$] Boer lean-body-mass height coefficient.
 \item[$c_{0}$] Boer lean-body-mass constant term.
-\item[$D$] Daily energy deficit (kcal/day).
-\item[$D_{i}$] Average daily energy deficit the logs imply over calibration period $i$ (kcal/day).
-\item[$D_{bmr}\%$] Daily deficit as a share of BMR (\%).
+\item[$D$] Planned daily energy deficit, positive for a loss (kcal/day).
+\item[$D_{max}$] Largest maintenance correction (kcal/day).
+\item[$D_{bmr}\%$] Shortfall of intake below BMR (\%).
+\item[$EB$] Daily energy balance, negative in a deficit (kcal/day).
+\item[$EB_{i}$] Mean logged energy balance over calibration period $i$ (kcal/day).
 \item[$E$] Daily essential amino acid (g/day).
 \item[$e$] Essential amino acid per kg of body mass (mg/kg/day).
 \item[$F$] Daily dietary fiber (g/day).
@@ -66,28 +70,30 @@
 \item[$g_{liver}$] Liver glycogen store (g).
 \item[$g_{musc}$] Muscle glycogen density (g/kg).
 \item[$h$] Height (cm).
-\item[$k$] Fat share of $TEI$ (\%).
 \item[$LBM$] Lean body mass (kg).
 \item[$LBM_{boer}$] Lean body mass by Boer (kg).
 \item[$LBM_{navy}$] Lean body mass by U.S. Navy (kg).
+\item[$k$] Day number, in eqns.~\eqref{eqn_ebal} and \eqref{eqn_mupd}; elsewhere the fat share of $TEI$ (\%).
 \item[$L_{p}$] Calibration period length (days).
 \item[$m$] Body mass (kg).
-\item[$m̄$] 7-day rolling average body mass (kg).
-\item[$m_{des}$] Healthy body mass (kg).
+\item[$\bar{m}$] 7-day rolling average body mass (kg).
+\item[$m_{des}$] Desired body mass (kg).
 \item[$m_{fat}$] Fat mass, U.S. Navy estimate (kg).
 \item[$m_{gly}$] Stored glycogen mass (g).
 \item[$m_{musc}$] Skeletal muscle mass (kg).
+\item[$m_{ref}$] Body mass held in maintenance or recomposition (kg).
 \item[$m∞$] Equilibrium body mass (kg).
 \item[$MET$] Metabolic equivalent of the activity.
 \item[$N$] Daily vitamin, mineral, fatty acid, or water (g, mg, or µg/day).
 \item[$n_{p}$] Number of calibration periods.
 \item[$P$] Daily protein (g/day).
-\item[$p$] Protein per kg of lean body mass (g/kg/day).
+\item[$p$] Protein per kg of lean body mass, or of body mass in lean gain (g/kg/day).
 \item[$q$] Carbohydrate share of $TEI$ (\%).
 \item[$R$] Recommended daily amount, RDA or AI (g, mg, or µg/day).
 \item[$r$] Water bound per gram of glycogen (g/g).
-\item[$s$] Sleep duration (h); skeletal-muscle fraction of $LBM$ in glycogen storage.
-\item[$s_{des}$] Desire sleep duration (h).
+\item[$s$] Sleep duration (h).
+\item[$s_{des}$] Desired sleep duration (h).
+\item[$s_{musc}$] Muscle share of $LBM$.
 \item[$SD$] Sleep deprivation effect (kcal/day).
 \item[$t$] Elapsed time (days).
 \item[$TEI$] Daily energy intake (kcal/day).
@@ -96,31 +102,36 @@
 \item[$w_{i}$] Weight of calibration period $i$.
 \item[$X$] Daily caffeine (mg/day).
 \item[$x$] Caffeine per kg of body mass (mg/kg/day).
-\item[$Δm$] Weekly fat-mass change (kg/week).
-\item[$Δm\%$] Weekly fat-mass change relative to $m̄$ (\%).
+\item[$ΔFM$] Fat lost over $t$ days (kg).
+\item[$ΔLBM$] Lean mass gained over $t$ days (kg).
+\item[$Δm$] Planned weekly loss of body mass; negative for a gain (kg/week).
+\item[$Δm\%$] Planned weekly loss relative to $\bar{m}$ (\%).
 \item[$ΔM_{i}$] Daily energy balance implied by the body-mass change over calibration period $i$ (kcal/day).
-\item[$ΔM_{gly}$] Glycogen and water mass swing (kg).
+\item[$ΔM_{gly}$] Largest glycogen and water swing (kg).
 \item[$γ$] Sleep deprivation rate (\%/h).
 \item[$ε$] Oxygen energy yield (mL O$_2$/kcal).
 \item[$η$] Sleep efficiency factor.
 \item[$κ$] Oxygen uptake per MET (mL O$_2$/kg/min).
 \item[$λ$] Metabolic adaptation rate (\%/week).
+\item[$λt$] Metabolic adaptation reached after $t$ days of a fat-loss phase (\%).
 \item[$λt_{max}$] Metabolic adaptation ceiling (\%).
-\item[$ρ$] Energy density of body fat (kcal/kg).
-\item[$σ$] Sex.
+\item[$ρ$] Energy density of the change in body mass (kcal/kg).
+\item[$ρ_{fat}$] Energy density of fat (kcal/kg).
+\item[$ρ_{lean}$] Energy density of lean tissue (kcal/kg).
+\item[$σ$] Sex constant of the Mifflin-St Jeor equation (kcal/day).
 \item[$τ$] Activity duration (min/day).
+\item[$ω$] Planned weekly gain in the lean gain phase (\%).
 \end{description}
 
 \subsection{Subscripts and Indices}
 
 \begin{description}
 \item[$adp$] Metabolic-adaptation adjusted.
-\item[$avg$] Average.
 \item[$bmr$] Relative to basal metabolic rate.
 \item[$boer$] Boer.
 \item[$C$] Vitamin C.
 \item[$cal$] Calibrated.
-\item[$des$] Desire, healthy reference value.
+\item[$des$] Desired value.
 \item[$end$] End of the calibration period.
 \item[$fat$] Fat.
 \item[$Fe$] Iron.
@@ -129,6 +140,7 @@
 \item[$hip$] Hip.
 \item[$i$] Calibration period index.
 \item[$kat$] Katch-McArdle.
+\item[$lean$] Lean tissue.
 \item[$liver$] Liver.
 \item[$m$] Body-mass term.
 \item[$min$] Lower bound.
@@ -138,6 +150,7 @@
 \item[$navy$] U.S. Navy.
 \item[$neck$] Neck.
 \item[$p$] Calibration period.
+\item[$ref$] Reference value.
 \item[$start$] Start of the calibration period.
 \item[$waist$] Waist.
 \item[$Zn$] Zinc.

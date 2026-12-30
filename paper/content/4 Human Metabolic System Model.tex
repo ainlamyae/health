@@ -8,24 +8,24 @@
 
 \subsection{Human Body Profile}
 
-The following four subsections establish the physical profile — parameters, state variable, and the derived indices built from them — that the rest of the model reads from.
+This section gives the forward model. Section 4.1 describes the body, Section 4.2 the basal metabolic rate, Section 4.3 the daily energy balance, and Section 4.4 the body mass that follows from it. Section 4.5 covers glycogen and water, and Section 4.6 lists every parameter value with its source. Section 5 then applies the model to the four phases of body mass control.
 
 \subsubsection{Human Anthropometric Parameters}
 
-Height (h), age (a), and sex (σ) are the model's fixed anthropometric and demographic parameters — individual-specific quantities that do not evolve over the timescale of the energy-balance dynamics, and enter the equations as coefficients rather than as evolving quantities. The neck, waist, and hip circumferences (C\_neck, C\_waist, C\_hip, in cm) are optional anthropometric parameters, read only by the U.S. Navy lean-body-mass estimate in Section 4.1.4.
+Height (h), age (a), and sex are fixed for one person over the time scale of the model. In eqn.~\eqref{eqn_bmrm} sex enters as the constant σ, +5 for men and −161 for women. The neck, waist, and hip circumferences ($C_{neck}$, $C_{waist}$, $C_{hip}$, in cm) are optional and are read only by the U.S. Navy method of Section 4.1.4.
 
 \subsubsection{Human Body Mass State Variable}
 
-Body mass (m) is the model's state variable — the one quantity that actually evolves over time, changing under the energy-balance feedback loop and, in turn, feeding back into that same loop the next day. Because a single day's reading of m fluctuates with water and glycogen rather than clean mass change, the model reads its 7-day rolling average, m̄ — eqn.~\eqref{eqn_msmo} — instead.
+Body mass (m) is the model's only state variable: it changes with the energy balance and feeds back into it the next day. A single reading also contains water and glycogen, so the model reads the average of the last seven days, $\bar{m}$, given in eqn.~\eqref{eqn_msmo}. If readings are missing, the average uses those that exist.
 
 \begin{equation}
 \label{eqn_msmo}
-m̄ = \frac{1}{7} × Σ m(t−i), \quad i = 0…6
+\bar{m} = \frac{1}{7} × Σ m(t−i), \quad i = 0…6
 \end{equation}
 
 \subsubsection{Healthy Human Body Mass Index}
 
-The healthy body mass m_des can equivalently be expressed as a healthy body mass index, BMI_des, computed from m_des and height h. A BMI between 18.5 and 24.9 is the World Health Organization's healthy-weight band \cite{ref_who1995}, and this figure is flagged when it falls outside that range. The relationship between m_des and BMI_des is given in eqn.~\eqref{eqn_bmig}.
+The desired body mass $m_{des}$ can also be written as a body mass index, $BMI_{des}$, by eqn.~\eqref{eqn_bmig}. A BMI of 18.5 to 24.9 is the World Health Organization's healthy range for adults \cite{ref_who1995}, and the model flags a value outside it.
 
 \begin{equation}
 \label{eqn_bmig}
@@ -34,18 +34,18 @@ BMI_{des} = \frac{m_{des}}{(h/100)^{2}}
 
 \subsubsection{Human Lean Body Mass Parameter}
 
-Lean body mass (LBM) is estimated by one of two methods. The Boer (1984) formula \cite{ref_boer1984} estimates it from body mass, height, and sex, applied sex-specifically — eqn.~\eqref{eqn_lbmm} for males, eqn.~\eqref{eqn_lbmf} for females — and needs no tape measurements, which makes it the model's default.
+Lean body mass (LBM) is estimated by one of two methods. The Boer formula \cite{ref_boer1984} needs only body mass, height, and sex, eqn.~\eqref{eqn_lbmm} for men and eqn.~\eqref{eqn_lbmf} for women, and is the default. It describes differences between people, not the change within one person, so it should be read as a rough guide during weight loss.
 
 \begin{equation}
 \label{eqn_lbmm}
-LBM_{boer} = 0.407×m̄ + 0.267×h − 19.2
+LBM_{boer} = 0.407×\bar{m} + 0.267×h − 19.2
 \end{equation}
 \begin{equation}
 \label{eqn_lbmf}
-LBM_{boer} = 0.252×m̄ + 0.473×h − 48.3
+LBM_{boer} = 0.252×\bar{m} + 0.473×h − 48.3
 \end{equation}
 
-The U.S. Navy method instead estimates body-fat percentage (BF\%) from circumferences and height, by the regressions Hodgdon and Beckett (1984) fitted for men \cite{ref_hodgdon1984m} and women \cite{ref_hodgdon1984w} — eqn.~\eqref{eqn_bfnm} for males, from neck and waist, and eqn.~\eqref{eqn_bfnf} for females, which also reads the hip. Lean body mass is then body mass less that fat mass, m\_fat, as given in eqns.~\eqref{eqn_mfat}–\eqref{eqn_lbmn}.
+The U.S. Navy method estimates the body-fat percentage (BF\%) from circumferences and height, by the regressions that Hodgdon and Beckett fitted for men \cite{ref_hodgdon1984m} and women \cite{ref_hodgdon1984w}: eqn.~\eqref{eqn_bfnm} for men and eqn.~\eqref{eqn_bfnf} for women. The waist is measured at the navel in men and at its narrowest point in women. The standard error is about 3.5 to 4 percentage points, so a small change should not be over-read. Fat mass and lean mass follow from eqns.~\eqref{eqn_mfat}–\eqref{eqn_lbmn}. BF\% changes as body mass falls, so each value belongs to the date of its measurement and must not be applied to earlier or later dates.
 
 \begin{equation}
 \label{eqn_bfnm}
@@ -57,14 +57,14 @@ BF\% = \frac{495}{1.29579 − 0.35004×\log_{10}(C_{waist} + C_{hip} − C_{neck
 \end{equation}
 \begin{equation}
 \label{eqn_mfat}
-m_{fat} = m̄ × BF\%/100
+m_{fat} = \bar{m} × BF\%/100
 \end{equation}
 \begin{equation}
 \label{eqn_lbmn}
-LBM_{navy} = m̄ − m_{fat} = m̄ × (1 − BF\%/100)
+LBM_{navy} = \bar{m} − m_{fat} = \bar{m} × (1 − BF\%/100)
 \end{equation}
 
-The LBM the rest of the model reads — Katch-McArdle basal metabolic rate, the protein band, and the glycogen store — is whichever of the two is selected, as given in eqn.~\eqref{eqn_lbms}; the U.S. Navy estimate falls back to Boer until its circumferences are known.
+One of the two is selected, eqn.~\eqref{eqn_lbms}, and is used by the Katch-McArdle equation, the protein band, and the glycogen store. The U.S. Navy method falls back to Boer until the circumferences are known.
 
 \begin{equation}
 \label{eqn_lbms}
@@ -73,11 +73,11 @@ LBM = LBM_{boer} \quad \text{or} \quad LBM_{navy}
 
 \subsection{Basal Metabolic Rate}
 
-Basal metabolic rate (BMR) is the energy the body spends at rest, before any movement. The following four subsections give the four estimates of it the model carries — two predictive equations, one calibrated against logged data, and one adapted to time on the diet — and the average of whichever are known.
+Basal metabolic rate (BMR) is the energy that the body spends at rest. The model offers two published equations, a calibrated value, and an adapted value. All four are estimates; only a measurement by indirect calorimetry gives the true value for one person. Exactly one of them is used at a time: calibration and adaptation would otherwise correct the same difference twice.
 
 \subsubsection{Katch-McArdle Basal Metabolic Rate}
 
-The Katch-McArdle equation predicts basal metabolic rate directly from lean body mass rather than from age and sex, reflecting that metabolically active tissue — not fat mass — drives basal metabolic rate \cite{ref_katch1996}, as given in eqn.~\eqref{eqn_bmrk}.
+The equation widely known as Katch-McArdle, which Cunningham published from a review of earlier studies \cite{ref_cunningham1991}, predicts BMR from lean body mass, eqn.~\eqref{eqn_bmrk}. Lean mass explains most, though not all, of the variation in BMR between people.
 
 \begin{equation}
 \label{eqn_bmrk}
@@ -86,37 +86,39 @@ BMR_{kat} = 370 + 21.6×LBM
 
 \subsubsection{Mifflin-St Jeor Basal Metabolic Rate}
 
-The Mifflin-St Jeor equation instead predicts basal metabolic rate from body mass, height, age, and sex, and was derived by regression on indirect-calorimetry measurements from 498 healthy adults \cite{ref_mifflin1990}, as given in eqn.~\eqref{eqn_bmrm}; it serves as the model's default basal-metabolic-rate formula.
+The Mifflin-St Jeor equation predicts BMR from body mass, height, age, and sex. It was fitted to indirect calorimetry in 498 healthy adults \cite{ref_mifflin1990}, eqn.~\eqref{eqn_bmrm}, and is the model's default.
 
 \begin{equation}
 \label{eqn_bmrm}
-BMR_{mif} = 10×m̄ + 6.25×h − 5×a + σ
+BMR_{mif} = 10×\bar{m} + 6.25×h − 5×a + σ
 \end{equation}
 
-\subsubsection{Calibrated Basal Metabolic Rate}
+\subsubsection{Calibrated Maintenance Offset}
 
-The calibrated basal metabolic rate corrects whichever predictive equation is active, BMR, by an offset measured from logged data over n\_p back-to-back periods of L\_p days each, ending yesterday. For each period i, the average daily energy deficit the logs imply, D\_i, is set against the deficit the period's actual body-mass change implies, ΔM\_i, as given in eqns.~\eqref{eqn_bcdi}–\eqref{eqn_bcdm}; the gap between the two is energy the equation has misattributed to resting expenditure. The periods are weighted linearly from 0.1 for the oldest to 1.0 for the newest, as given in eqn.~\eqref{eqn_bcwi}, so recent behaviour counts most, and the weighted mean gap is added to BMR, as given in eqn.~\eqref{eqn_bmrc}.
+The calibrated value $BMR_{cal}$ adds an offset that is measured from the person's own logs. The idea is not new: Hall and Chow estimated real energy intake from repeated weighing \cite{ref_hallchow2011}, and Sanghvi et al. validated such a method \cite{ref_sanghvi2015}. The offset uses $n_{p}$ ≥ 2 back-to-back periods of $L_{p}$ days, ending yesterday. In each period i, the mean logged energy balance $EB_{i}$, eqn.~\eqref{eqn_bcdi}, is compared with the balance that the change in $\bar{m}$, from the day before the period to its last day, implies, $ΔM_{i}$, eqn.~\eqref{eqn_bcdm}. The periods are weighted from 0.1 for the oldest to 1.0 for the newest, eqn.~\eqref{eqn_bcwi}, and the weighted mean difference is added to BMR, eqn.~\eqref{eqn_bmrc}. The result may pass the two published equations by at most 10\%.
+
+Despite its symbol, $BMR_{cal}$ is not a measured basal metabolic rate. The offset collects every systematic error: food that was not logged, activity, the thermic effect of food, sleep, and water. It is also noisy, because 0.5 kg of water gained or lost over 28 days looks like about 140 kcal per day. Section 7 shows the effect of this noise.
 
 \begin{equation}
 \label{eqn_bcdi}
-D_{i} = TEI − BMR − AEE − TEF + SD, \quad \text{averaged over period } i
+EB_{i} = TEI − BMR − AEE − TEF + SD, \quad \text{averaged over period } i
 \end{equation}
 \begin{equation}
 \label{eqn_bcdm}
-ΔM_{i} = \frac{(m̄_{end,i} − m̄_{start,i}) × ρ}{L_{p}}
+ΔM_{i} = \frac{(\bar{m}_{end,i} − \bar{m}_{start,i}) × ρ}{L_{p}}
 \end{equation}
 \begin{equation}
 \label{eqn_bcwi}
-w_{i} = 0.1 + 0.9 × \frac{i}{n_{p} − 1}
+w_{i} = 0.1 + 0.9 × \frac{i}{n_{p} − 1}, \quad i = 0…n_{p} − 1
 \end{equation}
 \begin{equation}
 \label{eqn_bmrc}
-BMR_{cal} = BMR + \frac{Σ w_{i} × (D_{i} − ΔM_{i})}{Σ w_{i}}
+BMR_{cal} = BMR + \frac{Σ w_{i} × (EB_{i} − ΔM_{i})}{Σ w_{i}}
 \end{equation}
 
 \subsubsection{Adapted Basal Metabolic Rate}
 
-Sustained dieting lowers basal metabolic rate faster than the lost mass alone explains. That metabolic adaptation grows with weeks on the diet (t/7) at a rate λ up to a ceiling λt\_max ≈ 10–15\%, as given in eqn.~\eqref{eqn_ladp}, and drags BMR down by that same factor, as given in eqn.~\eqref{eqn_bmra}.
+During weight loss, metabolic rate can fall by more than the lost mass explains. The model can represent this metabolic adaptation as a reduction that grows by λ percent per week on the diet up to a ceiling $λt_{max}$, eqns.~\eqref{eqn_ladp}–\eqref{eqn_bmra}. Here t counts from the start of the fat-loss phase, so the reduction starts again from zero with each new phase, and it is zero in the other three phases. This rule is an assumption, and the evidence is mixed. A systematic review found adaptation in 27 of 33 studies, but smaller or non-significant values in the better designed ones \cite{ref_nunes2022}. In 171 women it averaged 54 kcal per day after a 12 kg loss \cite{ref_martins2020}; it was about halved after four weeks of stable weight in another trial \cite{ref_martins2020eb}; yet it was still near 500 kcal per day six years after extreme loss \cite{ref_fothergill2016}. A steady rise to 12\%, about 200 kcal per day at a BMR of 1,600 kcal, is therefore well above the typical value after moderate loss but not an upper bound, and the option is off by default.
 
 \begin{equation}
 \label{eqn_ladp}
@@ -124,69 +126,88 @@ Sustained dieting lowers basal metabolic rate faster than the lost mass alone ex
 \end{equation}
 \begin{equation}
 \label{eqn_bmra}
-BMR_{adp}(t) = BMR × (1 − λt)
+BMR_{adp}(t) = BMR × (1 − λt/100)
 \end{equation}
 
 \subsection{Energy Balance Components}
 
-The following five subsections build up the daily energy balance itself on top of that basal metabolic rate — activity expenditure, the sleep and food-related corrections to it, the weekly rate it has to sustain, and the daily intake that identity solves for.
+The daily energy balance adds activity, the thermic effect of food, and an assumed effect of short sleep to the basal metabolic rate. Two signs are kept apart throughout: the energy balance EB is negative when energy is lost, and the planned deficit D is positive for a loss.
 
 \subsubsection{Activity Energy Expenditure}
 
-AEE quantifies the additional energy expended by scheduled physical activity, computed from metabolic equivalents (MET), body mass, activity duration (τ), oxygen uptake per MET (κ), and the oxygen energy yield (ε), following the generalized metabolic equations of the American College of Sports Medicine \cite{ref_acsm2017}, as given in eqn.~\eqref{eqn_eact}.
+AEE is the energy cost of logged activity, computed from the metabolic equivalent (MET), body mass, duration (τ), oxygen uptake per MET (κ), and the energy yield of oxygen (ε), following the American College of Sports Medicine \cite{ref_acsm2018}, eqn.~\eqref{eqn_eact}. MET is a gross value that already includes rest, while BMR covers all 24 hours, so resting energy is counted twice during activity. The model partly offsets this with κ = 3 in place of the conventional 3.5 mL/kg/min, which is the author's choice. Section 7.6 reports the result for net MET.
 
 \begin{equation}
 \label{eqn_eact}
-AEE = \frac{MET × m̄ × τ × κ}{ε}
+AEE = \frac{MET × \bar{m} × τ × κ}{ε}
 \end{equation}
 
 \subsubsection{Sleep Deprivation Effect}
 
-Insufficient sleep has been shown to reduce fat loss and increase lean-mass loss during caloric restriction \cite{ref_nedeltcheva2010}, so a given energy deficit yields less fat loss on a short night than on a full one. The Sleep Efficiency Factor η captures this reduction as a function of the sleep deprivation rate (γ), the assumed desire sleep (s\_des), and actual sleep length (s), as given in eqn.~\eqref{eqn_slef}.
+In one crossover study, dieters who slept less lost the same body mass but less of it as fat \cite{ref_nedeltcheva2010}. The model turns this into a simpler and stronger assumption: each hour of sleep below the desired $s_{des}$ makes a deficit γ percent less effective, through the factor η in eqn.~\eqref{eqn_slef}. The resulting energy, SD, is given in eqn.~\eqref{eqn_sdef}. For a logged day in surplus the same expression makes the surplus larger; this occurred on four days of the case study and changed its result by 0.01 kg. No study supports this form or the value γ = 3\% per hour; it is kept as a labeled assumption, and γ = 0 removes it.
 
 \begin{equation}
 \label{eqn_slef}
 η = 1 − \frac{γ}{100} × \max(0, s_{des} − s)
 \end{equation}
+\begin{equation}
+\label{eqn_sdef}
+SD = (1 − η) × |TEI − BMR − AEE − TEF|
+\end{equation}
 
-\subsubsection{Weekly Fat Loss Rate}
+\subsubsection{Weekly Rate of Change}
 
-A weekly body-mass loss of 0.5–1\% is the range associated with preserving lean mass and strength during caloric restriction in trained individuals, whereas faster loss increasingly comes at the expense of lean tissue \cite{ref_garthe2011}. This share of body mass is defined in eqn.~\eqref{eqn_dmpc}. There, Δm is the desire weekly fat loss in kilograms, and Δm\% expresses that loss as a percentage of the current body mass m̄. The corresponding daily energy deficit D is then obtained by converting that weekly fat loss into a daily figure via the fat energy density ρ, adjusted by the Sleep Efficiency Factor η, as given in eqn.~\eqref{eqn_defc}.
+The plan is set by Δm, the desired loss of body mass per week, or by the same loss as a percentage of $\bar{m}$, eqn.~\eqref{eqn_dmpc}. A negative Δm is a gain. The planned daily deficit D follows from the energy density ρ, eqn.~\eqref{eqn_defc}. The value ρ = 7,700 kcal/kg describes a mixed loss of fat and lean tissue. It fits people with more than about 30 kg of body fat and overstates the deficit that leaner people need; body fat alone holds about 9,440 kcal/kg \cite{ref_hall2008}. Because η represents a loss that is less effective, a plan applies it to a deficit only: for a gain, η = 1. Section 5 gives the rate for each phase.
 
 \begin{equation}
 \label{eqn_dmpc}
-Δm\% = 100 × \frac{Δm}{m̄}
+Δm\% = 100 × \frac{Δm}{\bar{m}}
 \end{equation}
 \begin{equation}
 \label{eqn_defc}
-D = \frac{Δm × ρ}{7 × η}
+D = \frac{Δm × ρ}{7 × η}, \quad η = 1 \text{ when } Δm ≤ 0
 \end{equation}
 
 \subsubsection{Thermic Effect of Food}
 
-Digesting, absorbing, and metabolizing food itself consumes energy — the thermic effect of food (TEF) — typically amounting to 5–15\% of daily energy expenditure on a mixed diet, with protein eliciting the largest effect per calorie \cite{ref_westerterp2004}. The thermic cost differs by macronutrient — commonly cited figures put protein near 20–30\% of its own calories, carbohydrate near 5–10\%, and fat near 0–3\% \cite{ref_westerterp2004} — but here TEF is modeled as a single fixed share f of the total energy intake (TEI, introduced below) rather than a macronutrient-weighted sum, as given in eqn.~\eqref{eqn_tefq}, and is folded into the intake identity by solving rather than by simple addition.
+Digesting and storing food costs energy, the thermic effect of food (TEF), about 5–15\% of daily expenditure on a mixed diet \cite{ref_westerterp2004}. It is highest for protein, commonly 20–30\% of its energy, against 5–10\% for carbohydrate and 0–3\% for fat \cite{ref_westerterp2004}. For a logged day the model adds 25\% of the energy of protein, 7.5\% of that of carbohydrate, and 2\% of that of fat, values chosen within these ranges. For a plan, whose foods are not yet known, it uses one fixed share f of the total energy intake (TEI), eqn.~\eqref{eqn_tefq}.
 
 \begin{equation}
 \label{eqn_tefq}
 TEF = f × TEI
 \end{equation}
 
-\subsubsection{Desire Daily Intake}
+\subsubsection{Desired Daily Intake}
 
-The desire daily intake TEI is the calorie level that, net of the thermic effect of food, still leaves the desired deficit D on top of maintenance (BMR + AEE). Because TEF is itself a share of TEI rather than a fixed amount, the identity is solved for TEI directly — placing (1 − f) in the denominator — instead of treating TEF as a further subtraction, as given in eqn.~\eqref{eqn_eink}.
+The desired intake is the TEI that leaves the deficit D. Because TEF is itself a share of TEI, the identity is solved for TEI, which puts (1 − f) in the denominator, eqn.~\eqref{eqn_eink}. This is the inverse of the energy balance, and it has one unknown: activity and sleep are chosen by the person, and only intake is solved.
 
 \begin{equation}
 \label{eqn_eink}
 TEI = BMR + AEE + TEF − D = \frac{BMR + AEE − D}{1 − f}
 \end{equation}
 
+\subsubsection{Daily Energy Balance and Body Mass Update}
+
+For each day k, the energy balance EB sums the terms above, eqn.~\eqref{eqn_ebal}, and body mass moves by that energy divided by ρ, eqn.~\eqref{eqn_mupd}. In a simulation, BMR and AEE are computed at the simulated body mass. The scale reading also contains the glycogen and water of Section 4.5, which is not added to the state.
+
+\begin{equation}
+\label{eqn_ebal}
+EB(k) = TEI − BMR − AEE − TEF + SD
+\end{equation}
+\begin{equation}
+\label{eqn_mupd}
+m(k + 1) = m(k) + \frac{EB(k)}{ρ}
+\end{equation}
+
 \subsection{Maintenance and Mass Trajectory}
 
-Maintenance energy expenditure M(m̄) = A + B×m̄ is affine in body mass under either basal-metabolic-rate formula, with the coefficients A and B given in eqns.~\eqref{eqn_amif}–\eqref{eqn_bkat}. Under Katch-McArdle, c\_m, c\_h, and c\_0 are the same sex-specific Boer coefficients from eqn.~\eqref{eqn_lbmm}/\eqref{eqn_lbmf} (0.407, 0.267, −19.2 for males; 0.252, 0.473, −48.3 for females), substituted in place of LBM so A and B stay linear in h alone; on LBM\_navy, c\_h = c\_0 = 0 and c\_m = 1 − BF\%/100, since BF\% does not depend on body mass. Holding intake TEI fixed then drives body mass toward a single equilibrium m∞ = (TEI − A)/B, as given in eqn.~\eqref{eqn_meqm}, and mass approaches that equilibrium exponentially over the elapsed time t (in days) rather than linearly — the same first-order dynamics used to model human body-mass change under sustained energy imbalance \cite{ref_chow2008} — as given in eqn.~\eqref{eqn_mdec}, with t to a healthy mass following from inverting that decay in eqn.~\eqref{eqn_tday}.
+The intake that holds a body mass m steady is M(m) = A + B×m, a straight line in m, with A and B from eqns.~\eqref{eqn_amif}–\eqref{eqn_bkat}. Under Katch-McArdle, $c_{m}$, $c_{h}$, and $c_{0}$ are the Boer coefficients of eqns.~\eqref{eqn_lbmm}–\eqref{eqn_lbmf}. With a U.S. Navy value, $c_{h}$ = $c_{0}$ = 0 and $c_{m}$ = 1 − BF\%/100; this holds BF\% constant and is acceptable only over a short horizon. The model is a simplified case of the two-compartment model of Chow and Hall \cite{ref_chow2008}, with one state and a fixed ρ.
 
-When a fixed weekly percentage of body mass Δm\% is held instead of a fixed intake, the loop closes differently: mass is re-derived from itself every period rather than converging on an equilibrium, giving proportional decay with no plateau, as given in eqns.~\eqref{eqn_mprp}–\eqref{eqn_tprp}.
+If intake is held constant and sleep is adequate (η = 1), body mass follows the differential equation \eqref{eqn_mode}. It approaches the equilibrium m∞ of eqn.~\eqref{eqn_meqm} exponentially, eqn.~\eqref{eqn_mdec}, and reaches $m_{des}$ after the time in eqn.~\eqref{eqn_tday}. That time exists only if $m_{des}$ lies between $\bar{m}$ and m∞. The factor (1 − f) appears because part of any extra intake is lost as TEF; an earlier version of this paper left it out, which made the forecast time about 14\% too short.
 
-Metabolic adaptation drags this trajectory further: sustained dieting lowers BMR faster than the lost mass alone explains, growing with weeks on the diet (t/7) up to a ceiling λt\_max ≈ 10–15\%, per eqn.~\eqref{eqn_ladp}, and dragging BMR down by that same factor, per eqn.~\eqref{eqn_bmra}. Because only the BMR-derived half of A and B actually depends on metabolic rate, the adapted coefficients scale just that half, per eqns.~\eqref{eqn_amta}–\eqref{eqn_batk}, giving an adapted equilibrium m∞\_adp — sitting above the naively-computed m∞, which is the overshoot a constant-BMR forecast predicts — as given in eqn.~\eqref{eqn_mplt}.
+Two other plans are possible. If a fixed loss in kilograms per week is held, which is the default, body mass falls in a straight line, eqns.~\eqref{eqn_mlin}–\eqref{eqn_tlin}. If a fixed percentage is held, the loss shrinks with body mass, eqns.~\eqref{eqn_mprp}–\eqref{eqn_tprp}. In both, intake must be lowered again and again as $\bar{m}$ falls.
+
+If the adaptation of eqn.~\eqref{eqn_ladp} is switched on, only the part of A and B that comes from BMR is reduced, eqns.~\eqref{eqn_amta}–\eqref{eqn_batk}, and the equilibrium rises to $m∞_{adp}$, eqn.~\eqref{eqn_mplt}. Because λt changes with time, the arrival time then has no closed form and must be found by stepping eqns.~\eqref{eqn_ebal}–\eqref{eqn_mupd} day by day.
 
 \begin{equation}
 \label{eqn_amif}
@@ -205,36 +226,48 @@ A = \frac{370 + 21.6×(c_{h}×h + c_{0})}{1 − f} \quad \text{under Katch}
 B = \frac{21.6×c_{m} + (MET × τ × κ / ε)}{1 − f} \quad \text{under Katch}
 \end{equation}
 \begin{equation}
+\label{eqn_mode}
+ρ × \frac{dm}{dt} = (1 − f) × (TEI − A − B×m)
+\end{equation}
+\begin{equation}
 \label{eqn_meqm}
 m∞ = \frac{TEI − A}{B}
 \end{equation}
 \begin{equation}
 \label{eqn_mdec}
-m̄(t) = m∞ + (m̄ − m∞) × e^{−B×t/ρ}
+\bar{m}(t) = m∞ + (\bar{m} − m∞) × e^{−B×(1 − f)×t/ρ}
 \end{equation}
 \begin{equation}
 \label{eqn_tday}
-t = \frac{ρ}{B} × \ln\!\left[ \frac{m̄ − m∞}{m_{des} − m∞} \right]
+t = \frac{ρ}{B × (1 − f)} × \ln\!\left[ \frac{\bar{m} − m∞}{m_{des} − m∞} \right]
+\end{equation}
+\begin{equation}
+\label{eqn_mlin}
+\bar{m}(t) = \bar{m} − Δm × t/7
+\end{equation}
+\begin{equation}
+\label{eqn_tlin}
+t = \frac{7 × (\bar{m} − m_{des})}{Δm}
 \end{equation}
 \begin{equation}
 \label{eqn_mprp}
-m̄(t) = m̄ × (1 − Δm\%/100)^{t/7}
+\bar{m}(t) = \bar{m} × (1 − Δm\%/100)^{t/7}
 \end{equation}
 \begin{equation}
 \label{eqn_tprp}
-t = \frac{7 × \ln(m̄ / m_{des})}{−\ln(1 − Δm\%/100)}
+t = \frac{7 × \ln(\bar{m} / m_{des})}{−\ln(1 − Δm\%/100)}
 \end{equation}
 \begin{equation}
 \label{eqn_amta}
-A_{adp} = A × (1 − λt)
+A_{adp} = A × (1 − λt/100)
 \end{equation}
 \begin{equation}
 \label{eqn_bata}
-B_{adp} = \frac{10×(1 − λt) + (MET × τ × κ / ε)}{1 − f} \quad \text{under Mifflin}
+B_{adp} = \frac{10×(1 − λt/100) + (MET × τ × κ / ε)}{1 − f} \quad \text{under Mifflin}
 \end{equation}
 \begin{equation}
 \label{eqn_batk}
-B_{adp} = \frac{21.6×c_{m}×(1 − λt) + (MET × τ × κ / ε)}{1 − f} \quad \text{under Katch}
+B_{adp} = \frac{21.6×c_{m}×(1 − λt/100) + (MET × τ × κ / ε)}{1 − f} \quad \text{under Katch}
 \end{equation}
 \begin{equation}
 \label{eqn_mplt}
@@ -243,11 +276,11 @@ m∞_{adp} = \frac{TEI − A_{adp}}{B_{adp}}
 
 \subsection{Glycogen and Water Storage}
 
-Skeletal muscle stores glycogen at a density g\_musc of roughly 13–15 g per kg of wet muscle mass, and each gram of stored glycogen binds a further r ≈ 3–4 g of water — figures drawn from classic glycogen-depletion and -repletion studies \cite{ref_olsson1970}. The muscle-tissue mass that actually holds glycogen is estimated from the skeletal-muscle share s of lean mass, as given in eqn.~\eqref{eqn_mmus}; the resulting glycogen store, from that muscle mass at density g\_musc plus a roughly constant liver reserve g\_liver (≈ 100 g), is given in eqn.~\eqref{eqn_mgly}; and the associated bound-water swing, scaled by r — the day-to-day scale movement glycogen and water can account for on their own, distinct from real fat-mass change — is given in eqn.~\eqref{eqn_dmgl}.
+Glycogen is stored with water, so body mass can change quickly without any change in fat \cite{ref_olsson1970}. The model estimates the muscle mass from the share $s_{musc}$ of lean mass, eqn.~\eqref{eqn_mmus}, the glycogen it can hold from the density $g_{musc}$ plus a liver store $g_{liver}$, eqn.~\eqref{eqn_mgly}, and the mass of that glycogen with its water from the ratio r, eqn.~\eqref{eqn_dmgl}. $ΔM_{gly}$ is thus the change from full to empty stores. It is an upper bound for this effect, not the usual change from one day to the next.
 
 \begin{equation}
 \label{eqn_mmus}
-m_{musc} = s × LBM
+m_{musc} = s_{musc} × LBM
 \end{equation}
 \begin{equation}
 \label{eqn_mgly}
@@ -257,3 +290,39 @@ m_{gly} = g_{musc} × m_{musc} + g_{liver}
 \label{eqn_dmgl}
 ΔM_{gly} = \frac{m_{gly} × (1 + r)}{1000}
 \end{equation}
+
+\subsection{Parameter Values}
+
+Table~\ref{tab_param} lists the parameters of Sections 4 and 5. “Author's choice” marks a value for which no direct source was found.
+
+\begin{table}
+\caption[Parameter values.]{Parameter values of the body-mass model. The case study of Section 7 uses the same values, except that TEF comes from the logged macronutrients.}
+\label{tab_param}
+\begin{tabular}{llll}
+\hline
+Parameter & Symbol & Value & Source \\
+\hline
+Energy density of the change in body mass & ρ & 7,700 kcal/kg & Convention for mixed loss; fat alone about 9,440 \cite{ref_hall2008} \\
+Energy density of fat & $ρ_{fat}$ & 9,440 kcal/kg & \cite{ref_hall2008} \\
+Energy density of lean tissue & $ρ_{lean}$ & 1,820 kcal/kg & \cite{ref_hall2008} \\
+Sex constant & σ & +5 men, −161 women & \cite{ref_mifflin1990} \\
+Thermic effect of food, plan & f & 0.135 & Author's choice, within 0.05–0.15 \cite{ref_westerterp2004} \\
+TEF of protein, carbohydrate, fat, logged day & — & 25\%, 7.5\%, 2\% & Within the ranges of \cite{ref_westerterp2004} \\
+Oxygen uptake per MET & κ & 3 mL/kg/min & Author's choice; convention 3.5 \cite{ref_acsm2018} \\
+Energy yield of oxygen & ε & 200 mL/kcal & About 5 kcal per liter \cite{ref_acsm2018} \\
+Sleep deprivation rate & γ & 3\% per hour & Author's choice \\
+Desired sleep & $s_{des}$ & 8 h & Author's choice \\
+Adaptation rate & λ & 1\% per week & Author's choice; off by default \\
+Adaptation ceiling & $λt_{max}$ & 12\% & Author's choice \\
+Calibration periods & $n_{p}$ & 4 & Author's choice \\
+Length of a period & $L_{p}$ & 7 days & Author's choice \\
+Limit of $BMR_{cal}$ & — & 10\% beyond the equations & Author's choice \\
+Muscle share of lean mass & $s_{musc}$ & 0.45 & Author's choice \\
+Muscle glycogen density & $g_{musc}$ & 14 g/kg & Author's choice \\
+Liver glycogen & $g_{liver}$ & 100 g & Author's choice \\
+Water per gram of glycogen & r & 3 g/g & \cite{ref_olsson1970} \\
+Largest maintenance correction & $D_{max}$ & 200 kcal/day & Author's choice \\
+Weekly gain in lean gain & ω & 0.25\% & \cite{ref_iraki2019} \\
+\hline
+\end{tabular}
+\end{table}

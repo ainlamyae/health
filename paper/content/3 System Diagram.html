@@ -32,7 +32,7 @@
 
     <rect x="550" y="265" width="180" height="110" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="640" y="312" font-size="11.5" font-weight="600">Energy Balance</text>
-    <text x="640" y="335" font-size="12" fill="var(--color-text)">D = TEI − (BMR + AEE + TEF)</text>
+    <text x="640" y="335" font-size="10" fill="var(--color-text)">EB = TEI − BMR − AEE − TEF + SD</text>
 
     <rect x="810" y="185" width="180" height="65" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="900" y="213" font-size="11.5" font-weight="600">Glycogen + Water Swing</text>
@@ -40,7 +40,7 @@
 
     <rect x="810" y="272" width="180" height="65" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="900" y="300" font-size="11.5" font-weight="600">Body Mass Change</text>
-    <text x="900" y="320" font-size="12" fill="var(--color-text)">m(t) = m̄ + D / ρ</text>
+    <text x="900" y="320" font-size="12" fill="var(--color-text)">m(k+1) = m(k) + EB / ρ</text>
   </g>
 
   <!-- Every arrow carries one named signal and meets its block's edge perpendicularly. -->
@@ -73,7 +73,7 @@
     <text x="505" y="350" text-anchor="middle">TEF</text>
     <text x="598" y="440" text-anchor="middle">SD</text>
     <text x="510" y="396" text-anchor="middle">TEI</text>
-    <text x="770" y="298" text-anchor="middle">D</text>
+    <text x="770" y="298" text-anchor="middle">EB</text>
     <text x="1000" y="330" text-anchor="middle">m(t)</text>
     <text x="1030" y="262" text-anchor="start">ΔM_gly</text>
     <text x="424" y="125" text-anchor="middle">m̄</text>
@@ -114,5 +114,5 @@
     <text x="1176" y="330">body mass, kg)</text>
   </g>
 </svg>
-<figcaption>Fig. 1. Block diagram of the human metabolic system model; the shaded region marks the system boundary. External inputs enter from the left: height, age, and sex (h, a, σ), activity (τ, MET), total energy intake (TEI), sleep duration (s), and elapsed time (t). The Basal Metabolic Rate, Activity Energy Expenditure, Thermic Effect of Food, and Sleep Deprivation Effect blocks feed the Energy Balance block, whose daily energy deficit D drives the Body Mass Change block. The Glycogen + Water Swing ΔM_gly is added to that body mass to give the measured body mass m, which is fed back through the 7-Day Rolling Average as m̄ to the Basal Metabolic Rate, Activity Energy Expenditure, and Glycogen + Water Swing blocks.</figcaption>
+<figcaption>Fig. 1. Block diagram of the human metabolic system model; the shaded region marks the system boundary. External inputs enter from the left: height, age, and sex (h, a, σ), activity (τ, MET), total energy intake (TEI), sleep duration (s), and elapsed time (t). The Basal Metabolic Rate, Activity Energy Expenditure, Thermic Effect of Food, and Sleep Deprivation Effect blocks feed the Energy Balance block, whose daily result EB, negative in a deficit, is added up by the Body Mass Change block. The Glycogen + Water Swing, at most ΔM_gly, moves the scale reading but is not added to the state; the result is the measured body mass m, which is fed back through the 7-Day Rolling Average as m̄ to the Basal Metabolic Rate, Activity Energy Expenditure, and Glycogen + Water Swing blocks.</figcaption>
 </figure>

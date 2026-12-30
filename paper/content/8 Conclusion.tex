@@ -1,0 +1,66 @@
+\section{Discussion}
+
+\subsection{Main Findings}
+
+In this record the energy log reproduced the pattern of the loss: the same direction in every 28-day period and a similar pace, 0.78 against 0.86 kg per week. For data from a person, whose body and habits change daily, this pattern is more informative than an exact match on one day. The level was less close, because every plausible BMR estimate predicted too little loss. The primary analysis ended 2.0 kg too high, 9\% of the loss, and the uncertainty of the inputs is larger than that. An earlier version of this paper reported a gap of 1.1 kg; that result depended on applying the final body-fat percentage to the first day and is withdrawn.
+
+Three results argue against added complexity. The plain Mifflin-St Jeor equation forecast 28 days ahead better than the version with a fitted offset and better than a straight line. The assumed adaptation, 1\% per week up to 12\%, increased the error, which agrees with studies that find a small average adaptation \cite{ref_martins2020}, \cite{ref_nunes2022}. The sleep term did not improve the fit either. These are results from one person and cannot be generalized, but they show which parts of the model still lack support.
+
+The nutrient log showed what a body-mass model alone cannot: a diet planned for energy and protein was still short of five nutrients. It also showed a weakness of such a log: the values of a few common foods can decide whether fat and sodium look high. Whether seeing such a gap leads to a better diet was not tested.
+
+\subsection{Limitations}
+
+\begin{description}
+\item[One person] There is one participant, an adult man, and no control. The participant used the app and saw its results, so the record is not blinded.
+\item[Same data] The model was developed while the record was being collected, so its parameter choices may have been influenced by it, and five BMR options were compared on it.
+\item[Intake] Food was self-logged. A steady error of 5\% changes the end point by 1.3 kg. For a few foods the recorded energy and macronutrients disagree, which makes the fat, carbohydrate, and sodium means uncertain and, if the macronutrients are the correct ones, would raise the end gap to 3.5–5.6 kg. Added salt was not logged. No independent measure, such as doubly labeled water, was available.
+\item[Body composition] Two tape estimates exist and none from the start. In military trainees, circumference equations missed changes that absorptiometry detected \cite{ref_foulis2023}, so the lean share of the loss is not known.
+\item[Resting metabolism] BMR was not measured. A published equation can miss by 10\% or more in one person, and the calibrated value lags behind the data, so none of the BMR values can be called accurate.
+\item[Activity] AEE uses gross MET, so resting energy is counted twice during activity. Net MET would raise the end gap to 3.6 kg.
+\item[One mass state] A fixed ρ cannot describe the early loss of water or a change in the share of fat, and it fails in recomposition (Section 5.3).
+\item[Forecasts] The forecasts used the intake logged later. A real forecast must also predict what the person will eat.
+\item[Targets] The daily targets of the inverse model, and how well the participant kept to them, were not evaluated.
+\item[Phases] Only fat loss was observed. The rules for the other three phases rest on the literature.
+\item[Supplements] One constant amount was assumed for all 184 days.
+\end{description}
+
+\subsection{Intended Use and Safety}
+
+The model is intended for adults who wish to plan and understand their own energy balance. It is not a medical device and does not diagnose. It should not be used to plan a deficit under age 18, in pregnancy or breastfeeding, with a current or past eating disorder, with kidney disease, or with a body mass already below the healthy range, except under professional care. People who take medicines for diabetes or blood pressure need medical advice first, because doses may have to change as mass falls.
+
+The model sets no hard lower limit on intake; it only colors a warning. Diets of 800–1,200 kcal per day belong in a supervised program and should last no longer than 12 weeks, and those below 800 kcal in specialist care \cite{ref_nice2025}. A plan should be stopped and discussed with a clinician if binge eating, fainting, or a loss clearly faster than planned appears. The case study does not meet a cautious reading of these rules: it was unsupervised, and its average intake was 1,386 kcal per day.
+
+\subsection{Requirements Revisited}
+
+Table~\ref{tab_req} returns to the six requirements of Section 2.6.
+
+\begin{table}
+\caption[Requirements and evidence.]{The six requirements of Section 2.6, where each is addressed, and the evidence so far.}
+\label{tab_req}
+\begin{tabular}{llll}
+\hline
+Requirement & Addressed in & Evidence & Status \\
+\hline
+(1) Dynamic, with adaptation & Sections 4.2 to 4.4 & Table~\ref{tab_recon}; adaptation raised the error & Partly met \\
+(2) Personal, updated daily & Section 4.2.3 & Table~\ref{tab_forecast}; a simplified offset did not help & Partly met \\
+(3) Nutrients of each food & Appendix C & 98\% of energy matched; some nutrients lack data & Partly met \\
+(4) Compared with daily ranges & Section 6 & Table~\ref{tab_intake} & Met for one person \\
+(5) Sources or assumptions stated & Section 4.6 and Section 6 & Inspection & Met \\
+(6) Error and uncertainty reported & Section 7 & Tables~\ref{tab_recon} to \ref{tab_forecast} & Met for one person \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+This paper describes, at the level of equations, a personal model that sets daily nutrient ranges beside the dynamics of body mass. Its parts are established: dynamic energy-balance models and their inverse, calibration from logged intake and weight, and the Dietary Reference Intakes. The paper adds an open statement of the equations and parameter values that join them, a rule and its evidence for each of four phases, fat loss, maintenance, recomposition, and lean gain, and an honest measure of the error on one record. In 184 days of self-tracking, average body mass fell by 21.7 kg; the simulation from the energy log followed the same pattern and ended 2.0 kg too high, and forecasts of 28 days had an RMSE of 0.5 kg when intake was known. A simplified calibration, the adaptation term, and the sleep term did not improve the prediction. The nutrient log found five mean intakes below the recommended amount. These results show that the approach is feasible for one motivated person. They do not show that it is valid for others, that it is safe without supervision, or that it improves health. The next steps are a study of a larger and more diverse group with measured body composition from the first day, an independent measure of energy intake, blood markers of nutrient status, and a two-state model of fat and lean mass.
+
+\section{Declarations}
+
+\begin{description}
+\item[Participant and consent] One participant took part voluntarily and agreed to the publication of these data.
+\item[Ethics] No ethics review was sought for this self-tracked record, and no clinician was involved.
+\item[Competing interests] The author developed the Health app that implements the model.
+\item[Data] The daily log is personal health data and is not published. The figures plot daily totals, and the text gives means and errors. The Health app keeps the log in a Google Sheet that the user owns; its artificial-intelligence features are optional and send data to the chosen provider only when the user adds a key.
+\item[Code] The app and the calculators of Appendices A to C are available at https://ainlamyae.github.io/health/. The calculators load the current version of the app, which may be newer than the version used here.
+\end{description}

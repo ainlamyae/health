@@ -12,9 +12,10 @@ The [Paper](https://ainlamyae.github.io/health/paper/) is the model behind the a
 | 2 Literature Review | Models of body mass, systems engineering, digital twins, nutrient tracking, and the gap the paper addresses |
 | 3 System Diagram | The metabolic system, its inverse, and the full loop |
 | 4 Human Metabolic System Model | Body profile, basal metabolic rates, energy balance, mass trajectory |
-| 5 Dietary Requirements | The daily range of each macronutrient and micronutrient, and the deficit's safety limits |
-| 6 Case Study | 181 days of one person's logged data |
-| 7–9 | Conclusion, glossary, references |
+| 5 Phases of Body Mass Control | Fat loss, maintenance, recomposition and lean gain: how they differ, the rule of each, and the evidence |
+| 6 Dietary Requirements | The daily range of each macronutrient and micronutrient, and two cautions on the deficit |
+| 7 Case Study | 184 days of one person's logged data |
+| 8–12 | Discussion, conclusion, declarations, glossary, references |
 
 ## Getting around
 
@@ -37,5 +38,5 @@ The paper, its text, equations, figures and tables, is the author's own work. Al
 
 ## Related
 
-- [DRI](dri.md): the calculator Section 5 describes.
+- [DRI](dri.md): the calculator Section 6 describes.
 - [Health formulas](../reference/health-formula.md): the same model as the app codes it.

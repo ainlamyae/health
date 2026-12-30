@@ -7,7 +7,7 @@
 
 \subsection{Human Metabolic System Diagram}
 
-With respect to body mass, the human metabolic system is modeled as a multi-input single-output (MISO) system: several inputs act simultaneously on a single output, the measured body mass m. The nutrient requirements of Section 5 are daily ranges set beside this model, not further outputs of it. Height, age, and sex (h, a, σ) are fixed parameters, whereas activity (τ, MET), total energy intake (TEI), and sleep duration (s) are controllable inputs, each entering the Energy Balance through its own path. Driving m toward the healthy body mass m_des therefore requires regulating all controllable inputs together; an input left uncontrolled acts as an unregulated disturbance on D that the remaining inputs cannot reliably compensate for, and the output drifts from its desire.
+For body mass, the human metabolic system is modeled as a multi-input single-output (MISO) system, shown in Fig.~\ref{fig_systemdiagram}: several inputs act on one output, the measured body mass m. Height, age, and sex are fixed, whereas activity (τ, MET), total energy intake (TEI), and sleep duration (s) can be chosen, and each enters the energy balance by its own path. The model keeps all of them, because an input that is not recorded appears as an unexplained change in body mass. The nutrient ranges of Section 6 stand beside this model. The coupling is one-way: energy intake and body mass set several of the ranges, but nutrients do not act back on body mass.
 
 \begin{figure}[htbp]
 \centering
@@ -31,8 +31,8 @@ With respect to body mass, the human metabolic system is modeled as a multi-inpu
 \node[block, below=of tef]     (sleep) {Sleep Deprivation Effect\\ \textcolor{gray}{$SD$}};
 
 \node[block, minimum height=24mm, right=12mm of $(act.east)!0.5!(tef.east)$, yshift=-4mm] (balance)
-  {Energy Balance\\ \textcolor{gray}{$D = TEI - (BMR + AEE + TEF)$}};
-\node[block, right=12mm of balance] (mass) {Body Mass Change\\ \textcolor{gray}{$m(t) = \bar{m} + D/\rho$}};
+  {Energy Balance\\ \textcolor{gray}{$EB = TEI - BMR - AEE - TEF + SD$}};
+\node[block, right=12mm of balance] (mass) {Body Mass Change\\ \textcolor{gray}{$m(k{+}1) = m(k) + EB/\rho$}};
 \node[block, above=of mass]    (gly)  {Glycogen + Water Swing\\ \textcolor{gray}{$\Delta M_{gly}$}};
 \node[sum,   right=10mm of mass] (sum) {$+$};
 
@@ -67,7 +67,7 @@ With respect to body mass, the human metabolic system is modeled as a multi-inpu
 \node[branch] at (ein-branch) {};
 \draw[signal] (ein-branch) |- node[lbl, above, pos=0.7] {$TEI$} ($(tef.south)!0.5!(sleep.north)$)
               -| ([xshift=-8mm]balance.south);
-\draw[signal] (balance.east) -- node[lbl, above] {$D$} (mass.west);
+\draw[signal] (balance.east) -- node[lbl, above] {$EB$} (mass.west);
 
 \draw[signal] (mass.east) -- node[lbl, below] {$m(t)$} (sum.west);
 \draw[signal] (gly.east)  -| node[lbl, above, pos=0.25] {$\Delta M_{gly}$} (sum.north);
@@ -92,13 +92,13 @@ With respect to body mass, the human metabolic system is modeled as a multi-inpu
 \draw[signal] (mbar-bmr) |- ($(bmr.south)!0.5!(act.north)$) -| (act.north);
 
 \end{tikzpicture}
-\caption[Block diagram of the human metabolic system model.]{Block diagram of the human metabolic system model; the shaded region marks the system boundary. External inputs enter from the left: height, age, and sex ($h, a, \sigma$), activity ($\tau$, $MET$), total energy intake ($TEI$), sleep duration ($s$), and elapsed time ($t$). The Basal Metabolic Rate, Activity Energy Expenditure, Thermic Effect of Food, and Sleep Deprivation Effect blocks feed the Energy Balance block, whose daily energy deficit $D$ drives the Body Mass Change block. The Glycogen + Water Swing $\Delta M_{gly}$ is added to that body mass to give the measured body mass $m$, which is fed back through the 7-Day Rolling Average as $\bar{m}$ to the Basal Metabolic Rate, Activity Energy Expenditure, and Glycogen + Water Swing blocks.}
+\caption[Block diagram of the human metabolic system model.]{Block diagram of the human metabolic system model; the shaded region marks the system boundary. External inputs enter from the left: height, age, and sex ($h, a, \sigma$), activity ($\tau$, $MET$), total energy intake ($TEI$), sleep duration ($s$), and elapsed time ($t$). The Basal Metabolic Rate, Activity Energy Expenditure, Thermic Effect of Food, and Sleep Deprivation Effect blocks feed the Energy Balance block, whose daily result $EB$, negative in a deficit, is added up by the Body Mass Change block. The Glycogen + Water Swing, at most $\Delta M_{gly}$, moves the scale reading but is not added to the state; the result is the measured body mass $m$, which is fed back through the 7-Day Rolling Average as $\bar{m}$ to the Basal Metabolic Rate, Activity Energy Expenditure, and Glycogen + Water Swing blocks.}
 \label{fig_systemdiagram}
 \end{figure}
 
-\subsection{Inverse Metabolic System as Feedforward}
+\subsection{Inverse Metabolic System}
 
-The inverse model runs the human metabolic system of Fig.~1 backwards, as shown in Fig.~2. Like the forward model, it reads the measured body mass m through the 7-day rolling average m̄, height, age, and sex (h, a, σ) through the basal metabolic rate, and the elapsed time t; to these it adds the desired body mass change Δm\_des, which defines the daily energy deficit D = Δm\_des×ρ/7. The energy balance then splits the intake that delivers D into its components, so the remaining inputs of the forward model become outputs of the inverse: activity (τ, MET), total energy intake (TEI), and sleep duration (s), with TEI in turn setting the daily protein, dietary fiber, fat, and carbohydrate requirements of Section 5. The inverse model assumes the glycogen and water swing ΔM\_gly is constant, so the whole desired change is taken as fat mass and the Glycogen + Water Swing block is left out.
+The inverse model answers the opposite question: how much to eat for a planned change. As Fig.~\ref{fig_inversediagram} shows, it reads the 7-day average $\bar{m}$, height, age, sex, and the elapsed time, and it adds the desired weekly loss $Δm$ (negative for a gain), which sets the daily deficit D by eqn.~\eqref{eqn_defc}. The phase of Section 5 supplies $Δm$. The energy balance is one equation, so it can solve for one unknown only. The person therefore fixes activity (τ, MET) and sleep (s), and the model solves for intake (TEI); the app can also fix intake and solve for activity. TEI, LBM, and $\bar{m}$ then set the ranges for protein, dietary fiber, fat, and carbohydrate in Section 6. The glycogen and water swing is taken as constant and has no block here.
 
 \begin{figure}[htbp]
 \centering
@@ -116,22 +116,22 @@ The inverse model runs the human metabolic system of Fig.~1 backwards, as shown 
 % Every block: long name on top, its variable below in gray.
 \node[block] (rolling) {7-Day Rolling Average\\ \textcolor{gray}{$\bar{m}$}};
 \node[block, below=of rolling] (bmr)     {Basal Metabolic Rate\\ \textcolor{gray}{$BMR$}};
-\node[block, below=20mm of bmr] (deficit) {Daily Energy Deficit\\ \textcolor{gray}{$D = \Delta m_{des} \times \rho / 7$}};
+\node[block, below=20mm of bmr] (deficit) {Daily Energy Deficit\\ \textcolor{gray}{$D = \Delta m \times \rho / (7\eta)$}};
 
 \node[block, minimum height=24mm, right=20mm of deficit] (balance)
-  {Energy Balance\\ \textcolor{gray}{$TEI = D + BMR + AEE + TEF$}};
+  {Energy Balance\\ \textcolor{gray}{$TEI = BMR + AEE + TEF - D$}};
 
 % ---- Output blocks on the right: each hands back one input of Fig. 1 ----
 \node[block, right=20mm of balance, yshift=14mm] (act)   {Activity Energy Expenditure\\ \textcolor{gray}{$AEE$}};
 \node[block, below=of act]                       (tef)   {Thermic Effect of Food\\ \textcolor{gray}{$TEF$}};
 \node[block, below=of tef]                       (sleep) {Sleep Deprivation Effect\\ \textcolor{gray}{$SD$}};
 
-% ---- TEI sets the dietary requirements (Section 5), inside the boundary ----
+% ---- TEI sets the dietary requirements (Section 6), inside the boundary ----
 \coordinate (tei-bus) at ($(tef.east)+(10mm,0)$);
 \node[block, minimum width=34mm, right=8mm of tei-bus, yshift=21mm]  (protein) {Protein\\ \textcolor{gray}{$P = p \times LBM$}};
 \node[block, minimum width=34mm, below=3mm of protein] (fiber)   {Dietary Fiber\\ \textcolor{gray}{$F = b \times TEI / 1000$}};
-\node[block, minimum width=34mm, below=3mm of fiber]   (fat)     {Fat\\ \textcolor{gray}{$G = k \times TEI / 9$}};
-\node[block, minimum width=34mm, below=3mm of fat]     (carb)    {Carbohydrate\\ \textcolor{gray}{$C = q \times TEI / 4$}};
+\node[block, minimum width=34mm, below=3mm of fiber]   (fat)     {Fat\\ \textcolor{gray}{$G = k \times TEI / 900$}};
+\node[block, minimum width=34mm, below=3mm of fat]     (carb)    {Carbohydrate\\ \textcolor{gray}{$C = q \times TEI / 400$}};
 
 % ---- System boundary ----
 \begin{scope}[on background layer]
@@ -148,7 +148,7 @@ The inverse model runs the human metabolic system of Fig.~1 backwards, as shown 
 \draw[signal] (in-m)   -- node[lbl, above, pos=0.35] {$m$}                       (rolling.west);
 \draw[signal] ($(in-bmr)+(0,3mm)$) -- node[lbl, above, pos=0.35] {$h, a, \sigma$} ([yshift=3mm]bmr.west);
 \draw[signal] (in-t) -- node[lbl, above, pos=0.2] {$t$} ([yshift=3mm]deficit.west);
-\draw[signal] ([yshift=-3mm]in-dm) -- node[lbl, below, pos=0.35] {$\Delta m_{des}$} ([yshift=-3mm]deficit.west);
+\draw[signal] ([yshift=-3mm]in-dm) -- node[lbl, below, pos=0.35] {$\Delta m$} ([yshift=-3mm]deficit.west);
 \coordinate (t-branch) at ($(in-t)+(6mm,0)$);
 \node[branch] at (t-branch) {};
 \draw[signal] (t-branch) |- ([yshift=-3mm]bmr.west);
@@ -163,7 +163,7 @@ The inverse model runs the human metabolic system of Fig.~1 backwards, as shown 
 \draw[signal] ([xshift=-8mm]balance.south) |- node[lbl, above, pos=0.75] {$SD$} (sleep.west);
 \coordinate (tei-join) at ($(tef.east)+(4mm,0)$);
 \node[branch] at (tei-join) {};
-\draw[signal] ([xshift=8mm]balance.south) |- node[lbl, above, pos=0.7] {$TEI$} ($(tef.south)!0.5!(sleep.north) -| tei-join$)
+\draw[signal] ([xshift=8mm]balance.south) |- node[lbl, above, pos=0.7] {$TEI$} ($(tef.south)!0.5!(sleep.north)$ -| tei-join)
               -- (tei-join);
 
 % ---- Outputs: the other inputs of Fig. 1, to the right ----
@@ -179,13 +179,13 @@ The inverse model runs the human metabolic system of Fig.~1 backwards, as shown 
 }
 
 \end{tikzpicture}
-\caption[Block diagram of the inverse human metabolic system model.]{Block diagram of the inverse human metabolic system model, used as a feedforward controller: Fig.~\ref{fig_systemdiagram} run backwards; the shaded region marks the system boundary. Inputs enter from the left: the measured body mass $m$ into the 7-Day Rolling Average, whose $\bar{m}$ feeds the Basal Metabolic Rate and Activity Energy Expenditure blocks; height, age, and sex ($h, a, \sigma$) into the Basal Metabolic Rate, whose $BMR$ feeds the Energy Balance; elapsed time ($t$) into the Daily Energy Deficit and the Basal Metabolic Rate; and the desired body mass change $\Delta m_{des}$, which defines the Daily Energy Deficit $D$; the glycogen and water swing is held constant, so it has no block here. The Energy Balance block then splits the intake that delivers $D$ into its remaining components, and the other inputs of Fig.~\ref{fig_systemdiagram} leave on the right as outputs: activity ($\tau$, $MET$) from the Activity Energy Expenditure block, total energy intake ($TEI$) from the Thermic Effect of Food block and the Energy Balance, and sleep duration ($s$) from the Sleep Deprivation Effect block. $TEI$ in turn sets the daily Protein, Dietary Fiber, Fat, and Carbohydrate requirements ($P$, $F$, $G$, $C$) of Section 5, which leave the boundary alongside them.}
+\caption[Block diagram of the inverse human metabolic system model.]{Block diagram of the inverse human metabolic system model: Fig.~\ref{fig_systemdiagram} run backwards; the shaded region marks the system boundary. Inputs enter from the left: the measured body mass $m$ into the 7-Day Rolling Average, whose $\bar{m}$ feeds the Basal Metabolic Rate and Activity Energy Expenditure blocks; height, age, and sex ($h, a, \sigma$) into the Basal Metabolic Rate, whose $BMR$ feeds the Energy Balance; elapsed time ($t$) into the Daily Energy Deficit, where it places the day in its phase, and the Basal Metabolic Rate; and the desired weekly loss $\Delta m$, which defines the Daily Energy Deficit $D$; the glycogen and water swing is held constant, so it has no block here. The Energy Balance block solves for the intake that delivers $D$, with activity and sleep chosen by the person, and the planned values of the other inputs of Fig.~\ref{fig_systemdiagram} leave on the right: activity ($\tau$, $MET$) from the Activity Energy Expenditure block, total energy intake ($TEI$) from the Thermic Effect of Food block and the Energy Balance, and sleep duration ($s$) from the Sleep Deprivation Effect block. $TEI$ in turn sets the daily Protein, Dietary Fiber, Fat, and Carbohydrate requirements ($P$, $F$, $G$, $C$) of Section 6, which leave the boundary alongside them; protein depends on $LBM$ and shares the line only to keep the drawing simple. Activity and sleep are passed through as the person chose them.}
 \label{fig_inversediagram}
 \end{figure}
 
 \subsection{Full-Loop Human Metabolic Control}
 
-The full loop places a human decision maker between the two models, as shown in Fig.~3. The inverse model proposes the daily inputs — activity, intake, sleep, and the macronutrient requirements — as a feedforward, but it acts on nothing itself: the human brain weighs that proposal and decides what is actually eaten, how much is moved, and how long is slept. Those actual inputs drive the human metabolic system, the system under control, and its measured body mass returns to the inverse model, which proposes again; any gap between the proposed and the actual inputs reaches the body as a disturbance that the next proposal corrects.
+The full loop places a person between the two models, as shown in Fig.~\ref{fig_fullloopdiagram}. The inverse model only proposes: the person decides what is eaten, how much is moved, and how long is slept. These actual inputs act on the body, and its measured mass returns to the inverse model, which proposes again. This is feedback, but of a limited kind. In fat loss and lean gain, the next proposal restores the planned rate from the new body mass; it does not make up for a loss that was missed earlier, so an error delays the arrival and is not corrected. In maintenance and recomposition, the distance from the reference mass itself is corrected (Section 5.2).
 
 \begin{figure}[htbp]
 \centering
@@ -199,12 +199,12 @@ The full loop places a human decision maker between the two models, as shown in 
 ]
 
 % ---- The planner (Fig. 2), the decision maker, the plant (Fig. 1) ----
-\node[main, fill=blue!10] (inverse) {Inverse Human Metabolic\\ System Model\\ \textcolor{gray}{\mdseries feedforward · Fig.~\ref{fig_inversediagram}}};
+\node[main, fill=blue!10] (inverse) {Inverse Human Metabolic\\ System Model\\ \textcolor{gray}{\mdseries planner · Fig.~\ref{fig_inversediagram}}};
 \node[main, fill=green!10, right=of inverse] (human) {Human Decision Maker\\\textcolor{gray}{\mdseries human effort}};
 \node[main, fill=yellow!20, right=of human] (plant) {Human Metabolic\\ System Model\\ \textcolor{gray}{\mdseries system under control · Fig.~\ref{fig_systemdiagram}}};
 
 % ---- Signals ----
-\draw[signal] ($(inverse.west)+(-22mm,0)$) node[lbl, left] {$\Delta m_{des}$ (desired body\\ mass change, kg/week)} -- (inverse.west);
+\draw[signal] ($(inverse.west)+(-22mm,0)$) node[lbl, left] {$\Delta m$ (desired body\\ mass change, kg/week)} -- (inverse.west);
 \draw[signal] (inverse.east) -- node[lbl, above] {$\tau, MET, TEI, s$\\ $P, F, G, C$} node[lbl, below] {(proposed)} (human.west);
 \draw[signal] (human.east) -- node[lbl, above] {$\tau, MET, TEI, s$} node[lbl, below] {(actual)} (plant.west);
 
@@ -223,6 +223,6 @@ The full loop places a human decision maker between the two models, as shown in 
 \draw[signal] (par) -| (plant.north);
 
 \end{tikzpicture}
-\caption[Block diagram of the full loop.]{Block diagram of the full loop. The inverse human metabolic system model of Fig.~\ref{fig_inversediagram} turns the desired body mass change $\Delta m_{des}$ into proposed daily inputs — activity ($\tau$, $MET$), total energy intake ($TEI$), sleep duration ($s$), and the protein, dietary fiber, fat, and carbohydrate requirements ($P$, $F$, $G$, $C$) — as a feedforward. The human decision maker, the brain, weighs that proposal and chooses the actual inputs, which drive the human metabolic system model of Fig.~\ref{fig_systemdiagram}, the system under control. Height, age, sex, and elapsed time ($h, a, \sigma, t$) enter both models, and the measured body mass $m$ returns both to the human metabolic system model, through its 7-day rolling average, and to the inverse model, which proposes again.}
+\caption[Block diagram of the full loop.]{Block diagram of the full loop. The inverse human metabolic system model of Fig.~\ref{fig_inversediagram} turns the desired body mass change $\Delta m$ into proposed daily inputs — activity ($\tau$, $MET$), total energy intake ($TEI$), sleep duration ($s$), and the protein, dietary fiber, fat, and carbohydrate requirements ($P$, $F$, $G$, $C$) — as a plan. The human decision maker weighs that proposal and chooses the actual inputs, which drive the human metabolic system model of Fig.~\ref{fig_systemdiagram}, the system under control. Height, age, sex, and elapsed time ($h, a, \sigma, t$) enter both models, and the measured body mass $m$ returns both to the human metabolic system model, through its 7-day rolling average, and to the inverse model, which proposes again.}
 \label{fig_fullloopdiagram}
 \end{figure}

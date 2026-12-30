@@ -1,0 +1,102 @@
+\section{Phases of Body Mass Control}
+
+A person does not lose body mass forever. The model divides a plan into four phases: fat loss, maintenance, recomposition, and lean gain. All four use the same energy balance, eqn.~\eqref{eqn_ebal}, and the same desired intake, eqn.~\eqref{eqn_eink}. They differ in the desired weekly change Δm, the reference mass, the way intake is judged, the protein range, and the sign of success. Only one phase is active on any day, and the person chooses when to change it. Table~\ref{tab_phases} compares them. In each subsection below, a paragraph defines the phase, an equation gives its rule, and a list states what the evidence shows, including where it is weak.
+
+\begin{table}
+\caption[The four phases.]{The four phases compared. D > 0 is a deficit and D < 0 a surplus; percentages are of $\bar{m}$. The values are the model's defaults.}
+\label{tab_phases}
+\begin{tabular}{lllll}
+\hline
+Property & Fat loss & Maintenance & Recomposition & Lean gain \\
+\hline
+Aim & Lose fat, keep lean mass & Hold the new body mass & Lose fat and gain lean mass together & Gain lean mass with little fat \\
+Energy & Deficit, D > 0 & Balance, D = 0 at the center & Near balance & Surplus, D < 0 \\
+Desired change per week & −0.5 to −1\% & 0, within ± $ΔM_{gly}$ & About 0 on the scale & +0.25 to +0.5\% \\
+Reference mass & $m_{des}$ & $m_{des}$ & $\bar{m}$ at the start of the phase & None \\
+Intake target & Upper limit & Two-sided, ±150 kcal & Two-sided, ±150 kcal & Two-sided, ±150 kcal \\
+Protein & 1.8–2.2 g per kg LBM & 1.8–2.2 g per kg LBM & 1.8–2.2 g per kg LBM & 1.6–2.2 g per kg $\bar{m}$ \\
+Resistance training & Advised & Optional & Essential & Essential \\
+Ends when & $\bar{m}$ reaches $m_{des}$ & The person chooses & The person chooses & The person chooses \\
+Judged by & Rate of loss, waist, strength & Days inside the band, 28-day drift & Strength, waist, body composition & Rate of gain, strength, waist \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Fat Loss}
+
+Fat loss is the only phase with a planned end: intake is held below expenditure until $\bar{m}$ reaches $m_{des}$. The desired change is a loss of 0.5–1\% of body mass per week, a range recommended for natural bodybuilders before a competition \cite{ref_helms2014prep}; elite athletes who lost 0.7\% per week gained lean mass, whereas a faster group did not \cite{ref_garthe2011}. The model turns the chosen rate into a deficit by eqn.~\eqref{eqn_dlos}, which is eqn.~\eqref{eqn_defc} with the percentage held. At 80 kg, 0.5\% per week needs 440 kcal per day and 1\% needs 880 kcal. The intake target is an upper limit, not a value to beat: eating far below it is not a better result. The aim is to lose fat, but the scale shows only body mass, and the share of lean tissue in the loss is not constant and is highest in the first weeks \cite{ref_heymsfield2014}. Resistance exercise and adequate protein protect lean mass, though neither reliably prevents its loss.
+
+\begin{equation}
+\label{eqn_dlos}
+D = \frac{(Δm\%/100) × \bar{m} × ρ}{7 × η}, \quad 0.5 ≤ Δm\% ≤ 1
+\end{equation}
+
+\begin{description}
+\item[Rate] In adults with overweight or obesity, slower loss removed 1 kg more fat than faster loss of the same total, but fat-free mass did not differ significantly \cite{ref_ashtarylarky2020}. The rate did not change later regain, about 71\% of the lost weight in both groups after 144 weeks \cite{ref_purcell2014}.
+\item[Size of the deficit] In trials with resistance training, a deficit of about 500 kcal per day was predicted to stop lean gain altogether; strength gain was not significantly reduced \cite{ref_murphy2022}.
+\item[Protein] In 33 trials, 1.25 against 0.79 g per kg of body mass kept 0.26 kg more fat-free mass, a real but small effect \cite{ref_belfield2026}.
+\item[Resistance exercise] In people with overweight or obesity it preserved fat-free mass during a diet, with moderate certainty; the effect was not clear in programs of six months or more \cite{ref_binmahfoz2025}.
+\item[Diet breaks] One-week breaks reduced hunger but did not improve fat loss, lean mass, or resting expenditure in 61 trained adults \cite{ref_peos2021}.
+\item[Safety] Intakes of 800–1,200 kcal per day belong in a supervised program of at most 12 weeks \cite{ref_nice2025}. Eating-disorder symptoms fell on average in weight programs, but new symptoms appeared in up to 6.5\% of participants in some studies \cite{ref_jebeile2023}.
+\item[Weak points] The 0.5–1\% range comes from bodybuilders and athletes. At 1\%, anyone above 45 kg passes the 500 kcal deficit named above. No trial was found that tests a rule for ending this phase.
+\end{description}
+
+\subsection{Maintenance}
+
+Maintenance begins when $m_{des}$ is reached and has no planned end. The desired change is zero, but body mass is never perfectly still, so the model holds it inside a band of $m_{des}$ ± $ΔM_{gly}$, about 2–3\% of body mass for most adults. This agrees with a proposed definition of weight maintenance as a change of less than 3\% \cite{ref_stevens2006}. At the center no deficit is planned. Away from it, eqn.~\eqref{eqn_dmnt} asks for a correction in proportion to the distance, of at most $D_{max}$ = 200 kcal per day, here with $m_{ref}$ = $m_{des}$. In contrast to fat loss, the correction works in both directions, and intake can be wrong by being too low as well as too high. The limit of 200 kcal is a design choice. The main difficulty of this phase is time: more than half of the lost weight returns within two years on average \cite{ref_hall2018}.
+
+\begin{equation}
+\label{eqn_dmnt}
+D = \frac{D_{max}}{η} × \max( −1, \min( 1, \frac{\bar{m} − m_{ref}}{ΔM_{gly}} ) ), \quad η = 1 \text{ when } \bar{m} ≤ m_{ref}
+\end{equation}
+
+\begin{description}
+\item[Daily noise] Body mass varied by about 0.5\% around its trend from day to day \cite{ref_khosla1964} and by 0.35\% within the week; it rose by 1.35\% over Christmas and had not fully returned by March \cite{ref_turicchi2020}. A 7-day average is therefore needed.
+\item[Appetite] In 153 patients with type 2 diabetes who took canagliflozin, modeled appetite rose by about 100 kcal per day for each kilogram lost, more than three times the fall in expenditure \cite{ref_polidori2016}. This suggests that regain is more a matter of intake than of a slow metabolism.
+\item[Self-weighing] In a face-to-face program built on daily weighing, 46\% of participants regained 2.3 kg or more in 18 months, against 72\% with newsletters \cite{ref_wing2006}. Weighing was only one part of that program.
+\item[Exercise] In 11 trials with 568 people, exercise reduced regain by 2.8 kg, with a wide interval of 0.5 to 5.1 kg \cite{ref_wang2026}. For weight loss and the prevention of weight gain, a 2024 consensus supports at least 150 minutes of moderate activity per week \cite{ref_jakicic2024}.
+\item[Protein] A higher-protein diet reduced regain by 0.9 kg over 26 weeks \cite{ref_larsen2010}, but made no difference over three years \cite{ref_raben2021}.
+\item[Weak points] Adaptation seems to shrink once weight is stable \cite{ref_martins2020eb}, so the model sets it back to zero when this phase begins. Real recovery is gradual and may be incomplete, so expenditure may be somewhat overestimated in the first weeks. A band can also hide a slow gain of up to $ΔM_{gly}$, which the 28-day drift is meant to reveal.
+\end{description}
+
+\subsection{Recomposition}
+
+Recomposition is the loss of fat and the gain of lean mass at the same time \cite{ref_naddafha2026}, with little change in body mass. The model uses the maintenance rule, eqn.~\eqref{eqn_dmnt}, but sets $m_{ref}$ to $\bar{m}$ at the start of the phase, so that body mass is held where it is and not moved to $m_{des}$. What separates the two phases is therefore not the energy rule but the stimulus: without resistance training this phase is simply maintenance. In people with overweight or obesity, resistance training alone lowered fat by 1.0 kg and raised lean mass by 0.8 kg \cite{ref_lopez2022}. The phase suits people who are new to training or carry more fat; one small trial reports it in trained adults, although fat loss did not differ significantly between its groups \cite{ref_vargasmolina2026}.
+
+This phase shows the limit of a model with one mass state. Fat holds about 9,440 kcal per kg and lean tissue about 1,820 \cite{ref_hall2008}, \cite{ref_chow2008}, so exchanging one for the other releases energy although the scale does not move, eqn.~\eqref{eqn_drec}. With ΔFM as the fat lost and ΔLBM as the lean mass gained, an exchange of 2 kg over 12 weeks implies a deficit of about 180 kcal per day, which eqn.~\eqref{eqn_mupd} would read as a loss of 2 kg and the calibration of Section 4.2.3 as a low metabolic rate. The calibrated offset should therefore not be trusted in this phase.
+
+\begin{equation}
+\label{eqn_drec}
+D = \frac{ρ_{fat} × ΔFM − ρ_{lean} × ΔLBM}{t}
+\end{equation}
+
+\begin{description}
+\item[The scale misleads] In 573 female army recruits, lean mass rose by 2.7 kg in 10 weeks with no change in body mass \cite{ref_foulis2021}.
+\item[Circumferences mislead too] In a similar program, absorptiometry found that women's body fat fell by 4.0 percentage points, while circumference equations found no change \cite{ref_foulis2023}.
+\item[Small changes are hard to prove] In 21 athletes, the day-to-day precision error of absorptiometry was 1.3 kg for fat and 2.1 kg for lean mass \cite{ref_zemski2019}. By the usual factor of 2.77, one person must change by about 3.5 kg of fat or 5.8 kg of lean mass before the change is certain.
+\item[Energy] Lean gain is predicted to vanish at a deficit near 500 kcal per day \cite{ref_murphy2022}, so the deficit must be small.
+\item[Protein] In young men on a large four-week deficit with hard training, 2.4 g per kg of body mass gave a lean gain of 1.2 kg, against 0.1 kg at 1.2 g per kg \cite{ref_longland2016}. Across 49 trials, the benefit leveled off near 1.6 g per kg, with an interval of 1.0–2.2 \cite{ref_morton2018}.
+\item[Weak points] The model's protein range, 1.8–2.2 g per kg of LBM, is only about 1.3–1.8 g per kg of body mass, below the 2.4–2.5 g per kg of two trials that found a lean gain. The range of the lean gain phase may be the better choice here.
+\end{description}
+
+\subsection{Lean Gain}
+
+Lean gain is a planned surplus combined with resistance training, which gives the stimulus for muscle growth \cite{ref_benito2020}. The desired change is a gain of ω percent of body mass per week, so that D is negative, eqn.~\eqref{eqn_dgan}, and body mass grows by eqn.~\eqref{eqn_mgan}. The default ω = 0.25 is the lower end of the 0.25–0.5\% advised for novice and intermediate lifters \cite{ref_iraki2019}. At 70 kg this is 0.18 kg per week and a surplus of about 190 kcal per day. The phase is the reverse of fat loss in sign but not in size: the rate is slower, because muscle is built slowly and a larger surplus is stored mostly as fat in trained people. Protein is set per kilogram of body mass and not of LBM. The phase has no desired end mass, so the person must decide when to stop.
+
+\begin{equation}
+\label{eqn_dgan}
+D = −\frac{(ω/100) × \bar{m} × ρ}{7}
+\end{equation}
+\begin{equation}
+\label{eqn_mgan}
+\bar{m}(t) = \bar{m} × (1 + ω/100)^{t/7}
+\end{equation}
+
+\begin{description}
+\item[Training] In 111 studies of healthy men, resistance training raised muscle or fat-free mass by 1.5 kg on average \cite{ref_benito2020}.
+\item[Size of the surplus] In elite athletes a larger surplus gave more fat but not more lean mass \cite{ref_garthe2013}. In trained lifters, faster gain mainly predicted thicker skinfolds \cite{ref_helms2023}. In a 12-week trial of time-restricted eating, one group gained 3.9 kg of body mass and the other 2.2 kg, but both gained 1.3–1.4 kg of fat-free mass \cite{ref_gavanda2026}. In a crossover trial, about 485 kcal per day more gave no added muscle \cite{ref_henselmans2026}.
+\item[Protein] Benefits are reported at 1.6 g per kg of body mass or more \cite{ref_nunes2022protein}, but an earlier dose-response analysis found no clear plateau \cite{ref_tagawa2021}.
+\item[Energy density] The energy stored per kilogram gained depends on how much of it is lean \cite{ref_forbes1986}, and the cost of building muscle is not established \cite{ref_slater2019}. With ρ = 7,700 kcal/kg, D is only a starting value, to be corrected from the rate measured over 28 days.
+\item[Health] Each 5 kg of adult weight gain was associated with an 18\% higher risk of coronary heart disease \cite{ref_jayedi2020}. These studies do not separate muscle from fat, but they are a reason for caution.
+\item[Weak points] The 0.25–0.5\% range is expert advice, the trials are small and mostly in trained young men, and no trial was found that says when to stop or how long to wait after weight loss.
+\end{description}

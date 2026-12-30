@@ -21,11 +21,11 @@
 
     <rect x="320" y="288" width="180" height="65" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="410" y="316" font-size="11.5" font-weight="600">Daily Energy Deficit</text>
-    <text x="410" y="335" font-size="12" fill="var(--color-text)">D = Δm_des × ρ / 7</text>
+    <text x="410" y="335" font-size="12" fill="var(--color-text)">D = Δm × ρ / (7η)</text>
 
     <rect x="580" y="265" width="180" height="110" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="670" y="312" font-size="11.5" font-weight="600">Energy Balance</text>
-    <text x="670" y="335" font-size="12" fill="var(--color-text)">TEI = D + BMR + AEE + TEF</text>
+    <text x="670" y="335" font-size="12" fill="var(--color-text)">TEI = BMR + AEE + TEF − D</text>
 
     <!-- Output blocks on the right: each hands back one input of Fig. 1. -->
     <rect x="850" y="235" width="180" height="65" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
@@ -51,11 +51,11 @@
 
     <rect x="1125" y="364" width="170" height="50" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="1210" y="385" font-size="11.5" font-weight="600">Fat</text>
-    <text x="1210" y="403" font-size="12" fill="var(--color-text)">G = k × TEI / 9</text>
+    <text x="1210" y="403" font-size="12" fill="var(--color-text)">G = k × TEI / 900</text>
 
     <rect x="1125" y="426" width="170" height="50" rx="8" fill="var(--color-surface)" stroke="var(--color-text-muted)" stroke-width="1.4"></rect>
     <text x="1210" y="447" font-size="11.5" font-weight="600">Carbohydrate</text>
-    <text x="1210" y="465" font-size="12" fill="var(--color-text)">C = q × TEI / 4</text>
+    <text x="1210" y="465" font-size="12" fill="var(--color-text)">C = q × TEI / 400</text>
   </g>
 
   <!-- Every arrow carries one named signal and meets its block's edge perpendicularly. -->
@@ -112,7 +112,7 @@
     <text x="135" y="158" text-anchor="start">h, a, σ</text>
     <text x="135" y="180" text-anchor="start">(parameters)</text>
 
-    <text x="135" y="329" font-size="12.5" fill="var(--color-text)">Δm_des</text>
+    <text x="135" y="329" font-size="12.5" fill="var(--color-text)">Δm</text>
     <text x="135" y="352" text-anchor="start">(desired body mass</text>
     <text x="135" y="367" text-anchor="start">change, kg/week)</text>
 
@@ -137,5 +137,5 @@
     <text x="1336" y="463" text-anchor="start">(g/day)</text>
   </g>
 </svg>
-<figcaption>Fig. 2. Block diagram of the inverse human metabolic system model, used as a feedforward controller: Fig. 1 run backwards; the shaded region marks the system boundary. Inputs enter from the left: the measured body mass m into the 7-Day Rolling Average, whose m̄ feeds the Basal Metabolic Rate and Activity Energy Expenditure blocks; height, age, and sex (h, a, σ) into the Basal Metabolic Rate, whose BMR feeds the Energy Balance; elapsed time (t) into the Daily Energy Deficit and the Basal Metabolic Rate; and the desired body mass change Δm_des, which defines the Daily Energy Deficit D; the glycogen and water swing is held constant, so it has no block here. The Energy Balance block then splits the intake that delivers D into its remaining components, and the other inputs of Fig. 1 leave on the right as outputs: activity (τ, MET) from the Activity Energy Expenditure block, total energy intake (TEI) from the Thermic Effect of Food block and the Energy Balance, and sleep duration (s) from the Sleep Deprivation Effect block. TEI in turn sets the daily Protein, Dietary Fiber, Fat, and Carbohydrate requirements (P, F, G, C) of Section 5, which leave the boundary alongside them.</figcaption>
+<figcaption>Fig. 2. Block diagram of the inverse human metabolic system model: Fig. 1 run backwards; the shaded region marks the system boundary. Inputs enter from the left: the measured body mass m into the 7-Day Rolling Average, whose m̄ feeds the Basal Metabolic Rate and Activity Energy Expenditure blocks; height, age, and sex (h, a, σ) into the Basal Metabolic Rate, whose BMR feeds the Energy Balance; elapsed time (t) into the Daily Energy Deficit, where it places the day in its phase, and the Basal Metabolic Rate; and the desired weekly loss Δm, which defines the Daily Energy Deficit D; the glycogen and water swing is held constant, so it has no block here. The Energy Balance block solves for the intake that delivers D, with activity and sleep chosen by the person, and the planned values of the other inputs of Fig. 1 leave on the right: activity (τ, MET) from the Activity Energy Expenditure block, total energy intake (TEI) from the Thermic Effect of Food block and the Energy Balance, and sleep duration (s) from the Sleep Deprivation Effect block. TEI in turn sets the daily Protein, Dietary Fiber, Fat, and Carbohydrate requirements (P, F, G, C) of Section 6, which leave the boundary alongside them; protein depends on LBM and shares the line only to keep the drawing simple. Activity and sleep are passed through as the person chose them.</figcaption>
 </figure>

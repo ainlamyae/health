@@ -427,10 +427,10 @@ const GROUPS = {
     t.check('the plan calculator hides the phase history and the buttons that need a sheet', await t.until(`$('#plan-calculator #phase-history')?.hidden && $('#plan-calculator #formula-save-btn').hidden`).then(() => true, () => false));
     t.check('three appendices, part of the page', await t.eval(`document.querySelectorAll('.appendix-heading').length === 3 && ['plan', 'dri', 'day'].every((id, i) => document.querySelectorAll('.appendix-heading')[i].compareDocumentPosition($('#' + id + '-calculator')) & 4) && [...document.querySelectorAll('.toc a')].at(-1).textContent.includes('Appendix C') && !$('iframe') && !!$('#sheet-root #formula-ein')`));
     await t.shot('paper');
-    t.check('Section 5 covers every nutrient DRI does', await t.eval(`['Essential Amino Acid', 'Essential Fatty Acid', 'Water', 'Vitamin', 'Mineral'].every((s) => [...document.querySelectorAll('.sheet h3')].some((h) => h.textContent === s + ' Requirements')) && !/\\\\(ref|cite|eqref|label)|undefined/.test($('#sheet-root').innerText)`));
+    t.check('Section 6 covers every nutrient DRI does', await t.eval(`['Essential Amino Acid', 'Essential Fatty Acid', 'Water', 'Vitamin', 'Mineral'].every((s) => [...document.querySelectorAll('.sheet h3')].some((h) => h.textContent === s + ' Requirements')) && !/\\\\(ref|cite|eqref|label)|undefined/.test($('#sheet-root').innerText)`));
     t.check('references are numbered in the order they are cited', await t.eval(`(() => {
       const items = [...document.querySelectorAll('.ref-item')].map((p) => p.id);
-      const cited = [...new Set([...document.querySelectorAll('.sheet > :is(p, figure) a[href^="#ref_"]')].map((a) => a.hash.slice(1)))];
+      const cited = [...new Set([...document.querySelectorAll('.sheet > :is(p, figure, dl) a[href^="#ref_"]')].map((a) => a.hash.slice(1)))];
       return items.length > 30 && items.join() === cited.join() && !/undefined/.test($('#sheet-root').textContent);
     })()`));
     t.check('the glossary defines every subscript in the equations', await t.eval(`(() => {
