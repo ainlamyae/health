@@ -147,7 +147,7 @@ function foodTableRow(className, cells) {
 // The ingredient table (grouped as the prompt groups them) and the profile
 // lines sent with it. Unmasked: it shows the request to its own owner.
 function renderFoodInsightPreview(rows, from, to) {
-  renderInsightLines(document.getElementById('insight-food-profile'), currentProfileLines());
+  renderInsightLines(document.getElementById('insight-food-profile'), currentProfileLines(from, to));
 
   const tbody = document.getElementById('insight-food-body');
   tbody.innerHTML = '';
@@ -211,7 +211,7 @@ function renderFoodInsightPreview(rows, from, to) {
   // What this body aims for: Tune's calories and DRI's bands (until saved, the
   // FDA Daily Value for fat/carbohydrate). TEF has no desired figure.
   const healthEntries = physiqueAsHealthEntries();
-  // On the goal in force on the range's last day.
+  // On the phase in force on the range's last day.
   const { calorieDesired, proteinBand, fiberBand, dailyDesired } = withPhaseOf(to, () => ({
     calorieDesired: getCalorieDesired(healthEntries, phaseMassKg(healthEntries, to)),
     proteinBand: getProteinDesiredBandG(healthEntries),
@@ -237,7 +237,7 @@ const FOOD_INSIGHT_DEFAULT_QUESTION = 'What vitamins or minerals might be missin
 // Profile, then the grouped ingredient list, then the question. The profile
 // leads: nutrient needs differ by sex, age and body.
 function formatFoodInsightPrompt(rows, from, to, question) {
-  const profile = currentProfileLines().join('\n');
+  const profile = currentProfileLines(from, to).join('\n');
   const header = `Aggregated ingredients logged from ${from} to ${to}, grouped by the Group each ingredient is filed under in the user's own ingredient catalog. Each group line gives that group's ingredient count and totals, followed by its ingredients (name (total amount): total calories, total protein, estimated TEF where measured):`;
   const groups = groupFoodIntakeByGroup(rows);
   const body = groups.length

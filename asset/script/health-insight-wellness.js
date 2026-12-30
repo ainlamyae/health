@@ -52,9 +52,9 @@ function bodyMassHealthySettingKg() {
   return getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
 }
 
-// Today's profile lines with the healthy body mass, as most modes send them.
-function currentProfileLines() {
-  return formatProfileLines(gatherProfileSnapshot(), bodyMassHealthySettingKg());
+// Today's profile lines with the healthy body mass, then the range's phases, as most modes send them.
+function currentProfileLines(fromIso, toIso) {
+  return [...formatProfileLines(gatherProfileSnapshot(), bodyMassHealthySettingKg()), '', ...insightPhaseLines(fromIso, toIso)];
 }
 
 // The trimmed question, else the mode's default (modes that inline their question).
@@ -165,33 +165,24 @@ function macroInsightFigures(current, previous, name) {
   return { avg: cur ? cur.perDay : null, prevAvg: prev ? prev.perDay : null, desired: desired ? desired.amount : null };
 }
 
-// The desired figures are the goal's in force on the last day; `goals` tells of any earlier one.
+// The desired figures are the phase's in force on the last day. When the range holds more than one
+// phase, `perPhase` has each one's own averages and desired figures.
 function gatherInsightMetrics(fromIso, toIso) {
-  // The State Trend & Forecast chart's own trajectory (health-math.js), on today's goal.
-  const projection = calcProjection(physiqueAsHealthEntries());
-  return withPhaseOf(toIso, () => gatherPhaseMetrics(fromIso, toIso, projection));
-}
-
-// One line per goal when the range holds more than one, each with its dates and figures.
-function goalPhaseLines(fromIso, toIso) {
-  const phases = phaseSpans(fromIso, toIso);
-  if (phases.length < 2) return [];
-  const entries = physiqueAsHealthEntries();
-  return [
-    'The goal changed in this period. Judge each part by its own goal; the desired figures below are the last one\'s:',
-    ...phases.map(({ phase: goal, from, to }) => withPhase(goal, () => {
-      const massKg = phaseMassKg(entries, to);
-      const { kcal, kind } = getCalorieDesired(entries, massKg);
-      return `  ${from} to ${to}: ${BODY_MASS_GOAL_LABELS[bodyMassGoal()]}, calories ${kind} ${kcal} kcal/day, protein ${formatProteinDesiredBand(getProteinDesiredBandG(entries), '-')} g/day, activity ${Math.round(getActivityDesiredMin(massKg))} min/day, healthy body mass ${bodyMassHealthySettingKg()} kg`;
+  return {
+    ...withPhaseOf(toIso, () => gatherPhaseMetrics(fromIso, toIso, previousDateRange(fromIso, toIso))),
+    // The State Trend & Forecast chart's own trajectory (health-math.js), on today's phase.
+    projection: calcProjection(physiqueAsHealthEntries()),
+    phases: insightPhaseLines(fromIso, toIso, { previous: true }),
+    perPhase: insightPhaseSplit(fromIso, toIso).map(({ phase, label, from, to }) => ({
+      label, from, to, metrics: withPhase(phase, () => gatherPhaseMetrics(from, to, [])),
     })),
-  ];
+  };
 }
 
-function gatherPhaseMetrics(fromIso, toIso, projection) {
+function gatherPhaseMetrics(fromIso, toIso, previousDates) {
   const dates = datesInRange(fromIso, toIso);
   const lookbackDays = dates.length;
   const current = aggregateWindow(dates);
-  const previousDates = previousDateRange(fromIso, toIso);
   const previous = aggregateWindow(previousDates);
   const entries = physiqueAsHealthEntries();
 
@@ -205,10 +196,9 @@ function gatherPhaseMetrics(fromIso, toIso, projection) {
 
   return {
     lookbackDays,
-    goals: goalPhaseLines(fromIso, toIso),
     profile: gatherProfileSnapshot(),
     bodyMassHealthyKg: bodyMassHealthySettingKg(),
-    projection,
+    massChange: massChangeLine(fromIso, toIso),
 
     avgCalories: current.avgCalories,
     prevAvgCalories: previous.avgCalories,
@@ -295,44 +285,62 @@ function formatActivityBreakdownLines(m) {
     });
 }
 
-function formatInsightPrompt(m) {
+// The averages, in the Wellness charts' order. `desired` false leaves the desired figures out.
+function insightAverageLines(m, { desired: withDesired = true, breakdown = true } = {}) {
   // `word` names the bracketed figure: 'desired', 'reference', or calories' directional 'max'/'min'.
   const line = (label, value, unit, desired, daysLogged, prevValue, word = 'desired') => {
     if (value === null) return `${label}: not logged this period`;
     const trend = prevValue !== null ? ` — previous period: ${prevValue}${unit}` : '';
-    return `${label}: ${value}${unit} (${word}: ${desired}${unit})${trend}${insightCoverageNote(daysLogged, m.lookbackDays)}`;
+    const aim = withDesired ? ` (${word}: ${desired}${unit})` : '';
+    return `${label}: ${value}${unit}${aim}${trend}${insightCoverageNote(daysLogged, m.lookbackDays)}`;
   };
 
   // Its own shape: minutes plus a second, desired-less figure (kcal burned).
   const activityTotalLine = (() => {
     if (m.avgActivityMins === null) return 'Avg activity total: not logged this period';
     const trend = m.prevAvgActivityMins !== null ? ` — previous period: ${m.prevAvgActivityMins} min/day${insightBurnedNote(m.prevAvgActivityKcal)}` : '';
-    return `Avg activity total: ${m.avgActivityMins} min/day${insightBurnedNote(m.avgActivityKcal)} (desired: ${m.activityDesired} min/day)${trend}${insightCoverageNote(m.activityDaysLogged, m.lookbackDays)}`;
+    const aim = withDesired ? ` (desired: ${m.activityDesired} min/day)` : '';
+    return `Avg activity total: ${m.avgActivityMins} min/day${insightBurnedNote(m.avgActivityKcal)}${aim}${trend}${insightCoverageNote(m.activityDaysLogged, m.lookbackDays)}`;
   })();
 
-  // In the Wellness charts' order.
   return [
-    ...formatProfileLines(m.profile, m.bodyMassHealthyKg),
-    formatTrajectoryLine(m.projection),
-    ...m.goals,
+    ...(m.massChange ? [m.massChange] : []),
     line('Avg calorie intake', m.avgCalories, ' kcal/day', m.calorieDesired.kcal, m.caloriesDaysLogged, m.prevAvgCalories, m.calorieDesired.kind),
     line('Avg protein intake', m.avgProtein, ' g/day', m.proteinDesired, m.proteinDaysLogged, m.prevAvgProtein),
     line('Avg dietary fiber intake', m.avgFiber, ' g/day', m.fiberDesired, m.fiberDaysLogged, m.prevAvgFiber),
     line('Avg fat intake', m.avgFat, ' g/day', m.fatDesired, m.fatDaysLogged, m.prevAvgFat, 'reference'),
     line('Avg carbohydrate intake', m.avgCarb, ' g/day', m.carbDesired, m.carbDaysLogged, m.prevAvgCarb, 'reference'),
     activityTotalLine,
-    ...formatActivityBreakdownLines(m),
+    ...(breakdown ? formatActivityBreakdownLines(m) : []),
     line('Avg sleep', m.avgSleepHours, ' hr/day', m.sleepDesired, m.sleepDaysLogged, m.prevAvgSleepHours),
+  ];
+}
+
+function formatInsightPrompt(m) {
+  const mixed = m.perPhase.length > 0;
+  return [
+    ...formatProfileLines(m.profile, m.bodyMassHealthyKg),
+    formatTrajectoryLine(m.projection),
+    '',
+    ...m.phases,
+    '',
+    ...m.perPhase.flatMap(({ label, from, to, metrics }) => [
+      `${label.toUpperCase()}, ${from} to ${to} (${phaseDaysText(from, to)}), against its own desired figures:`,
+      ...insightAverageLines(metrics, { breakdown: false }),
+      '',
+    ]),
+    ...(mixed ? ['WHOLE PERIOD, its phases together (no desired figures, as they differ by phase):'] : []),
+    ...insightAverageLines(m, { desired: !mixed }),
   ].join('\n');
 }
 
 const INSIGHT_SYSTEM_PROMPT = `You are a supportive personal health coach reviewing someone's own self-tracked data. You are not a doctor — do not give medical diagnoses or prescribe treatment.
 
-You'll be given their age, sex, height, BMI, current body mass vs. desired, their average calorie/protein/dietary fiber/fat/carbohydrate intake, activity, and sleep for a recent period compared to both their own personal figure and the immediately preceding period of the same length (so you can tell if things are improving or slipping, not just where they stand today), and a body-mass-trajectory line (their actual estimated rate of progress toward their desired mass). Activity is also broken down by type (e.g. NEAT, Resistance, Cardio), each with its own minutes/day and trend versus the previous period, beneath the combined "Avg activity total" line — use this to comment on the balance between activity types (e.g. cardio-only with no resistance training, or a specific type dropping off) rather than just the total minutes. Some values may be missing or under-logged (marked "not set", "not logged this period", or "[only N/X days logged]") — treat those as missing data to note, never as zero. The protein desired figure may be given as a range (e.g. "desired: 131-164 g/day"): anywhere inside that range meets it, and both falling below its low end and exceeding its top end miss it.
+You'll be given their age, sex, height, BMI, current body mass vs. desired, their average calorie/protein/dietary fiber/fat/carbohydrate intake, activity, and sleep for a recent period compared to both their own personal figure and the immediately preceding period of the same length (so you can tell if things are improving or slipping, not just where they stand today), and a body-mass-trajectory line (their actual estimated rate of progress toward their desired mass). Activity is also broken down by type (e.g. NEAT, Resistance, Cardio), each with its own minutes/day and trend versus the previous period, beneath the combined "Avg activity total" line — use this to comment on the balance between activity types (e.g. cardio-only with no resistance training, or a specific type dropping off) rather than just the total minutes. Some values may be missing or under-logged (marked "not set", "not logged this period", or "[only N/X days logged]") — treat those as missing data to note, never as zero. The protein desired figure may be given as a range (e.g. "desired: 131-164 g/day"): anywhere inside that range meets it, and both falling below its low end and exceeding its top end miss it. When the period holds more than one phase, each phase's averages come first beside its own desired figures, then the whole period's without any.
 
 Dietary fiber, fat and carbohydrate are labeled differently from the other desired figures. Dietary fiber's "(desired: 28 g/day)" is a floor: at or above it is on track, below it is a real gap worth naming, especially alongside a calorie deficit. Fat's and carbohydrate's are both "(reference: X g/day)", a general adult reference figure to mention only in passing, not a pass/fail line — don't score someone against it the way you would protein or dietary fiber. A carbohydrate average that's running well past its reference figure is worth a brief mention of bloating/water retention from the glycogen it gets stored as (which shows up as scale weight, not fat) — but only as a passing physiological note, not as a diet mistake to fix, since there's no ADA/IOM ceiling being violated the way going over a calorie "max" would be. All three figures come from actually-logged, ingredient-priced meals, which can lag behind what's logged for calories/protein — "not logged this period" here may just mean those meals haven't been priced for fiber/fat/carbohydrate yet, not that nothing was eaten, so don't state a confident zero.
 
-Calorie intake's desired figure is DIRECTIONAL, not a point to land on, and the label says which side: "(max: 1388 kcal/day)" is a ceiling: they are aiming to lose body mass, so at or under it is on track and over it is off track. "(min: 2600 kcal/day)" is a floor: they are aiming to gain body mass, so at or over it is on track and under it is off track. Never treat a day under a "min" as a win or read it as a deficit worth praising, and never describe being under a "max" as falling short. If the average sits far on the good side of a max, that is a deeper deficit than the desired pace called for, not a failure — comment on whether the pace looks sustainable (especially alongside protein and sleep) rather than scoring it as a miss.
+Calorie intake's desired figure is DIRECTIONAL, not a point to land on, and the label says which side: "(max: 1388 kcal/day)" is a ceiling: they are aiming to lose body mass, so at or under it is on track and over it is off track. "(min: 2600 kcal/day)" is a floor: they are aiming to gain body mass, so at or over it is on track and under it is off track. "(target: 2100 kcal/day)" is two-way: they are holding body mass or gaining slowly, so close to it on either side is on track, and well under it is as much a miss as well over it. Never treat a day under a "min" as a win or read it as a deficit worth praising, and never describe being under a "max" as falling short. If the average sits far on the good side of a max, that is a deeper deficit than the desired pace called for, not a failure — comment on whether the pace looks sustainable (especially alongside protein and sleep) rather than scoring it as a miss.
 
 Write a short plain-text report with exactly these four sections, each starting on its own line as "Label: text". Do not use markdown syntax (no #, *, -, backticks, bold) — plain text only. Within a section, if you're naming more than one distinct point (several things going well, several things needing attention), put each one on its own line — never run multiple points together in one paragraph, with or without a bullet character.
 

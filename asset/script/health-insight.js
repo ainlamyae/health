@@ -44,7 +44,7 @@ const INSIGHT_MODES = {
     previewId: 'insight-preview-micronutrient',
     gather: (from, to) => aggregateMicronutrientIntake(from, to),
     formatPrompt: (data, { from, to, question }) => formatMicronutrientInsightPrompt(data, { from, to, question }),
-    renderPreview: (data) => renderMicronutrientInsightPreview(data),
+    renderPreview: (data, { from, to }) => renderMicronutrientInsightPreview(data, from, to),
     dataLine: /^ {2}- /,
     appendQuestion: false,
     needsNutrition: true,
@@ -68,7 +68,7 @@ const INSIGHT_MODES = {
     questionPlaceholder: 'e.g. Which source should I prioritize next?',
     // The Protein Source Rotation chart's own rows, so the two can't disagree.
     gather: (from, to) => computeProteinRotationRows(from, to),
-    formatPrompt: (rows) => formatProteinRotationInsightPrompt(rows),
+    formatPrompt: (rows, { from, to }) => formatProteinRotationInsightPrompt(rows, from, to),
     appendQuestion: true,
     needsNutrition: true,
     systemPrompt: PROTEIN_ROTATION_INSIGHT_SYSTEM_PROMPT,
@@ -124,7 +124,7 @@ let getInsightDateRange = () => ({ from: null, to: null });
 let insightRangeSlug = '1w';
 
 const insightPreviewId = (mode) => mode.previewId || INSIGHT_TEXT_PREVIEW_ID;
-const insightSystemPrompt = (mode, data) => (typeof mode.systemPrompt === 'function' ? mode.systemPrompt(data) : mode.systemPrompt);
+const insightSystemPrompt = (mode, data) => `${typeof mode.systemPrompt === 'function' ? mode.systemPrompt(data) : mode.systemPrompt}\n\n${PHASE_INSIGHT_INSTRUCTIONS}`;
 const insightModeButtons = () => [...document.querySelectorAll('#insight-mode-actions [data-insight-mode]')];
 
 function initInsightPanel() {
@@ -385,7 +385,8 @@ function renderInsightGeneratedAt(page, timestamp) {
     return;
   }
   el.hidden = false;
-  el.textContent = `Last generated ${shortYearDate(timestamp)}`;
+  const ended = endedPhaseLabel(timestamp);
+  el.textContent = `Last generated ${shortYearDate(timestamp)}${ended ? `, in the earlier ${ended} phase` : ''}`;
 }
 
 // The mode's last AI result from the in-memory Setting; no sheet read.

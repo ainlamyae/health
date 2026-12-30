@@ -2,8 +2,8 @@
 // of the desired protein vs. the share eaten, from the Protein Source Rotation
 // chart's own rows (computeProteinRotationRows).
 
-function formatProteinRotationInsightPrompt(rows) {
-  const lines = [...currentProfileLines(), ''];
+function formatProteinRotationInsightPrompt(rows, from, to) {
+  const lines = [...currentProfileLines(from, to), ''];
 
   if (rows.length === 0) {
     lines.push('No ingredients are tracked for protein-source rotation yet — nothing has a Protein % set in Pantry.');

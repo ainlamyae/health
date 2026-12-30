@@ -124,6 +124,11 @@ function gatherActivityInsightMetrics(fromIso, toIso) {
     totalRepsInRange: sumStrengthRepsInWindow(fromIso, toIso),
     prevTotalRepsInRange: prevRange.length ? sumStrengthRepsInWindow(prevRange[0], prevRange[prevRange.length - 1]) : 0,
     sessionDays: computeActivitySessionDays(fromIso, toIso),
+    phases: insightPhaseLines(fromIso, toIso, { previous: true }),
+    perPhase: insightPhaseSplit(fromIso, toIso).map(({ label, from, to }) => {
+      const days = datesInRange(from, to);
+      return { label, from, to, days: days.length, reps: sumStrengthRepsInWindow(from, to), window: aggregateWindow(days) };
+    }),
   };
 }
 
@@ -183,10 +188,27 @@ function formatMuscleGroupLines(rows) {
   });
 }
 
+// One line per phase, with a weekly rate so phases of different lengths compare.
+function formatPhaseActivityLines(perPhase) {
+  if (!perPhase.length) return [];
+  return [
+    'By phase (reps a week let phases of different lengths compare):',
+    ...perPhase.map(({ label, from, to, days, reps, window }) => {
+      const weekly = days >= PHASE_JUDGE_MIN_DAYS ? ` (${Math.round((reps * 7) / days)} a week)` : '';
+      const mins = window.avgActivityMins === null ? 'no activity logged' : `${window.avgActivityMins} min/day${insightBurnedNote(window.avgActivityKcal)}${insightCoverageNote(window.activityDaysLogged, days)}`;
+      return `  - ${label}, ${from} to ${to} (${phaseDaysText(from, to)}): ${reps} resistance reps${weekly}, ${mins}`;
+    }),
+    '',
+  ];
+}
+
 function formatActivityInsightPrompt(m) {
   return [
     ...formatProfileLines(m.profile, m.bodyMassHealthyKg),
     '',
+    ...m.phases,
+    '',
+    ...formatPhaseActivityLines(m.perPhase),
     `Total resistance-training reps, all muscle groups: ${m.totalRepsInRange} — previous period: ${m.prevTotalRepsInRange}`,
     ...formatActivityBreakdownLines(m),
     '',

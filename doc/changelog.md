@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.8.0** | feat(nav): list every page's child pages in the sidebar |
+| (this commit) | **11.9.0** | feat(insight): tell the AI the current phase and any earlier one in range |
+| `14f918b` | **11.8.0** | feat(nav): list every page's child pages in the sidebar |
 | `1d03ea5` | **11.7.0** | feat(activity): control the gym music and show the countdown on the lock screen |
 | `785927b` | **11.6.0** | feat(nav): move between Health and Setting without a page load |
 | `22b9eb0` | **11.5.0** | feat(activity): add a Time per Unit to each activity |

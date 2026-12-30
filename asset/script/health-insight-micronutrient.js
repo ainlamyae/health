@@ -432,9 +432,10 @@ function nutrientAmountCells(n, withPerDay) {
   ];
 }
 
-function renderMicronutrientInsightPreview(data) {
+function renderMicronutrientInsightPreview(data, from, to) {
   renderInsightLines(document.getElementById('insight-micro-profile'), [
-    ...currentProfileLines(),
+    ...currentProfileLines(from, to),
+    '',
     formatMicronutrientCoverageLine(data),
   ]);
 
@@ -459,7 +460,7 @@ function renderMicronutrientInsightPreview(data) {
 const MICRONUTRIENT_INSIGHT_DEFAULT_QUESTION = 'Is this amount enough? What is missing, and what should I eat to fix it?';
 
 function formatMicronutrientInsightPrompt(data, { from, to, question }) {
-  const profile = currentProfileLines().join('\n');
+  const profile = currentProfileLines(from, to).join('\n');
   const coverage = formatMicronutrientCoverageLine(data);
   const header = `Real, measured nutrient totals (from USDA FoodData Central, via each ingredient's own Nutrition-table entry) for the ingredients logged from ${from} to ${to} that have been priced for micronutrients — name: total over the period (average per day), ideal/day (the user's saved desired amount, or a general FDA Daily Value where they saved none) with its maximum where one exists, and whether the app's own math already flags a gap:`;
   const body = data.nutrients.length
