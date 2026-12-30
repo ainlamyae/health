@@ -177,7 +177,9 @@ function spreadDesiredList(settings) {
   const list = parseJsonObject(settings[DRI_MICRO_KEY]);
   if (list) {
     const macros = MACRO_BANDS.map((band) => [band.nutrient, macroDesiredEntry(band, settings)]).filter(([, entry]) => entry);
-    settings[DESIRED_LIST_KEY] = JSON.stringify({ ...Object.fromEntries(macros), ...list });
+    // An entry kept for its own kind still takes the phase's grams.
+    const own = macros.map(([name, { amount, max, ...entry }]) => [name, { ...entry, ...list[name], unit: entry.unit, amount, max }]);
+    settings[DESIRED_LIST_KEY] = JSON.stringify({ ...list, ...Object.fromEntries(own) });
   }
   return settings;
 }
