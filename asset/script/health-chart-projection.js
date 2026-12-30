@@ -27,6 +27,7 @@ function renderHealthProjectionChart(entries) {
   const timeRemaining = document.getElementById('time-progress-meter-remaining');
   const timeEta = document.getElementById('time-progress-meter-eta');
   const [meterTrack, timeTrack] = document.querySelectorAll('.body-mass-progress-meter-track');
+  const meterToday = document.getElementById('body-mass-progress-meter-today');
   const dashes = document.querySelectorAll('.body-mass-progress-meter-dash');
   const etaEl = document.getElementById('body-mass-projection-eta');
   const plateauNote = document.getElementById('body-mass-plateau-note');
@@ -56,7 +57,7 @@ function renderHealthProjectionChart(entries) {
   timeElapsedLabel.textContent = isBalanceGoal() ? 'in band' : 'elapsed';
   timeRemainingLabel.textContent = 'ahead';
   meterWrap.classList.remove('is-band');
-  dashes.forEach((dash) => { dash.hidden = true; });
+  [meterToday, ...dashes].forEach((mark) => { mark.hidden = true; });
   if (goal === 'maintenance') {
     meterDoneLabel.textContent = 'min';
     meterRemainingLabel.textContent = 'max';
@@ -90,9 +91,13 @@ function renderHealthProjectionChart(entries) {
   const trendMap = computeBodyMassTrend(bodyMassByDate);
   // m̄ as the Status card reads it: today's stored m_avg, else worked out.
   const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
-  // m̄, then the day's reading in brackets.
-  const showCallout = () => showText(meterCallout, Number.isFinite(mBar) ? `${round1(mBar)} (${lastBodyMass}) kg` : `${lastBodyMass} kg`);
   const clampPct = (v) => Math.max(0, Math.min(100, v));
+  // The latest reading's diamond; past an end of the bar it isn't drawn.
+  const showToday = (pct) => {
+    meterToday.hidden = !(pct >= 0 && pct <= 100);
+    meterToday.style.left = `${pct}%`;
+    meterToday.title = `Latest reading: ${lastBodyMass} kg`;
+  };
   const totalDelta = startBodyMass - bodyMassHealthy;
   const isBalance = proj.status === 'balance';
   const isLeanGain = proj.status === 'lean-gain';
@@ -100,6 +105,7 @@ function renderHealthProjectionChart(entries) {
 
   // Lost and left by m̄, the mass the ETA counts down, not the day's reading.
   const currentKg = Number.isFinite(mBar) ? mBar : lastBodyMass;
+  const showCallout = () => showText(meterCallout, `${round1(currentKg)} kg`);
 
   // The way it really went; the goal's way when it hasn't moved.
   if (!isBalance && !isLeanGain && Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
@@ -124,11 +130,12 @@ function renderHealthProjectionChart(entries) {
       setMeter(meterWrap, meterTrack, clampPct(bandPct(mBar)), 50);
       meterWrap.style.setProperty('--fill-pct', `${Math.round(Math.max(0, 1 - Math.abs(mBar - band.centreKg) / band.swingKg) * 100)}`);
       showCallout();
+      showToday(bandPct(lastBodyMass));
       if (goal === 'maintenance') {
         showText(meterDone, `${round1(band.centreKg)} - ${round1(band.swingKg)}`);
         showText(meterRemaining, `${round1(band.centreKg)} + ${round1(band.swingKg)}`);
-        meterDoneLabel.textContent = `(${round1(band.lowKg)}) kg min`;
-        meterRemainingLabel.textContent = `(${round1(band.highKg)}) kg max`;
+        meterDoneLabel.textContent = 'kg min';
+        meterRemainingLabel.textContent = 'kg max';
         const sdKg = bodyMassSdKg(entries);
         // A mark past an end of the band isn't drawn.
         const readings = rollingReadingsKg(entries);
@@ -169,7 +176,8 @@ function renderHealthProjectionChart(entries) {
     }
   } else if (Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
     // First reading to healthy, whatever the status: "wrong direction" in the danger colour.
-    const pct = clampPct(((startBodyMass - lastBodyMass) / totalDelta) * 100);
+    const journeyPct = (kg) => ((startBodyMass - kg) / totalDelta) * 100;
+    const pct = clampPct(journeyPct(currentKg));
     const isWrongDirection = proj.status === 'wrong-direction';
 
     setMeter(meterWrap, meterTrack, pct, (PROJECTION_METER_MARK_KG / Math.abs(totalDelta)) * 100);
@@ -177,6 +185,7 @@ function renderHealthProjectionChart(entries) {
     if (!isWrongDirection) meterWrap.style.setProperty('--fill-pct', `${Math.round(pct)}`);
 
     showCallout();
+    showToday(journeyPct(lastBodyMass));
     meterCallout.classList.toggle('danger', isWrongDirection);
 
     showText(meterRemaining, `${round1(Math.abs(currentKg - bodyMassHealthy))} kg`);

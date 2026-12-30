@@ -2029,6 +2029,18 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     clip-path: polygon(100% 50%, 0 0, 0 100%);
 }
 
+/* The latest reading: a hollow diamond, so a dot at the same place shows through. */
+.body-mass-progress-meter-today {
+    position: absolute;
+    bottom: -1px;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border: 2px solid var(--color-text);
+    transform: rotate(45deg);
+}
+
 /* One gradient sized to the whole track, so growing the bar reveals more of it. */
 .body-mass-progress-meter-fill {
     /* --meter-pct: how far along (health-chart.js). */
