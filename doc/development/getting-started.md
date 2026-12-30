@@ -53,12 +53,12 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `plain` | Paper, Privacy and Copyright: their bars and moves; the licence |
 | `copy` | The tab's copy of the sheet: opening on it, a changed sheet, no API keys, sign-out |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
-| `rest` | A group's page: figures, rest timer, beeps, gym music |
+| `rest` | A group's page: figures, Time per Unit, rest timer, beeps, gym music, lock-screen controls |
 | `display` | Setting → Display: order, hidden pages and cards, theme; the home cards |
 | `progress` | The Progress card's words under each goal: a loss, a gain, no reading yet |
 | `profile` | Setting, and what about you Tune and DRI save |
-| `goal` | The goal history: an older sheet's rows, Tune's table, each day on its own goal |
-| `merge` | Setting's JSON rows; the Setting, Tune and DRI pages; emoji buttons at work |
+| `phase` | The phase history: Tune's table, each day on its own phase, what each Insight mode sends |
+| `merge` | Setting's JSON rows; the Setting, Tune and DRI pages, with Tune's paired boxes; emoji buttons at work |
 
 ## API keys
 

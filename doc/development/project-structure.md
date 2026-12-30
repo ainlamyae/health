@@ -25,7 +25,7 @@ Every folder and file in the repository, one line each.
 | `asset/style/style.css` | All styling |
 | `asset/data/starter.json` | The tabs, foods, exercises and settings a new sheet starts with |
 | `asset/image/` | Touch icon; `activity/` has one figure per movement |
-| `asset/music/` | Gym songs, `gym-music-01.mp3` and on (CC0), `CREDIT.md`, and `list.json` written by `script/page.cjs` |
+| `asset/music/` | Gym songs, `gym-music-01.mp3` and on (CC0), `CREDIT.md`, and `list.json` (file, title, artist) written by `script/page.cjs` |
 | `sw.js` | Service worker, only while **Works offline** is on |
 | `favicon.svg`, `manifest.json` | Icon and web app manifest |
 | `.gitattributes` | Keeps `404.html` and `script/hook/*` LF |
@@ -53,15 +53,15 @@ Every folder and file in the repository, one line each.
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `script/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, account menu, theme change, shortcuts |
-| `router.js` | Page, form and row addresses, history steps |
-| `rest-timer.js` | Workout: the rest countdown and its beeps |
-| `gym-music.js` | Workout: random gym music, faded out under the beeps |
+| `router.js` | Page, form and row addresses, history steps, moving between Health and Setting in place |
+| `rest-timer.js` | Workout: the rest countdown, its beeps, and what the lock screen shows of it |
+| `gym-music.js` | Workout: random gym music, faded out under the beeps, and the lock screen's controls |
 | `side-nav.js` | Showing and hiding the sidebar |
 | `plain-page.js` | Paper, Privacy and Copyright: the account circle in their bottom bar |
 | `display.js` | Setting → Display: the home page's order and hidden items, one JSON row in the sheet |
 | `page-nav.js` | Tiles, breadcrumb, sidebar links, bottom bar and badges |
 | `section-page.js` | Rebuilds `app.html` in each stub |
-| `goal.js` | The goal history: each goal's start date, and the settings a day was under |
+| `phase.js` | The phase history: each phase's start date, and the settings a day was under |
 | `setting-group.js` | The profile, Tune, DRI, AI and Insight settings as JSON rows |
 | `setting.js` | Setting page, default notes, masking, `saveSettingValues` |
 
@@ -105,6 +105,7 @@ Every folder and file in the repository, one line each.
 | `health-reference-note.js` | DRI's hover texts |
 | `health-reference-intake.js` | The DRI page |
 | `health-insight-wellness.js` | Insight shared helpers and Wellness mode |
+| `health-insight-phase.js` | The phase block and instructions every Insight mode sends |
 | `health-insight-food.js` | Insight Food mode |
 | `health-insight-micronutrient.js` | Insight Micronutrient mode; the unit-column amount cells all three Micronutrients tables share |
 | `health-insight-activity.js` | Insight Activity mode |

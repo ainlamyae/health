@@ -17,7 +17,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ### Home tiles
 
 - **Look:** home screen icons, six a row, four on a phone. Setting opens with a card of them too, for Tune, Dietary Reference Intakes, Display and AI.
-- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Meal, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only: Add and Today under Log; Add under Activity, Pantry and Meal; Tune, Dietary Reference Intakes, Display and AI under Setting.
+- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Meal, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only, as the breadcrumb and the address have them: Plan to Pattern under Insight; Add and Today under Log; Add under Activity, Pantry and Meal; Tune, Dietary Reference Intakes, Display and AI under Setting.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |

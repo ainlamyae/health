@@ -2,21 +2,21 @@
 
 [Docs](../README.md) › Guide
 
-Tune is the plan's worksheet: it keeps your goals by start date, sets the desired calories, activity, sleep and body mass every page uses, and shows the arithmetic behind each one.
+Tune is the plan's worksheet: it keeps your phases by start date, sets the desired calories, activity, sleep and body mass every page uses, and shows the arithmetic behind each one.
 
 ## At a glance
 
 - **Address:** `/setting/tune/`, 🎛️ on Setting; it reloads its boxes from the sheet every time it opens.
-- **Five cards:** Goal, Plan Choices, Variables, Equations and Calculations.
+- **Five cards:** Phase, Plan Choices, Variables, Equations and Calculations.
 - **Live preview:** typing changes nothing in the app until 💾 Save writes the plan to the Setting tab.
-- **Each day by its own goal:** a goal runs from its start date until the next one starts. Charts and Log judge each day by the goal it was under; the home page, Pantry, DRI and the forecast use today's.
+- **Each day by its own phase:** a phase runs from its start date until the next one starts. Charts and Log judge each day by the phase it was under; the home page, Pantry, DRI and the forecast use today's.
 - **One plan everywhere:** Today, Chart, Log and Insight's Plan mode read the same saved figures through the same functions.
 - **Protein, fiber, fat and carbohydrate:** set on [DRI](dri.md); saving Tune recalculates their grams for the new plan, on DRI's rules.
 - **Calibrated BMR:** BMR_cal is measured from your own logged history, over n_p periods of L_p days ending yesterday.
 
 ## What it shows
 
-- **Goal:** your goals, newest first (Start, Goal, TEI), and the start date of the one open below; its row is highlighted.
+- **Phase:** your phases, newest first (Start, Goal, TEI), and the start date of the one open below; its row is highlighted.
 - **Plan Choices:** the six decisions that shape the plan.
 
 | Question | Options |
@@ -58,12 +58,14 @@ Tune is the plan's worksheet: it keeps your goals by start date, sets the desire
 
 ## Actions
 
-- **➕:** a new goal, copied from today's and dated today; 💾 adds it.
-- **✏️:** opens a goal as it was saved; 💾 then changes that goal only.
-- **🗑️:** deletes a goal after asking. Its days go to the goal before it, or to the next one if it was the first. The only goal left can't be deleted.
+- **➕:** a new phase, copied from today's and dated today; 💾 adds it.
+- **✏️:** opens a phase as it was saved; 💾 then changes that phase only.
+- **🗑️:** deletes a phase after asking. Its days go to the phase before it, or to the next one if it was the first. The only phase left can't be deleted.
 - **Goal choice:** picking one recalculates the plan at once; Fat loss's saved rate and pins are kept for when you go back.
 - **Type any editable box:** the rest recompute at once; read-only boxes are derived.
-- **Unit pairs:** type either box and the other follows: Δm% ↔ Δm, m_des ↔ BMI_des, t ↔ arrival date.
+- **Unit pairs:** type either box and the other follows: Δm% ↔ Δm, m_des ↔ BMI_des, τ ↔ AEE (minutes ↔ calories of activity), f ↔ TEF (share ↔ calories of digestion), t ↔ arrival date.
+  - **Typed AEE:** holds while MET, κ or m̄ change, and τ follows; Save keeps the minutes, or the calories with **Pin desired calorie burn**.
+  - **Typed TEF:** holds while the plan changes, and f follows; Save keeps f. Solving for activity from t, TEF is read-only.
 - **Solve for:** the chosen quantity becomes the answer and its box turns read-only.
   - **Activity:** type either TEI or t; the one you didn't type is computed.
   - **Weekly fat loss %:** Δm% is the input, and picking it also ticks **Pin desired fat-loss %**.
@@ -77,9 +79,9 @@ Tune is the plan's worksheet: it keeps your goals by start date, sets the desire
 ## Rules & calculations
 
 - **m̄:** the mean of body-mass readings over the L_p days ending at the newest reading before today.
-- **Start dates:** two goals can't start on one day; days before the first goal use the first.
+- **Start dates:** two phases can't start on one day; days before the first phase use the first.
 - **Saved values first:** τ, s and f open as saved. One never saved opens on your L_p-day logged average ending yesterday, else on its default.
-- **Shared by every goal:** the profile, the BMR and lean-mass choices, adaptation, TEF and DRI's rules. The rest is each goal's own.
+- **Shared by every phase:** the profile, the BMR and lean-mass choices, adaptation, TEF and DRI's rules. The rest is each phase's own.
 - **MET:** read from the Walk row of the Activity tab; the box is a what-if only and Save doesn't write it.
 - **Intake:** TEI = (BMR + AEE − D) ÷ (1 − f), since TEF is a share of the intake being solved for.
 - **Sleep:** sleeping s hours, short of the desired sleep, needs a bigger deficit for the same fat loss (γ % per hour short).
@@ -118,7 +120,7 @@ Tune is the plan's worksheet: it keeps your goals by start date, sets the desire
 ## Data
 
 - **Setting tab (written by Save):**
-  - `TUNE_JSON`: `goals`, each with its start date, healthy body mass, rate, activity, sleep, pin and macro grams; `parameters`, the BMR and lean-mass choices, adaptation, TEF and the glycogen swing; and `macro_rules`, DRI's rules;
+  - `TUNE_JSON`: `goals`, your phases, each with its start date, goal, healthy body mass, rate, activity, sleep, pin and macro grams; `parameters`, the BMR and lean-mass choices, adaptation, TEF and the glycogen swing; and `macro_rules`, DRI's rules;
   - `PROFILE_JSON`: sex, birth date, height and girths.
 - **Physique tab:** body-mass history; 🔄 Update rewrites each day's Derived cell.
 - **Keys in full:** see [Configuration](../development/configuration.md) and [Data model](../reference/data-model.md).
@@ -128,7 +130,7 @@ Tune is the plan's worksheet: it keeps your goals by start date, sets the desire
 | File | Role |
 |---|---|
 | `asset/script/health-tune.js` | Opens, seeds and saves Tune (`openFormulaPlayground`, `saveFormulaSettings`) |
-| `asset/script/goal.js` | The goal history, and the settings a day was under |
+| `asset/script/phase.js` | The phase history, and the settings a day was under |
 | `asset/script/health-tune-field.js` | Field list, defaults and the Equations text |
 | `asset/script/health-tune-render.js` | Live preview and the Calculations trace |
 | `asset/script/health-tune-calibration.js` | BMR_cal and the Periods table |

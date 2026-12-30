@@ -47,10 +47,8 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 
 - **Notes fill themselves:** a blank Note is filled with the app's default note for that key on save and on load.
 - **JSON rows:** settings that belong together share one row; the fields are in the [data model](../reference/data-model.md#setting).
-  - **An older sheet** is brought over on the first load of Setting, or the first save. Its old rows are deleted only after the new row has been read back from the sheet.
   - **A sheet shared with Ledger:** both apps use `PROFILE_JSON` and `AI_JSON`, and each keeps the fields it doesn't know.
 - **`DISPLAY_JSON`:** the whole layout in one row, blank for the app's own: `{"theme": "system", "activity": "cards", "pages": {"order": [...], "hidden": [...]}, "cards": {...}, "bar": {...}}`. A page or card added to the app later shows in its usual place. The device keeps a copy, so the page opens in the right layout; signing out removes it.
-- **Obsolete keys** are removed from the tab on load.
 - **Kept elsewhere:** walking MET is the Activity tab's **Walk** row; BMR_cal comes from Physique.
 - **AI provider:** Groq (default) or OpenRouter, each with its own key and models.
   - **Models:** JSON with a `"text"` and a `"vision"` model.

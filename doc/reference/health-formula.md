@@ -155,6 +155,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | BMR_adp | BMR × (1 − λt) | — |
 | BMR_cal | BMR + calibration offset | See Calibration |
 | AEE desired | MET_walk × m × τ × κ/ε | `activityDesiredKcal` |
+| τ from a typed AEE | AEE ÷ (MET × m̄ × κ/ε), to 0.1 min | Tune's paired boxes |
 | AEE pinned | `ACTIVITY_DESIRED_FIXED_KCAL`; minutes = kcal ÷ (MET × m × κ/ε) | Tile, chart, Insight only |
 
 | `BMR_BASIS` | BMR used for every deficit |
@@ -172,6 +173,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | Deficit | D = D_raw / max(η, 0.2) for a deficit; D = D_raw for a surplus |
 | Sleep Deprivation Effect | SD = D − D_raw |
 | TEF | TEF = f × TEI |
+| f from a typed TEF | f = TEF / (BMR + AEE − D + TEF); TEF / TEI where TEI is typed; to 0.01% |
 | Desired intake | TEI = (BMR + AEE − D) / (1 − f), rounded |
 | Δm from Δm% | Δm = Δm%/100 × m, recomputed at each body mass |
 | Δm% | 100 × Δm / m |
@@ -361,15 +363,15 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 ## Workout logging
 
 - **Active time only:** rest, warm-up and moving between machines don't count.
-- **Tunable:** `WORKOUT_REP_SEC` (tempo) and `WORKOUT_STEPS_PER_MIN`; holds and minutes carry their own time.
+- **Tunable:** each activity's **Time per Unit** (u, seconds per rep or step); blank uses `WORKOUT_REP_SEC` (tempo) or `WORKOUT_STEPS_PER_MIN`; holds and minutes carry their own time.
 - **Note lines:** `30x Name` (30 reps), `3x10 Name` (30 reps), `135sec Name`, `30min Name`, `6000step Name`.
   - **Also read:** any case, a space before the unit, plurals and decimal minutes (`30X Name`, `3 x 10 Name`, `1.5 mins Name`, `6000 steps Name`).
 
 | Line type | Active seconds |
 |---|---|
-| Reps | sets × reps × `WORKOUT_REP_SEC` |
+| Reps | sets × reps × (u, else `WORKOUT_REP_SEC`) |
 | Hold | sets × hold seconds |
-| Steps | steps / `WORKOUT_STEPS_PER_MIN` × 60 |
+| Steps | steps × u, else steps / `WORKOUT_STEPS_PER_MIN` × 60 |
 | Minutes | minutes × 60 |
 | Day minutes | max(1, round(Σ seconds / 60)) |
 | Day AEE | Σ MET(name, else 3.5) × m × seconds/60 × κ/ε |

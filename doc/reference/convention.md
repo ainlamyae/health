@@ -16,6 +16,7 @@ The one name, unit and format each thing uses everywhere in Health.
 ## Wording
 
 - **Body mass:** the body has body mass, in text, labels, keys and ids.
+- **Phase:** a dated entry in Tune; its **Goal** is Fat loss, Maintenance, Lean gain or Recomposition.
 - **Healthy:** the body-mass goal (`body_mass_healthy_kg`, Healthy Body Mass, healthy BMI band).
 - **Desired:** every other goal (desired intake, desired sleep, `SLEEP_DESIRED_HOURS`, Weekly Desired).
 - **Load:** an exercise's dumbbell or machine load; the Activity tab's header can stay `Weight`.

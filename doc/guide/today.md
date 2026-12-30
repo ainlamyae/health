@@ -38,16 +38,16 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
 - **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
-  - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ with today's reading in brackets (`80 (79.1) kg`).
+  - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ (`80 kg`) at the end of the fill, and a hollow diamond (◇) marks the latest reading. A reading past an end of the bar isn't drawn.
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
   - **Fill colour:** blends from red through amber to green as the goal nears; a wrong-direction bar stays red.
   - **Note:** a line appears under the bars only when there is no forecast: reached, no change, wrong direction or levelling off.
   - **Reached:** a toast offers **Maintenance** once a day; only a tap saves it.
 - **Progress by goal** (Tune → Goal), each with its own labels from the first day, before there are readings:
-  - **Maintenance:** the bar is the maintenance band, the healthy body mass minus and plus the glycogen swing written under its ends (`70.5 - 1.9 (68.6) kg min`, `70.5 + 1.9 (72.4) kg max`) and the days in band between them (`20 days in band`), with a mark at its centre. The dot is m̄. The white dashes (dark in light mode) are m̄ ± the standard deviation of the readings it averages, as in Status; the blue arrowheads (◀ ▶) have their tips on the lowest and highest of those readings, today's included. A mark past the band isn't drawn. No time bar; days in band and the drift warning are counted as below.
-  - **Recomposition:** a dot at m̄ on the band, one mark at its centre; the left figure is m̄'s change over the last 28 days (`+0.3 kg in 28 days`); **above**/**below** is m̄'s distance from the centre. **in band** counts the unbroken days whose stored m_avg sat inside. A **drift** warning replaces the flat-trend one.
+  - **Maintenance:** the bar is the maintenance band, the healthy body mass minus and plus the glycogen swing written under its ends (`70.5 - 1.9 kg min`, `70.5 + 1.9 kg max`) and the days in band between them (`20 days in band`), with a mark at its centre. The dot is m̄ and the hollow diamond (◇) the latest reading. The white dashes (dark in light mode) are m̄ ± the standard deviation of the readings it averages, as in Status; the blue arrowheads (◀ ▶) have their tips on the lowest and highest of those readings, today's included. A mark past the band isn't drawn. No time bar; days in band and the drift warning are counted as below.
+  - **Recomposition:** a dot at m̄ on the band, a hollow diamond (◇) at the latest reading, one mark at its centre; the left figure is m̄'s change over the last 28 days (`+0.3 kg in 28 days`); **above**/**below** is m̄'s distance from the centre. **in band** counts the unbroken days whose stored m_avg sat inside. A **drift** warning replaces the flat-trend one.
   - **Lean gain:** no target mass, so the dot shows the measured rate (m̄'s change over 28 days, %/week) on 0 to 2× the **target rate**; no time bar.
-- **Body Mass:** the last year's readings as a line, a dot on the latest, and the healthy body mass dashed; no axes or figures. As tall as Progress. The full chart is on [Chart](chart.md).
+- **Body Mass:** the last year's readings as a line, a dot on the latest, and the healthy body mass dashed, one line for each phase, broken on the day the next phase starts; no axes or figures. As tall as Progress. The full chart is on [Chart](chart.md).
 - **Micronutrient Gaps (Week):** every nutrient whose last-week average (supplements included) is a mild or severe gap.
   - **One day's own gaps:** the same card is on each day's Log form.
   - Shown as `average / ideal unit` (`0.006 / 1.6 g`), largest shortfall first, in two columns (one on a phone).
@@ -74,7 +74,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Physique tab:** Date, Body Mass, Derived, Bed, Wake, TEI, Protein, Dietary Fiber, Fat, Carbohydrate, TEF, Workout, Duration, AEE.
 - **Nutrition tab:** each ingredient's Micronutrients panel, for the Micronutrient Gaps card.
-- **Setting tab:** today's goal and the plan's settings (`TUNE_JSON`), the daily amounts saved by DRI (`DRI_MICRO_JSON`), and your supplements (`PROFILE_JSON`).
+- **Setting tab:** today's phase and the plan's settings (`TUNE_JSON`), the daily amounts saved by DRI (`DRI_MICRO_JSON`), and your supplements (`PROFILE_JSON`).
 - **Columns in full:** see [Data model](../reference/data-model.md).
 
 ## Code

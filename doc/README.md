@@ -18,12 +18,12 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | [Navigation](guide/navigation.md) | Home tiles, sidebar, bottom bar, addresses, forms, motion, shortcuts, light and dark |
 | [Paper](guide/paper.md) | What the paper holds, and its appendices |
 | [Chart](guide/chart.md) | Every chart on one range, with desired grades |
-| [Insight](guide/insight.md) | Seven AI reads of your data |
-| [Activity](guide/activity.md) | Exercise plan as picture cards or a table, with a rest timer and gym music |
+| [Insight](guide/insight.md) | Seven AI reads of your data, judged by your current goal and the phases before it |
+| [Activity](guide/activity.md) | Exercise plan as picture cards or a table, with a rest timer, gym music and lock-screen controls |
 | [Meal](guide/meal.md) | Prepared meals, one card each, added to any day |
 | [Log](guide/log.md) | The daily log, its day form and the Micronutrient views |
 | [Pantry](guide/pantry.md) | The ingredient catalogue, USDA lookup and label scan |
-| [Tune](guide/tune.md) | Your goals by start date, the plan's settings, and the arithmetic behind each desired figure |
+| [Tune](guide/tune.md) | Your phases by start date, the plan's settings, and the arithmetic behind each desired figure |
 | [Today](guide/today.md) | The day's energy budget, macros, activity, sleep, progress and micronutrient gaps |
 | [DRI](guide/dri.md) | The least and the most of each nutrient a day, and where each figure comes from |
 | [Setting](guide/setting.md) | The Display page, and every key on the Setting tab |

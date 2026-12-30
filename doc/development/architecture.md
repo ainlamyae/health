@@ -106,9 +106,10 @@ flowchart TD
 
 - **Health pages:** Setting, Activity, Physique and Nutrition, in batched reads (see [Data access](data-access.md)).
 - **Setting:** the Setting tab; Tune and DRI read the log too.
+- **Between Health and Setting:** no page load; the router shows the other section in place and reads its tabs again (`enterSection`, `router.js`).
 - **Opens on:** the tab's copy of the sheet, on every page but Setting's, then the sheet itself (see [Data access](data-access.md#caching)).
 - **Only what is on screen is drawn:** the home page's cards and each block wait until they are shown.
-- **One-off repairs** (missing figures, old amounts) run when the browser is idle.
+- **One-off repairs** (missing figures, unit amounts into grams) run when the browser is idle.
 - **Charts:** built lazily by `upsertChart` (`chart-base.js`) once a chart box scrolls into view.
 - **Insight:** nothing is computed on load; a mode click builds its preview, and **Send to AI** sends what is on screen.
 - **Refresh:** re-reads every range, the tab list included.
@@ -124,7 +125,7 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Core | `config.js`, `auth.js`, `drive.js`, `sheet.js`, `cache.js`, `offline.js`, `shared.js`, `ui-helper.js`, `ai.js` |
 | Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Charts | `chart-base.js`, `health-math.js`, `health-chart.js`, `health-chart-*.js` |
-| Pages | `health-activity*.js`, `health-physique*.js`, `health-meal.js`, `goal.js`, `setting-group.js`, `setting.js` |
+| Pages | `health-activity*.js`, `health-physique*.js`, `health-meal.js`, `phase.js`, `setting-group.js`, `setting.js` |
 | Insight, Tune and DRI | `health-insight-*.js`, `health-insight.js`, `health-tune*.js`, `health-reference-*.js`, the two rotation charts |
 | Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `side-nav.js`, `page-nav.js` |
 | Stubs only | `section-page.js` |

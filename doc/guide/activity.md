@@ -35,14 +35,16 @@ Activity is your exercise plan, as picture cards or as one table, with quick log
   - **Rest timer:** after logging one card (its first set done), the bottom bar counts the rest down (⏱️), beeps three times (at 2, at 1, then longer and higher at zero; an Android phone vibrates with each, an iPhone lets no website do so), waits out the next set (💪, sets × reps at the usual seconds per rep), then rests again, up to the last set. Tap it to stop.
     - It follows you between the app's pages and keeps the screen on; a reload, Paper, Privacy or Copyright ends it.
     - Several cards logged together, or one with no sets or no rest, start none.
-  - **🎵 Music:** on a group's page, plays the songs of `asset/music/` in random order, each once before any repeats; ⏸️ pauses and 🎵 goes on where it stopped.
+  - **🎵 Music:** on Activity and on a group's page, plays the songs of `asset/music/` in random order, each once before any repeats; ⏸️ pauses and 🎵 goes on where it stopped.
     - It fades out for the rest timer's beeps, then back in (an iPhone mutes instead).
-    - While it plays, the button follows you between the app's pages; a reload, the home page, Paper, Privacy or Copyright ends it.
+    - While it plays, the button follows you between the app's pages, Setting too. Paper, Privacy, Copyright, a reload or signing in again loads a new page: the song goes on from its place when you are back, on an iPhone at your first tap.
+    - **Lock screen:** the song's name with previous, play/pause and next, also in the iPhone's Control Centre and on headphones. While a rest or set is counted down, the countdown shows in the name's place and the bar runs to its end. Only while the music plays: a web app has no other way onto an iPhone's lock screen.
     - It needs internet: songs aren't kept by **Works offline**.
   - **✏️** on a card opens that activity's Edit page; closing it returns to the group.
-- **Activity form:** Category, Weekly Desired, Group, Name, Muscle Group, Unit, Sets x Reps, Rest, Load, MET, Image.
+- **Activity form:** Name and Muscle Group; Category, Group and Weekly Desired; Unit, Sets x Reps and Rest; Load, Time per Unit and MET; Image.
+  - **Time per Unit:** the seconds one rep or one step takes (`3 sec`; a sum such as `525/1000` works too); blank uses Setting's pace. A `sec` or `min` activity carries its own time.
   - **Image:** a path or URL, previewed under the field.
-  - **🔄 Update** (Edit only): saves, then renames and reprices every logged day whose Workout used the old name.
+  - **🔄 Update** (Edit only): saves, then renames, retimes and reprices every logged day whose Workout used the old name.
   - **📝 Log:** logs what is typed as one line of today's workout without saving it to the catalogue.
   - **💾 Save:** saves the row.
 
@@ -53,7 +55,7 @@ Activity is your exercise plan, as picture cards or as one table, with quick log
 - **Deleting:** days already logged keep their lines but lose that MET, and stack under `Other` if recalculated.
 - **Unit:** `x` reps, `sec` timed hold, `step` step count, `min` fixed duration.
 - **Duration:** active time only, with no rest or transitions.
-  - Each rep takes `WORKOUT_REP_SEC` seconds (default 3), and steps count at `WORKOUT_STEPS_PER_MIN` (default 100).
+  - Each rep or step takes the activity's **Time per Unit**; without one, a rep takes `WORKOUT_REP_SEC` seconds (default 3) and steps count at `WORKOUT_STEPS_PER_MIN` (default 100).
 - **Burn:** MET × body mass × active minutes × κ ÷ ε (κ and ε as in Tune); a blank MET uses 3.5.
 - **Walk's MET:** also the MET Tune uses for the desired activity.
 - **Weekly Desired:** sessions per week for the whole Group; blank leaves the Group out of Activity Rotation.
@@ -61,10 +63,10 @@ Activity is your exercise plan, as picture cards or as one table, with quick log
 
 ## Data
 
-- **Activity tab:** Category, Group, Name, Unit, Sets x Reps + Rest (one cell), Image, MET, Muscle Group, Weight (shown as **Load**), Weekly Desired.
+- **Activity tab:** Category, Group, Name, Unit, Sets x Reps + Rest (one cell), Image, MET, Muscle Group, Weight (shown as **Load**), Weekly Desired, Time per Unit.
 - **Physique tab:** Workout, Duration and AEE for today's row.
 - **Images:** `asset/image/activity/<slug>.gif` or `.jpg`, loaded when their group first opens.
-- **Songs:** the `.mp3` and `.m4a` files in `asset/music/`; after adding or removing one, run `node script/page.cjs` and note its source in `asset/music/CREDIT.md`.
+- **Songs:** the `.mp3` and `.m4a` files in `asset/music/`; after adding or removing one, note its title, artist and source in `asset/music/CREDIT.md`, then run `node script/page.cjs`.
 - **Columns in full:** see [Data model](../reference/data-model.md).
 
 ## Code

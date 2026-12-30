@@ -25,30 +25,30 @@ Every tab of the Google Sheet behind Health, column by column.
 
 - **Rows:** one per date; saving onto a logged date merges into that row instead of adding one.
 - **Meals:** a row with a blank Date is a prepared meal, shown on the [Meal](../guide/meal.md) page and left out of Log, every chart and Insight. Only Consumption, Breakdown and their totals are filled.
-- **Columns by header:** found by row-1 name, so they can move; old names still match; unknown columns are left alone.
+- **Columns by header:** found by row-1 name, so they can move; unknown columns are left alone.
 - **Hidden totals:** TEI to TEF and Duration/AEE are filled by 🧮 Calculate; the form shows them only in its breakdown tables.
 - **Arithmetic:** every number field accepts an expression such as `30+15`.
 
-| Column | Header (old name) | Type | Notes |
+| Column | Header | Type | Notes |
 |---|---|---|---|
 | A | Date | Date | ISO; blank marks a meal |
 | B | Body Mass | Number | kg |
-| C | Derived (BMR) | JSON | The day's BMR and body-mass figures; see below |
-| D | Bed (Bedtime) | Time | `HH:MM` |
-| E | Wake (Wake-up Time) | Time | `HH:MM` |
+| C | Derived | JSON | The day's BMR and body-mass figures; see below |
+| D | Bed | Time | `HH:MM` |
+| E | Wake | Time | `HH:MM` |
 | F | Sleep | Number | Hours, wake − bed across midnight; written on every save |
 | G | Deprivation | Number | kcal, the day's Sleep Deprivation Effect; written on every save |
 | H | Consumption | Text | One food per line |
 | I | Breakdown | JSON | Calculate's per-item table; see below |
-| J | TEI (Calories In) | Number | kcal |
-| K | Protein (Protein In) | Number | g |
-| L | Dietary Fiber (Fiber) | Number | g, summed from the day's Breakdown items |
+| J | TEI | Number | kcal |
+| K | Protein | Number | g |
+| L | Dietary Fiber | Number | g, summed from the day's Breakdown items |
 | M | Fat | Number | g |
 | N | Carbohydrate | Number | g |
 | O | TEF | Number | kcal, measured from the items' macros; blank when nothing is measurable |
 | P | Workout | Text | One activity per line |
-| Q | Duration (Activity Duration) | Number | Minutes |
-| R | AEE (Calories Out) | Number | kcal |
+| Q | Duration | Number | Minutes |
+| R | AEE | Number | kcal |
 
 - **Derived keys:** `BMR_mif`, `BMR_kat`, `BMR_cal`, `BMR_adp` (kcal) and `m`, `BMI`, `m_avg`, `m_d` (kg, kg/m², kg, kg/day).
 - **When Derived is written:** on every save, for blank cells on load, and for every day when a setting it depends on changes or Tune's 🔄 Update runs.
@@ -87,7 +87,7 @@ Every tab of the Google Sheet behind Health, column by column.
 
 ## Activity
 
-- **Rows:** one per exercise, header in row 1, data from row 2 (`A2:J`); read by position.
+- **Rows:** one per exercise, header in row 1, data from row 2 (`A2:K`); read by position.
 - **Join key:** Name must match the Workout lines; an unknown name is priced at MET 3.5, has no muscle group and stacks as `Other`.
 - **Missing tab:** plan tables are empty and everything stacks as `Other`; charts still draw.
 
@@ -98,11 +98,12 @@ Every tab of the Google Sheet behind Health, column by column.
 | C — Name | Text | Join key |
 | D — Unit | Text | `x` (reps), `sec` (hold), `step`, `min` |
 | E — Sets x Reps, Rest | Text | `3 x 10, 90 sec`, `3 x 45 sec, 45 sec`, `6000 step`; split on the last comma |
-| F — Image | Text | URL or repo path of the figure; blank is label-only. The old `assets/images/activities/…` is read as `asset/image/activity/…` |
+| F — Image | Text | URL or repo path of the figure; blank is label-only. |
 | G — MET | Number | Metabolic equivalent for the burn formula; the `Walk` row sets desired activity |
 | H — Muscle Group | Text | Feeds the neglected-muscle insight |
 | I — Weight | Text | Shown as **Load** (`45 lbs`, `20kg`) |
 | J — Weekly Desired | Number | Sessions/week for the Group; blank leaves it out of Activity Rotation; max wins |
+| K — Time per Unit | Number | Seconds one rep or step takes; blank uses `WORKOUT_REP_SEC` or `WORKOUT_STEPS_PER_MIN`. Added to an older sheet by the first save of an activity |
 
 ## Setting
 
@@ -113,7 +114,7 @@ Every tab of the Google Sheet behind Health, column by column.
 
 | Key | Fields |
 |---|---|
-| `TUNE_JSON` | `goals`, oldest first, each with `start` and that goal's own targets; `parameters`, what the equations run on; `macro_rules`, DRI's rules for the macronutrients |
+| `TUNE_JSON` | `goals`, the phases, oldest first, each with `start`, its `goal` and that phase's own targets; `parameters`, what the equations run on; `macro_rules`, DRI's rules for the macronutrients |
 | `PROFILE_JSON` | `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `supplements` |
 | `AI_JSON` | `provider`; `groq` and `openrouter`, each with `api_key` and `models`; `usda` with `api_key` |
 | `DRI_MICRO_JSON` | The daily amount of each vitamin, mineral and other nutrient |

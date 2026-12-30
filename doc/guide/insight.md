@@ -19,7 +19,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 - **Ask card:** an optional question box and a **Prompt template** dropdown.
   - **Prompt template:** the full system prompt and user message, with on-screen data shown as `[data shown above]`.
 - **Data card:** the data the mode will send, as lines or a table.
-- **Response card:** the AI's answer, with when it was generated.
+- **Response card:** the AI's answer, with when it was generated, and the phase if that one has ended.
 
 | Mode | What it sends | What it asks |
 |---|---|---|
@@ -29,7 +29,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 | Micronutrient | Real nutrient totals from each ingredient's USDA panel, against ideal daily amounts | Which nutrients fall short |
 | Activity | Rep volume against the period before, routine activities, and each muscle group with its exercises | Which muscles are neglected |
 | Protein | Each tracked ingredient's desired protein share against what was eaten | How well eating matched the rotation |
-| Pattern | Per-period averages (m, Δm, ΔM, BMRs, SD, macros, AEE by type, D, Offset) | Which habits line up with more fat loss and a higher BMR |
+| Pattern | Per-period averages (phase, m, Δm, ΔM, BMRs, SD, macros, AEE by type, D, Offset) | Which habits line up with what each phase's goal wants and a higher BMR |
 
 ## Actions
 
@@ -42,8 +42,12 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 
 ## Rules & calculations
 
-- **Profile block:** every mode except Plan starts with age, sex, height, body mass with healthy body mass, and BMI.
-- **Goals in the range:** when a range holds more than one [goal](tune.md), Wellness and Plan list each with its dates and figures; the desired figures elsewhere are those of the goal on the range's last day.
+- **Profile block:** every mode sends age, sex, height, body mass with healthy body mass, and BMI; Plan sends its own inputs first.
+- **Phases:** every mode sends a `PHASES:` block with the current [phase](tune.md)'s goal, start, day number and desired figures.
+  - **Earlier phases:** one the range reaches into (or, in Wellness, Plan and Activity, the period before it) is listed with its dates, its desired figures and what changed.
+  - **Averages per phase:** Wellness and Plan give each phase its own averages beside its own desired figures; the whole-period averages then have none. Activity gives each phase's reps, with a weekly rate.
+  - **Short phases:** one with under 7 days in the range is marked too few to judge.
+  - **Instructions:** the AI advises for the current goal, judges past days by their own phase, and doesn't call a change the new phase asks for a decline.
 - **Coverage:** where only some days are logged, the prompt says `[only N/M days logged]`.
 - **Plan:** read from saved settings and m̄, not Tune's unsaved boxes, using the same functions as Tune.
   - It asks for **Verdict / What works / Risks / Do this / Avoid this**.
@@ -56,7 +60,8 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
   - **Hidden:** a nutrient at 0 with no ideal figure is left out.
 - **Activity:** minutes are net active time, so the AI judges training by reps and muscle coverage, not time.
 - **Protein:** uses the same figures as Protein Source Rotation, largest shortfall first.
-- **Pattern:** periods with no logged day are greyed out and left out of the prompt.
+- **Pattern:** periods with no logged day are left out of the prompt.
+  - **Phase:** periods are counted back from each phase's last day, so none mixes two phases; the days left over at a phase's start get no row.
 - **Ideal / day:** the amounts saved on [DRI](dri.md), as `min~max` where there is a maximum; until then the FDA Daily Values, for a general adult.
 - **Units:** shown once, in each row's last column; numbers keep at most 4 significant digits (1000+ whole), an Ideal in another unit is converted, and a missing value is a blank cell.
 - **Safe output:** the answer is shown as plain text, never as HTML.
@@ -74,6 +79,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 | File | Role |
 |---|---|
 | `asset/script/health-insight.js` | Range, mode tiles, preview, send, badges (`INSIGHT_MODES`) |
+| `asset/script/health-insight-phase.js` | The phase block and instructions every mode sends |
 | `asset/script/health-insight-plan.js` | Plan |
 | `asset/script/health-insight-wellness.js` | Wellness |
 | `asset/script/health-insight-food.js` | Food |
