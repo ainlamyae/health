@@ -38,7 +38,7 @@ function isPlainClick(event) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0);
 }
 
-// Same section: switch in place. Another section is another page load.
+// Same section: switch in place. Another section's links are the router's (followSectionLink).
 function onPageLinkClick(event, sectionId, panel) {
   if (!window.healthSectionPage || window.healthSectionPage.section !== sectionId) return;
   if (!isPlainClick(event)) return;
@@ -183,7 +183,7 @@ function placeBadge(parent, sectionId, route) {
 function openBadgeRecord(sectionId, route, record) {
   const panel = document.querySelector(`#${sectionId} > .panel[data-route="${route}"]`);
   if (window.healthSectionPage?.section === sectionId) openRecordRoute(panel, record);
-  else location.href = routeUrl(panel, [{ slug: record }]);
+  else openSectionAddress(routeUrl(panel, [{ slug: record }]));
 }
 
 function renderPageBadges() {
@@ -323,7 +323,7 @@ function refreshPageNav() {
   fillSideNav(sections, document.querySelector('.side-nav-links'));
   markSideNav();
   const home = sections.find((s) => s.id === 'health');
-  if (window.healthSectionPage.section !== home.id) return;
+  if (!navBuiltFor.has(home.id)) return;
   fillPageTiles(home, tileGrid(home));
   fillHubBar(home, document.querySelector('#health > .hub-actions'));
   renderPageBadges();
@@ -381,9 +381,19 @@ function initPageNav() {
   liftFormActions();
   const sections = pageNavSections();
   buildSideNav(sections);
-  const section = sections.find((s) => s.id === window.healthSectionPage.section);
-  if (!section) return;
   document.documentElement.classList.add('section-pages');
+  buildSectionNav(window.healthSectionPage.section);
+  // The form pages' crumb; updateFormPage moves it into the open form.
+  document.body.appendChild(createCrumb('page-crumb form-crumb', 'form-crumb'));
+}
+
+// A section's own tiles, bars and breadcrumb, the first time it shows.
+const navBuiltFor = new Set();
+
+function buildSectionNav(sectionId) {
+  const section = navSection(sectionId);
+  if (!section || navBuiltFor.has(sectionId)) return;
+  navBuiltFor.add(sectionId);
   section.panels.forEach(groupHeaderActions);
   section.panels.forEach(liftPageActions);
   section.panels.forEach(liftSelectionBar);
@@ -395,8 +405,6 @@ function initPageNav() {
   }
   buildHubBar(section);
   buildPageCrumb(section);
-  // The form pages' crumb; updateFormPage moves it into the open form.
-  document.body.appendChild(createCrumb('page-crumb form-crumb', 'form-crumb'));
 }
 
 // A form crumb link: a plain click runs onClick in place.
@@ -550,7 +558,7 @@ function onPageActionClose(event) {
   if (!window.healthSectionPage) return;
   const parent = parentPanel(currentRoutedPanel());
   if (!parent && soloPanel(window.healthSectionPage.section)) {
-    location.href = routerRoot;
+    openSectionAddress(routerRoot);
     return;
   }
   navigateSectionPage(parent);

@@ -116,7 +116,8 @@
     return scripts;
   }
 
-  // Hidden, not removed: loadDashboard still renders into every wrapper.
+  // Hidden, not removed: loadDashboard still renders into every wrapper, and the router
+  // shows another section in this one's place (enterSection).
   function showOnly(sectionId) {
     document.documentElement.dataset.section = sectionId;
     window.healthSectionPage.section = sectionId;
@@ -125,12 +126,15 @@
       group.hidden = group.id !== sectionId;
     });
     // The wrapper's own address, even on a deeper block/button page.
-    const url = new URL(SLUG ? `${SLUG}/` : '.', base.href).href;
+    const path = document.querySelector(`#main-nav a[data-section="${sectionId}"]`).getAttribute('href');
+    const url = new URL(path || '.', base.href).href;
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = url;
     const ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.content = url;
   }
+
+  window.healthSectionPage.show = showOnly;
 
   function showLoadError(message) {
     document.body.innerHTML = '';

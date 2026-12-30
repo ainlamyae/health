@@ -511,7 +511,81 @@ function routerDataLoaded() {
   }
 }
 
+// --- Between Health and Setting ------------------------------------------------
+// Both are in every page (section-page.js), so one takes the other's place without a page
+// load, which would stop the gym music. Each time its sheet reads run again, as on a load.
+
+// The section an address belongs to; null for a page of its own (paper/).
+function sectionOfAddress(href) {
+  if (!href.startsWith(routerRoot)) return null;
+  const [first] = href.slice(routerRoot.length).split(/[?#]/)[0].split('/');
+  if (first === 'setting') return first;
+  return !first || document.querySelector(`#health > .panel[data-route="${CSS.escape(first)}"]`) ? 'health' : null;
+}
+
+// Not before the first load is done, nor signed out: then the address loads as a page.
+const canSwitchSection = () => dashboardDataLoaded && (Boolean(getAccessToken()) || usingOfflineCopy());
+
+function openSectionAddress(href) {
+  const sectionId = sectionOfAddress(href);
+  if (!sectionId || sectionId === window.healthSectionPage.section || !canSwitchSection()) {
+    location.href = href;
+    return;
+  }
+  pushPageEntry(href);
+  enterSection(sectionId);
+}
+
+// A plain click on a link to the other section that nothing else took.
+function followSectionLink(event) {
+  const link = event.target.closest?.('a[href]');
+  if (event.defaultPrevented || !link || link.target || !isPlainClick(event)) return;
+  const sectionId = sectionOfAddress(link.href);
+  if (!sectionId || sectionId === window.healthSectionPage.section || !canSwitchSection()) return;
+  event.preventDefault();
+  openSectionAddress(link.href);
+}
+
+let sectionVisit = 0;
+let sectionLoads = Promise.resolve();
+
+// Shows the address's page, which is in this section, then reads its sheet tabs. `back`: from
+// the browser's Back or Forward, whose history entries stay as they are.
+function enterSection(sectionId, { back = false } = {}) {
+  // Emptied first, so routerModalChanged ignores these closes.
+  routedForms.splice(0).reverse().forEach((form) => { form.modal.hidden = true; });
+  pendingFormRoute = null;
+  initialFormRoute = null;
+  clearPendingFormPage();
+  updateFormPage();
+  const leaving = routedSection();
+  const left = currentRoutedPanel();
+  window.healthSectionPage.firstReads = null; // the first load's alone (sheet.js)
+
+  // Read as the new section, moved from the old one.
+  window.healthSectionPage.section = sectionId;
+  const { panel, button, record } = routeFromLocation();
+  const toForm = Boolean(record || (button && !isRouteView(button)));
+  if (!toForm) Motion.prepareNavigation(panel, leaving);
+  if (left) setPanelCollapsed(left, left.querySelector('h2'), true);
+  window.healthSectionPage.show(sectionId);
+  buildSectionNav(sectionId);
+  resetRouteViews();
+  showAddress({ back });
+
+  // The form in the address opens after this visit's own load, not one still under way.
+  const formRoute = initialFormRoute;
+  initialFormRoute = null;
+  const visit = ++sectionVisit;
+  sectionLoads = sectionLoads.then(() => {
+    if (visit !== sectionVisit) return undefined;
+    initialFormRoute = formRoute;
+    return loadDashboard();
+  }).catch((err) => console.error('Loading the section failed:', err));
+}
+
 function initRouter() {
+  document.addEventListener('click', followSectionLink);
   // Capture on window: runs before the auth gate (document) and the heading's own toggle.
   window.addEventListener('click', (event) => {
     const hit = routeHit(event.target);
@@ -538,6 +612,12 @@ function initRouter() {
   });
 
   window.addEventListener('popstate', () => {
+    const sectionId = sectionOfAddress(location.href);
+    if (sectionId && sectionId !== window.healthSectionPage.section) {
+      if (canSwitchSection()) enterSection(sectionId, { back: true });
+      else location.reload();
+      return;
+    }
     Motion.arm();
     const depth = history.state?.depth || 0;
     // Back: close the forms above this step, innermost first.
@@ -569,11 +649,23 @@ function initRouter() {
     else resetRouteViews();
   });
 
+  showAddress();
+}
+
+// The address's page; a form or view in it waits for the data. `back`: its history entry is
+// already there, with the block's under it.
+function showAddress({ back = false } = {}) {
   const { panel, button, record, sub } = routeFromLocation();
   if (panel && !button && !record) routeHashes.set(panel.dataset.route, location.hash);
   showSectionPage(panel);
   if (!panel) {
     setRoute();
+    return;
+  }
+  if (back && (button || record)) {
+    initialFormRoute = record ? { panel, record, sub } : { panel, button };
+    if (button && isRouteView(button)) panel.dataset.insightMode = button.dataset.route;
+    else showPendingFormPage(panel, record ? recordSteps(record, ISO_DATE_SLUG.test(record) ? record : PENDING_LABEL, sub) : [buttonStep(button)]);
     return;
   }
   // Block entry underneath, so Back from the form lands on the block.
