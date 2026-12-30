@@ -238,7 +238,7 @@ Maintenance is affine in body mass — M(m) = A + B×m
 Body mass at which TEI becomes maintenance
     m∞    =  (TEI  −  A) / B
 Metabolic adaptation — BMR sags faster than the lost mass alone predicts
-    BMR_adp(t) = BMR × (1 − λt),  λt capped at λt_max ≈ 10–15% by week 10–12
+    BMR_adp(t) = BMR × (1 − λt),  λt capped at λt_max ≈ 10–15% by week 10–12;  t from the start of the Fat loss phase, λt = 0 in the others
     m∞_adp =  (TEI − A_adp) / B_adp,  the BMR half of A and B scaled by (1 − λt)
 Activity energy expenditure at the desired daily activity — ACSM metabolic equation
     AEE   =  MET × m × τ × κ / ε

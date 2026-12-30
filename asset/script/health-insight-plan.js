@@ -51,9 +51,9 @@ function gatherPlanSnapshot() {
   const proteinPerKgMin = Math.min(perKg.low, perKg.high);
   const proteinPerKgMax = Math.max(perKg.low, perKg.high);
 
-  // Adaptation by the arrival date, and the plateau once BMR has sagged that far;
+  // Adaptation by the arrival date (0 off Fat loss), and the plateau once BMR has sagged that far;
   // null on the proportional journey, which has no plateau.
-  const adaptFraction = adaptationFraction(
+  const adaptFraction = bodyMassGoal() !== 'fat-loss' ? 0 : adaptationFraction(
     projection.status === 'ok' ? projection.days : Infinity,
     getSetting(ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_PER_WEEK_DEFAULT),
     getSetting(ADAPT_PCT_CAP_KEY, ADAPT_PCT_CAP_DEFAULT),

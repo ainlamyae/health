@@ -654,7 +654,7 @@ function tuneClampedBmrCal(bmr, calibration, figures) {
 }
 
 // The AEE, M, D boxes and the adaptation pair (BMR_adp, m∞_adp) with their rows. λt is
-// taken at this render's t, or at the cap when there's no arrival.
+// taken at this render's t, or at the cap when there's no arrival; 0 off Fat loss.
 function renderCorrectionFields(plan) {
   const bmrEl = 'formula-bmr-adapt';
   const plateauEl = 'formula-plateau-adapt';
@@ -680,7 +680,7 @@ function renderCorrectionFields(plan) {
   }
 
   const atCap = days === null;
-  const fraction = adaptationFraction(atCap ? Infinity : days, pctPerWeek, pctCap);
+  const fraction = tuneGoal() === 'fat-loss' ? adaptationFraction(atCap ? Infinity : days, pctPerWeek, pctCap) : 0;
   const adaptedBmr = bmr * (1 - fraction);
   const lostPct = Math.round(fraction * 1000) / 10;
   setComputedField(bmrEl, String(Math.round(adaptedBmr)));

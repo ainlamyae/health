@@ -650,11 +650,7 @@ function physiqueBaseBmrFigures(date, bodyMassKg) {
   const plain = plainBmrOf(figures);
   const firstWeighIn = physiqueFirstWeighInDate();
   if (plain !== undefined && firstWeighIn) {
-    const daysOnDiet = Math.max(0, physiqueDaysBetween(firstWeighIn, date));
-    const fraction = adaptationFraction(daysOnDiet,
-      getSetting(ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_PER_WEEK_DEFAULT),
-      getSetting(ADAPT_PCT_CAP_KEY, ADAPT_PCT_CAP_DEFAULT));
-    figures.BMR_adp = Math.round(plain * (1 - fraction));
+    figures.BMR_adp = Math.round(plain * (1 - adaptationFractionAt(date)));
   }
   return figures;
 }

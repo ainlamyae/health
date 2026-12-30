@@ -92,7 +92,7 @@ Tune is the plan's worksheet: it keeps your phases by start date, sets the desir
 - **BMR_cal:** the active equation plus a measured offset (D − ΔM per period, recency-weighted).
   - Never more than **lim** (the box above it, 10 % by default) under the lower of BMR_mif and BMR_kat, or over the higher, so a thin window can't swing it.
   - Before a full period is logged, it is the average of the other BMRs.
-- **BMR_adp:** BMR × (1 − λt), metabolic adaptation growing about 1 % per week up to a ceiling.
+- **BMR_adp:** BMR × (1 − λt), metabolic adaptation growing about 1 % per week up to a ceiling. It starts over with each phase: it counts from the start of a Fat loss phase and is 0 in the others.
 - **Red boxes:** a warning only; they never block Save.
 
 | Box | Red when |

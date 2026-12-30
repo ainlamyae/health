@@ -416,23 +416,25 @@ function adaptationFraction(days, pctPerWeek, pctCap) {
   return Math.max(0, Math.min(grown, pctCap / 100));
 }
 
-// Days on the diet as of `atIsoDate` (today when null), counted from the first weigh-in;
-// null with none. Tune's own BMR_adp instead asks how adapted you'll be BY arrival
-// (health-tune-render.js).
-function daysSinceFirstWeighIn(bodyMassEntries, atIsoDate = null) {
-  if (!bodyMassEntries.length) return null;
-  const firstDate = bodyMassEntries.map((e) => e.date).sort()[0];
-  const atMs = parseIsoDateUTC(atIsoDate ?? isoFromDate(new Date()));
-  return Math.max(0, Math.round((atMs - parseIsoDateUTC(firstDate)) / MS_PER_DAY));
+// Days on the diet as of `atIsoDate` (today when null): counted from the start of the Fat loss
+// phase that day is in, so each new phase starts over, and 0 in the other phases. With no phase
+// saved it counts from the first weigh-in; null with none. Tune's own BMR_adp instead asks how
+// adapted you'll be BY arrival (health-tune-render.js).
+function daysOnDiet(firstWeighIn, atIsoDate = null) {
+  if (!firstWeighIn) return null;
+  const date = atIsoDate ?? isoFromDate(new Date());
+  if (withPhaseOf(date, bodyMassGoal) !== 'fat-loss') return 0;
+  const start = phaseOn(phaseList(), date)?.start ?? firstWeighIn;
+  return Math.max(0, Math.round((parseIsoDateUTC(date) - parseIsoDateUTC(start)) / MS_PER_DAY));
 }
 
 // λt at the saved rates on `atIsoDate` (today when null); null with no weigh-in.
 function adaptationFractionAt(atIsoDate = null) {
-  const daysOnDiet = daysSinceFirstWeighIn(physiqueAsHealthEntries().filter(isBodyMassReading), atIsoDate);
-  if (daysOnDiet === null) return null;
+  const days = daysOnDiet(physiqueFirstWeighInDate(), atIsoDate);
+  if (days === null) return null;
   const pctPerWeek = getSetting(ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_PER_WEEK_DEFAULT);
   const pctCap = getSetting(ADAPT_PCT_CAP_KEY, ADAPT_PCT_CAP_DEFAULT);
-  return adaptationFraction(daysOnDiet, pctPerWeek, pctCap);
+  return adaptationFraction(days, pctPerWeek, pctCap);
 }
 
 // Which BMR the whole app runs deficits on (Tune fieldset); unset reads as plain 'bmr'.

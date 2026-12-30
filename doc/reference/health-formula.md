@@ -151,7 +151,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | Entry burn | Calculate's AEE if logged, else MET_walk burn, else min × 5 | `activityEntryKcal` |
 | BMR_mif | 10·m + 6.25·h − 5·a + σ | Default (`BMR_FORMULA` = `mifflin`) |
 | BMR_kat | 370 + 21.6·LBM | `BMR_FORMULA` = `katch`; needs no age |
-| λt | min(λ/100 × days/7, λt_max/100) | days since the first body-mass reading |
+| λt | min(λ/100 × days/7, λt_max/100) | days since the start of that day's Fat loss phase (the first body-mass reading when no phase is saved); 0 in the other phases |
 | BMR_adp | BMR × (1 − λt) | — |
 | BMR_cal | BMR + calibration offset | See Calibration |
 | AEE desired | MET_walk × m × τ × κ/ε | `activityDesiredKcal` |
