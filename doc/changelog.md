@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.8.6 | docs: bring the README and the development notes up to date |
+| (this commit) | 13.8.7 | chore(cache): raise the file version to 78 |
+| `1d18463` | 13.8.6 | docs: bring the README and the development notes up to date |
 | `7d74b54` | 13.8.5 | docs(guide): describe a meal's micronutrient card |
 | `45d2e7f` | 13.8.4 | docs(guide): describe the trend on the exercise cards |
 | `bfd6519` | 13.8.3 | test(meal): cover the micronutrient card and the hidden Day card |
