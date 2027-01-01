@@ -194,7 +194,7 @@ function renderHealthEnergyBalanceChart(entries) {
           display: !hasData,
           text: canCompute
             ? 'No calories logged yet — log what you ate to see your daily balance'
-            : 'Add Height, Age, and Sex in Tune (and log a Body Mass) to estimate this',
+            : 'Add Height, Age, and Sex in Plan (and log a Body Mass) to estimate this',
           color: Chart.defaults.color,
           font: { size: chartFontSize() },
           padding: { top: 40 },

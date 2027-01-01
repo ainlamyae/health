@@ -13,7 +13,7 @@ const DESIRED_LIST_KEY = 'MICRONUTRIENT_DAILY_DESIRED_JSON';
 // What each phase has of its own.
 const PHASE_FIELDS = [
   { key: 'BODY_MASS_GOAL_MODE', path: 'goal', name: 'goal', title: 'What the plan aims for', fallback: () => 'fat-loss', choices: { 'fat-loss': 'fat loss', maintenance: 'maintenance', 'lean-gain': 'lean gain', recomposition: 'recomposition' } },
-  { key: 'TUNE_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Tune works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', FIXED_PCT: 'weekly fat loss %' } },
+  { key: 'TUNE_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Plan works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', FIXED_PCT: 'weekly fat loss %' } },
   { key: 'WEEKLY_FAT_LOSS_KG', path: 'weekly_fat_loss_kg', sym: 'Δm', name: 'weekly fat loss', unit: 'kg/week', min: -5, max: 5, title: 'Your desired rate of loss. Used unless a % or a daily intake is pinned' },
   { key: 'WEEKLY_FAT_LOSS_PCT', path: 'weekly_fat_loss_pct', sym: 'Δm%', name: 'pinned weekly fat loss', unit: '%/week', min: 0.01, max: 5, title: 'Holds the weekly loss at this share of your body mass, in place of the kilograms. Blank: not pinned' },
   { key: 'CALORIE_DESIRED_FIXED_KCAL', path: 'intake_kcal', sym: 'TEI', name: 'pinned daily intake', unit: 'kcal/day', min: 1, max: 10000, title: 'Holds the desired daily intake at this number. Blank: worked out from your plan' },
@@ -71,12 +71,12 @@ const MACRO_RULE_FIELDS = [
 
 const SETTING_GROUPS = {
   [TUNE_KEY]: {
-    note: 'Every phase with the date it starts, and what their plans run on, saved by Tune and Dietary Reference Intakes',
+    note: 'Every phase with the date it starts, and what their plans run on, saved by Plan and Dietary Reference Intakes',
     fields: [...PHASE_FIELDS, ...PARAMETER_FIELDS, ...MACRO_RULE_FIELDS],
   },
   // What stays the same from day to day. Body mass, sleep and the like are the Log's.
   [PROFILE_KEY]: {
-    note: 'Your sex, birth date, height, measurements, diet, nutrient gap threshold and daily supplements, saved by Tune and Dietary Reference Intakes',
+    note: 'Your sex, birth date, height, measurements, diet, nutrient gap threshold and daily supplements, saved by Plan and Dietary Reference Intakes',
     fields: [
       { key: 'SEX', path: 'sex', text: true },
       { key: 'BIRTH_DATE', path: 'birth_date', text: true },

@@ -151,7 +151,7 @@ function renderHealthSafePaceChart(entries) {
         legend: { display: false },
         title: {
           display: !hasData,
-          text: 'Log Body Mass and Calories (with Height, Age, and Sex in Tune) to see your pace',
+          text: 'Log Body Mass and Calories (with Height, Age, and Sex in Plan) to see your pace',
           color: Chart.defaults.color,
           font: { size: chartFontSize() },
           padding: { top: 40 },

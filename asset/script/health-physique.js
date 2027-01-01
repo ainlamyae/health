@@ -281,14 +281,14 @@ function updatePhysiqueDayFigures(sleepHours) {
   // The same verdicts under the breakdowns' Totals.
   const macros = macroBands(healthEntries, macroG, dayIsOpen(day.date));
   const exactly = (n) => ({ min: n, max: n });
-  paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Tune and Dietary Reference Intakes", [
+  paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Plan and Dietary Reference Intakes", [
     [2, exactly(Math.round(calDesired.kcal)), verdictTone(teiGood), 'kcal'],
     ...['protein', 'fiber', 'fat', 'carb'].map((key, i) => [3 + i, macros[key].band, macros[key].tone, 'g']),
     [7, exactly(digDesired), verdictTone(tefGood), 'kcal'],
   ]);
   const activeMin = physiqueFieldNumber('activity-duration') || 0;
   const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
-  paintBreakdownDesire('physique-activity-breakdown-body', "The day's active minutes and the calories they burn, from Tune", [
+  paintBreakdownDesire('physique-activity-breakdown-body', "The day's active minutes and the calories they burn, from Plan", [
     [3, exactly(desiredMin), verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), 'min'],
     [4, actDesiredKcal !== null ? exactly(actDesiredKcal) : null, verdictTone(aeeGood), 'kcal'],
   ]);
@@ -1291,7 +1291,7 @@ function drawPhysiqueList() {
     const deprivationKcal = p.deprivation ?? physiqueDeprivationKcal(p, sleepHours, bmrFiguresForDate(p.date));
     const deprivationTitle = deprivationKcal !== null
       ? `Sleep Deprivation Effect: ${deprivationKcal} kcal`
-      : 'Not calculable — needs a profile (Tune), this day\'s Body Mass and Calories In';
+      : 'Not calculable — needs a profile (Plan), this day\'s Body Mass and Calories In';
 
     const checkboxCell = document.createElement('td');
     const checkbox = document.createElement('input');

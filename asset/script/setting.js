@@ -462,7 +462,7 @@ async function reloadSettingsAfterWrite(rowsToRepair) {
 
 // The note a save writes into a blank Notes cell (a typed note is kept).
 const SETTING_DEFAULT_NOTES = {
-  CALORIE_DESIRED_KCAL: 'Desired daily intake (kcal) while your profile is incomplete; after that Tune works it out',
+  CALORIE_DESIRED_KCAL: 'Desired daily intake (kcal) while your profile is incomplete; after that Plan works it out',
   CARB_DESIRED_G: 'Desired daily carbohydrate (g), used until Dietary Reference Intakes saves a range',
   DISPLAY_JSON: 'Light or dark, and what shows on the home page, its pages and bottom bar, and in what order, saved by Display',
   FAT_DESIRED_G: 'Desired daily fat (g), used until Dietary Reference Intakes saves a range',

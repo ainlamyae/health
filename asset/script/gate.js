@@ -91,7 +91,7 @@ function setupFileGate() {
       await createSpreadsheet();
       setUIState('dashboard');
       await loadDashboard();
-      showToast('Your Health sheet is ready. Start with your height, birth date and sex in Tune.');
+      showToast('Your Health sheet is ready. Start with your height, birth date and sex in Plan.');
     } catch (err) {
       showFileGateStatus(`Couldn't create the sheet: ${err.message}`);
     }

@@ -372,7 +372,7 @@
                                 <th class="sortable" data-sort="date">Date</th>
                                 <th class="sortable" data-sort="bodyMass" title="Body Mass">m</th>
                                 <th title="Sleep — hours slept, wake time minus bedtime — open Edit to see the two clock times themselves">S</th>
-                                <th title="SD — Sleep Deprivation Effect (kcal) — how much a short night shrank this day's deficit, or grew its surplus. Needs a profile (Tune), a body mass and Calories In to compute">SD</th>
+                                <th title="SD — Sleep Deprivation Effect (kcal) — how much a short night shrank this day's deficit, or grew its surplus. Needs a profile (Plan), a body mass and Calories In to compute">SD</th>
                                 <th class="sortable" data-sort="caloriesIn" title="TEI — Total Energy Intake (Calories In)">TEI</th>
                                 <th class="sortable" data-sort="proteinIn" title="Protein In">Pro</th>
                                 <th class="sortable" data-sort="fiber" title="Dietary Fiber (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Pantry row)">DF</th>
@@ -621,7 +621,7 @@
             <div id="insight-preview-pattern" hidden>
                 <!-- Tune's period length row; editable here. -->
                 <div class="formula-inputs" id="insight-pattern-period">
-                    <label class="formula-row" title="How many days each period averages — starts at Tune's period length">
+                    <label class="formula-row" title="How many days each period averages — starts at Plan's period length">
                         <span class="formula-name">period length</span>
                         <input type="text" id="insight-pattern-period-days" inputmode="numeric">
                         <span class="formula-unit">days</span>
@@ -749,9 +749,9 @@
             <p id="display-status" class="status" hidden></p>
         </div>
 
-        <div class="panel" id="health-tune-panel" data-route="tune">
+        <div class="panel" id="health-tune-panel" data-route="plan">
             <div class="panel-header">
-                <h2>Tune</h2>
+                <h2>Plan</h2>
             </div>
 
             <div>
@@ -1344,7 +1344,7 @@
                             </select>
                             <span class="formula-unit"></span>
                         </label>
-                        <label class="formula-row" title="Sets lean body mass and the basal metabolic rate, as in Tune">
+                        <label class="formula-row" title="Sets lean body mass and the basal metabolic rate, as in Plan">
                             <span class="formula-sym">h</span>
                             <span class="formula-name">height</span>
                             <input type="text" id="reference-height" inputmode="decimal">
@@ -1356,19 +1356,19 @@
                             <input type="text" id="reference-age" inputmode="decimal">
                             <span class="formula-unit">years</span>
                         </label>
-                        <label class="formula-row" title="Your average body mass, the one Tune's formulas run on. A typed figure is used here and not logged">
+                        <label class="formula-row" title="Your average body mass, the one Plan's formulas run on. A typed figure is used here and not logged">
                             <span class="formula-sym">m̄</span>
                             <span class="formula-name">average body mass</span>
                             <input type="text" id="reference-body-mass" inputmode="decimal">
                             <span class="formula-unit">kg</span>
                         </label>
-                        <label class="formula-row" title="From this sex, height and body mass, by the lean-mass choice saved in Tune. Type your own to use it here; clear the box to bring the calculated one back">
+                        <label class="formula-row" title="From this sex, height and body mass, by the lean-mass choice saved in Plan. Type your own to use it here; clear the box to bring the calculated one back">
                             <span class="formula-sym">LBM</span>
                             <span class="formula-name">lean body mass</span>
                             <input type="text" id="reference-lbm" inputmode="decimal">
                             <span class="formula-unit">kg</span>
                         </label>
-                        <label class="formula-row" title="The desired daily intake of the plan saved in Tune, for this sex, height, age and body mass. Type your own to use it here, without changing the plan; clear the box to bring the plan's back">
+                        <label class="formula-row" title="The desired daily intake saved in Plan, for this sex, height, age and body mass. Type your own to use it here, without changing the plan; clear the box to bring the plan's back">
                             <span class="formula-sym">TEI</span>
                             <span class="formula-name">desired daily intake</span>
                             <input type="text" id="reference-tei" inputmode="decimal">
@@ -1389,13 +1389,13 @@
                             <input type="text" id="formula-protein-per-kg-max" inputmode="decimal">
                             <span class="formula-unit">g/kg LBM/day</span>
                         </label>
-                        <label class="formula-row" data-protein="body-mass" title="Your goal in Tune is Lean gain, so protein is per kg of body mass: 1.6–2.2 g (Iraki et al. 2019)." hidden>
+                        <label class="formula-row" data-protein="body-mass" title="Your goal in Plan is Lean gain, so protein is per kg of body mass: 1.6–2.2 g (Iraki et al. 2019)." hidden>
                             <span class="formula-sym">p_min</span>
                             <span class="formula-name">protein min per kg of body mass</span>
                             <input type="text" id="formula-protein-gain-min" inputmode="decimal">
                             <span class="formula-unit">g/kg/day</span>
                         </label>
-                        <label class="formula-row" data-protein="body-mass" title="Your goal in Tune is Lean gain, so protein is per kg of body mass: 1.6–2.2 g (Iraki et al. 2019)." hidden>
+                        <label class="formula-row" data-protein="body-mass" title="Your goal in Plan is Lean gain, so protein is per kg of body mass: 1.6–2.2 g (Iraki et al. 2019)." hidden>
                             <span class="formula-sym">p_max</span>
                             <span class="formula-name">protein max per kg of body mass</span>
                             <input type="text" id="formula-protein-gain-max" inputmode="decimal">
@@ -1703,10 +1703,10 @@
                         </thead>
                         <tbody>
                             <tr title="This day's body-mass reading; Desire is the healthy body mass ± the glycogen swing"><td>m</td><td id="physique-mass-reading"></td><td id="physique-mass-reading-desire"></td><td id="physique-mass-reading-remain"></td><td>kg</td><td></td></tr>
-                            <tr title="The L_p-day rolling average body-mass; Desire is the healthy body mass in Tune"><td>m̄</td><td id="physique-mass-mean"></td><td id="physique-mass-mean-desire"></td><td id="physique-mass-mean-remain"></td><td>kg</td><td></td></tr>
+                            <tr title="The L_p-day rolling average body-mass; Desire is the healthy body mass in Plan"><td>m̄</td><td id="physique-mass-mean"></td><td id="physique-mass-mean-desire"></td><td id="physique-mass-mean-remain"></td><td>kg</td><td></td></tr>
                             <tr title="The smoothed body-mass trend's change per day; Desire is the plan's own weekly fat-loss rate as a daily rate"><td>Δm</td><td id="physique-mass-delta"></td><td id="physique-mass-delta-desire"></td><td id="physique-mass-delta-remain"></td><td>g</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="BMI at the rolling average body-mass; Desire is BMI at the healthy body mass"><td>BMI</td><td id="physique-mass-bmi"></td><td id="physique-mass-bmi-desire"></td><td id="physique-mass-bmi-remain"></td><td>kg/m²</td><td></td></tr>
-                            <tr title="Total Energy Intake — Calories In as typed so far; Desire is the desired intake (Setting/Tune)"><td>TEI</td><td id="physique-tei"></td><td id="physique-tei-desire"></td><td id="physique-tei-remain"></td><td>kcal</td><td></td></tr>
+                            <tr title="Total Energy Intake — Calories In as typed so far; Desire is the desired intake (Setting/Plan)"><td>TEI</td><td id="physique-tei"></td><td id="physique-tei-desire"></td><td id="physique-tei-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="Thermic Effect of Food — TEF as typed, else estimated off Calories In; Desire is TEF at the desired intake"><td>TEF</td><td id="physique-tef-derived"></td><td id="physique-tef-desire"></td><td id="physique-tef-derived-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="Active Energy Expenditure — Calories Out from the Workout breakdown; Desire is the desired activity (Setting)"><td>AEE</td><td id="physique-aee"></td><td id="physique-aee-desire"></td><td id="physique-aee-remain"></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="Sleep Deprivation Effect — how much a short night is costing (or adding to) this day's balance, off Bed and Wake; Desire is 0 — a full night costs nothing"><td>SD</td><td id="physique-sleep-deprivation"></td><td id="physique-sleep-deprivation-desire"></td><td id="physique-sleep-deprivation-remain"></td><td>kcal</td><td></td></tr>

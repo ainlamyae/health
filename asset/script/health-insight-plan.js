@@ -278,7 +278,7 @@ function formatPlanInsightPrompt(data) {
   if (plan === null) {
     return [
       'THE PLAN: cannot be computed yet.',
-      'It needs your height, age, sex and a weekly fat loss in Tune, plus at least one logged body mass.',
+      'It needs your height, age, sex and a weekly fat loss in Plan, plus at least one logged body mass.',
       '',
       'RECENT LOGGING:',
       formatInsightPrompt(actuals),

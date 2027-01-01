@@ -227,7 +227,7 @@ function renderFoodInsightPreview(rows, from, to) {
   tones.forEach((tone, i) => { if (tone) averageRow.cells[2 + i].classList.add(tone); });
 
   tbody.appendChild(foodTableRow('insight-food-ideal-row', [
-    makeCell('Ideal/day', `${calorieDesired.full} desired calories, protein, fiber, fat and carbohydrate bands — from Tune and Dietary Reference Intakes, not this range's data`),
+    makeCell('Ideal/day', `${calorieDesired.full} desired calories, protein, fiber, fat and carbohydrate bands — from Plan and Dietary Reference Intakes, not this range's data`),
     makeCell(''),
     makeCell(formatThousands(calorieDesired.kcal)),
     makeCell(formatProteinDesiredBand(proteinBand)),

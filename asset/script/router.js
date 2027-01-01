@@ -6,7 +6,7 @@
 // A row's Edit is <block>/<record>/[<view>/]: no stub, so 404.html loads
 // the section page and the block's registerRecordRoute opens the row.
 // A data-solo section's (Setting) first block is its own page: setting/<button>/, no block
-// slug. Its other blocks are pages under it: setting/tune/.
+// slug. Its other blocks are pages under it: setting/plan/.
 // Forms can stack; history.state.depth counts the ones open at each step.
 
 const routerRoot = new URL('.', document.baseURI).href;
@@ -590,7 +590,16 @@ function enterSection(sectionId, { back = false } = {}) {
   }).catch((err) => console.error('Loading the section failed:', err));
 }
 
+// Pages that have a new address, for links and bookmarks to the old one.
+const MOVED_PAGES = { 'setting/tune/': 'setting/plan/' };
+
+function followMovedPage() {
+  const [from, to] = Object.entries(MOVED_PAGES).find(([old]) => `${location.href.split(/[?#]/)[0].replace(/\/?$/, '/')}` === routerRoot + old) ?? [];
+  if (from) history.replaceState(history.state, '', routerRoot + to);
+}
+
 function initRouter() {
+  followMovedPage();
   document.addEventListener('click', followSectionLink);
   // Capture on window: runs before the auth gate (document) and the heading's own toggle.
   window.addEventListener('click', (event) => {

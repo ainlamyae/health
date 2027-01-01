@@ -82,11 +82,11 @@ function renderReferenceMacros(profile) {
   if (byBodyMass) notes.push('Your goal is Lean gain, so protein follows body mass, not lean mass.');
   if (byBodyMass && profile.bodyMassKg === null) notes.push('Protein needs your body mass.');
   if (!byBodyMass && energy.lbmKg === null) notes.push('Protein needs your lean body mass: enter your height and body mass, or your own LBM.');
-  if (energy.intakeIsDefault && !referenceTyped.has('reference-tei')) notes.push(`TEI is the app's default of ${energy.einKcal} kcal until your height, body mass and a plan in Tune are known.`);
+  if (energy.intakeIsDefault && !referenceTyped.has('reference-tei')) notes.push(`TEI is the app's default of ${energy.einKcal} kcal until your height, body mass and plan are known.`);
   const { age, lifeStage } = profile;
   if (age < 19 || lifeStage !== 'none') {
     const reason = lifeStage === 'pregnant' ? 'pregnancy' : lifeStage === 'lactating' ? 'breastfeeding' : 'growth';
-    notes.push(`Protein, fiber, fat and carbohydrate use adult formulas and Tune's plan, which don't allow for ${reason}. Ask your clinician or dietitian for yours.`);
+    notes.push(`Protein, fiber, fat and carbohydrate use adult formulas and your plan, which don't allow for ${reason}. Ask your clinician or dietitian for yours.`);
   }
   return {
     bands, rules, notes,

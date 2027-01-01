@@ -53,7 +53,7 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
 | Setting | Page | `/setting/` | Tile |
-| Tune | Page | `/setting/tune/` | 🎛️ |
+| Plan | Page | `/setting/plan/` | 🎛️ |
 | Dietary Reference Intakes | Page | `/setting/dri/` | 🎯 |
 | Display | Page | `/setting/display/` | 🖥️ |
 | AI | Page | `/setting/ai/` | 🤖 |
@@ -78,7 +78,7 @@ Every page is one entry in `asset/script/route.js`: its address, name, emoji, co
 4. **Write:** `node script/page.cjs` makes its folder and updates `404.html` and the names in `app.html`. It writes nothing, and says why, while any of these disagree.
 
 - **Rename:** change `name` in the list, then step 4.
-- **Move:** change `route` in the list, the `data-route` in `app.html` and the scripts that name it, then step 4; the old folder is removed.
+- **Move:** change `route` in the list, the `data-route` in `app.html` and the scripts that name it, then step 4; the old folder is removed. Add the old address to `MOVED_PAGES` (`router.js`), so links to it still work.
 - **Check:** `node script/page.cjs --check` writes nothing and fails if anything is out of step; the `structure` tests run it.
 - **Docs:** add a guide page under [Docs](../README.md).
 

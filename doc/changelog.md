@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.32.0** | feat(nav): keep the music playing on Paper, Privacy and Copyright |
+| (this commit) | **11.33.0** | feat(setting): rename Tune to Plan |
+| `3e548e7` | **11.32.0** | feat(nav): keep the music playing on Paper, Privacy and Copyright |
 | `94d181f` | **11.31.0** | feat(insight): remove the Protein mode, which Food covers |
 | `4c8e822` | **11.30.0** | feat(log): show the day's desired ranges as bars on a phone |
 | `ec7a8d8` | 11.29.1 | style(chart): draw the Daily Progress days as circles |
