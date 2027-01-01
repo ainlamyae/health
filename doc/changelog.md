@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.10.0** | feat(log): mark each bar as met, partly met, still to go or missed |
+| (this commit) | 13.10.1 | test(log): check the marks on the bars against the Summary |
+| `e6e345d` | **13.10.0** | feat(log): mark each bar as met, partly met, still to go or missed |
 | `7c73578` | 13.9.3 | chore(cache): raise the file version to 79 |
 | `8ea04fa` | 13.9.2 | docs(guide): describe the sleep window in decimal hours |
 | `d6fae6c` | 13.9.1 | test(sleep): expect the window in decimal hours |
