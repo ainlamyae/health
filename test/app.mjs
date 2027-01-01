@@ -356,8 +356,8 @@ const GROUPS = {
     t.check('its six modes are icons', await t.eval(`[...document.querySelectorAll('#insight-mode-actions .page-tile')].filter((e) => e.checkVisibility() && e.matches('.icon-tile')).map((e) => [...e.querySelectorAll('.page-tile-icon, .page-tile-title')].map((x) => x.textContent).join(' ')).join()`) === '🎛️ Plan,🧘 Wellness,🥗 Food,🧬 Micronutrient,💪 Activity,📈 Pattern');
     await t.shot('sidebar-tree');
     await t.click('#side-nav a[data-section="setting"][data-route="plan"]'); await t.until(`location.pathname === '/setting/plan/' && document.readyState === 'complete' && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded`);
-    t.check('Tune opens from it too', await t.eval(`${lit} === 'Plan'`));
-    await t.cdp('Page.navigate', { url: `${SITE}setting/tune/` }); await t.until(`location.pathname === '/setting/plan/' && shown('#health-tune-panel')`);
+    t.check('Plan opens from it too', await t.eval(`${lit} === 'Plan'`));
+    await t.cdp('Page.navigate', { url: `${SITE}setting/tune/` }); await t.until(`location.pathname === '/setting/plan/' && shown('#health-plan-panel')`);
     t.check('the old /setting/tune/ leads to Plan', await t.eval(`document.title === 'Plan — Setting — Health'`) || console.log(await t.eval('document.title')));
     t.errors.splice(0, t.errors.length, ...t.errors.filter((e) => !/404 .*tune/.test(e)));
     await t.open('chart/'); await t.loaded();
@@ -477,8 +477,8 @@ const GROUPS = {
     await t.shot('phone-icons-dark');
     await t.open('setting/plan/'); await t.loaded();
     await tap('label.formula-row[title]:has(#formula-neck) .formula-name');
-    t.check('a tap on a Tune name explains it, without the keyboard', await t.eval(`/^Neck circumference/.test(${tapBox}) && document.activeElement.id !== 'formula-neck'`));
-    await t.shot('phone-tap-tune');
+    t.check('a tap on a Plan name explains it, without the keyboard', await t.eval(`/^Neck circumference/.test(${tapBox}) && document.activeElement.id !== 'formula-neck'`));
+    await t.shot('phone-tap-plan');
     await tap('#formula-neck');
     t.check('its box still takes the tap', await t.eval(`${tapBox} === ''`));
     await tap('label:has(> input[value="lean-gain"])');
@@ -731,7 +731,7 @@ const GROUPS = {
     await t.eval(`(keys.previoustrack(), true)`);
     t.check('its ⏭ and ⏮ change the song', await t.until(`!musicPlayer.paused && musicSong.file === '${song}'`).then(() => true, () => false));
     await t.eval(`(window.sameDocument = true)`); await t.click('#side-nav a[data-section="setting"][data-route="plan"]');
-    await t.until(`location.pathname === '/setting/plan/' && shown('#health-tune-panel')`); await sleep(1500);
+    await t.until(`location.pathname === '/setting/plan/' && shown('#health-plan-panel')`); await sleep(1500);
     t.check('the music plays on in Setting', await t.eval(`window.sameDocument && !musicPlayer.paused && shown('.action-bar > #gym-music-btn')`));
     // Paper, Privacy and Copyright open over the app, which plays on.
     const framed = (path) => t.until(`location.pathname === '/${path}' && plainFrame?.contentDocument?.readyState === 'complete' && plainFrame.contentWindow.location.pathname === '/${path}' && 'plainPage' in document.documentElement.dataset`).then(() => true, () => false);
@@ -747,12 +747,12 @@ const GROUPS = {
     await t.eval(`(history.back(), true)`);
     t.check('Back is Paper', await framed('paper/') && await t.eval(playsOn));
     await t.eval(`(history.back(), true)`);
-    t.check('and Back again the page under it', await t.until(`location.pathname === '/setting/plan/' && !plainFrame && !document.querySelector('iframe.plain-frame') && shown('#health-tune-panel') && ${playsOn} && shown('.action-bar > #gym-music-btn')`).then(() => true, () => false) || console.log(await t.eval(`[location.href, !!plainFrame, document.querySelectorAll('iframe.plain-frame').length, shown('#health-tune-panel'), ${playsOn}, !!$('.action-bar > #gym-music-btn'), history.length].join()`)));
+    t.check('and Back again the page under it', await t.until(`location.pathname === '/setting/plan/' && !plainFrame && !document.querySelector('iframe.plain-frame') && shown('#health-plan-panel') && ${playsOn} && shown('.action-bar > #gym-music-btn')`).then(() => true, () => false) || console.log(await t.eval(`[location.href, !!plainFrame, document.querySelectorAll('iframe.plain-frame').length, shown('#health-plan-panel'), ${playsOn}, !!$('.action-bar > #gym-music-btn'), history.length].join()`)));
     await t.eval(`(history.forward(), true)`); await framed('paper/');
     await t.eval(`(${inFrame}.querySelector('.action-bar > .modal-close').click(), true)`);
     t.check('❌ goes home, still playing', await t.until(`location.pathname === '/' && !plainFrame && shown('.page-tile') && ${playsOn}`).then(() => true, () => false));
     await sleep(800); await t.eval(`(history.back(), true)`); await framed('paper/'); await t.eval(`(history.back(), true)`);
-    await t.until(`location.pathname === '/setting/plan/' && !plainFrame && shown('#health-tune-panel')`); await sleep(800);
+    await t.until(`location.pathname === '/setting/plan/' && !plainFrame && shown('#health-plan-panel')`); await sleep(800);
     await t.eval(`(history.back(), true)`);
     t.check('and Back is Activity again', await t.until(`location.pathname === '/activity/' && shown('#workout-plan-panel') && window.sameDocument && !musicPlayer.paused`).then(() => true, () => false));
     await sleep(500);
@@ -812,7 +812,7 @@ const GROUPS = {
     await t.set('#reference-sex', 'male'); await t.set('#reference-age', '40'); await t.set('#reference-body-mass', '80');
     t.check('a man of 40 gets an adult calcium and phosphorus, not a teenager\'s', await target('Calcium, Ca') === '1000' && await target('Phosphorus, P') === '700');
     t.check('amino acids follow body mass', await target('Leucine') === '3.36');
-    t.check('the macro rules left Tune for DRI', await t.eval(`!$('#health-tune-panel [id^="formula-protein"], #health-tune-panel [id^="formula-carb"]') && document.querySelectorAll('#reference-intakes-panel .formula-row').length === 21 && !/P_min/.test($('#formula-expression').textContent) && /P_min = p_min × LBM/.test($('#reference-expression').textContent)`));
+    t.check('the macro rules left Plan for DRI', await t.eval(`!$('#health-plan-panel [id^="formula-protein"], #health-plan-panel [id^="formula-carb"]') && document.querySelectorAll('#reference-intakes-panel .formula-row').length === 21 && !/P_min/.test($('#formula-expression').textContent) && /P_min = p_min × LBM/.test($('#reference-expression').textContent)`));
     t.check('no height yet: protein is asked for, not guessed', await t.eval(`$('#reference-lbm').value === '' && $('#reference-body tr[data-nutrient="Protein"] input').value === '' && /enter your height and body mass/.test($('#reference-calculations').textContent)`));
     await t.eval(`(Object.assign(currentSettings, { WEEKLY_FAT_LOSS_KG: 0.5 }), true)`);
     await t.set('#reference-height', '175');
@@ -821,7 +821,7 @@ const GROUPS = {
     await t.set('#formula-protein-per-kg-min', '2');
     t.check('a changed rule changes the band and its row', await t.eval(`$('#reference-body tr[data-nutrient="Protein"] input').value === '120'`));
     t.check('each nutrient is in its own group', await t.eval(`(() => { const groups = {}; let at; document.querySelectorAll('#reference-body tr').forEach((tr) => { if (tr.className) groups[at = tr.textContent] = []; else groups[at].push(tr.cells[0].firstChild.textContent); }); const g = Object.entries(groups); return g.map(([k]) => k).join() === 'Protein and amino acids,Carbohydrate and fiber,Fats and water,Vitamins,Minerals,Stay under' && groups['Protein and amino acids'][0] === 'Protein' && groups['Carbohydrate and fiber'].join() === 'Carbohydrate,Dietary fiber' && groups['Fats and water'][0] === 'Fat' && g.flatMap(([, rows]) => rows).length === MACRO_BANDS.length + REFERENCE_NUTRIENTS.flatMap((s) => s.rows).length; })()`));
-    t.check('Equations covers the page\'s own calculations, not Tune\'s', await t.eval(`(() => { const text = $('#reference-expression').textContent; return ['P_min', 'F_max', 'G_min', 'C_max', 'RDA (mg/kg) × m̄ / 1000', 'RDA + 35 mg', '× 1.8', 'RDA × 1.5', 'min(3 mg × m̄', 'Alcohol = 0'].every((e) => text.includes(e)) && !/undefined|LBM_|BMR|AEE|Δm/.test(text); })()`));
+    t.check('Equations covers the page\'s own calculations, not Plan\'s', await t.eval(`(() => { const text = $('#reference-expression').textContent; return ['P_min', 'F_max', 'G_min', 'C_max', 'RDA (mg/kg) × m̄ / 1000', 'RDA + 35 mg', '× 1.8', 'RDA × 1.5', 'min(3 mg × m̄', 'Alcohol = 0'].every((e) => text.includes(e)) && !/undefined|LBM_|BMR|AEE|Δm/.test(text); })()`));
     t.check('one box each for LBM and TEI, with no working', await t.eval(`[...document.querySelectorAll('#reference-intakes-panel .formula-sym')].slice(0, 6).map((e) => e.textContent).join() === 'σ,h,a,m̄,LBM,TEI' && !/BMR|AEE|LBM_/.test($('#reference-calculations').textContent)`));
     await t.eval(`(window.scrollTo(0, 0), true)`); await sleep(200); await t.shot('reference-variables');
     await t.eval(`($('#reference-expression').scrollIntoView(), true)`); await sleep(200); await t.shot('reference-equations');
@@ -951,7 +951,7 @@ const GROUPS = {
     await t.set('#formula-ein', '2000');
     await t.click('#formula-save-btn');
     await t.until(`Number(currentSettings.FAT_DESIRED_G_MIN) === 44`);
-    t.check('a plan saved in Tune moves the bands, on DRI\'s rules', await t.eval(`(() => { const d = JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON); return Number(currentSettings.PROTEIN_G_PER_KG_LBM_MIN) === 2 && d['Total lipid (fat)'].amount === 44 && d['Total lipid (fat)'].max === 78 && d['Calcium, Ca'].amount === 1200 && d['Calcium, Ca'].custom.join() === 'amount'; })()`));
+    t.check('a plan saved in Plan moves the bands, on DRI\'s rules', await t.eval(`(() => { const d = JSON.parse(currentSettings.MICRONUTRIENT_DAILY_DESIRED_JSON); return Number(currentSettings.PROTEIN_G_PER_KG_LBM_MIN) === 2 && d['Total lipid (fat)'].amount === 44 && d['Total lipid (fat)'].max === 78 && d['Calcium, Ca'].amount === 1200 && d['Calcium, Ca'].custom.join() === 'amount'; })()`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   // Works offline, on a server of its own that can go away, under /health/ as on GitHub Pages.
@@ -1223,17 +1223,17 @@ const GROUPS = {
     await t.set('#setting-ai [data-role="text"]', 'typed/model');
     await t.eval('refreshSettingsList(true).then(() => true)');
     t.check('a refresh keeps what is typed', await t.eval(`$('#setting-ai [data-role="text"]').value === 'typed/model'`));
-    // What the card held is in Tune and DRI, and saves there.
+    // What the card held is in Plan and DRI, and saves there.
     await t.eval(`saveSettingValues({ BIRTH_DATE: '1991-02-12' }).then(() => true)`);
     await t.open('setting/plan/'); await t.loaded(); await sleep(300);
-    const tune = { sex: 'female', height: '171', neck: '35', waist: '81', hip: '95', healthy: '66' };
-    for (const [box, value] of Object.entries(tune)) await t.set(`#formula-${box}`, value);
+    const planJson = { sex: 'female', height: '171', neck: '35', waist: '81', hip: '95', healthy: '66' };
+    for (const [box, value] of Object.entries(planJson)) await t.set(`#formula-${box}`, value);
     await t.click('#formula-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#formula-save-btn').disabled`);
-    t.check('Tune saves sex, height, girths and healthy body mass', await t.eval(`[getSettingString('SEX'), ...['HEIGHT_CM', 'NECK_CM', 'WAIST_CM', 'HIP_CM', 'BODY_MASS_HEALTHY_KG'].map((key) => getSetting(key, null))].join()`) === Object.values(tune).join());
+    t.check('Plan saves sex, height, girths and healthy body mass', await t.eval(`[getSettingString('SEX'), ...['HEIGHT_CM', 'NECK_CM', 'WAIST_CM', 'HIP_CM', 'BODY_MASS_HEALTHY_KG'].map((key) => getSetting(key, null))].join()`) === Object.values(planJson).join());
     t.check('BMR_cal is never 10% over the higher equation or under the lower', await t.eval(`(() => { const day = { BMR_mif: 1800, BMR_kat: 1600, BMR_adp: 1000 }; return [9000, 1980, 1900, 1440, 100].map((v) => clampBmrCal(v, day)).join() === '1980,1980,1900,1440,1440'; })()`));
     t.check('nor is one already in the sheet', await t.eval(`(() => { const day = parsePhysiqueBmr('{"BMR_mif":1800,"BMR_kat":1600,"BMR_cal":3000}'); return day.BMR_cal === 1980; })()`));
-    t.check('Tune has the limit right above BMR_cal, 10% at first', await t.eval(`$('#formula-bmr-cal').closest('label').previousElementSibling.contains($('#formula-cal-limit')) && $('#formula-cal-limit').value === '10'`));
-    await t.eval(`($('#formula-cal-limit').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await t.shot('tune-limit');
+    t.check('Plan has the limit right above BMR_cal, 10% at first', await t.eval(`$('#formula-bmr-cal').closest('label').previousElementSibling.contains($('#formula-cal-limit')) && $('#formula-cal-limit').value === '10'`));
+    await t.eval(`($('#formula-cal-limit').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await t.shot('plan-limit');
     await t.set('#formula-intake-low', '30'); await t.set('#formula-cal-limit', '25'); await t.eval(`($('#undo-toast-message').textContent = '', true)`);
     await t.click('#formula-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#formula-save-btn').disabled`);
     t.check('a save writes its settings in one request', await t.eval(`!__requests.some((r) => /^PUT .*Setting/.test(r))`) || console.log(await t.eval(`__requests.join(' | ')`)));
@@ -1242,7 +1242,7 @@ const GROUPS = {
     await t.eval(`(delete currentSettings.BMR_CAL_LIMIT_PCT, true)`);
     // Logs no body could match: a huge intake at an unchanged mass, and next to none.
     const calibratedOn = (kcal) => t.eval(`(() => { const [was, first] = [allPhysiqueEntries, physiqueDatedCache]; allPhysiqueEntries = Array.from({ length: 40 }, (_, i) => ({ ...{ bedtime: null, wakeTime: null, sleep: null, deprivation: null, bmr: null, mass: null, consumption: '', breakdown: '', proteinIn: null, fiber: null, fat: null, carbohydrate: null, tef: null, workout: '', duration: null }, date: isoDateFromDays(i - 40), bodyMass: 80, caloriesIn: ${kcal}, caloriesOut: 100, row: i + 2 })); physiqueEntriesCache = physiqueDatedCache = null; bmrFiguresCache = new Map(); const f = computePhysiqueBmrFigures(isoDateFromDays(-1)); const r = computeBmrCalibration(null, 7, isoDateFromDays(-1), 4); allPhysiqueEntries = was; physiqueEntriesCache = null; physiqueDatedCache = first; bmrFiguresCache = new Map(); const at = (x) => [Math.round(0.9 * Math.min(f.BMR_mif, f.BMR_kat)), Math.round(1.1 * Math.max(f.BMR_mif, f.BMR_kat))].map((v) => Math.abs(v - x) <= 1).join(); return at(f.BMR_cal) + ' ' + at(r.bmrCal); })()`);
-    t.check('whatever was logged, a day and Tune stop at the limits', await calibratedOn(9000) === 'false,true false,true' && await calibratedOn(200) === 'true,false true,false');
+    t.check('whatever was logged, a day and Plan stop at the limits', await calibratedOn(9000) === 'false,true false,true' && await calibratedOn(200) === 'true,false true,false');
     await t.open('setting/dri/'); await t.loaded(); await sleep(300);
     await t.set('#reference-diet', 'vegetarian'); await t.set('#reference-smoking', 'yes'); await t.set('#reference-life-stage', 'lactating');
     await t.eval(`($('#undo-toast-message').textContent = '', true)`);
@@ -1251,7 +1251,7 @@ const GROUPS = {
     t.check('neither swaps the real birth date', await t.eval(`JSON.parse(${sheet('Setting')}.find((r) => r[0] === 'PROFILE_JSON')[1]).birth_date`) === '1991-02-12');
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
-  // The phase history: edited in Tune, and each day on its own goal.
+  // The phase history: edited in Plan, and each day on its own goal.
   async phase(t) {
     await t.newUser();
     const iso = (ago) => t.eval(`isoFromDate(daysAfter(new Date(), -${ago}))`);
@@ -1267,26 +1267,26 @@ const GROUPS = {
       for (let i = 40; i >= 0; i--) rows('Physique').push([isoFromDate(daysAfter(new Date(), -i)), 84 - (40 - i) / 10, '', '23:00', '06:30', 7.5, '', '100g Almond', '', 1500 + (i * 97) % 900, 100, 25, 60, 200, 200, '30x Leg Press', 30, 200]);
       rows('Setting').splice(1, 9, ...Object.entries(${JSON.stringify(old)}).map(([k, v]) => [k, v, 'n'])); localStorage.__fake_sheet = JSON.stringify(b); return true; })()`);
     const setting = async () => Object.fromEntries((await t.eval(sheet('Setting'))).slice(1).map((r) => [r[0], r[1]]));
-    const tune = async () => JSON.parse((await setting()).TUNE_JSON);
+    const planJson = async () => JSON.parse((await setting()).TUNE_JSON);
     const days = `(() => { const e = physiqueAsHealthEntries(); const d = datesInRange('${d40}', '${today}'); return JSON.stringify([calorieDesiredSeries(e, d), byPhaseDay(e, d, (m) => [desiredBalanceKcal(m), getProteinDesiredBandG(e), getCalorieDesired(e, m)])]); })()`;
     await t.open('log/'); await t.loaded(); await sleep(1500);
     await t.open('chart/'); await t.loaded(); await sleep(300);
     const before = await t.eval(days);
-    t.check('a setting\'s own row counts for nothing, only its JSON row', await t.eval(`(() => { const read = parseSettings([['WORKOUT_REP_SEC', 9], ['SEX', 'female'], ['TUNE_GOAL_JSON', '{"goal":"maintenance"}']]); return !('WORKOUT_REP_SEC' in read) && !('SEX' in read) && !('BODY_MASS_GOAL_MODE' in read); })()`));
+    t.check('a setting\'s own row counts for nothing, only its JSON row', await t.eval(`(() => { const read = parseSettings([['WORKOUT_REP_SEC', 9], ['SEX', 'female'], ['PLAN_GOAL_JSON', '{"goal":"maintenance"}']]); return !('WORKOUT_REP_SEC' in read) && !('SEX' in read) && !('BODY_MASS_GOAL_MODE' in read); })()`));
     await t.open('setting/'); await t.loaded(); await sleep(700);
     t.check('a load of Setting writes nothing', await t.eval(`!__requests.some((r) => /^(PUT|POST) .*(values|batchUpdate)(?!:batchGet)/.test(r) && !/batchGet/.test(r))`) || console.log(await t.eval(`__requests.join(' | ')`)));
 
-    // Tune: ➕, ✏️, 🗑️.
+    // Plan: ➕, ✏️, 🗑️.
     await t.open('setting/plan/'); await t.loaded(); await sleep(400);
     const table = `[...document.querySelectorAll('#phase-history-body tr')].map((r) => r.cells[0].textContent + ' ' + r.cells[1].textContent).join()`;
     const form = `['phase-start', 'healthy', 'activity-min', 'plan-sleep-hours', 'tef-pct', 'weekly-loss'].map((id) => $('#formula-' + id).value).join()`;
     const save = async () => { await t.eval(`($('#undo-toast-message').textContent = '', true)`); await t.click('#formula-save-btn'); await t.until(`$('#undo-toast-message').textContent && !$('#formula-save-btn').disabled`); return t.eval(`$('#undo-toast-message').textContent`); };
     const edit = (n) => t.eval(`(document.querySelectorAll('#phase-history-body tr')[${n}].querySelector('button').click(), true)`);
-    t.check('Tune opens on the saved phase, not on logged averages', await t.eval(form) === `${d40},72,60,7.5,10,0.6` || console.log(await t.eval(form)));
+    t.check('Plan opens on the saved phase, not on logged averages', await t.eval(form) === `${d40},72,60,7.5,10,0.6` || console.log(await t.eval(form)));
     t.check('the only phase can\'t be deleted', await t.eval(`$('#phase-history-body button:last-child').disabled`));
     await t.click('#phase-add-btn');
     await t.set('#formula-phase-start', d40);
-    t.check('two phases can\'t start on one day', /already starts/.test(await save()) && (await tune()).goals.length === 1);
+    t.check('two phases can\'t start on one day', /already starts/.test(await save()) && (await planJson()).goals.length === 1);
     await t.click('input[name="formula-goal-mode"][value="maintenance"]');
     t.check('Maintenance leaves the speed to you', await t.eval(`['weekly-loss-pct', 'weekly-loss'].every((id) => { const e = $('#formula-' + id); return shown('#formula-' + id) && !e.readOnly && !e.value && e.placeholder; }) && !shown('#formula-adapt-per-week')`));
     await t.set('#formula-weekly-loss', '-0.2');
@@ -1295,12 +1295,12 @@ const GROUPS = {
     t.check('as a percentage too', await t.eval(`$('#formula-weekly-loss').value === String(weeklyFatLossKgFromPct(0.5, formulaBodyMassKg()))`));
     await t.set('#formula-weekly-loss', '0'); await t.set('#formula-phase-start', d10); await t.set('#formula-healthy', '80'); await t.set('#formula-activity-min', '30');
     await save();
-    t.check('a new phase joins the history, newest first', await t.eval(table) === `${d10.slice(2)} Maintenance,${d40.slice(2)} Fat loss` && (await tune()).goals[1].balance_weekly_kg === 0 || console.log(await t.eval(table)));
+    t.check('a new phase joins the history, newest first', await t.eval(table) === `${d10.slice(2)} Maintenance,${d40.slice(2)} Fat loss` && (await planJson()).goals[1].balance_weekly_kg === 0 || console.log(await t.eval(table)));
     await edit(1); await sleep(200);
     t.check('✏️ loads the old phase as it was saved', await t.eval(form) === `${d40},72,60,7.5,10,0.6` || console.log(await t.eval(form)));
     await t.shot('phase-history');
     await t.set('#formula-weekly-loss', '0.7'); await save();
-    const [older, newer] = (await tune()).goals;
+    const [older, newer] = (await planJson()).goals;
     t.check('💾 changes that phase only', older.weekly_fat_loss_kg === 0.7 && older.activity_min === 60 && newer.goal === 'maintenance' && newer.activity_min === 30 && newer.body_mass_healthy_kg === 80);
     t.check('while the app stays on today\'s', await t.eval(`bodyMassGoal() === 'maintenance' && getSetting('BODY_MASS_HEALTHY_KG') === 80`));
     await edit(1); await t.set('#formula-weekly-loss', '0.6'); await save();
@@ -1427,7 +1427,7 @@ const GROUPS = {
     t.check('➕ does too', await glowing('#reference-supplement-add'));
 
     // Setting's top card has an icon for each of its pages, and nothing of its own shows on them.
-    for (const [page, panel, tile] of [['plan', '#health-tune-panel', 'Plan'], ['dri', '#reference-intakes-panel', 'Dietary Reference Intakes'], ['ai', '#setting-ai-panel', 'AI']]) {
+    for (const [page, panel, tile] of [['plan', '#health-plan-panel', 'Plan'], ['dri', '#reference-intakes-panel', 'Dietary Reference Intakes'], ['ai', '#setting-ai-panel', 'AI']]) {
       await t.open('setting/'); await t.loaded(); await sleep(300); if (page === 'plan') await t.shot('setting-icons');
       const icon = `#setting .page-tile[data-route="${page}"]`;
       t.check(`Setting's top card has an icon for ${tile}, the bottom bar none`, await t.eval(`(() => { const e = $('${icon}'); const cards = [...document.querySelectorAll('#setting .card')].filter((c) => c.checkVisibility()); return e.checkVisibility() && cards[0].contains(e) && e.querySelector('.page-tile-icon').textContent === '${{ plan: '🎛️', dri: '🎯', ai: '🤖' }[page]}' && e.querySelector('.page-tile-title').textContent === '${tile}' && !$('.action-bar [data-route="${page}"]'); })()`));
@@ -1472,17 +1472,17 @@ const GROUPS = {
     await t.eval(`saveSettingValues({ INSIGHT_PLAN_LAST_RESULT: 'A new answer', INSIGHT_PLAN_LAST_GENERATED_AT: '2027-01-01 08:00' }).then(() => true)`);
     t.check('a new answer goes in its one row', await t.eval(`(() => { const rows = ${sheet('Setting')}.filter((r) => r[0] === 'INSIGHT_PLAN_JSON'); return rows.length === 1 && rows[0][1] === JSON.stringify({ LAST_GENERATED_AT: '2027-01-01 08:00', LAST_RESULT: 'A new answer' }) && getSettingString('INSIGHT_PLAN_LAST_RESULT') === 'A new answer'; })()`));
 
-    // Tune reopens as it was saved.
+    // Plan reopens as it was saved.
     const solve = `$('input[name="formula-solve-for"]:checked').value`;
     await t.open('setting/plan/'); await t.loaded(); await sleep(300);
-    t.check('a pinned % opens Tune on Weekly fat loss %', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '1' && $('input[name="formula-pin-mode"]:checked').value === 'pct'`));
+    t.check('a pinned % opens Plan on Weekly fat loss %', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '1' && $('input[name="formula-pin-mode"]:checked').value === 'pct'`));
     await t.click('#formula-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#formula-save-btn').disabled`);
     await t.open('setting/plan/'); await t.loaded(); await sleep(200);
     t.check('the % itself comes back unchanged', await t.eval(`$('#formula-weekly-loss-pct').value === '1' && getSetting('WEEKLY_FAT_LOSS_PCT', null) === 1`));
-    t.check('Solve for has no Weekly fat loss, and one saved before opens on Calories', await t.eval(`!$('input[name="formula-solve-for"][value="DELTA_M"]') && (() => { const kept = currentSettings; currentSettings = { ...kept, TUNE_SOLVE_FOR: 'DELTA_M', WEEKLY_FAT_LOSS_PCT: '' }; const mode = savedSolveFor(); currentSettings = kept; return mode; })() === 'EIN'`));
+    t.check('Solve for has no Weekly fat loss, and one saved before opens on Calories', await t.eval(`!$('input[name="formula-solve-for"][value="DELTA_M"]') && (() => { const kept = currentSettings; currentSettings = { ...kept, PLAN_SOLVE_FOR: 'DELTA_M', WEEKLY_FAT_LOSS_PCT: '' }; const mode = savedSolveFor(); currentSettings = kept; return mode; })() === 'EIN'`));
     t.check('BMR_avg is gone, and one saved before runs on the equation', await t.eval(`!$('input[value="bmr_avg"]') && !$('#formula-bmr-avg') && (() => { const kept = currentSettings; currentSettings = { ...kept, BMR_BASIS: 'bmr_avg' }; const basis = bmrBasis(); currentSettings = kept; return basis; })() === 'bmr'`));
     t.check('Lean body mass and Basal metabolic rate come before Goal', await t.eval(`[...document.querySelectorAll('.formula-choices legend')].slice(0, 3).map((e) => e.textContent).join() === 'Lean body mass,Basal metabolic rate,Goal'`));
-    t.check('opening Tune keeps a pinned intake', await t.eval(`(() => { const kept = currentSettings; const got = [1400, 1555, 1801].map((kcal) => { currentSettings = { ...kept, TUNE_SOLVE_FOR: 'DELTA_M', WEEKLY_FAT_LOSS_PCT: '', CALORIE_DESIRED_FIXED_KCAL: kcal }; openFormulaPlayground(); return $('#formula-ein').value; }).join(); currentSettings = kept; openFormulaPlayground(); return got; })()`) === '1400,1555,1801');
+    t.check('opening Plan keeps a pinned intake', await t.eval(`(() => { const kept = currentSettings; const got = [1400, 1555, 1801].map((kcal) => { currentSettings = { ...kept, PLAN_SOLVE_FOR: 'DELTA_M', WEEKLY_FAT_LOSS_PCT: '', CALORIE_DESIRED_FIXED_KCAL: kcal }; openFormulaPlayground(); return $('#formula-ein').value; }).join(); currentSettings = kept; openFormulaPlayground(); return got; })()`) === '1400,1555,1801');
     // The forecast's closed form against the energy balance added up in small steps.
     t.check('a constant intake arrives on the day its energy balance does', await t.eval(`(() => { const p = { intakeKcal: 1500, bodyMassKg: 94, healthyKg: 80, heightCm: 170, age: 35, sex: 'male', met: 3, tau: 100, kappa: 3, formula: 'mifflin', tef: 13.5 }; const kept = currentSettings; currentSettings = { ...kept, BMR_BASIS: 'bmr' }; const { days } = projectHealthyDays(p); const { aBmr, bBmr, activityPerKg } = maintenanceAffineCoefficients(p); currentSettings = kept; let m = 94; let d = 0; while (m > 80 && d < 5000) { m += 0.01 * (1500 * 0.865 - aBmr - (bBmr + activityPerKg) * m) / 7700; d += 0.01; } return Math.abs(d - days) < 0.1 || [d, days].join(); })()`) === true);
     // Each goal shows and runs its own plan as soon as it is picked, and saves the same.
@@ -1509,7 +1509,7 @@ const GROUPS = {
       await t.open('setting/plan/'); await t.loaded(); await sleep(200);
       t.check(`${goal} reopens the same`, await t.eval(plan) === picked || console.log(await t.eval(plan), picked));
       await t.shot(`goal-${goal}`);
-      t.check(`${goal} scales protein to ${goal === 'lean-gain' ? 'body' : 'lean'} mass`, await t.eval(`(() => { const m = formulaBodyMassKg(); const [mass, low, high] = ${goal === 'lean-gain'} ? [m, 1.6, 2.2] : [savedReferenceLbmKg() ?? readTuneLbm().lbmKg, getSetting('PROTEIN_G_PER_KG_LBM_MIN', 1.8), getSetting('PROTEIN_G_PER_KG_LBM_MAX', 2.2)]; return ${protein} === [Math.round(mass * low), Math.round(mass * high)].join(); })()`) || console.log(await t.eval(protein)));
+      t.check(`${goal} scales protein to ${goal === 'lean-gain' ? 'body' : 'lean'} mass`, await t.eval(`(() => { const m = formulaBodyMassKg(); const [mass, low, high] = ${goal === 'lean-gain'} ? [m, 1.6, 2.2] : [savedReferenceLbmKg() ?? readPlanLbm().lbmKg, getSetting('PROTEIN_G_PER_KG_LBM_MIN', 1.8), getSetting('PROTEIN_G_PER_KG_LBM_MAX', 2.2)]; return ${protein} === [Math.round(mass * low), Math.round(mass * high)].join(); })()`) || console.log(await t.eval(protein)));
       t.check(`${goal} keeps fiber's maximum at or over its minimum`, await t.eval(`getSetting('FIBER_DESIRED_G_MAX', null) >= getSetting('FIBER_DESIRED_G_MIN', null) && getSetting('FIBER_DESIRED_G_MIN', null) === Math.round(getSetting('FIBER_G_PER_1000_KCAL_MIN', null) * $('#formula-ein').value / 1000)`));
       if (goal === 'lean-gain') {
         await t.open('setting/dri/'); await t.loaded(); await sleep(200);
@@ -1559,7 +1559,7 @@ const GROUPS = {
       t.check(`Solve for ${mode} is still picked after a save and a refresh`, said.startsWith('Saved') && await t.eval(solve) === mode || console.log(said, await t.eval(solve)));
     }
     await t.phone();
-    for (const [tab, at] of [['plan', '#health-tune-panel'], ['dri', '#reference-intakes-panel']]) {
+    for (const [tab, at] of [['plan', '#health-plan-panel'], ['dri', '#reference-intakes-panel']]) {
       await t.open(`setting/${tab}/`); await t.loaded(); await sleep(300);
       t.check(`${tab} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('${at}.formula-inputs')].every((f) => f.scrollWidth <= f.clientWidth + 1)`));
       await t.shot(`setting-${tab}-phone`);
@@ -1766,9 +1766,9 @@ const GROUPS = {
     await t.eval(`saveSettingValues({ ACTIVITY_DESIRED_MIN: 62.6 }).then(() => true)`);
     t.check('with no weigh-in its AEE is blank', await t.eval(`$('#desired-activity-kcal').textContent === '—'`));
     await t.eval(`(window.planBodyMassKg = () => 79, window.sameDocument = true)`); await t.click('#side-nav a[data-section="setting"][data-route="plan"]'); await t.until(`shown('#formula-activity-min')`); await sleep(900);
-    const inTune = await t.eval(`['#formula-activity-min', '#formula-met', '#formula-met-o2'].map((q) => $(q).value).join() + ',200,' + $('#formula-activity-kcal').value.replace(',', '')`);
+    const inPlan = await t.eval(`['#formula-activity-min', '#formula-met', '#formula-met-o2'].map((q) => $(q).value).join() + ',200,' + $('#formula-activity-kcal').value.replace(',', '')`);
     await t.eval(`(history.back(), true)`); await t.until(`shown('#desired-activity-card')`); await sleep(900);
-    t.check('its first card has the desired activity as Plan has it', await t.eval(`${desired} === '${inTune}' && sameDocument && $('#desired-activity-min').textContent === '62.6' && Number($('#desired-activity-kcal').textContent) > 0`) || console.log(inTune, await t.eval(desired)));
+    t.check('its first card has the desired activity as Plan has it', await t.eval(`${desired} === '${inPlan}' && sameDocument && $('#desired-activity-min').textContent === '62.6' && Number($('#desired-activity-kcal').textContent) > 0`) || console.log(inPlan, await t.eval(desired)));
     await t.eval(`(async () => { const walk = activityByName('Walk'); openActivityForm(walk); $('#activity-met').value = '4'; const { values } = readActivityFormFields(); await saveActivityFormFields(values); closeActivityForm(); await initActivities(true); return true; })()`);
     t.check('and follows the Walk row at once', await t.eval(`$('#desired-activity-met').textContent === '4'`));
     await t.shot('setting-activity-desired');
@@ -1949,7 +1949,7 @@ const GROUPS = {
     await system('light');
     t.check('and light again with the system, whatever was saved before', await t.eval(theme) === light);
     for (const path of ['setting/plan/', 'setting/']) {
-      await t.open(path); await t.loaded(); await t.until(`shown('${path === 'setting/' ? '#setting .page-tile' : '#health-tune-panel'}')`);
+      await t.open(path); await t.loaded(); await t.until(`shown('${path === 'setting/' ? '#setting .page-tile' : '#health-plan-panel'}')`);
       t.check(`${path} lists no unused display switch`, await t.eval(`!/SHOW_/.test($('#dashboard').innerText)`));
     }
     await t.eval(`(allSettingRows = [...Object.keys(SETTING_DEFAULT_NOTES), ...Object.keys(SETTING_GROUPS), 'INSIGHT_PLAN_LAST_RESULT', 'WEEKLY_FAT_LOSS_KG', 'WELLNESS_INSIGHT_LAST_GENERATED_AT', 'FINANCIAL_INSIGHT_LAST_RESULT', 'FINANCIAL_INSIGHT_LAST_GENERATED_AT', 'INSIGHT_MICRO_LAST_RESULT', 'WIDGET_DEFAULT_CITY', 'FINNHUB_API_KEY', 'RECURRING_EXPENSES', 'SOME_NEW_KEY'].map((key, i) => ({ row: i + 2, key, value: '', notes: '' })), true)`);

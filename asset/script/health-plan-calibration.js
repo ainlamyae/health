@@ -1,5 +1,5 @@
 // BMR calibration: how wrong the equation's BMR is, measured from logged data over n_p
-// periods of L_p days. Shown in Tune and stored per day in Physique's Derived column.
+// periods of L_p days. Shown in Plan and stored per day in Physique's Derived column.
 //
 // Two independent daily deficits are compared per period:
 //   D  = TEI − BMR − AEE − TEF (+SD)   what the equation implies happened
@@ -196,7 +196,7 @@ function computeBmrCalibration(startDateIso = null, chunkDays = BMR_CALIBRATION_
   };
 }
 
-// Tune's Periods table, under Calculations.
+// Plan's Periods table, under Calculations.
 function renderBmrCalibrationWeeks(weeks, tbodyId) {
   const tbody = document.getElementById(tbodyId);
   tbody.innerHTML = '';
@@ -249,7 +249,7 @@ function bmrCalibrationForWindow(periodCount, periodDays) {
   return computeBmrCalibration(null, periodDays, isoDateFromDays(-1), periodCount);
 }
 
-// Tune's Update: saves n_p / L_p and recomputes every Physique day's BMR_cal and
+// Plan's Update: saves n_p / L_p and recomputes every Physique day's BMR_cal and
 // m_avg (with its BMI and m_d) in one request.
 async function updateStoredBmrCalibration() {
   const periodCount = periodInputValue('formula-cal-period-count', BMR_CALIBRATION_PERIOD_COUNT_DEFAULT);

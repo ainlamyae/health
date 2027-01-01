@@ -159,7 +159,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   show('physique-mass-delta', massChangeG);
   show('physique-mass-bmi', mass.BMI);
 
-  // Only the Tune's picked BMR row shows, named by its own key with its definition
+  // Only the Plan's picked BMR row shows, named by its own key with its definition
   // on hover, as the Status card's BMR row is; negative, as an expenditure.
   const shownBmrKey = selectedBmrKey(bmr);
   BMR_JSON_ORDER.forEach((key) => {
@@ -683,7 +683,7 @@ function physiqueCalibratedBmr(date, plainBmr, figures) {
 }
 
 // BMR_cal comes from measured data, so a thin or noisy window can swing it far.
-// Never more than Tune's limit % under the lower of BMR_mif and BMR_kat, or over the higher.
+// Never more than Plan's limit % under the lower of BMR_mif and BMR_kat, or over the higher.
 function clampBmrCal(bmrCal, figures) {
   const equations = [figures.BMR_mif, figures.BMR_kat].filter(Number.isFinite);
   const limit = Math.min(100, Math.max(0, getSetting(BMR_CAL_LIMIT_PCT_KEY, BMR_CAL_LIMIT_PCT_DEFAULT))) / 100;
@@ -724,7 +724,7 @@ function pickBmrForBasis(figures, basis = bmrBasis()) {
   return plain;
 }
 
-// The key of the figure pickBmrForBasis returns: Tune's basis, else the equation.
+// The key of the figure pickBmrForBasis returns: Plan's basis, else the equation.
 function selectedBmrKey(figures) {
   const basisKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp' }[bmrBasis()];
   return basisKey && figures[basisKey] != null ? basisKey : BMR_EQUATION_KEYS[bmrFormula()];

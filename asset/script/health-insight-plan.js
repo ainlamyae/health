@@ -1,9 +1,9 @@
-// The Health Insight panel's Plan mode: Tune's whole plan (formulas, inputs and
+// The Health Insight panel's Plan mode: Plan's whole plan (formulas, inputs and
 // the figures they produce) beside Wellness's recent averages, asking whether it
-// is feasible. Built from the saved Setting, not Tune's boxes, through the same
-// functions Tune and the charts use, so the three can't disagree.
+// is feasible. Built from the saved Setting, not Plan's boxes, through the same
+// functions Plan and the charts use, so the three can't disagree.
 
-// Glycogen knobs: Tune's hard-coded box defaults, so m_musc/m_gly/ΔM_gly match it.
+// Glycogen knobs: Plan's hard-coded box defaults, so m_musc/m_gly/ΔM_gly match it.
 const PLAN_GLYCOGEN_SKELETAL_PCT = 45;
 const PLAN_GLYCOGEN_G_PER_KG_MUSCLE = 14;
 const PLAN_GLYCOGEN_LIVER_G = 100;
@@ -20,7 +20,7 @@ function planProteinPerKgBand() {
 // intake), the same rule as calorieDesiredDetail.
 function gatherPlanSnapshot() {
   const entries = physiqueAsHealthEntries();
-  // The smoothed mass, as Tune and the calorie tile use it.
+  // The smoothed mass, as Plan and the calorie tile use it.
   const bodyMassKg = planBodyMassKg(entries);
   const rawBodyMassKg = latestBodyMassKg(entries);
   const heightCm = getSetting('HEIGHT_CM', null);
@@ -42,7 +42,7 @@ function gatherPlanSnapshot() {
     intakeKcal: detail.kcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg,
   });
 
-  // Rounded to 0.1 kg before the grams come off it, as Tune does.
+  // Rounded to 0.1 kg before the grams come off it, as Plan does.
   const lbmKg = Math.round(leanBodyMassKg(bodyMassKg, heightCm, sex) * 10) / 10;
   const lbmCoefficients = leanBodyMassCoefficients(sex, heightCm);
   const perKg = planProteinPerKgBand();
@@ -62,8 +62,8 @@ function gatherPlanSnapshot() {
     ? null
     : Math.round(adaptedPlateauKg(detail.kcal, coefficients, adaptFraction) * 10) / 10;
 
-  // The rest of Tune's figures, with its inputs and rounding. Both BMR equations,
-  // as in Tune's table; Mifflin is null without a birth date.
+  // The rest of Plan's figures, with its inputs and rounding. Both BMR equations,
+  // as in Plan's table; Mifflin is null without a birth date.
   const mifflinBmr = age === null ? null : Math.round(mifflinStJeorBmr(bodyMassKg, heightCm, age, sex));
   const katchBmr = Math.round(katchMcArdleBmr(lbmKg));
   // The saved calibration, or null (its line is then dropped).
@@ -146,7 +146,7 @@ function gatherPlanInsight(fromIso, toIso) {
   return { plan: gatherPlanSnapshot(), actuals: gatherInsightMetrics(fromIso, toIso) };
 }
 
-// The substituted arithmetic, as Tune prints it, so the model can name the input to change.
+// The substituted arithmetic, as Plan prints it, so the model can name the input to change.
 function planSubstitutedLines(p) {
   const sigma = p.sex === 'male' ? '+ 5' : '− 161';
   const katch = p.formula === 'katch';
@@ -156,7 +156,7 @@ function planSubstitutedLines(p) {
   const proportional = p.projection.journey === 'pct';
   const straightLine = p.projection.journey === 'kg';
 
-  // In Tune's order.
+  // In Plan's order.
   const lines = [];
 
   const lbmTerms = p.lbmNavyBfPct !== null
@@ -250,7 +250,7 @@ function planRatePinDescription(p) {
 }
 
 function planInputLines(p) {
-  // Tune's order: sex, height, age, then the body-mass rows.
+  // Plan's order: sex, height, age, then the body-mass rows.
   return [
     `GOAL: ${BODY_MASS_GOAL_LABELS[p.goal]}`,
     `sigma (sex): ${p.sex}`,
@@ -286,12 +286,12 @@ function formatPlanInsightPrompt(data) {
   }
 
   return [
-    // Inputs, then the model, then its figures (Tune's order).
+    // Inputs, then the model, then its figures (Plan's order).
     'PLAN INPUTS:',
     ...planInputLines(plan),
     '',
     'THE PLAN — the formulas this app derives the desired figures from:',
-    // Tune's own text, then the DRI page's, verbatim.
+    // Plan's own text, then the DRI page's, verbatim.
     FORMULA_EXPRESSION,
     MACRO_EXPRESSION,
     '',

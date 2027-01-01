@@ -22,7 +22,7 @@ function renderFormulaSubstituted(rows, plan = null) {
     ...safeRows('Correction terms', () => renderCorrectionFields(plan)),
     ...safeRows('Glycogen swing', renderGlycogenSwingField),
   ];
-  appendLabelledRows(el, sortRowsByTuneOrder(allRows));
+  appendLabelledRows(el, sortRowsByPlanOrder(allRows));
 }
 
 // An equation list: headings dark, the indented equations gray.
@@ -52,10 +52,10 @@ function appendLabelledRows(el, rows, format = withCommas) {
 // (A, B, m∞ come before the adaptation pair, as in the Equations list).
 const CALCULATION_ANCHORS = { A: 'λ', B: 'λ', 'm∞': 'λ', m_fat: 'LBM_navy' };
 
-// The Calculations lines in the order of Tune's own rows. A line with neither a row
+// The Calculations lines in the order of Plan's own rows. A line with neither a row
 // nor an anchor stays right after the line it followed. Stable for equal ranks.
-function sortRowsByTuneOrder(allRows) {
-  const order = [...document.querySelectorAll('#health-tune-panel .formula-row .formula-sym')]
+function sortRowsByPlanOrder(allRows) {
+  const order = [...document.querySelectorAll('#health-plan-panel .formula-row .formula-sym')]
     .map((el) => el.textContent.trim());
   const rankOf = (label) => order.indexOf(label);
   let previous = -1;
@@ -142,7 +142,7 @@ function readGlycogenSwingFormula() {
   const waterRatio = formulaNumber('formula-glycogen-water-ratio');
   if (skeletalFrac === null || gPerKgMuscle === null || liverG === null || waterRatio === null) return null;
 
-  const lean = readTuneLbm();
+  const lean = readPlanLbm();
   if (lean === null) return null;
   const { lbmKg } = lean;
   const muscleKg = Math.round((lbmKg * (skeletalFrac / 100)) * 10) / 10;
@@ -176,14 +176,14 @@ function setComputedFields(ids, values) {
   ids.forEach((id, i) => setComputedField(id, values === null ? '—' : String(values[i])));
 }
 
-// m̄, h, sex and Tune's LBM at 0.1 kg (rounded first so the trace's × LBM lines multiply
+// m̄, h, sex and Plan's LBM at 0.1 kg (rounded first so the trace's × LBM lines multiply
 // out), or null when an input is missing.
-function readTuneLbm() {
+function readPlanLbm() {
   const bodyMassKg = formulaBodyMassKg();
   const heightCm = formulaNumber('formula-height');
   const sex = document.getElementById('formula-sex').value;
   if (bodyMassKg === null || heightCm === null) return null;
-  const raw = tuneLeanBodyMassKg(bodyMassKg, heightCm, sex);
+  const raw = planLeanBodyMassKg(bodyMassKg, heightCm, sex);
   if (!Number.isFinite(raw) || raw <= 0) return null;
   return { bodyMassKg, heightCm, sex, lbmKg: Math.round(raw * 10) / 10 };
 }
@@ -381,7 +381,7 @@ function renderHealthyBmiField() {
 // A typed Δm% → Δm at the current m̄, so 1% keeps meaning 1% as the mass changes.
 // Lean gain is kept as its %, so there typed kilograms go the other way.
 function syncWeeklyLossFromPct() {
-  if (tuneGoal() === 'lean-gain' && weeklyLossKnownField === 'kg') {
+  if (planGoal() === 'lean-gain' && weeklyLossKnownField === 'kg') {
     const gainKg = formulaNumber('formula-weekly-loss');
     const massKg = formulaBodyMassKg();
     const pct = gainKg === null || !(massKg > 0) ? '' : Math.round((gainKg / massKg) * 100000) / 1000;
@@ -390,7 +390,7 @@ function syncWeeklyLossFromPct() {
   }
   if (!weeklyLossPctIsTyped()) return;
   const kg = weeklyFatLossKgFromPct(formulaNumber('formula-weekly-loss-pct'), formulaBodyMassKg());
-  if (kg === null && !isBalanceTuneGoal()) return;
+  if (kg === null && !isBalancePlanGoal()) return;
   document.getElementById('formula-weekly-loss').value = String(kg ?? '');
 }
 
@@ -457,7 +457,7 @@ const LEAN_GAIN_PCT_CEILING = 0.5;
 // own correction in gray while both boxes are blank.
 function renderGoalRateFields(weeklyLossKg, bodyMassKg) {
   const pctEl = document.getElementById('formula-weekly-loss-pct');
-  if (tuneGoal() === 'lean-gain') {
+  if (planGoal() === 'lean-gain') {
     const pct = formulaNumber('formula-weekly-loss-pct');
     const gainKg = Math.abs(weeklyLossKg);
     const over = pct > LEAN_GAIN_PCT_CEILING;
@@ -527,7 +527,7 @@ function roundTo3(x) {
 // The A and B rows under the active equation and LBM choice, then "/ (1 − f)" unless f = 0.
 function formulaAffineRows(coefficients, { heightCm, age, sex, met, tau, kappa }) {
   const { a, b, tefDivisor: divisor, formula } = coefficients;
-  const lbm = tuneLeanBodyMassCoefficients(sex, heightCm);
+  const lbm = planLeanBodyMassCoefficients(sex, heightCm);
   const sigma = sex === 'male' ? '+ 5' : '− 161';
   const navy = lbm.formula === 'navy';
   const aTerms = formula === 'katch'
@@ -596,7 +596,7 @@ function renderSleepDeprivationField(sleepInfo) {
 
 // The D line from a rate, divided by η when short sleep costs something.
 function formulaDeficitTraceLine(sleepInfo) {
-  if (tuneGoal() === 'lean-gain') return `${Math.abs(sleepInfo.weeklyFatLossKg)} × 7700 / 7  =  ${Math.abs(Math.round(sleepInfo.deficit))} kcal/day surplus`;
+  if (planGoal() === 'lean-gain') return `${Math.abs(sleepInfo.weeklyFatLossKg)} × 7700 / 7  =  ${Math.abs(Math.round(sleepInfo.deficit))} kcal/day surplus`;
   const raw = `${sleepInfo.weeklyFatLossKg} × 7700 / 7`;
   if (sleepInfo.sleepDeprivationEffectKcal <= 0) return `${raw}  =  ${Math.round(sleepInfo.deficit)} kcal/day`;
   return `(${raw}) / ${roundTo3(sleepInfo.factor)}  =  ${Math.round(sleepInfo.deficit)} kcal/day`;
@@ -631,7 +631,7 @@ function formulaPlateauRow({ coefficients, intakeKcal }) {
 // The D_bmr% box and row: how far TEI sits below BMR. Red past DEFICIT_VS_BMR_PCT_CEILING
 // as a warning only. Reads `plan`, which holds the figures this render actually used.
 function renderDeficitVsBmrField(plan) {
-  if (tuneGoal() !== 'fat-loss') return [];
+  if (planGoal() !== 'fat-loss') return [];
   const el = document.getElementById('formula-deficit-bmr-pct');
   if (plan === null || !Number.isFinite(plan.bmr) || plan.bmr === 0) {
     setComputedField('formula-deficit-bmr-pct', '—');
@@ -647,10 +647,10 @@ function renderDeficitVsBmrField(plan) {
   return [['D_bmr%', `(${Math.round(bmr)} − ${Math.round(intakeKcal)}) / ${Math.round(bmr)} × 100  =  ${pct} %`]];
 }
 
-// BMR_cal clamped as Physique stores it, so Tune and Health agree. Null without a calibration.
-function tuneClampedBmrCal(bmr, calibration, figures) {
+// BMR_cal clamped as Physique stores it, so Plan and Health agree. Null without a calibration.
+function planClampedBmrCal(bmr, calibration, figures) {
   if (!calibration?.result.ok) return null;
-  return withFormulaOverrides(tuneBmrCalLimit(), () => clampBmrCal(Math.round(bmr + calibration.result.offsetKcal), figures));
+  return withFormulaOverrides(planBmrCalLimit(), () => clampBmrCal(Math.round(bmr + calibration.result.offsetKcal), figures));
 }
 
 // The AEE, M, D boxes and the adaptation pair (BMR_adp, m∞_adp) with their rows. λt is
@@ -672,7 +672,7 @@ function renderCorrectionFields(plan) {
   // Boxes only; the modes print their rows.
   if (!activityKcalIsTyped()) setComputedField('formula-activity-kcal', String(Math.round(activityKcal)));
   setComputedField('formula-maintenance', String(Math.round(bmr + activityKcal)));
-  setComputedField('formula-deficit', String(Math.round(tuneGoal() === 'lean-gain' ? -deficit : deficit)));
+  setComputedField('formula-deficit', String(Math.round(planGoal() === 'lean-gain' ? -deficit : deficit)));
 
   if (pctPerWeek === null || pctCap === null || bmr === null) {
     setComputedFields([bmrEl, plateauEl], null);
@@ -680,13 +680,13 @@ function renderCorrectionFields(plan) {
   }
 
   const atCap = days === null;
-  const fraction = tuneGoal() === 'fat-loss' ? adaptationFraction(atCap ? Infinity : days, pctPerWeek, pctCap) : 0;
+  const fraction = planGoal() === 'fat-loss' ? adaptationFraction(atCap ? Infinity : days, pctPerWeek, pctCap) : 0;
   const adaptedBmr = bmr * (1 - fraction);
   const lostPct = Math.round(fraction * 1000) / 10;
   setComputedField(bmrEl, String(Math.round(adaptedBmr)));
 
   // Only Fat loss travels to a mass, adapting on the way.
-  if (tuneGoal() !== 'fat-loss') return rows;
+  if (planGoal() !== 'fat-loss') return rows;
   rows.push(['BMR_adp', `${Math.round(bmr)} × (1 − ${lostPct}/100)  =  ${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
 
   // A proportional or straight-line journey has no plateau, so no overshoot.
@@ -710,8 +710,8 @@ function renderCorrectionFields(plan) {
   return rows;
 }
 
-// Tune's typed lean-mass choice and girths, laid over the settings for one read.
-function tuneLeanOverrides() {
+// Plan's typed lean-mass choice and girths, laid over the settings for one read.
+function planLeanOverrides() {
   const typed = (id) => formulaNumber(id) ?? '';
   return {
     [LBM_FORMULA_KEY]: currentLbmFormula(),
@@ -719,17 +719,17 @@ function tuneLeanOverrides() {
   };
 }
 
-function tuneLeanBodyMassKg(bodyMassKg, heightCm, sex) {
-  return withFormulaOverrides(tuneLeanOverrides(), () => leanBodyMassKg(bodyMassKg, heightCm, sex));
+function planLeanBodyMassKg(bodyMassKg, heightCm, sex) {
+  return withFormulaOverrides(planLeanOverrides(), () => leanBodyMassKg(bodyMassKg, heightCm, sex));
 }
 
-function tuneLeanBodyMassCoefficients(sex, heightCm) {
-  return withFormulaOverrides(tuneLeanOverrides(), () => leanBodyMassCoefficients(sex, heightCm));
+function planLeanBodyMassCoefficients(sex, heightCm) {
+  return withFormulaOverrides(planLeanOverrides(), () => leanBodyMassCoefficients(sex, heightCm));
 }
 
-// Every BMR, A and B on the sheet reads LBM, so the whole render runs on Tune's lean-mass choice.
+// Every BMR, A and B on the sheet reads LBM, so the whole render runs on Plan's lean-mass choice.
 function renderFormulaPreview() {
-  withTunePhase(() => withFormulaOverrides(tuneLeanOverrides(), renderFormulaPreviewOnLeanChoice));
+  withPlanPhase(() => withFormulaOverrides(planLeanOverrides(), renderFormulaPreviewOnLeanChoice));
 }
 
 function renderFormulaPreviewOnLeanChoice() {
@@ -769,8 +769,8 @@ function renderFormulaPreviewOnLeanChoice() {
   setComputedField('formula-bmr-mifflin', String(equations.BMR_mif ?? '—'));
   setComputedField('formula-bmr-katch', String(equations.BMR_kat));
   // BMR_cal over n_p × L_p.
-  const calibration = tuneBmrCalibration();
-  setComputedField('formula-bmr-cal', String(tuneClampedBmrCal(bmr, calibration, equations) ?? '—'));
+  const calibration = planBmrCalibration();
+  setComputedField('formula-bmr-cal', String(planClampedBmrCal(bmr, calibration, equations) ?? '—'));
   renderBmrCalibrationWeeks(calibration ? calibration.result.weeks : [], 'formula-cal-weeks-body');
   renderBmrCalibrationSubstituted(calibration ? calibration.result : { ok: false }, 'formula-cal-substituted');
 
@@ -789,7 +789,7 @@ function renderFormulaPreviewOnLeanChoice() {
     coefficientsAt: (tau) => withFormulaOverrides(preview, () => maintenanceAffineCoefficients({ ...profile, tau })),
     // t along whichever journey formulaProjection picks.
     // Null off Fat loss, which has no mass to arrive at.
-    projectForward: (intakeKcal, healthyKg, tau, weeklyPct, weeklyKg) => (tuneGoal() !== 'fat-loss' ? null : withFormulaOverrides(
+    projectForward: (intakeKcal, healthyKg, tau, weeklyPct, weeklyKg) => (planGoal() !== 'fat-loss' ? null : withFormulaOverrides(
       preview, () => formulaProjection(projectionArgs(intakeKcal, healthyKg, tau), weeklyPct, weeklyKg),
     )),
     // A, B and m∞ describe the constant-intake plateau, which a proportional or held-kg journey lacks; then t.
@@ -802,7 +802,7 @@ function renderFormulaPreviewOnLeanChoice() {
       ...bmrRows,
       formulaActivityRow(profile, tau, plan.activityKcal),
       ...renderSleepDeprivationField(sleepInfo),
-      ...(tuneGoal() === 'fat-loss' ? renderWeeklyLossPctField() : renderGoalRateFields(sleepInfo.weeklyFatLossKg, bodyMassKg)),
+      ...(planGoal() === 'fat-loss' ? renderWeeklyLossPctField() : renderGoalRateFields(sleepInfo.weeklyFatLossKg, bodyMassKg)),
       ['D', formulaDeficitTraceLine(sleepInfo)],
       ...renderTefField(),
       formulaEinRow(plan),
@@ -812,7 +812,7 @@ function renderFormulaPreviewOnLeanChoice() {
 
   noteEl.textContent = '';
   saveBtn.disabled = false;
-  const solved = TUNE_MODE_SOLVERS[mode](context);
+  const solved = PLAN_MODE_SOLVERS[mode](context);
   if (solved === null) {
     showFailure("Can't compute from these values.");
     return;
@@ -822,15 +822,15 @@ function renderFormulaPreviewOnLeanChoice() {
 
 // Each mode fills its own boxes and returns its rows and the plan it solved, or null when
 // these values give no answer. `c` is the context renderFormulaPreviewOnLeanChoice builds.
-const TUNE_MODE_SOLVERS = {
-  EIN: solveTuneIntake,
-  FIXED_PCT: solveTuneIntake,
-  TAU: solveTuneActivity,
-  HEALTHY_MASS: solveTuneHealthyMass,
+const PLAN_MODE_SOLVERS = {
+  EIN: solvePlanIntake,
+  FIXED_PCT: solvePlanIntake,
+  TAU: solvePlanActivity,
+  HEALTHY_MASS: solvePlanHealthyMass,
 };
 
 // EIN and FIXED_PCT share the arithmetic: Δm (typed, or from the held %) gives Eᵢₙ and t.
-function solveTuneIntake(c) {
+function solvePlanIntake(c) {
   const { preview, bodyMassKg } = c;
   const tau = preview.ACTIVITY_DESIRED_MIN;
   const forecastHealthyKg = preview.BODY_MASS_HEALTHY_KG;
@@ -852,7 +852,7 @@ function solveTuneIntake(c) {
   };
 }
 
-function solveTuneActivity(c) {
+function solvePlanActivity(c) {
   const { preview, profile, bodyMassKg, basisBmr, einKcal, days } = c;
   const { met, kappa } = profile;
   const deltaM = withFormulaOverrides(preview, () => weeklyFatLossKgAt(bodyMassKg));
@@ -929,7 +929,7 @@ function solveTuneActivity(c) {
 }
 
 // Eᵢₙ and t typed: m_g from the decay identity projectHealthyDays inverts.
-function solveTuneHealthyMass(c) {
+function solvePlanHealthyMass(c) {
   const { preview, bodyMassKg, basisBmr, einKcal, days } = c;
   const tau = preview.ACTIVITY_DESIRED_MIN;
   const coefficients = c.coefficientsAt(tau);

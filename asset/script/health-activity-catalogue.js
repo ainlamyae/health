@@ -307,7 +307,7 @@ function noActivitiesHint() {
   return empty;
 }
 
-// Setting → Activity's first card: the activity part of the plan in force, as Tune has it.
+// Setting → Activity's first card: the activity part of the plan in force, as Plan has it.
 function renderDesiredActivity() {
   const bodyMassKg = planBodyMassKg(physiqueAsHealthEntries());
   Object.entries({

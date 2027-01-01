@@ -97,10 +97,10 @@ Every folder and file in the repository, one line each.
 | `health-chart-heatmap.js` | Daily Progress heatmap |
 | `health-chart-protein-rotation.js` | Protein Source Rotation bars and donut |
 | `health-chart-activity-rotation.js` | Activity Rotation bars and donut |
-| `health-tune-field.js` | Plan field definitions and input helpers |
-| `health-tune-render.js` | Plan's substituted formulas and section renderers |
-| `health-tune.js` | Plan block: solve for any field, BMR switch, save to `Setting` |
-| `health-tune-calibration.js` | BMR calibration from logged data |
+| `health-plan-field.js` | Plan field definitions and input helpers |
+| `health-plan-render.js` | Plan's substituted formulas and section renderers |
+| `health-plan.js` | Plan block: solve for any field, BMR switch, save to `Setting` |
+| `health-plan-calibration.js` | BMR calibration from logged data |
 | `health-reference-table.js` | DRI's tables, their links and the calculation; no page code |
 | `health-reference-macro.js` | DRI's protein, fiber, fat and carbohydrate bands, shared with Plan's Save |
 | `health-reference-note.js` | DRI's hover texts |

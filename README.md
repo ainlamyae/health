@@ -70,7 +70,7 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 Own scripts and stylesheets are linked with a version (`?v=health-74`), so a browser can't mix in older files. Change it everywhere at once: `git ls-files -z '*.html' | xargs -0 sed -i 's/?v=health-[0-9]*"/?v=health-74"/'`, with the next number.
 
 - `app.html` — the app's one copy of its markup. `index.html` and every page folder (`log/`, `setting/plan/`, …) are stubs that build themselves from it (`asset/script/section-page.js`); `404.html` does the same for a row's address.
-- `asset/script/` — `auth`, `drive`, `sheet`, `gate`: Google sign-in and the spreadsheet; `route`: the one list of pages; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `plain-frame`: Paper, Privacy and Copyright over the running app; `health-*`: the features (`health-tune*` is [Plan](doc/guide/plan.md), `health-reference-*` is [DRI](doc/guide/dri.md)).
+- `asset/script/` — `auth`, `drive`, `sheet`, `gate`: Google sign-in and the spreadsheet; `route`: the one list of pages; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `plain-frame`: Paper, Privacy and Copyright over the running app; `health-*`: the features (`health-plan*` is [Plan](doc/guide/plan.md), `health-reference-*` is [DRI](doc/guide/dri.md)).
 - `asset/style/style.css` — the look, shared by the app and the paper.
 - `asset/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
 - `asset/image/` — the home-screen icon and the drawn dumbbell; `activity/` holds the exercises' movement guides, which belong to their owners.

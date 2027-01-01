@@ -4,31 +4,31 @@
 // setting-group.js spreads today's phase over the setting keys, so getSetting() reads today's
 // plan. Anything about another day runs in withPhaseOf(date, …).
 
-const TUNE_KEY = 'TUNE_JSON';
+const PLAN_KEY = 'TUNE_JSON';
 
 // The start of the phase a settings object holds. A symbol, so a copy keeps it and no key list shows it.
 const PHASE_IN_FORCE = Symbol('phase in force');
 
-let parsedTune = { text: null, tune: null };
+let parsedPlan = { text: null, plan: null };
 
 // The row's JSON with its phases oldest first, or null when it is blank or damaged. Shared: never edit it.
-function parseTune(text) {
+function parsePlan(text) {
   if (!text) return null;
-  if (parsedTune.text === text) return parsedTune.tune;
-  let tune = null;
+  if (parsedPlan.text === text) return parsedPlan.plan;
+  let plan = null;
   try {
     const { goals: phases, ...rest } = JSON.parse(text);
-    if (phases.length && phases.every((phase) => /^\d{4}-\d{2}-\d{2}$/.test(phase.start))) tune = { ...rest, goals: sortPhases(phases) };
+    if (phases.length && phases.every((phase) => /^\d{4}-\d{2}-\d{2}$/.test(phase.start))) plan = { ...rest, goals: sortPhases(phases) };
   } catch { /* damaged */ }
-  parsedTune = { text, tune };
-  return tune;
+  parsedPlan = { text, plan };
+  return plan;
 }
 
 const sortPhases = (phases) => [...phases].sort((a, b) => a.start.localeCompare(b.start));
 
 // Every phase, oldest first; none before the row is made.
 function phaseList() {
-  return parseTune(currentSettings[TUNE_KEY])?.goals ?? [];
+  return parsePlan(currentSettings[PLAN_KEY])?.goals ?? [];
 }
 
 function phaseOn(phases, date) {
@@ -120,28 +120,28 @@ const damagedRow = (key) => `${key} in the Setting tab isn't valid, so nothing w
 // every setting by key. `edit`: { from, start, add, remove }: the phase by its start (today's when
 // left out, null when there was none yet), its new start, whether to add a copy instead, or to
 // remove it.
-function editedTuneJson(values, saved, { from, start, add = false, remove = false } = {}) {
+function editedPlanJson(values, saved, { from, start, add = false, remove = false } = {}) {
   const today = isoFromDate(new Date());
-  const old = parseTune(saved[TUNE_KEY]);
-  if (!old && !isBlankSetting(saved[TUNE_KEY])) throw new Error(damagedRow(TUNE_KEY));
-  const tune = old ? structuredClone(old) : { goals: [{ start: start ?? physiqueDatedAscending()[0]?.date ?? today }] };
-  let phase = old && from !== undefined ? tune.goals.find((g) => g.start === from) : phaseOn(tune.goals, today);
+  const old = parsePlan(saved[PLAN_KEY]);
+  if (!old && !isBlankSetting(saved[PLAN_KEY])) throw new Error(damagedRow(PLAN_KEY));
+  const plan = old ? structuredClone(old) : { goals: [{ start: start ?? physiqueDatedAscending()[0]?.date ?? today }] };
+  let phase = old && from !== undefined ? plan.goals.find((g) => g.start === from) : phaseOn(plan.goals, today);
   if (!phase) throw new Error('That phase was changed or removed elsewhere. Reload the page.');
   if (remove) {
-    if (tune.goals.length < 2) throw new Error('The only phase can\'t be removed.');
-    tune.goals = tune.goals.filter((g) => g !== phase);
-    return JSON.stringify(tune);
+    if (plan.goals.length < 2) throw new Error('The only phase can\'t be removed.');
+    plan.goals = plan.goals.filter((g) => g !== phase);
+    return JSON.stringify(plan);
   }
   // Without `from`, today's phase is changed in place when it already starts then.
   if (add && old && (from || phase.start !== start)) {
     phase = structuredClone(phase);
-    tune.goals.push(phase);
+    plan.goals.push(phase);
   }
   if (start) phase.start = start;
-  if (tune.goals.some((g) => g !== phase && g.start === phase.start)) throw new Error(`A phase already starts on ${phase.start}.`);
+  if (plan.goals.some((g) => g !== phase && g.start === phase.start)) throw new Error(`A phase already starts on ${phase.start}.`);
   putSettingFields(phase, PHASE_FIELDS, values);
-  putSettingFields(tune.parameters ??= {}, PARAMETER_FIELDS, values);
-  putSettingFields(tune.macro_rules ??= {}, MACRO_RULE_FIELDS, values);
-  tune.goals = sortPhases(tune.goals);
-  return JSON.stringify(tune);
+  putSettingFields(plan.parameters ??= {}, PARAMETER_FIELDS, values);
+  putSettingFields(plan.macro_rules ??= {}, MACRO_RULE_FIELDS, values);
+  plan.goals = sortPhases(plan.goals);
+  return JSON.stringify(plan);
 }

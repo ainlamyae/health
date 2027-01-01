@@ -493,7 +493,7 @@ function groupHeaderActions(panel) {
   group.appendChild(close);
 }
 
-// A block's action row (Tune's ♻️ 🔄 💾) joins its header group before ❌.
+// A block's action row (Plan's ♻️ 🔄 💾) joins its header group before ❌.
 function liftPageActions(panel) {
   const row = panel.querySelector('.panel-actions[data-page-actions]');
   const group = panel.querySelector(HEADER_ACTIONS_SELECTOR);

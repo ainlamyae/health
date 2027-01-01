@@ -2093,7 +2093,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     margin-top: var(--space-xs);
 }
 
-/* Tune-style rows in a form: tick, name, box, unit on one line. */
+/* Plan-style rows in a form: tick, name, box, unit on one line. */
 .app-form .formula-row {
     display: grid;
     margin-bottom: var(--space-xs);
@@ -2105,7 +2105,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     overflow-x: visible;
 }
 
-/* Name and unit at the page's text size; Tune keeps its own look. */
+/* Name and unit at the page's text size; Plan keeps its own look. */
 .app-form .formula-name,
 .app-form .formula-unit {
     font-family: inherit;
@@ -2898,7 +2898,7 @@ html.section-pages[data-page="hub"] .page-tiles {
     font-size: var(--text-small);
 }
 
-/* Tune's cards: Plan Choices, Equations, Variables, Calculations. */
+/* Plan's cards: Plan Choices, Equations, Variables, Calculations. */
 .formula-card {
     margin-bottom: var(--space-l);
 }
@@ -2936,7 +2936,7 @@ html.section-pages[data-page="hub"] .page-tiles {
     font-size: var(--text-small);
 }
 
-/* Pattern's period length row: Tune's row without the symbol column. */
+/* Pattern's period length row: Plan's row without the symbol column. */
 #insight-pattern-period {
     grid-template-columns: max-content 8.45rem max-content;
 }
@@ -2978,21 +2978,21 @@ html.section-pages[data-page="hub"] .page-tiles {
     line-height: 1.2;
 }
 
-/* Tune's boxes and read-only figures: one compact 21px height. */
-#health-tune-panel .formula-row input:not([type="checkbox"]),
-#health-tune-panel .formula-row select,
+/* Plan's boxes and read-only figures: one compact 21px height. */
+#health-plan-panel .formula-row input:not([type="checkbox"]),
+#health-plan-panel .formula-row select,
 #reference-intakes-panel .formula-row input,
 #reference-intakes-panel .formula-row select,
 #setting-ai .formula-row input,
 .setting-adder :is(input, select, .btn),
 #setting-ai .formula-row select,
-#health-tune-panel .formula-fixed {
+#health-plan-panel .formula-fixed {
     height: 21px;
     min-height: 0;
 }
 
 /* No native look: it sets the text lower than the number boxes', cut at the bottom. */
-#health-tune-panel .formula-row select,
+#health-plan-panel .formula-row select,
 #reference-intakes-panel .formula-row select,
 #setting-ai .formula-row select,
 .setting-adder select {
@@ -3095,7 +3095,7 @@ html.section-pages[data-page="hub"] .page-tiles {
 }
 
 /* The read-only figure has no border; its text is centred in the 21px box. */
-#health-tune-panel .formula-fixed {
+#health-plan-panel .formula-fixed {
     display: flex;
     align-items: center;
 }

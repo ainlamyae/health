@@ -1,4 +1,4 @@
-// The appendix's calculators: the Health app's Tune, DRI and Physique log, taken from its own
+// The appendix's calculators: the Health app's Plan, DRI and Physique log, taken from its own
 // markup (app.html) and scripts and run here on example figures. No sign-in, and the
 // starter sheet (asset/data/starter.json) stands in for a reader's own.
 
@@ -13,7 +13,7 @@ const EXAMPLE_DAY = {
   workout: '30x Leg Press\n36x Leg Extension (quads)\n10000 step Walk',
 };
 
-// The DRI boxes that are the plan's own: DRI id -> Tune id.
+// The DRI boxes that are the plan's own: DRI id -> Plan id.
 const SHARED_BOXES = {
   'reference-sex': 'formula-sex',
   'reference-height': 'formula-height',
@@ -36,7 +36,7 @@ function measureDayAgainstDri() {
 // shared box in either shows in both.
 function linkDriToPlan(plan, dri) {
   // Nothing is saved here, so the plan on screen stands in for the saved one.
-  window.referenceEnergy = () => ({ lbmKg: readTuneLbm()?.lbmKg ?? null, einKcal: formulaEinKcal(), intakeIsDefault: false });
+  window.referenceEnergy = () => ({ lbmKg: readPlanLbm()?.lbmKg ?? null, einKcal: formulaEinKcal(), intakeIsDefault: false });
   const fromPlan = () => {
     Object.entries(SHARED_BOXES).forEach(([id, planId]) => {
       const box = document.getElementById(id);
@@ -78,9 +78,9 @@ async function buildAppendix() {
   const hide = (root, selectors) => root.querySelectorAll(selectors).forEach((el) => { el.hidden = true; });
 
   const plan = document.getElementById('plan-calculator');
-  const tune = take('#health-tune-panel');
-  tune.className = ''; // not a panel here: no box, no folding
-  plan.append(tune);
+  const planPanel = take('#health-plan-panel');
+  planPanel.className = ''; // not a panel here: no box, no folding
+  plan.append(planPanel);
   const dri = document.getElementById('dri-calculator');
   const reference = take('#reference-intakes-panel');
   reference.className = '';
@@ -116,8 +116,8 @@ async function buildAppendix() {
   activitiesByName = new Map(allActivities.map((a) => [a.name.toLowerCase(), a]));
   activitiesDataLoaded = true;
   currentSettings = {
-    HEIGHT_CM: TUNE_PROFILE_DEFAULTS.heightCm,
-    BIRTH_DATE: `${new Date().getFullYear() - TUNE_PROFILE_DEFAULTS.age}-01-01`,
+    HEIGHT_CM: PLAN_PROFILE_DEFAULTS.heightCm,
+    BIRTH_DATE: `${new Date().getFullYear() - PLAN_PROFILE_DEFAULTS.age}-01-01`,
     SEX: 'male',
   };
 

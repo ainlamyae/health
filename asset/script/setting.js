@@ -139,7 +139,7 @@ function savedSettings() {
   return expandSettingGroups(parseSettings(allSettingRows.map(({ key, value }) => [key, value])));
 }
 
-// A line as on Tune: symbol, name, value, unit (text or elements).
+// A line as on Plan: symbol, name, value, unit (text or elements).
 function settingFormRow({ sym = '', name, unit = '', title }, control) {
   const row = document.createElement(control.matches('input, select') ? 'label' : 'div');
   row.className = 'formula-row';
@@ -392,7 +392,7 @@ async function submitSettingForm(event) {
   }
 
   const typedValue = document.getElementById('setting-value').value.trim();
-  if (SETTING_GROUPS[key] && !(key === TUNE_KEY ? parseTune : parseJsonObject)(typedValue)) {
+  if (SETTING_GROUPS[key] && !(key === PLAN_KEY ? parsePlan : parseJsonObject)(typedValue)) {
     showFieldError('setting-form-error', 'The value is not valid JSON: check the quotes, commas and braces.');
     return;
   }
@@ -488,7 +488,7 @@ function settingDefaultNote(key) {
 // row delete shift the rows the other updates.
 let settingsSaveChain = Promise.resolve();
 
-// `phaseEdit` saves Tune's values in another phase than today's (phase.js, editedTuneJson).
+// `phaseEdit` saves Plan's values in another phase than today's (phase.js, editedPlanJson).
 function saveSettingValues(values, phaseEdit = null) {
   const saving = settingsSaveChain.then(() => writeSettingValues(values, phaseEdit));
   settingsSaveChain = saving.catch(() => {});
@@ -512,12 +512,12 @@ async function writeSettingValues(values, phaseEdit) {
     if (String(saved[key] ?? '') !== String(value ?? '')) changedKeys.push(key);
   });
   const rows = gatherSettingGroups(values, saved, phaseEdit);
-  if (rows[TUNE_KEY]) {
-    const tune = parseTune(rows[TUNE_KEY]);
+  if (rows[PLAN_KEY]) {
+    const plan = parsePlan(rows[PLAN_KEY]);
     // The desired list's macronutrients are today's: another phase's grams stay in that phase.
-    if (phaseEdit && phaseToday(tune.goals).start !== (phaseEdit.start ?? phaseEdit.from)) delete rows[DRI_MICRO_KEY];
+    if (phaseEdit && phaseToday(plan.goals).start !== (phaseEdit.start ?? phaseEdit.from)) delete rows[DRI_MICRO_KEY];
     // Each day's Deprivation runs on its own phase's sleep.
-    if (sleepByPhase(tune.goals) !== sleepByPhase(parseTune(saved[TUNE_KEY])?.goals ?? [{ sleep_desired_h: saved.SLEEP_DESIRED_HOURS }])) changedKeys.push('SLEEP_DESIRED_HOURS');
+    if (sleepByPhase(plan.goals) !== sleepByPhase(parsePlan(saved[PLAN_KEY])?.goals ?? [{ sleep_desired_h: saved.SLEEP_DESIRED_HOURS }])) changedKeys.push('SLEEP_DESIRED_HOURS');
   }
   Object.entries(rows).forEach(([key, value]) => {
     const existing = existingByKey.get(key);

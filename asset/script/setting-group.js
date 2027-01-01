@@ -1,4 +1,4 @@
-// The profile, the settings Tune, DRI and AI save, and Insight's answers, kept in the sheet as
+// The profile, the settings Plan, DRI and AI save, and Insight's answers, kept in the sheet as
 // a few JSON rows instead of one row each. The app still reads every setting by its own key: parseSettings() spreads the JSON
 // over the keys, and a save gathers the keys back into it. TUNE_JSON holds every phase (phase.js).
 
@@ -13,7 +13,7 @@ const DESIRED_LIST_KEY = 'MICRONUTRIENT_DAILY_DESIRED_JSON';
 // What each phase has of its own.
 const PHASE_FIELDS = [
   { key: 'BODY_MASS_GOAL_MODE', path: 'goal', name: 'goal', title: 'What the plan aims for', fallback: () => 'fat-loss', choices: { 'fat-loss': 'fat loss', maintenance: 'maintenance', 'lean-gain': 'lean gain', recomposition: 'recomposition' } },
-  { key: 'TUNE_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Plan works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', FIXED_PCT: 'weekly fat loss %' } },
+  { key: 'PLAN_SOLVE_FOR', path: 'solve_for', name: 'solve for', title: 'What Plan works out from the rest when it opens', fallback: () => savedSolveFor(), choices: { EIN: 'calories', HEALTHY_MASS: 'healthy body mass', TAU: 'activity', FIXED_PCT: 'weekly fat loss %' } },
   { key: 'WEEKLY_FAT_LOSS_KG', path: 'weekly_fat_loss_kg', sym: 'Δm', name: 'weekly fat loss', unit: 'kg/week', min: -5, max: 5, title: 'Your desired rate of loss. Used unless a % or a daily intake is pinned' },
   { key: 'WEEKLY_FAT_LOSS_PCT', path: 'weekly_fat_loss_pct', sym: 'Δm%', name: 'pinned weekly fat loss', unit: '%/week', min: 0.01, max: 5, title: 'Holds the weekly loss at this share of your body mass, in place of the kilograms. Blank: not pinned' },
   { key: 'CALORIE_DESIRED_FIXED_KCAL', path: 'intake_kcal', sym: 'TEI', name: 'pinned daily intake', unit: 'kcal/day', min: 1, max: 10000, title: 'Holds the desired daily intake at this number. Blank: worked out from your plan' },
@@ -70,7 +70,7 @@ const MACRO_RULE_FIELDS = [
 ];
 
 const SETTING_GROUPS = {
-  [TUNE_KEY]: {
+  [PLAN_KEY]: {
     note: 'Every phase with the date it starts, and what their plans run on, saved by Plan and Dietary Reference Intakes',
     fields: [...PHASE_FIELDS, ...PARAMETER_FIELDS, ...MACRO_RULE_FIELDS],
   },
@@ -190,13 +190,13 @@ function spreadDesiredList(settings) {
 // its own says.
 function expandSettingGroups(settings) {
   Object.entries(SETTING_GROUPS).forEach(([groupKey, { fields }]) => {
-    if (groupKey !== TUNE_KEY && groupKey !== DRI_MICRO_KEY) spreadSettingFields(settings, fields, parseJsonObject(settings[groupKey]));
+    if (groupKey !== PLAN_KEY && groupKey !== DRI_MICRO_KEY) spreadSettingFields(settings, fields, parseJsonObject(settings[groupKey]));
   });
-  const tune = parseTune(settings[TUNE_KEY]);
-  spreadSettingFields(settings, PARAMETER_FIELDS, tune?.parameters);
-  spreadSettingFields(settings, MACRO_RULE_FIELDS, tune?.macro_rules);
+  const plan = parsePlan(settings[PLAN_KEY]);
+  spreadSettingFields(settings, PARAMETER_FIELDS, plan?.parameters);
+  spreadSettingFields(settings, MACRO_RULE_FIELDS, plan?.macro_rules);
   delete settings[DESIRED_LIST_KEY];
-  if (tune) return spreadPhase(settings, phaseToday(tune.goals));
+  if (plan) return spreadPhase(settings, phaseToday(plan.goals));
   spreadSettingFields(settings, PHASE_FIELDS, null);
   return spreadDesiredList(settings);
 }
@@ -220,17 +220,17 @@ function settingGroupJson(groupKey, settings) {
 }
 
 // What to write for `values`: each group's keys as its JSON, the rest as they are. `saved` is
-// every setting by key; `phaseEdit` is editedTuneJson's `edit`, for a phase other than today's.
+// every setting by key; `phaseEdit` is editedPlanJson's `edit`, for a phase other than today's.
 function gatherSettingGroups(values, saved, phaseEdit = null) {
   const next = { ...saved, ...values };
   const rows = Object.fromEntries(Object.entries(values).filter(([key]) => !SETTING_GROUP_OF_KEY[key]));
   const groups = new Set(Object.keys(values).map((key) => SETTING_GROUP_OF_KEY[key]).filter(Boolean));
-  if (phaseEdit) groups.add(TUNE_KEY);
+  if (phaseEdit) groups.add(PLAN_KEY);
   // Writing over a damaged one would lose the rest of it.
   const damaged = SHARED_GROUPS.find((key) => groups.has(key) && !isBlankSetting(saved[key]) && !parseJsonObject(saved[key]));
   if (damaged) throw new Error(damagedRow(damaged));
   groups.forEach((groupKey) => {
-    rows[groupKey] = groupKey === TUNE_KEY ? editedTuneJson(values, saved, phaseEdit ?? {}) : settingGroupJson(groupKey, next) ?? '';
+    rows[groupKey] = groupKey === PLAN_KEY ? editedPlanJson(values, saved, phaseEdit ?? {}) : settingGroupJson(groupKey, next) ?? '';
   });
   return rows;
 }

@@ -619,7 +619,7 @@
             </div>
 
             <div id="insight-preview-pattern" hidden>
-                <!-- Tune's period length row; editable here. -->
+                <!-- Plan's period length row; editable here. -->
                 <div class="formula-inputs" id="insight-pattern-period">
                     <label class="formula-row" title="How many days each period averages — starts at Plan's period length">
                         <span class="formula-name">period length</span>
@@ -712,7 +712,7 @@
                 <button type="button" id="setting-add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
             </div>
 
-            <!-- Tune's activity rows as they are in force; Tune changes them (renderDesiredActivity). -->
+            <!-- Plan's activity rows as they are in force; Plan changes them (renderDesiredActivity). -->
             <div class="panel-section card" id="desired-activity-card">
                 <h3>Desired Activity</h3>
                 <div class="formula-inputs">
@@ -789,13 +789,13 @@
             <p id="display-status" class="status" hidden></p>
         </div>
 
-        <div class="panel" id="health-tune-panel" data-route="plan">
+        <div class="panel" id="health-plan-panel" data-route="plan">
             <div class="panel-header">
                 <h2>Plan</h2>
             </div>
 
             <div>
-                <!-- Every phase by its start date; the picked one is in the form below (health-tune.js). -->
+                <!-- Every phase by its start date; the picked one is in the form below (health-plan.js). -->
                 <div class="card formula-card" id="phase-history">
                     <h3>Phase</h3>
                     <div class="table-responsive">
@@ -1266,7 +1266,7 @@
                             <input type="text" id="formula-glycogen-g" inputmode="decimal" readonly>
                             <span class="formula-unit">g</span>
                         </label>
-                        <label class="formula-row" title="Grams of water glycogen holds onto per gram of itself — commonly cited as 3–4. Tune this to whatever ratio makes ΔM_gly below match what you actually see on the scale.">
+                        <label class="formula-row" title="Grams of water glycogen holds onto per gram of itself — commonly cited as 3–4. Plan this to whatever ratio makes ΔM_gly below match what you actually see on the scale.">
                             <span class="formula-sym">r</span>
                             <span class="formula-name">water bound per gram of glycogen</span>
                             <input type="text" id="formula-glycogen-water-ratio" inputmode="decimal" value="3">
@@ -1924,7 +1924,7 @@
                 <ul id="nutrition-swap-choices" class="autocomplete-suggestions" hidden></ul>
             </div>
 
-            <!-- Tune's rows; a ticked row is kept as typed. -->
+            <!-- Plan's rows; a ticked row is kept as typed. -->
             <div class="formula-inputs" id="nutrition-fields">
                 <label class="formula-row">
                     <input type="checkbox" id="nutrition-lock-calories" data-lock-name="Calories">
@@ -2057,10 +2057,10 @@
 <script src="asset/script/health-insight-pattern.js?v=health-74"></script>
 <!-- After the five above: INSIGHT_MODES reads their prompts. -->
 <script src="asset/script/health-insight.js?v=health-74"></script>
-<script src="asset/script/health-tune-field.js?v=health-74"></script>
-<script src="asset/script/health-tune-render.js?v=health-74"></script>
-<script src="asset/script/health-tune.js?v=health-74"></script>
-<script src="asset/script/health-tune-calibration.js?v=health-74"></script>
+<script src="asset/script/health-plan-field.js?v=health-74"></script>
+<script src="asset/script/health-plan-render.js?v=health-74"></script>
+<script src="asset/script/health-plan.js?v=health-74"></script>
+<script src="asset/script/health-plan-calibration.js?v=health-74"></script>
 <script src="asset/script/health-reference-table.js?v=health-74"></script>
 <script src="asset/script/health-reference-macro.js?v=health-74"></script>
 <script src="asset/script/health-reference-note.js?v=health-74"></script>

@@ -93,7 +93,7 @@ function desiredAmountText({ amount = null, max = null, maxFrom = null }, format
 }
 
 // The MICRONUTRIENT_DAILY_DESIRED_JSON value with each patched name's { amount, max } set,
-// unit/kind and every other nutrient kept. Tune's Save uses it so protein, fiber, fat and
+// unit/kind and every other nutrient kept. Plan's Save uses it so protein, fiber, fat and
 // carbohydrate track its plan. With no valid setting yet, it starts from the default list.
 function patchMicronutrientDailyDesiredAmounts(patch) {
   const raw = getSettingString('MICRONUTRIENT_DAILY_DESIRED_JSON', null);

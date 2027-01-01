@@ -1,6 +1,6 @@
 // Safe Pace chart (Health Chart). Shared math/helpers live in health-chart.js.
 //
-// The two "too harsh a cut" warnings Tune raises against the PLAN, read off what actually
+// The two "too harsh a cut" warnings Plan raises against the PLAN, read off what actually
 // happened instead:
 //   Weekly loss  — the Body Mass chart's own L_p-Day Trend, its change per L_p days scaled
 //                  to a week, as a % of the trend mass (weeklyFatLossPct). Red past

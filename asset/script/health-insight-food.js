@@ -209,7 +209,7 @@ function renderFoodInsightPreview(rows, from, to) {
   ]);
   tbody.appendChild(averageRow);
 
-  // What this body aims for: Tune's calories and DRI's bands (until saved, the
+  // What this body aims for: Plan's calories and DRI's bands (until saved, the
   // FDA Daily Value for fat/carbohydrate). TEF has no desired figure.
   const healthEntries = physiqueAsHealthEntries();
   // On the phase in force on the range's last day.

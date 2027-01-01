@@ -2,18 +2,18 @@
 
 // The phase in the form: `from`, the start it is saved under (null before there is any), and `add`
 // for a new one, still a copy of that phase.
-let tunePhaseEdit = { from: null, add: false };
+let planPhaseEdit = { from: null, add: false };
 
 // Runs fn with the settings of the phase in the form. Not across an await.
-function withTunePhase(fn) {
-  const phase = phaseList().find(({ start }) => start === tunePhaseEdit.from);
+function withPlanPhase(fn) {
+  const phase = phaseList().find(({ start }) => start === planPhaseEdit.from);
   return phase ? withPhase(phase, fn) : fn();
 }
 
 // The last day of the phase in the form once the next one has started; null while it runs or is new.
-function tunePhaseLastDay() {
-  if (tunePhaseEdit.add || !tunePhaseEdit.from) return null;
-  return endedPhaseLastDay(tunePhaseEdit.from);
+function planPhaseLastDay() {
+  if (planPhaseEdit.add || !planPhaseEdit.from) return null;
+  return endedPhaseLastDay(planPhaseEdit.from);
 }
 
 function endedPhaseLastDay(start) {
@@ -22,8 +22,8 @@ function endedPhaseLastDay(start) {
 }
 
 // The log as the phase in the form saw it: nothing after its last day.
-function tuneHealthEntries() {
-  const last = tunePhaseLastDay();
+function planHealthEntries() {
+  const last = planPhaseLastDay();
   const entries = physiqueAsHealthEntries();
   return last === null ? entries : entries.filter((e) => e.date <= last);
 }
@@ -38,27 +38,27 @@ function renderPhaseHistory() {
     const kcal = withPhase(phase, () => getCalorieDesiredKcal(entries, last === null ? undefined : phaseMassKg(entries, last)));
     const actions = document.createElement('td');
     actions.append(
-      makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => editTunePhase({ from: phase.start, add: false }) }),
+      makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => editPlanPhase({ from: phase.start, add: false }) }),
       makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deletePhase(phase) }),
     );
     actions.lastChild.disabled = phases.length < 2;
-    tr.classList.toggle('today-row', phase.start === tunePhaseEdit.from && !tunePhaseEdit.add);
+    tr.classList.toggle('today-row', phase.start === planPhaseEdit.from && !planPhaseEdit.add);
     tr.append(makeCell(shortYearDate(phase.start)), makeCell(BODY_MASS_GOAL_LABELS[withPhase(phase, bodyMassGoal)]), makeCell(String(Math.round(kcal))), actions);
     return tr;
   }));
-  document.getElementById('formula-phase-state').textContent = tunePhaseEdit.add ? 'new' : '';
+  document.getElementById('formula-phase-state').textContent = planPhaseEdit.add ? 'new' : '';
 }
 
-function editTunePhase(edit) {
-  tunePhaseEdit = edit;
-  loadTuneForm();
+function editPlanPhase(edit) {
+  planPhaseEdit = edit;
+  loadPlanForm();
 }
 
 async function deletePhase({ start }) {
   await confirmAndDelete(`Delete the phase from ${shortYearDate(start)}? Its days go to the phase before it, or to the next one if it is the first.`, async () => {
     await saveSettingValues({}, { from: start, remove: true });
     renderHealthCharts(physiqueAsHealthEntries());
-    if (tunePhaseEdit.from === start) openFormulaPlayground();
+    if (planPhaseEdit.from === start) openFormulaPlayground();
     else renderPhaseHistory();
     showToast('Deleted');
   });
@@ -70,7 +70,7 @@ async function deletePhase({ start }) {
 // no history is left as is, never blanked: all three are needed to compute Eᵢₙ.
 function seedLoggedAverageFields(healthEntries, periodDays) {
   const bodyMassKg = formulaBodyMassKg();
-  const unsaved = (key) => withTunePhase(() => getSetting(key, null)) === null;
+  const unsaved = (key) => withPlanPhase(() => getSetting(key, null)) === null;
 
   const avgSleep = trailingSleepHours(healthEntries, periodDays);
   if (avgSleep !== null && unsaved('PLAN_SLEEP_HOURS')) document.getElementById('formula-plan-sleep-hours').value = Math.round(avgSleep * 10) / 10;
@@ -89,27 +89,27 @@ function loadFormulaInputsFromSettings() {
     document.getElementById(field.inputId).value = formulaFieldValue(field);
   });
   // m is the latest reading; m̄ is the charts' own average, over the L_p just loaded.
-  const healthEntries = tuneHealthEntries();
-  document.getElementById('formula-phase-start').value = tunePhaseEdit.add || !tunePhaseEdit.from ? localIso() : tunePhaseEdit.from;
-  document.getElementById('formula-body-mass').value = latestBodyMassKg(healthEntries) ?? TUNE_PROFILE_DEFAULTS.bodyMassKg;
+  const healthEntries = planHealthEntries();
+  document.getElementById('formula-phase-start').value = planPhaseEdit.add || !planPhaseEdit.from ? localIso() : planPhaseEdit.from;
+  document.getElementById('formula-body-mass').value = latestBodyMassKg(healthEntries) ?? PLAN_PROFILE_DEFAULTS.bodyMassKg;
   const periodDays = periodInputValue('formula-cal-period-days', bodyMassSmoothingDays());
   document.getElementById('formula-body-mass-smooth').value =
-    smoothedBodyMassKg(healthEntries, periodDays) ?? TUNE_PROFILE_DEFAULTS.smoothBodyMassKg;
+    smoothedBodyMassKg(healthEntries, periodDays) ?? PLAN_PROFILE_DEFAULTS.smoothBodyMassKg;
   // After m̄, which τ's seed reads off its box. A phase that has ended shows what it had.
-  if (tunePhaseLastDay() === null) seedLoggedAverageFields(healthEntries, periodDays);
-  document.getElementById('formula-height').value = getSetting('HEIGHT_CM', null) ?? TUNE_PROFILE_DEFAULTS.heightCm;
-  document.getElementById('formula-age').value = ageFromBirthDate(getSettingString('BIRTH_DATE', null)) ?? TUNE_PROFILE_DEFAULTS.age;
+  if (planPhaseLastDay() === null) seedLoggedAverageFields(healthEntries, periodDays);
+  document.getElementById('formula-height').value = getSetting('HEIGHT_CM', null) ?? PLAN_PROFILE_DEFAULTS.heightCm;
+  document.getElementById('formula-age').value = ageFromBirthDate(getSettingString('BIRTH_DATE', null)) ?? PLAN_PROFILE_DEFAULTS.age;
   // The formulas need one of the two; unset falls back to male.
   const sex = getSettingString('SEX', null);
   document.getElementById('formula-sex').value = sex === 'female' ? 'female' : 'male';
   // Eᵢₙ is seeded; t isn't. A pinned intake
-  // wins, so opening Tune can't replace it; otherwise the plan's own figure.
+  // wins, so opening Plan can't replace it; otherwise the plan's own figure.
   const pinnedEin = pinnedCalorieDesiredKcal();
   if (pinnedEin !== null) {
     document.getElementById('formula-ein').value = pinnedEin;
   } else {
     // With no history or profile yet: the default mass, then the default intake.
-    const seedDetail = calorieDesiredDetail(planBodyMassKg(healthEntries) ?? TUNE_PROFILE_DEFAULTS.smoothBodyMassKg);
+    const seedDetail = calorieDesiredDetail(planBodyMassKg(healthEntries) ?? PLAN_PROFILE_DEFAULTS.smoothBodyMassKg);
     document.getElementById('formula-ein').value = Math.round(seedDetail?.kcal ?? CALORIE_DESIRED_KCAL_DEFAULT);
   }
   loadRateFields();
@@ -118,15 +118,15 @@ function loadFormulaInputsFromSettings() {
 // Δm and Δm% as the phase keeps them: Lean gain's own %, else Fat loss's kilograms, with the %
 // only when pinned (the render derives it otherwise).
 function loadRateFields() {
-  const goal = tuneGoal();
+  const goal = planGoal();
   const field = FORMULA_FIELDS.find(({ key }) => key === 'WEEKLY_FAT_LOSS_KG');
   // A balance goal's Δm is blank until one is typed; its own correction then shows in gray.
   const box = document.getElementById(field.inputId);
-  box.value = isBalanceTuneGoal() ? getSetting(BALANCE_RATE_KEY, '') : formulaFieldValue(field);
+  box.value = isBalancePlanGoal() ? getSetting(BALANCE_RATE_KEY, '') : formulaFieldValue(field);
   box.placeholder = '';
   const pctBox = document.getElementById('formula-weekly-loss-pct');
   pctBox.placeholder = '';
-  if (isBalanceTuneGoal()) {
+  if (isBalancePlanGoal()) {
     weeklyLossKnownField = 'kg';
     return;
   }
@@ -161,11 +161,11 @@ let fatLossRateTitles = null;
 
 // Shows only what the picked goal uses, in its own words.
 function applyGoal() {
-  const goal = tuneGoal();
-  document.querySelectorAll('#health-tune-panel [data-goal]').forEach((el) => { el.hidden = el.dataset.goal !== goal; });
+  const goal = planGoal();
+  document.querySelectorAll('#health-plan-panel [data-goal]').forEach((el) => { el.hidden = el.dataset.goal !== goal; });
   // Adaptation is a deficit's; elsewhere it counts only when picked as the plan's BMR.
   const adapts = goal === 'fat-loss' || checkedRadioValue('formula-bmr-formula') === 'bmr_adp';
-  document.querySelectorAll('#health-tune-panel [data-adaptation]').forEach((el) => { el.hidden = !adapts; });
+  document.querySelectorAll('#health-plan-panel [data-adaptation]').forEach((el) => { el.hidden = !adapts; });
   const rows = GOAL_RATE_IDS.map((id) => document.getElementById(id).closest('.formula-row'));
   fatLossRateTitles ??= rows.map((row) => row.title);
   const kind = GOAL_RATE_NAMES[goal] ? goal : 'balance';
@@ -179,7 +179,7 @@ function applyGoal() {
 function seedLossFromIntake(einKcal) {
   const { preview, bodyMassKg } = readFormulaInputs();
   const perKg = withFormulaOverrides(
-    { ...tuneLeanOverrides(), ...preview, WEEKLY_FAT_LOSS_KG: 1 }, () => calorieDesiredDetail(bodyMassKg),
+    { ...planLeanOverrides(), ...preview, WEEKLY_FAT_LOSS_KG: 1 }, () => calorieDesiredDetail(bodyMassKg),
   );
   if (perKg === null) return;
   const kg = (perKg.bmr + perKg.activityKcal - einKcal * perKg.tefDivisor) / perKg.deficit;
@@ -187,7 +187,7 @@ function seedLossFromIntake(einKcal) {
 }
 
 // What Solve for was at the last save. A sheet without it: the % when that is what's pinned.
-const SOLVE_FOR_KEY = 'TUNE_SOLVE_FOR';
+const SOLVE_FOR_KEY = 'PLAN_SOLVE_FOR';
 function savedSolveFor() {
   const pctPinned = pinnedWeeklyFatLossPct() !== null;
   // The other goals have no mass to reach and no fat-loss %.
@@ -198,17 +198,17 @@ function savedSolveFor() {
   return FORMULA_COMPUTED_IDS[saved] || isDualSolveMode(saved) ? saved : 'EIN';
 }
 
-// Tune opens on today's phase.
+// Plan opens on today's phase.
 function openFormulaPlayground() {
-  editTunePhase({ from: phaseToday()?.start ?? null, add: false });
+  editPlanPhase({ from: phaseToday()?.start ?? null, add: false });
 }
 
-function loadTuneForm() {
-  withTunePhase(fillTuneForm);
+function loadPlanForm() {
+  withPlanPhase(fillPlanForm);
   renderPhaseHistory();
 }
 
-function fillTuneForm() {
+function fillPlanForm() {
   clearFieldError('formula-status');
   const pctPinned = pinnedWeeklyFatLossPct() !== null;
   // Each open starts fresh: every pair's known is whichever the sheet stores.
@@ -246,7 +246,7 @@ function formulaEinKcal() {
 }
 
 // What Save writes to the phase in the form, or null when a box stops it.
-function readTunePlan() {
+function readPlanForm() {
   const { overrides, invalid, bodyMassKg } = readFormulaInputs();
   if (invalid.length) return null;
   const start = document.getElementById('formula-phase-start').value;
@@ -258,7 +258,7 @@ function readTunePlan() {
   // Pin the intake, the % or the deficit; each excludes the others. Pinning the deficit
   // blanks both keys, leaving WEEKLY_FAT_LOSS_KG in force. A key is only written when it
   // changes, so an unpinned sheet gains no blank rows.
-  const goalMode = tuneGoal();
+  const goalMode = planGoal();
   const pinMode = goalMode === 'fat-loss' ? currentPinMode() : null; // the pins are Fat loss's
   const pinned = pinMode === 'intake';
   const pctPinned = pinMode === 'pct';
@@ -290,7 +290,7 @@ function readTunePlan() {
   }
   // Written once a goal other than Fat loss is picked, so a Fat loss sheet gains no row.
   if (goalMode !== 'fat-loss' || getSettingString(BODY_MASS_GOAL_MODE_KEY, null) !== null) {
-    Object.assign(overrides, tuneGoalOverrides(bodyMassKg));
+    Object.assign(overrides, planGoalOverrides(bodyMassKg));
   }
 
   overrides[SOLVE_FOR_KEY] = currentSolveFor();
@@ -308,7 +308,7 @@ function readTunePlan() {
   const macroRules = savedMacroRules();
   const bands = computeMacroBands({
     goal: goalMode, rules: macroRules, bodyMassKg,
-    lbmKg: savedReferenceLbmKg() ?? readTuneLbm()?.lbmKg ?? null,
+    lbmKg: savedReferenceLbmKg() ?? readPlanLbm()?.lbmKg ?? null,
     einKcal: savedReferenceTeiKcal() ?? einKcal,
   });
   Object.assign(overrides, macroBandSettings(bands, macroRules, goalMode));
@@ -325,23 +325,23 @@ function readTunePlan() {
   });
 
   // The BMR_cal window only; each day's BMR_cal lives in Physique's Derived column.
-  const calibration = tuneBmrCalibration();
+  const calibration = planBmrCalibration();
   if (calibration) {
     overrides[BMR_CALIBRATION_PERIOD_COUNT_KEY] = calibration.periodCount;
     overrides[BMR_CALIBRATION_PERIOD_DAYS_KEY] = calibration.periodDays;
   }
-  Object.assign(overrides, tuneBmrCalLimit(), tuneIntakeLow());
+  Object.assign(overrides, planBmrCalLimit(), planIntakeLow());
   // The MET box is a preview-only what-if; the Activity sheet's Walk row is its home.
   delete overrides[ACTIVITY_MET_PREVIEW_KEY];
-  // Tune's ΔM_gly becomes the swing every display reads (GLYCOGEN_SWING_KG); not at an ended phase's mass.
-  const swing = tunePhaseLastDay() === null ? readGlycogenSwingFormula() : null;
+  // Plan's ΔM_gly becomes the swing every display reads (GLYCOGEN_SWING_KG); not at an ended phase's mass.
+  const swing = planPhaseLastDay() === null ? readGlycogenSwingFormula() : null;
   if (swing) overrides[GLYCOGEN_SWING_KEY] = swing.swingKg;
 
   return { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, calibration };
 }
 
 async function saveFormulaSettings() {
-  const plan = withTunePhase(readTunePlan);
+  const plan = withPlanPhase(readPlanForm);
   if (!plan) return;
   const { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, calibration } = plan;
 
@@ -353,12 +353,12 @@ async function saveFormulaSettings() {
   statusEl.classList.remove('status-ok');
 
   try {
-    const { from, add } = tunePhaseEdit;
+    const { from, add } = planPhaseEdit;
     await saveSettingValues(overrides, { from, start, add });
-    tunePhaseEdit = { from: start, add: false };
+    planPhaseEdit = { from: start, add: false };
     // The settings are already refreshed; re-render so everything agrees with them.
     renderHealthCharts(physiqueAsHealthEntries());
-    withTunePhase(loadFormulaInputsFromSettings);
+    withPlanPhase(loadFormulaInputsFromSettings);
     applySolveForMode(currentSolveFor());
     renderFormulaPreview();
     renderPhaseHistory();
@@ -387,8 +387,8 @@ async function saveFormulaSettings() {
 
 function initFormulaPlayground() {
   renderExpression(document.getElementById('formula-expression'), FORMULA_EXPRESSION);
-  // Reseeds from the sheet each time the Health Tune block is expanded.
-  const panel = document.getElementById('health-tune-panel');
+  // Reseeds from the sheet each time the Health Plan block is expanded.
+  const panel = document.getElementById('health-plan-panel');
   let wasCollapsed = true;
   new MutationObserver(() => {
     const collapsed = panel.classList.contains('collapsed');
@@ -405,10 +405,10 @@ function initFormulaPlayground() {
   // A typed L_p re-averages m̄, τ, s and f; registered first so the render reads them.
   document.getElementById('formula-cal-period-days').addEventListener('input', () => {
     const days = periodInputValue('formula-cal-period-days', bodyMassSmoothingDays());
-    const healthEntries = tuneHealthEntries();
+    const healthEntries = planHealthEntries();
     document.getElementById('formula-body-mass-smooth').value =
       smoothedBodyMassKg(healthEntries, days) ?? '';
-    if (tunePhaseLastDay() === null) seedLoggedAverageFields(healthEntries, days);
+    if (planPhaseLastDay() === null) seedLoggedAverageFields(healthEntries, days);
   });
 
   // Δm, m_g, τ and f are wired with their unit pairs below, which record the known first.
@@ -486,12 +486,12 @@ function initFormulaPlayground() {
   // A goal starts on its own rate and calories; Fat loss comes back as it was saved.
   document.querySelectorAll('input[name="formula-goal-mode"]').forEach((radio) => {
     radio.addEventListener('change', () => {
-      const pctHeld = tuneGoal() === 'fat-loss' && currentPinMode() === 'pct' && withTunePhase(pinnedWeeklyFatLossPct) !== null;
+      const pctHeld = planGoal() === 'fat-loss' && currentPinMode() === 'pct' && withPlanPhase(pinnedWeeklyFatLossPct) !== null;
       document.querySelector(`input[name="formula-solve-for"][value="${pctHeld ? 'FIXED_PCT' : 'EIN'}"]`).checked = true;
       dualKnownField.TAU = 'ein';
       weeklyLossKnownField = pctHeld ? 'pct' : 'kg';
       applyGoal();
-      withTunePhase(loadRateFields);
+      withPlanPhase(loadRateFields);
       applySolveForMode(currentSolveFor());
       clearFieldError('formula-status');
       renderFormulaPreview();
@@ -507,9 +507,9 @@ function initFormulaPlayground() {
     });
   });
 
-  document.getElementById('phase-add-btn').addEventListener('click', () => editTunePhase({ from: phaseToday()?.start ?? null, add: phaseList().length > 0 }));
+  document.getElementById('phase-add-btn').addEventListener('click', () => editPlanPhase({ from: phaseToday()?.start ?? null, add: phaseList().length > 0 }));
   document.getElementById('formula-reset-btn').addEventListener('click', () => {
-    withTunePhase(loadFormulaInputsFromSettings);
+    withPlanPhase(loadFormulaInputsFromSettings);
     clearFieldError('formula-status');
     renderFormulaPreview();
   });

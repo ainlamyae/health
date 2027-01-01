@@ -246,7 +246,7 @@ async function loadSettings() {
 }
 
 // Column A is the key, B its value; C (Notes) is never read. A later duplicate wins.
-// Tune's and DRI's JSON rows are spread over their keys (setting-group.js).
+// Plan's and DRI's JSON rows are spread over their keys (setting-group.js).
 function parseSettings(settingsRows) {
   const settings = {};
   settingsRows.forEach((row) => { if (row[0]) settings[row[0]] = row[1]; });
@@ -346,8 +346,8 @@ async function loadDashboard(forceRefresh = false) {
   const copy = forceRefresh || dashboardDataLoaded || offlineModeOn() || window.healthSectionPage.section !== 'health' ? null : readTabCopy();
   if (!copy || !await loadFromTabCopy(copy)) await loadSheet(forceRefresh);
   await afterOfflineLoad();
-  // A Tune opened before the data arrived was seeded from nothing; reseed it.
-  if (!document.getElementById('health-tune-panel').classList.contains('collapsed')) openFormulaPlayground();
+  // A Plan opened before the data arrived was seeded from nothing; reseed it.
+  if (!document.getElementById('health-plan-panel').classList.contains('collapsed')) openFormulaPlayground();
   if (!document.getElementById('reference-intakes-panel').classList.contains('collapsed')) openReferenceIntakes();
   routerDataLoaded();
 }
@@ -371,7 +371,7 @@ async function loadSheet(forceRefresh = false) {
 
     const section = window.healthSectionPage.section;
     const onHealth = section === 'health';
-    // Setting's Tune and DRI pages work from the log too.
+    // Setting's Plan and DRI pages work from the log too.
     const readsLog = onHealth || section === 'setting';
     const done = Promise.resolve();
 
@@ -509,7 +509,7 @@ const AUTH_GATED_SELECTOR = [
   '.row-action-btn',              // ✏️ / 📋 / 🗑️ on every table row
   '#physique-bulk-calc-btn',
   '#nutrition-bulk-merge-btn',
-  '#formula-save-btn',            // Tune's Save
+  '#formula-save-btn',            // Plan's Save
   '#reference-save-btn',          // DRI's Save
 ].join(', ');
 

@@ -9,7 +9,7 @@ const FAT_DESIRED_G_DEFAULT = 65;
 const ACTIVITY_DESIRED_MIN_DEFAULT = 100;
 const PROTEIN_DESIRED_G_DEFAULT = 100;
 
-// Protein per kg of LEAN mass, Tune's opening band. Morton 2018 (~1.6, upper CI 2.2 g/kg
+// Protein per kg of LEAN mass, Plan's opening band. Morton 2018 (~1.6, upper CI 2.2 g/kg
 // total mass) restated against fat-free mass, as Helms 2014 recommends.
 const PROTEIN_G_PER_KG_LBM_MIN_DEFAULT = 1.8;
 const PROTEIN_G_PER_KG_LBM_MAX_DEFAULT = 2.2;
@@ -42,7 +42,7 @@ const MS_PER_DAY = 86400000;
 // health-activity-estimator.js's EXERCISE_MET_DEFAULT: that file loads after this one.
 const ACTIVITY_MET_FALLBACK = 3;
 
-// Tune's MET box during its preview — a what-if, never saved.
+// Plan's MET box during its preview — a what-if, never saved.
 const ACTIVITY_MET_PREVIEW_KEY = 'ACTIVITY_MET_PREVIEW';
 
 // The Walk row's MET (health-activity-catalogue.js), so no Setting can drift from it.
@@ -59,7 +59,7 @@ const GENERIC_KCAL_PER_KG_FAT = 7700;
 // Last resort when there's no body mass to evaluate the MET formula at.
 const GENERIC_KCAL_PER_ACTIVE_MIN = 5;
 
-// ACSM: κ mL O₂/kg/min per MET (Tune's κ, default 3) at 200 mL O₂ per kcal. Not the
+// ACSM: κ mL O₂/kg/min per MET (Plan's κ, default 3) at 200 mL O₂ per kcal. Not the
 // `MET × kg × hours` shorthand, which runs a flat 5% low.
 const MET_ML_O2_PER_KG_MIN_DEFAULT = 3;
 const ML_O2_PER_KCAL = 200;
@@ -98,7 +98,7 @@ const BMR_CAL_LIMIT_PCT_KEY = 'BMR_CAL_LIMIT_PCT';
 const BMR_CAL_LIMIT_PCT_DEFAULT = 10;
 
 // m̄'s window is the SAVED L_p, so one setting decides how much the scale is smoothed.
-// Tune passes its typed (unsaved) L_p in itself.
+// Plan passes its typed (unsaved) L_p in itself.
 function bodyMassSmoothingDays() {
   return getSetting(BMR_CALIBRATION_PERIOD_DAYS_KEY, BMR_CALIBRATION_PERIOD_DAYS_DEFAULT);
 }
@@ -137,7 +137,7 @@ function trailingToYesterday(byDate, windowDays) {
   return trimmed;
 }
 
-// Every "logged average over L_p days" seed on the Tune sheet; null with nothing in the window.
+// Every "logged average over L_p days" seed on the Plan sheet; null with nothing in the window.
 function trailingAverage(byDate, windowDays) {
   const trimmed = trailingToYesterday(byDate, windowDays);
   return trimmed.size > 0 ? avg(trimmed) : null;
@@ -227,7 +227,7 @@ function getProteinGPerKgBand() {
   return { low: Math.min(...ends), high: Math.max(...ends) };
 }
 
-// The absolute `${key}_MIN/_MAX` gram band Tune writes. Either end optional; sorted, since
+// The absolute `${key}_MIN/_MAX` gram band Plan writes. Either end optional; sorted, since
 // ends computed on different bases (e.g. fiber's) can come out backwards.
 function savedBandG(key) {
   const ends = [
@@ -361,7 +361,7 @@ function bmrNeedsAge(formula = bmrFormula()) {
 }
 
 // The single BMR call, so a switched equation moves every figure together. `formula` is a
-// parameter so Tune can preview an unsaved choice.
+// parameter so Plan can preview an unsaved choice.
 function bmrKcal(bodyMassKg, heightCm, age, sex, formula = bmrFormula()) {
   return formula === 'katch'
     ? katchMcArdleBmr(bmrLeanBodyMassKg(bodyMassKg, heightCm, sex))
@@ -424,8 +424,8 @@ function adaptationFraction(days, pctPerWeek, pctCap) {
 
 // Days on the diet as of `atIsoDate` (today when null): counted from the start of the Fat loss
 // phase that day is in, so each new phase starts over, and 0 in the other phases. With no phase
-// saved it counts from the first weigh-in; null with none. Tune's own BMR_adp instead asks how
-// adapted you'll be BY arrival (health-tune-render.js).
+// saved it counts from the first weigh-in; null with none. Plan's own BMR_adp instead asks how
+// adapted you'll be BY arrival (health-plan-render.js).
 function daysOnDiet(firstWeighIn, atIsoDate = null) {
   if (!firstWeighIn) return null;
   const date = atIsoDate ?? isoFromDate(new Date());
@@ -443,7 +443,7 @@ function adaptationFractionAt(atIsoDate = null) {
   return adaptationFraction(days, pctPerWeek, pctCap);
 }
 
-// Which BMR the whole app runs deficits on (Tune fieldset); unset reads as plain 'bmr'.
+// Which BMR the whole app runs deficits on (Plan fieldset); unset reads as plain 'bmr'.
 const BMR_BASIS_KEY = 'BMR_BASIS';
 const BMR_BASIS_DEFAULT = 'bmr';
 
@@ -516,7 +516,7 @@ function activityDesiredKcal(bodyMassKg) {
 }
 
 // A pinned activity BURN: it stays put and the minutes rise as mass falls. Read only by the
-// activity tile and chart; the desired intake (and Tune's preview) stays pin-blind.
+// activity tile and chart; the desired intake (and Plan's preview) stays pin-blind.
 const ACTIVITY_DESIRED_PIN_KEY = 'ACTIVITY_DESIRED_FIXED_KCAL';
 
 function pinnedActivityDesiredKcal() {
@@ -547,7 +547,7 @@ function activityEntryKcal(entry, bodyMassKg) {
   return bodyMassKg != null ? metKcal(activityMet(), bodyMassKg, mins) : mins * GENERIC_KCAL_PER_ACTIVE_MIN;
 }
 
-// Logged activity kcal/day over the window, to seed Tune's τ.
+// Logged activity kcal/day over the window, to seed Plan's τ.
 function trailingActivityKcal(entries, bodyMassKg, windowDays) {
   const byDate = dailyValues(
     entries,
@@ -558,7 +558,7 @@ function trailingActivityKcal(entries, bodyMassKg, windowDays) {
   return trailingAverage(byDate, windowDays);
 }
 
-// γ: fat-loss efficiency lost per hour of sleep below desired (Tune input, default 3%,
+// γ: fat-loss efficiency lost per hour of sleep below desired (Plan input, default 3%,
 // within the literature's 2–3%).
 const SLEEP_DEPRIVATION_PCT_PER_HOUR_KEY = 'SLEEP_DEPRIVATION_PCT_PER_HOUR';
 const SLEEP_DEPRIVATION_PCT_PER_HOUR_DEFAULT = 3;
@@ -575,7 +575,7 @@ function sleepEfficiencyFactor(sleepHours, sleepDesiredHours) {
   return Math.max(0, 1 - (sleepDeprivationPctPerHour() / 100) * hoursBelow);
 }
 
-// Logged sleep over the window, to seed Tune's s.
+// Logged sleep over the window, to seed Plan's s.
 function trailingSleepHours(entries, windowDays) {
   const byDate = dailyValues(entries, (e) => e.category === 'Sleep' && e.amount !== null, (e) => e.amount, sumDailyValues);
   return trailingAverage(byDate, windowDays);
@@ -677,7 +677,7 @@ function weeklyFatLossKgFromPct(pct, bodyMassKg) {
 }
 
 // A pinned PERCENTAGE: the weekly kg is recomputed as a share of each new mass. Mutually
-// exclusive with CALORIE_DESIRED_FIXED_KCAL (Tune blanks the other); whichever key holds a
+// exclusive with CALORIE_DESIRED_FIXED_KCAL (Plan blanks the other); whichever key holds a
 // number is in force.
 const WEEKLY_FAT_LOSS_PCT_PIN_KEY = 'WEEKLY_FAT_LOSS_PCT';
 
@@ -685,7 +685,7 @@ function pinnedWeeklyFatLossPct() {
   return getSetting(WEEKLY_FAT_LOSS_PCT_PIN_KEY, null);
 }
 
-// The goal (Tune → Goal); weeklyFatLossKgAt gives each one's rate.
+// The goal (Plan → Goal); weeklyFatLossKgAt gives each one's rate.
 const BODY_MASS_GOAL_MODE_KEY = 'BODY_MASS_GOAL_MODE';
 const BODY_MASS_GOAL_LABELS = {
   'fat-loss': 'Fat loss', maintenance: 'Maintenance', 'lean-gain': 'Lean gain', recomposition: 'Recomposition',
@@ -745,10 +745,10 @@ function leanGainWeeklyPct() {
   return getSetting(LEAN_GAIN_WEEKLY_PCT_KEY, LEAN_GAIN_WEEKLY_PCT_DEFAULT);
 }
 
-// Recomposition's band centre: m̄ when the goal was saved (Tune writes it).
+// Recomposition's band centre: m̄ when the goal was saved (Plan writes it).
 const RECOMPOSITION_MASS_KEY = 'RECOMPOSITION_MASS_KG';
 
-// The balance goals' weekly kg as typed in Tune (+ a loss, − a gain), used as it is. Unset, the
+// The balance goals' weekly kg as typed in Plan (+ a loss, − a gain), used as it is. Unset, the
 // correction below.
 const BALANCE_RATE_KEY = 'BALANCE_WEEKLY_KG';
 
@@ -814,7 +814,7 @@ function activeCalorieDesiredPin() {
   return intakeIsTarget() ? null : pinnedCalorieDesiredKcal();
 }
 
-// The goal's desired intake figure: pinned, else calculated at m̄ (Tune's basis too), else flat.
+// The goal's desired intake figure: pinned, else calculated at m̄ (Plan's basis too), else flat.
 // Which side to be on is getCalorieDesiredKind. `massKg` is another day's (phaseMassKg).
 function getCalorieDesiredKcal(entries, massKg = planBodyMassKg(entries)) {
   return activeCalorieDesiredPin()
@@ -1013,8 +1013,8 @@ function maintenanceWeeksInBand(storedByDate, band, todayIso, since = goalSince(
 }
 
 // Maintenance is affine in body mass, M(m) = A + B·m, under both equations (Boer's LBM is
-// itself affine in m, so Katch is too). Shared by the forecast and Tune's reverse solve.
-// TEF divides both halves. `formula`/`tef` let Tune preview unsaved choices; aBmr, bBmr and
+// itself affine in m, so Katch is too). Shared by the forecast and Plan's reverse solve.
+// TEF divides both halves. `formula`/`tef` let Plan preview unsaved choices; aBmr, bBmr and
 // activityPerKg are returned UN-discounted for the trace and adaptedPlateauKg.
 // BMR's per-kg term under the equation in force: Mifflin's 10, or Katch's 21.6 × LBM per kg.
 function bmrKcalPerKg(sex, heightCm, formula = bmrFormula()) {
@@ -1078,7 +1078,7 @@ function daysAfter(from, days) {
   return date;
 }
 
-// The DESIRED trajectory at constant Eᵢₙ, shared with Tune. Closed form of the linear ODE
+// The DESIRED trajectory at constant Eᵢₙ, shared with Plan. Closed form of the linear ODE
 // dm/dt = (1 − f)(Eᵢₙ − A − B·m)/ρ: A and B are intakes, so TEF comes off the gap. Only masses between m and m∞ are reachable; past the
 // asymptote is reported, not extrapolated. `formula`/`tef` only pass through to A and B.
 function projectHealthyDays({
@@ -1180,7 +1180,7 @@ function healthyJourneyProjection({ intakeKcal, bodyMassKg, heightCm, age, sex, 
   return projectHealthyDays({ intakeKcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg });
 }
 
-// The same trajectory from saved Setting, so it matches Tune while its boxes hold the
+// The same trajectory from saved Setting, so it matches Plan while its boxes hold the
 // saved values. Null without a profile.
 function healthyProjectionFromSettings(entries, bodyMassKg, healthyKg, planKg = planBodyMassKg(entries)) {
   const { heightCm, age, sex, complete } = bmrProfileFromSettings();
@@ -1237,7 +1237,7 @@ function calcProjection(allEntries, asOf = localIso(), planKg = planBodyMassKg(a
   if (bodyMassGoal() === 'lean-gain') return { status: 'lean-gain' };
 
   const lastBodyMass = bodyMassEntries[bodyMassEntries.length - 1].amount;
-  // m̄, as Tune uses, so the day count and ETA match it.
+  // m̄, as Plan uses, so the day count and ETA match it.
   const planMass = planKg ?? lastBodyMass;
 
   const isDownward = bodyMassHealthyIsDownward(entries, planKg);
@@ -1246,7 +1246,7 @@ function calcProjection(allEntries, asOf = localIso(), planKg = planBodyMassKg(a
   // Past it is arrived too, not a plateau short of it.
   if (isDownward ? planMass <= arrivalHealthy : planMass >= arrivalHealthy) return { status: 'reached' };
 
-  // The DESIRED plan wins whenever there's a profile — the same projection Tune prints, so
+  // The DESIRED plan wins whenever there's a profile — the same projection Plan prints, so
   // the forecast states the plan rather than recent behaviour (Calorie Balance shows that).
   const healthyProjection = healthyProjectionFromSettings(entries, planMass, arrivalHealthy, planKg);
   if (healthyProjection !== null) {
@@ -1259,7 +1259,7 @@ function calcProjection(allEntries, asOf = localIso(), planKg = planBodyMassKg(a
       return { status: 'asymptote', method: 'healthy', slope, equilibriumKg: healthyProjection.equilibriumKg };
     }
 
-    // Same rounding as Tune, so the ETA can't land a day off.
+    // Same rounding as Plan, so the ETA can't land a day off.
     const daysToHealthy = Math.round(healthyProjection.days);
 
     // A held kg/week falls in a straight line; else m(t) = m∞ + (m − m∞)·e^(−decay·t/ρ).

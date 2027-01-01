@@ -165,17 +165,17 @@ function resetInsightPage(page) {
   clearFieldError(page.errorId);
 }
 
-// Pattern's L_p box, seeded from Tune's L_p; blank or invalid falls back to Tune's.
+// Pattern's L_p box, seeded from Plan's L_p; blank or invalid falls back to Plan's.
 function patternChunkDays() {
   const saved = getSetting(BMR_CALIBRATION_PERIOD_DAYS_KEY, BMR_CALIBRATION_PERIOD_DAYS_DEFAULT);
-  const tuneDays = periodInputValue('formula-cal-period-days', saved);
+  const planDays = periodInputValue('formula-cal-period-days', saved);
   const box = document.getElementById('insight-pattern-period-days');
-  box.placeholder = String(tuneDays);
+  box.placeholder = String(planDays);
   if (box.dataset.defaulted !== '1') {
     box.dataset.defaulted = '1';
-    box.value = String(tuneDays);
+    box.value = String(planDays);
   }
-  return periodInputValue('insight-pattern-period-days', tuneDays);
+  return periodInputValue('insight-pattern-period-days', planDays);
 }
 
 // The only path that computes anything: gathers the mode's data, shows its

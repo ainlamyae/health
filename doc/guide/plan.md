@@ -129,11 +129,11 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 
 | File | Role |
 |---|---|
-| `asset/script/health-tune.js` | Opens, seeds and saves Plan (`openFormulaPlayground`, `saveFormulaSettings`) |
+| `asset/script/health-plan.js` | Opens, seeds and saves Plan (`openFormulaPlayground`, `saveFormulaSettings`) |
 | `asset/script/phase.js` | The phase history, and the settings a day was under |
-| `asset/script/health-tune-field.js` | Field list, defaults and the Equations text |
-| `asset/script/health-tune-render.js` | Live preview and the Calculations trace |
-| `asset/script/health-tune-calibration.js` | BMR_cal and the Periods table |
+| `asset/script/health-plan-field.js` | Field list, defaults and the Equations text |
+| `asset/script/health-plan-render.js` | Live preview and the Calculations trace |
+| `asset/script/health-plan-calibration.js` | BMR_cal and the Periods table |
 | `asset/script/health-math.js` | The shared plan maths |
 
 ## Related

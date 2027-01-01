@@ -49,7 +49,7 @@ const APP_SECTIONS = {
     route: 'settings',
     children: [{ route: 'add', name: 'Add' }],
     pages: [
-      // Tune in the code and the sheet (health-tune*.js, TUNE_JSON), its name before.
+      // Plan in the code and the sheet (health-plan*.js, TUNE_JSON), its name before.
       { route: 'plan', name: 'Plan', icon: '🎛️', tint: 'form' },
       { route: 'dri', name: 'Dietary Reference Intakes', icon: '🎯', tint: 'form' },
       { route: 'activity', name: 'Activity', icon: '💪', children: [{ route: 'add', name: 'Add' }] },

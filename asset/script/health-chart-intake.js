@@ -52,7 +52,7 @@ function renderHealthIntakeChart(entries) {
   });
   const macroColors = INTAKE_MACROS.map(({ hue }) => seriesColor(hue, { lightness: '--chart-series-light' }));
 
-  // Only the BMR selected in Tune, coloured as Calorie Balance's own BMR line is; a day
+  // Only the BMR selected in Plan, coloured as Calorie Balance's own BMR line is; a day
   // missing it falls back to the equation, as pickBmrForBasis does.
   const BMR_COLORS = {
     BMR_mif: chartColor('--chart-blue'),
@@ -60,9 +60,9 @@ function renderHealthIntakeChart(entries) {
     BMR_cal: chartColor('--chart-indigo'),
     BMR_adp: chartColor('--chart-purple'),
   };
-  const tuneBmrKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp' }[bmrBasis()] ?? BMR_EQUATION_KEYS[bmrFormula()];
-  const bmrColor = BMR_COLORS[tuneBmrKey];
-  const bmrName = BMR_DEFINITIONS[tuneBmrKey];
+  const planBmrKey = { bmr_cal: 'BMR_cal', bmr_adp: 'BMR_adp' }[bmrBasis()] ?? BMR_EQUATION_KEYS[bmrFormula()];
+  const bmrColor = BMR_COLORS[planBmrKey];
+  const bmrName = BMR_DEFINITIONS[planBmrKey];
   const bmrByDate = new Map();
   const bmrKeyByDate = new Map();
   dates.forEach((d) => {
@@ -123,7 +123,7 @@ function renderHealthIntakeChart(entries) {
           order: 1,
         },
         ...(hasBmr ? [desiredCapDataset(
-          tuneBmrKey, dates.map((d) => bmrByDate.get(d) ?? null), capHalf,
+          planBmrKey, dates.map((d) => bmrByDate.get(d) ?? null), capHalf,
           { yAxisID: 'y1', isDesiredLine: true, backgroundColor: bmrColor, hidden: hidden.has(bmrName), order: 1 },
         )] : []),
         {

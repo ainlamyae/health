@@ -10,7 +10,7 @@ const REFERENCE_CHOICES = [
   { key: 'NUTRIENT_SMOKING', id: 'reference-smoking', field: 'smoking', fallback: 'no' },
 ];
 
-// The page's equations. LBM and TEI are Tune's results, and their equations stay there.
+// The page's equations. LBM and TEI are Plan's results, and their equations stay there.
 const REFERENCE_EXPRESSION = `${MACRO_EXPRESSION}
 Vitamins, minerals, fats and water — read from the reports' tables by age, sex, pregnancy and breastfeeding
     Min   =  RDA  or  Adequate Intake
@@ -46,8 +46,8 @@ const REFERENCE_TYPED_FIELDS = [
 // The boxes holding the user's own figure rather than the calculated one.
 const referenceTyped = new Set();
 
-// This profile's lean mass, by Tune's saved lean-mass choice, and the desired
-// intake of Tune's saved plan. `intakeIsDefault`: too little is known for a plan's figure.
+// This profile's lean mass, by Plan's saved lean-mass choice, and the desired
+// intake of Plan's saved plan. `intakeIsDefault`: too little is known for a plan's figure.
 function referenceEnergy({ sex, heightCm, age, bodyMassKg }) {
   return withFormulaOverrides({ SEX: sex, HEIGHT_CM: heightCm ?? '', BIRTH_DATE: birthDateForAge(Math.floor(age)) }, () => {
     const lbm = bodyMassKg === null || heightCm === null ? NaN : leanBodyMassKg(bodyMassKg, heightCm, sex);
@@ -406,7 +406,7 @@ async function saveReferenceIntakes() {
   const all = referenceSections(rows, sections);
   const values = { SEX: profile.sex, ...macroBandSettings(bands, rules), MICRONUTRIENT_DAILY_DESIRED_JSON: referenceDesiredJson(all), [NUTRIENT_GAP_KEY]: gapPct, ...supplements.values };
   if (profile.heightCm !== null) values.HEIGHT_CM = profile.heightCm;
-  // As in Tune: a real birth date isn't swapped for one made from the same age.
+  // As in Plan: a real birth date isn't swapped for one made from the same age.
   if (Math.floor(profile.age) !== ageFromBirthDate(getSettingString('BIRTH_DATE', null))) {
     values.BIRTH_DATE = birthDateForAge(Math.floor(profile.age));
   }
@@ -445,7 +445,7 @@ function initReferenceIntakes() {
     sources.appendChild(p);
   });
   const panel = document.getElementById('reference-intakes-panel');
-  // Reseeded from the sheet each time the page opens, as Tune is.
+  // Reseeded from the sheet each time the page opens, as Plan is.
   let wasCollapsed = true;
   const reseed = () => {
     const collapsed = panel.classList.contains('collapsed');

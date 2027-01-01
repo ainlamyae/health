@@ -39,7 +39,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 | DRI | `/setting/dri/` | `DRI_MICRO_JSON`, `TUNE_JSON`, `PROFILE_JSON` |
 
 - **Not shown:** Insight's saved answers (`INSIGHT_<MODE>_JSON`) stay in the sheet, for Insight; so does any row the app doesn't use, such as another app's in a shared sheet.
-- **Plan was Tune:** `/setting/tune/` leads to it, and its row is still `TUNE_JSON`.
+- **Plan was Plan:** `/setting/tune/` leads to it, and its row is still `TUNE_JSON`.
 - **Old addresses:** `/setting/profile/`, `/setting/responses/` and `/setting/health/` open Setting.
 - **Secrets:** API keys are hidden; 👁️ shows one, 🙈 hides it.
 

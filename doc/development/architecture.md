@@ -129,7 +129,7 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Charts | `chart-base.js`, `health-math.js`, `health-chart.js`, `health-chart-*.js` |
 | Pages | `health-activity*.js`, `health-physique*.js`, `health-meal.js`, `phase.js`, `setting-group.js`, `setting.js`, `display.js`, `rest-timer.js`, `gym-music.js` |
-| Insight, Plan and DRI | `health-insight-*.js`, `health-insight.js`, `health-tune*.js`, `health-reference-*.js`, the two rotation charts |
+| Insight, Plan and DRI | `health-insight-*.js`, `health-insight.js`, `health-plan*.js`, `health-reference-*.js`, the two rotation charts |
 | Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `plain-frame.js`, `side-nav.js`, `page-nav.js` |
 | Stubs only | `section-page.js` |
 

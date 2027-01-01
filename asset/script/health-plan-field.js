@@ -1,10 +1,10 @@
-// Tune: the desired daily intake as an editable formula that recomputes as you type
+// Plan: the desired daily intake as an editable formula that recomputes as you type
 // and can save its inputs to Setting. "Solve for" picks the one unknown; the rest are
 // typed. It runs the charts' own functions under a settings overlay, so the preview
 // can't drift from what saving produces.
 
-// What a fresh user (no Setting, no readings) sees in Tune's profile boxes.
-const TUNE_PROFILE_DEFAULTS = { heightCm: 170, age: 35, neckCm: 38, waistCm: 91, hipCm: 99, bodyMassKg: 78.9, smoothBodyMassKg: 79 };
+// What a fresh user (no Setting, no readings) sees in Plan's profile boxes.
+const PLAN_PROFILE_DEFAULTS = { heightCm: 170, age: 35, neckCm: 38, waistCm: 91, hipCm: 99, bodyMassKg: 78.9, smoothBodyMassKg: 79 };
 const WEEKLY_FAT_LOSS_PCT_DEFAULT = 1;
 
 // The calorie solve's inputs: Setting key, input, fallback. A blank one blocks the
@@ -18,7 +18,7 @@ const FORMULA_FIELDS = [
   { key: 'PLAN_SLEEP_HOURS', inputId: 'formula-plan-sleep-hours', fallback: () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT) },
   { key: SLEEP_DEPRIVATION_PCT_PER_HOUR_KEY, inputId: 'formula-sleep-deprivation-pct', fallback: () => SLEEP_DEPRIVATION_PCT_PER_HOUR_DEFAULT },
   // Unset: 1%/week of m̄.
-  { key: 'WEEKLY_FAT_LOSS_KG', inputId: 'formula-weekly-loss', fallback: () => weeklyFatLossKgFromPct(WEEKLY_FAT_LOSS_PCT_DEFAULT, planBodyMassKg(physiqueAsHealthEntries()) ?? TUNE_PROFILE_DEFAULTS.smoothBodyMassKg) },
+  { key: 'WEEKLY_FAT_LOSS_KG', inputId: 'formula-weekly-loss', fallback: () => weeklyFatLossKgFromPct(WEEKLY_FAT_LOSS_PCT_DEFAULT, planBodyMassKg(physiqueAsHealthEntries()) ?? PLAN_PROFILE_DEFAULTS.smoothBodyMassKg) },
   { key: 'BODY_MASS_HEALTHY_KG', inputId: 'formula-healthy', fallback: () => BODY_MASS_HEALTHY_KG_DEFAULT },
   // f divides the whole intake identity, so a blank one does block Eᵢₙ.
   { key: TEF_PERCENT_KEY, inputId: 'formula-tef-pct', fallback: () => TEF_PERCENT_DEFAULT },
@@ -35,9 +35,9 @@ const ADAPT_FORMULA_FIELDS = [
 
 // U.S. Navy body-fat girths.
 const NAVY_FORMULA_FIELDS = [
-  { key: 'NECK_CM', inputId: 'formula-neck', fallback: () => TUNE_PROFILE_DEFAULTS.neckCm },
-  { key: 'WAIST_CM', inputId: 'formula-waist', fallback: () => TUNE_PROFILE_DEFAULTS.waistCm },
-  { key: 'HIP_CM', inputId: 'formula-hip', fallback: () => TUNE_PROFILE_DEFAULTS.hipCm },
+  { key: 'NECK_CM', inputId: 'formula-neck', fallback: () => PLAN_PROFILE_DEFAULTS.neckCm },
+  { key: 'WAIST_CM', inputId: 'formula-waist', fallback: () => PLAN_PROFILE_DEFAULTS.waistCm },
+  { key: 'HIP_CM', inputId: 'formula-hip', fallback: () => PLAN_PROFILE_DEFAULTS.hipCm },
 ];
 
 // The BMR_cal window (n_p × L_p days ending yesterday).
@@ -50,7 +50,7 @@ const CALIBRATION_FORMULA_FIELDS = [
 // How far under TEI a day is too low.
 const INTAKE_LOW_FORMULA_FIELDS = [{ key: INTAKE_LOW_PCT_KEY, inputId: 'formula-intake-low', fallback: () => INTAKE_LOW_PCT_DEFAULT }];
 
-// Every settings-backed Tune field, for loading and live re-rendering.
+// Every settings-backed Plan field, for loading and live re-rendering.
 const ALL_FORMULA_FIELDS = [
   ...FORMULA_FIELDS, ...ADAPT_FORMULA_FIELDS, ...CALIBRATION_FORMULA_FIELDS, ...NAVY_FORMULA_FIELDS, ...INTAKE_LOW_FORMULA_FIELDS,
 ];
@@ -100,8 +100,8 @@ function healthyBmiIsTyped() {
 }
 
 function weeklyLossPctIsTyped() {
-  if (tuneGoal() === 'lean-gain') return false;
-  if (tuneGoal() === 'fat-loss' && currentSolveFor() === 'FIXED_PCT') return true;
+  if (planGoal() === 'lean-gain') return false;
+  if (planGoal() === 'fat-loss' && currentSolveFor() === 'FIXED_PCT') return true;
   return weeklyLossKnownField === 'pct';
 }
 
@@ -109,21 +109,21 @@ function checkedRadioValue(name) {
   return document.querySelector(`input[name="${name}"]:checked`).value;
 }
 
-// The goal picked in Tune, saved or not.
-function tuneGoal() {
+// The goal picked in Plan, saved or not.
+function planGoal() {
   return checkedRadioValue('formula-goal-mode');
 }
 
-const isBalanceTuneGoal = () => ['maintenance', 'recomposition'].includes(tuneGoal());
+const isBalancePlanGoal = () => ['maintenance', 'recomposition'].includes(planGoal());
 
 // What the picked goal sets, to preview or save. Recomposition holds the mass it starts at.
-function tuneGoalOverrides(bodyMassKg) {
-  const goal = tuneGoal();
+function planGoalOverrides(bodyMassKg) {
+  const goal = planGoal();
   const overrides = { [BODY_MASS_GOAL_MODE_KEY]: goal };
   const gainPct = goal === 'lean-gain' ? formulaNumber('formula-weekly-loss-pct') : null;
   if (gainPct !== null) overrides[LEAN_GAIN_WEEKLY_PCT_KEY] = gainPct;
   if (goal === 'recomposition' && bodyMassKg !== null
-    && (goal !== bodyMassGoal() || tunePhaseEdit.add || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
+    && (goal !== bodyMassGoal() || planPhaseEdit.add || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
     overrides[RECOMPOSITION_MASS_KEY] = Math.round(bodyMassKg * 10) / 10;
   }
   return overrides;
@@ -202,7 +202,7 @@ function applySolveForMode(mode) {
   });
 }
 
-// Tune's Equations list, also sent verbatim to the AI (health-insight-plan.js).
+// Plan's Equations list, also sent verbatim to the AI (health-insight-plan.js).
 // Indented lines are formulas; the rest are headings.
 const FORMULA_EXPRESSION = `Smoothing the scale — daily weight carries water and glycogen, m(t) means clean mass. Ending yesterday: today's own reading, if any, is still excluded
     m̄     =  (1/L_p) × Σ m(t−i),  i = 1…L_p
@@ -287,7 +287,7 @@ function formulaFieldValue(field) {
   return getSetting(field.key, null) ?? field.fallback();
 }
 
-// Runs fn with Tune's edits laid over `currentSettings`, so the preview uses the real functions.
+// Runs fn with Plan's edits laid over `currentSettings`, so the preview uses the real functions.
 function withFormulaOverrides(overrides, fn) {
   const saved = currentSettings;
   currentSettings = { ...currentSettings, ...overrides };
@@ -305,25 +305,25 @@ function formulaNumber(inputId) {
 }
 
 // The limit box's setting, to preview or save; empty while the box isn't 0–100.
-function tuneBmrCalLimit() {
+function planBmrCalLimit() {
   const pct = formulaNumber('formula-cal-limit');
   return pct !== null && pct >= 0 && pct <= 100 ? { [BMR_CAL_LIMIT_PCT_KEY]: pct } : {};
 }
 
 // The too-low box's setting, likewise.
-function tuneIntakeLow() {
+function planIntakeLow() {
   const pct = formulaNumber('formula-intake-low');
   return pct !== null && pct >= 0 && pct <= 100 ? { [INTAKE_LOW_PCT_KEY]: pct } : {};
 }
 
-// Tune's n_p × L_p window and what Calibrate measures over it; null while either box is invalid.
-function tuneBmrCalibration() {
+// Plan's n_p × L_p window and what Calibrate measures over it; null while either box is invalid.
+function planBmrCalibration() {
   const periodCount = formulaNumber('formula-cal-period-count');
   const periodDays = formulaNumber('formula-cal-period-days');
   if (!(periodCount >= 1) || !(periodDays >= 1)) return null;
   const n = Math.round(periodCount);
   const d = Math.round(periodDays);
-  return { periodCount: n, periodDays: d, result: withFormulaOverrides(tuneBmrCalLimit(), () => bmrCalibrationForWindow(n, d)) };
+  return { periodCount: n, periodDays: d, result: withFormulaOverrides(planBmrCalLimit(), () => bmrCalibrationForWindow(n, d)) };
 }
 
 // Writes a computed answer into a box. Never for a typed box.
@@ -360,7 +360,7 @@ function readFormulaInputs() {
   const mode = currentSolveFor();
   const overrides = {};
   const invalid = [];
-  const goal = tuneGoal();
+  const goal = planGoal();
   FORMULA_FIELDS.forEach((field) => {
     // The other goals' rates have their own settings.
     if (goal !== 'fat-loss' && field.key === 'WEEKLY_FAT_LOSS_KG') return;
@@ -370,7 +370,7 @@ function readFormulaInputs() {
   });
 
   // Blank boxes leave a balance goal to its own correction.
-  if (isBalanceTuneGoal()) {
+  if (isBalancePlanGoal()) {
     const typedId = weeklyLossPctIsTyped() ? 'formula-weekly-loss-pct' : 'formula-weekly-loss';
     if (formulaNumber(typedId) === null && document.getElementById(typedId).value.trim()) invalid.push('Δm% or Δm (weekly loss)');
     else overrides[BALANCE_RATE_KEY] = formulaNumber('formula-weekly-loss') ?? '';
@@ -393,7 +393,7 @@ function readFormulaInputs() {
   overrides[LBM_FORMULA_KEY] = currentLbmFormula();
 
   // The Δm box drives the preview, so a saved % pin is blanked from the overlay only.
-  const preview = { ...overrides, ...tuneGoalOverrides(bodyMassKg), [WEEKLY_FAT_LOSS_PCT_PIN_KEY]: '' };
+  const preview = { ...overrides, ...planGoalOverrides(bodyMassKg), [WEEKLY_FAT_LOSS_PCT_PIN_KEY]: '' };
   if (age !== null) {
     preview.BIRTH_DATE = birthDateForAge(age);
     if (age !== ageFromBirthDate(getSettingString('BIRTH_DATE', null))) {

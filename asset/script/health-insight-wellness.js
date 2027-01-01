@@ -38,7 +38,7 @@ function gatherProfileSnapshot() {
 // dropped, so the model sees what it doesn't know.
 function formatProfileLines(p, bodyMassHealthyKg = null) {
   const healthySuffix = bodyMassHealthyKg !== null ? ` (desired: ${bodyMassHealthyKg} kg)` : '';
-  // Tune's order: sex, height, age, then body mass.
+  // Plan's order: sex, height, age, then body mass.
   return [
     `Sex: ${p.sex !== null ? p.sex : 'not set'}`,
     `Height: ${p.heightCm !== null ? `${p.heightCm} cm` : 'not set'}`,

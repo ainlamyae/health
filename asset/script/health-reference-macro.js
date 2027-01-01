@@ -1,5 +1,5 @@
 // The DRI page's protein, fiber, fat and carbohydrate: a daily band each, from lean body
-// mass, body mass and the desired daily intake. Tune's Save runs them too, on the rules
+// mass, body mass and the desired daily intake. Plan's Save runs them too, on the rules
 // saved here, so the grams follow a changed plan.
 
 const MACRO_FORMULA_FIELDS = [
@@ -17,7 +17,7 @@ const MACRO_FORMULA_FIELDS = [
   { key: 'CARB_PCT_OF_KCAL_MAX', inputId: 'formula-carb-pct-max', fallback: () => CARB_PCT_OF_KCAL_MAX_DEFAULT },
 ];
 
-// The page's Equations list; the AI's Plan mode gets it after Tune's (health-insight-plan.js).
+// The page's Equations list; the AI's Plan mode gets it after Plan's (health-insight-plan.js).
 const MACRO_EXPRESSION = `Daily protein band, scaled to lean mass
     P_min =  p_min × LBM
     P_max =  p_max × LBM
@@ -109,7 +109,7 @@ const MACRO_BANDS = [
 ];
 
 // A lean mass or intake typed over the calculated one on the DRI page, or null. It holds
-// until cleared there, so Tune's Save keeps to it too.
+// until cleared there, so Plan's Save keeps to it too.
 const REFERENCE_LBM_KEY = 'NUTRIENT_LBM_KG';
 const REFERENCE_TEI_KEY = 'NUTRIENT_TEI_KCAL';
 const savedReferenceLbmKg = () => getSetting(REFERENCE_LBM_KEY, null);

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 12.1.5 | chore(cache): raise the file version to 74 |
+| (this commit) | 12.1.6 | refactor(plan): rename Tune to Plan in the code and the docs |
+| `57affc0` | 12.1.5 | chore(cache): raise the file version to 74 |
 | `a40475e` | 12.1.4 | docs(versioning): list what versions 8 to 12 brought |
 | `57b675f` | 12.1.3 | docs(reference): add the load format and the Load Counts As column |
 | `c208801` | 12.1.2 | docs(guide): explain loads in Activity and Log |

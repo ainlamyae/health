@@ -1,4 +1,4 @@
-// Insight's Pattern mode: Tune's BMR_cal Periods table, widened with each period's
+// Insight's Pattern mode: Plan's BMR_cal Periods table, widened with each period's
 // macro and activity-type averages, for the AI to find which habits line up with
 // more fat lost (ΔM) and a higher real BMR (Offset).
 
@@ -38,8 +38,8 @@ function meanOfPresent(values) {
   return present.length ? present.reduce((s, v) => s + v, 0) / present.length : null;
 }
 
-// computeBmrCalibration's own periods (so m/Δm/ΔM/D/Offset match Tune's), counted back from
-// each phase's last day so that none mixes two phases, plus period averages of the columns Tune
+// computeBmrCalibration's own periods (so m/Δm/ΔM/D/Offset match Plan's), counted back from
+// each phase's last day so that none mixes two phases, plus period averages of the columns Plan
 // doesn't show. The days left at a phase's start, too few for a period, get none.
 function gatherFatLossPattern(fromIso, toIso, chunkDays) {
   const first = phaseList()[0];

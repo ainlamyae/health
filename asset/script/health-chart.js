@@ -222,7 +222,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
     hasBmi ? massVerdict(mBar, isCut, band, changedGPerDay) : null,
   );
 
-  // Tune's weekly fat loss per day, signed like Δm (a loss is negative).
+  // Plan's weekly fat loss per day, signed like Δm (a loss is negative).
   const desiredWeeklyLossKg = weeklyFatLossKgAt(planMassKg);
   const desiredGPerDay = desiredWeeklyLossKg !== null ? Math.round((-desiredWeeklyLossKg / 7) * 1000) : null;
   setStatusValue(
@@ -263,7 +263,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
     ateToday ? verdictOnDay(tefVerdict(digKcal, digDesired, isCut), todayIso) : null,
   );
 
-  // Balance and Δm run on Tune's selected BMR basis (from today's stored Derived cell);
+  // Balance and Δm run on Plan's selected BMR basis (from today's stored Derived cell);
   // the plain BMR only gates whether there is one.
   const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
   const todayBmrFigures = bmrFiguresForDate(todayIso);
@@ -498,14 +498,14 @@ function navyBodyFatPct(sex, heightCm, neckCm, waistCm, hipCm) {
   return 495 / density - 450;
 }
 
-// Which LBM the app runs on (Tune's Lean body mass choice): Boer, or U.S. Navy.
+// Which LBM the app runs on (Plan's Lean body mass choice): Boer, or U.S. Navy.
 const LBM_FORMULA_KEY = 'LBM_FORMULA';
 
 function lbmFormula() {
   return getSettingString(LBM_FORMULA_KEY, 'boer') === 'navy' ? 'navy' : 'boer';
 }
 
-// BF% off the saved girths, rounded as Tune's box shows it; null until they're saved.
+// BF% off the saved girths, rounded as Plan's box shows it; null until they're saved.
 function savedNavyBodyFatPct(heightCm, sex) {
   const pct = navyBodyFatPct(sex, heightCm, getSetting('NECK_CM', null), getSetting('WAIST_CM', null), getSetting('HIP_CM', null));
   return pct === null || !Number.isFinite(pct) ? null : Math.round(pct * 10) / 10;
@@ -525,7 +525,7 @@ function leanBodyMassKg(bodyMassKg, heightCm, sex) {
   return evaluateLbmCoefficients(leanBodyMassCoefficients(sex, heightCm), bodyMassKg, heightCm);
 }
 
-// Defaults of Tune's glycogen block (s, g_musc, g_liver, r).
+// Defaults of Plan's glycogen block (s, g_musc, g_liver, r).
 const GLYCOGEN_SKELETAL_FRAC_DEFAULT = 45; // % of LBM
 const GLYCOGEN_G_PER_KG_MUSCLE_DEFAULT = 14; // g glycogen / kg muscle
 const GLYCOGEN_LIVER_G_DEFAULT = 100; // g
@@ -551,7 +551,7 @@ async function seedGlycogenSwingSetting() {
   await saveSettingValues({ [GLYCOGEN_SWING_KEY]: Math.round(swing * 10) / 10 });
 }
 
-// ΔM_gly = (g_musc × m_musc + g_liver) water-bound at r, in kg, at Tune's defaults: the
+// ΔM_gly = (g_musc × m_musc + g_liver) water-bound at r, in kg, at Plan's defaults: the
 // day-to-day swing glycogen and its water alone can explain.
 function computeGlycogenSwingKg(bodyMassKg, heightCm, sex) {
   if (bodyMassKg === null || bodyMassKg === undefined || heightCm === null || heightCm === undefined) return null;
@@ -615,7 +615,7 @@ function desiredGradeLegend(name) {
 }
 
 // Every judge of a day's intake (Log, Home, Insight, the charts) reads this one grade: too low or
-// too high past Tune's limit (100%: never); between them dark green on the desired intake, lighter
+// too high past Plan's limit (100%: never); between them dark green on the desired intake, lighter
 // toward either limit. Today isn't over, so a low intake is only in progress.
 const IN_PROGRESS_NAME = 'In progress';
 const INTAKE_TONES = { 'Too low': 'too-low', 'On target': 'income', 'Too high': 'expense', [IN_PROGRESS_NAME]: 'still-short' };
@@ -821,13 +821,13 @@ function computeBmi(bodyMassKg, heightCm) {
   return Math.round((bodyMassKg / (heightM * heightM)) * 10) / 10;
 }
 
-// The inverse: the body mass a BMI implies at this height (Tune's healthy-BMI box).
+// The inverse: the body mass a BMI implies at this height (Plan's healthy-BMI box).
 function bodyMassKgFromBmi(bmi, heightCm) {
   const heightM = heightCm / 100;
   return Math.round(bmi * heightM * heightM * 10) / 10;
 }
 
-// The one healthy BMI band: Tune's verdict on a chosen healthy mass, and the green the Body
+// The one healthy BMI band: Plan's verdict on a chosen healthy mass, and the green the Body
 // Mass chart shades (BMI_HEALTHY_BAND). Both ends matter, so underweight is flagged too.
 const BMI_HEALTHY_MIN = 20;
 const BMI_HEALTHY_MAX = 25;
@@ -865,7 +865,7 @@ function withExplicitSign(value) {
   return value > 0 ? `+${value}` : String(value);
 }
 
-// The daily deficit Tune's D implies, signed negative for a deficit; null at zero or unset.
+// The daily deficit Plan's D implies, signed negative for a deficit; null at zero or unset.
 // Via calorieDesiredDetail (sleep-adjusted) with a full profile, so it matches the real
 // desired intake; else the plain weekly rate at this body mass.
 function desiredBalanceKcal(bodyMassKg) {
