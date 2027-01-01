@@ -175,7 +175,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   const maintenanceKcal = bmrShown !== undefined ? -Math.round(bmrShown + day.caloriesOut) : null;
   show('physique-maintenance', maintenanceKcal);
 
-  // The day's macros off its breakdown, floored as the Macronutrient card does.
+  // The day's macros off its breakdown, floored as the home page's Consumption card does.
   const breakdown = parsePhysiqueBreakdown(document.getElementById('physique-breakdown').value);
   // This day's own Micronutrient Gaps, off the breakdown as it stands in the form.
   renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown], { openDay: true }), '');
@@ -245,7 +245,7 @@ function updatePhysiqueDayFigures(sleepHours) {
     show(`physique-${id}-remain`, remains ? Math.round((desire - amount) * scale) / scale : null);
   });
 
-  // Amount green/red by the Status and Macronutrient cards' rules (health-chart.js).
+  // Amount green/red by the Status and Consumption cards' rules (health-chart.js).
   const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
   const teiGood = day.caloriesIn !== null ? intakeVerdict(day.caloriesIn, calDesired.kcal, day.date) : null;
   const balanceGood = ate && energy ? balanceOnDay(balanceVerdict(balance, balanceDesired, downward), teiGood, day.date) : null;
@@ -279,18 +279,14 @@ function updatePhysiqueDayFigures(sleepHours) {
   });
 
   // The same verdicts on the two cards' Totals and bars.
-  const macros = macroBands(healthEntries, macroG, dayIsOpen(day.date));
-  const exactly = (n) => ({ min: n, max: n });
-  paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Plan and Dietary Reference Intakes", [
-    [2, exactly(Math.round(calDesired.kcal)), verdictTone(teiGood), 'kcal'],
-    ...['protein', 'fiber', 'fat', 'carb'].map((key, i) => [3 + i, macros[key].band, macros[key].tone, 'g']),
-    [7, exactly(digDesired), verdictTone(tefGood), 'kcal'],
-  ]);
+  paintBreakdownDesire('physique-calc-breakdown-body', consumptionFigures(healthEntries, day.date, { kcal: day.caloriesIn, grams: macroG, tefKcal })
+    .map((figure, i) => ({ ...figure, column: 2 + i })));
   const activeMin = physiqueFieldNumber('activity-duration') || 0;
   const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
-  paintBreakdownDesire('physique-activity-breakdown-body', "The day's active minutes and the calories they burn, from Plan", [
-    [3, exactly(desiredMin), verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), 'min'],
-    [4, actDesiredKcal !== null ? exactly(actDesiredKcal) : null, verdictTone(aeeGood), 'kcal'],
+  const exactly = (n) => ({ min: n, max: n });
+  paintBreakdownDesire('physique-activity-breakdown-body', [
+    { column: 3, name: 'Dur', title: 'Active minutes', band: exactly(desiredMin), tone: verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), unit: 'min' },
+    { column: 4, name: 'Cal', title: 'Calories burned', band: actDesiredKcal !== null ? exactly(actDesiredKcal) : null, tone: verdictTone(aeeGood), unit: 'kcal' },
   ]);
 
   const short = ate && known(deltaMassPrimeG) && known(desiredGPerDay)

@@ -798,9 +798,8 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
 }
 
 // A breakdown's Total against the day's desired ranges, as bars under the table, both in the colour
-// of the day's verdict. `figures`: [column, desired band, tone, unit], a tone being null where
-// there is nothing to judge.
-function paintBreakdownDesire(tbodyId, title, figures) {
+// of the day's verdict. `figures`: rangeBar's own, each with the `column` its Total is in.
+function paintBreakdownDesire(tbodyId, figures) {
   const tbody = document.getElementById(tbodyId);
   const card = tbody.closest('.card');
   card.querySelector('.breakdown-bars')?.remove();
@@ -809,30 +808,12 @@ function paintBreakdownDesire(tbodyId, title, figures) {
   if (!total || physiqueMealMode) return;
   const bars = document.createElement('div');
   bars.className = 'macro-bars breakdown-bars';
-  bars.title = title;
-  const heads = card.querySelectorAll('thead th');
-  figures.forEach(([column, band, tone, unit]) => {
-    if (band) bars.appendChild(breakdownBar(heads[column], total.cells[column].textContent, band, tone, unit));
-    setTone(total.cells[column], tone);
+  figures.forEach((figure) => {
+    const cell = total.cells[figure.column];
+    if (figure.band) bars.appendChild(rangeBar({ ...figure, text: cell.textContent }));
+    setTone(cell, figure.tone);
   });
   card.appendChild(bars);
-}
-
-// One of those bars: the column's name, its Total over the band, and both figures.
-function breakdownBar(head, totalText, band, tone, unit) {
-  const row = document.createElement('div');
-  row.className = 'widget-row macro-row';
-  row.title = head.title;
-  const [name, bar, value] = ['', 'macro-bar', tone || ''].map((className) => {
-    const span = document.createElement('span');
-    span.className = className;
-    return span;
-  });
-  name.textContent = head.textContent;
-  value.textContent = withCommas(`${totalText} / ${formatProteinDesiredBand(band)} ${unit}`);
-  paintRangeBar(bar, Number(totalText.replaceAll(',', '')) || 0, band, tone ?? 'under');
-  row.append(name, bar, value);
-  return row;
 }
 
 // The per-ingredient table beside Consumption. Physique also mirrors the JSON into its

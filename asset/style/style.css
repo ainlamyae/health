@@ -885,7 +885,7 @@ body {
     white-space: nowrap;
 }
 
-/* Macronutrient: name, bar, figures; one grid, so the four bars share their ends. */
+/* Consumption and Workout: name, bar, figures; one grid, so the bars share their ends. */
 .macro-bars {
     display: grid;
     grid-template-columns: auto minmax(3rem, 1fr) auto;

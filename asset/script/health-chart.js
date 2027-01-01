@@ -119,8 +119,14 @@ function renderTodayGlanceCards(entries) {
 
   setStatusEnergyTile(entries, calories, activityKcal, tefKcalToday, sleepHours);
 
-  const grams = { protein, fiber, fat, carb };
-  Object.entries(macroBands(entries, grams, true)).forEach(([key, { band, tone }]) => setMacroBar(key, grams[key], band, tone));
+  // Whole grams, floored as the Log form's Total is, so neither claims a gram not fully there.
+  const grams = Object.fromEntries(Object.entries({ protein, fiber, fat, carb }).map(([key, g]) => [key, g === null ? null : Math.floor(g)]));
+  const tefKcal = calories === null ? null : Math.round(tefKcalToday ?? physiqueTefKcal(calories));
+  const unmeasured = calories === null ? '0' : '—';
+  document.getElementById('today-consumption').replaceChildren(
+    ...consumptionFigures(entries, localIso(), { kcal: calories === null ? null : Math.round(calories), grams, tefKcal })
+      .map((figure) => rangeBar({ ...figure, text: String(figure.amount ?? unmeasured) })),
+  );
 
   setTodayGlanceTile('today-sleep-duration', sleepHours, sleepDesired, 'hr', verdictTone(shareVerdict(sleepHours ?? 0, sleepDesired)));
   const windowText = sleepBedMin !== null && sleepWakeMin !== null
@@ -323,8 +329,7 @@ function etaText(entries, asOf = localIso()) {
   return `${days} ${days === 1 ? 'day' : 'days'} (${shortYearDate(isoFromDate(projection.etaDate))})`;
 }
 
-const MACRO_BAR_NAMES = { protein: 'Protein', fiber: 'Dietary fiber', fat: 'Fat', carb: 'Carbohydrate' };
-// Each bar ends this far past its range's maximum, so the four maximums line up.
+// Each bar ends this far past its range's maximum, so the maximums line up.
 const MACRO_BAR_HEADROOM = 1.25;
 
 // A range bar (.macro-bar): `amount` over its desired `band`, in the colour of `tone`.
@@ -336,20 +341,42 @@ function paintRangeBar(bar, amount, band, tone) {
     .forEach(([name, at]) => bar.style.setProperty(name, at));
 }
 
-// One macro's bar: the day's grams over its desired range. Blue while under it, since the day isn't
-// over; then the verdict's colour. Whole grams, floored so it never claims a gram not fully there.
-function setMacroBar(key, grams, band, tone) {
-  const under = grams === null || grams < band.min;
-  const shown = grams === null ? null : Math.floor(grams);
-  const value = document.getElementById(`today-${key}-value`);
-  value.textContent = withCommas(`${shown ?? '—'} / ${formatProteinDesiredBand(band)} g`);
-  setTone(value, !under ? tone : grams === null ? null : 'still-short');
+// One row of bars: a short name, the amount (`text`) over its desired range, and both figures.
+function rangeBar({ name, title, text, band, tone, unit }) {
+  const amount = Number(text.replaceAll(',', '')) || 0;
+  const desired = formatProteinDesiredBand(band);
+  const row = document.createElement('div');
+  row.className = 'widget-row macro-row';
+  const [label, bar, value] = ['', 'macro-bar', tone || ''].map((className) => Object.assign(document.createElement('span'), { className }));
+  label.textContent = name;
+  value.textContent = withCommas(`${text} / ${desired} ${unit}`);
+  paintRangeBar(bar, amount, band, tone ?? 'under');
+  const goal = band.min === band.max ? 'target' : 'range';
+  const left = amount < band.min ? `${Math.ceil(band.min - amount)} ${unit} to the ${goal}`
+    : amount > band.max ? `${Math.ceil(amount - band.max)} ${unit} over the ${goal}` : `${goal === 'range' ? 'in' : 'on'} the ${goal}`;
+  row.title = withCommas(`${title}: ${text} of ${desired} ${unit}, ${left}`);
+  row.append(label, bar, value);
+  return row;
+}
 
-  const row = document.getElementById(`today-${key}`);
-  paintRangeBar(row.querySelector('.macro-bar'), grams ?? 0, band, under ? 'under' : tone);
-  const left = under ? `${Math.ceil(band.min - (grams ?? 0))} g to the range`
-    : grams <= band.max || band.max === band.min ? 'in the range' : `${Math.ceil(grams - band.max)} g over the range`;
-  row.title = `${MACRO_BAR_NAMES[key]}: ${shown ?? 0} of ${formatProteinDesiredBand(band)} g, ${left}`;
+// What a day ate against its desired figures, in the breakdown's column order, for the home page's
+// Consumption card and the Log form's, so both read the same. `kcal` and `tefKcal` are null on a
+// day with nothing eaten; `tone` is null where there is nothing to judge.
+function consumptionFigures(entries, date, { kcal, grams, tefKcal }) {
+  const planMassKg = phaseMassKg(entries, date);
+  const kcalDesired = getCalorieDesired(entries, planMassKg).kcal;
+  const tefDesired = physiqueTefKcal(kcalDesired);
+  const macros = macroBands(entries, grams, dayIsOpen(date));
+  const exactly = (n) => ({ min: n, max: n });
+  const macro = (key, name, title) => ({ name, title, amount: grams[key] ?? null, ...macros[key], unit: 'g' });
+  return [
+    { name: 'Cal', title: 'Calories', amount: kcal, band: exactly(Math.round(kcalDesired)), tone: kcal === null ? null : intakeVerdict(kcal, kcalDesired, date), unit: 'kcal' },
+    macro('protein', 'Pro', 'Protein'),
+    macro('fiber', 'DF', 'Dietary fiber'),
+    macro('fat', 'Fat', 'Fat'),
+    macro('carb', 'Crb', 'Carbohydrate'),
+    { name: 'TEF', title: 'Thermic effect of food', amount: tefKcal, band: exactly(tefDesired), tone: verdictTone(verdictOnDay(tefVerdict(tefKcal, tefDesired, bodyMassHealthyIsDownward(entries, planMassKg)), date)), unit: 'kcal' },
+  ];
 }
 
 // `desired` is a number or a preformatted band string. `tone`: one of VERDICT_TONES.
@@ -694,7 +721,7 @@ function balanceVerdict(balanceKcal, desiredKcal, isCut) {
 }
 
 // Each macro's desired band and the colour of `grams` ({ protein, fiber, fat, carb }) against it, as the
-// Macronutrient card has them: over the band is still met, but for carbohydrate, which is a cap
+// Consumption cards have them: over the band is still met, but for carbohydrate, which is a cap
 // and only grey while under. On an `open` day anything under is still short. No colour where there
 // is no amount.
 function macroBands(entries, grams, open = false) {
