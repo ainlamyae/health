@@ -185,7 +185,8 @@ function updatePhysiqueDayFigures(sleepHours) {
   // The day's macros, off its totals (else its breakdown), floored as the home page's Consumption card does.
   const breakdown = parsePhysiqueBreakdown(document.getElementById('physique-breakdown').value);
   // This day's own Micronutrient Gaps, off the breakdown as it stands in the form.
-  renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown], { openDay: true }), '');
+  if (isMeal) renderMealMicronutrients(breakdown);
+  else renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown], { openDay: true }), '');
   const macroG = {};
   [['protein', 'protein-in', 'protein'], ['fiber', 'fiber', 'fiber'], ['fat', 'fat', 'fat'], ['carb', 'carbohydrate', 'carbohydrate']].forEach(([id, field, key]) => {
     const rows = breakdown.filter((r) => Number.isFinite(r[key]));
@@ -1376,6 +1377,28 @@ function renderPhysiqueNutrientRows(tbodyId, nutrients, amount, columns, emptyMe
   nutrients.forEach((n, i) => tbody.appendChild(physiqueNutrientRow(nutrients, i, amount)));
 }
 
+// A meal's own card: what its foods have, without the supplements, fullest bar first. Only the nutrients
+// a bar can be drawn for, less the macros Consumption has; the 🧬 table has them all.
+const MEAL_MACRO_NUTRIENTS = /^(Protein|Fat|Total lipid|Carbohydrate|Fib(re|er)|Sugars|Water|Energy|Calories)\b/i;
+function renderMealMicronutrients(breakdown) {
+  const { nutrients, missing } = aggregateMicronutrientIntake(null, null, [breakdown], { supplements: false });
+  const rich = nutrients.filter((n) => n.total > 0 && n.idealShare !== null && !MEAL_MACRO_NUTRIENTS.test(n.displayName))
+    .sort((a, b) => b.idealShare - a.idealShare);
+  const tbody = document.getElementById('meal-micro-body');
+  tbody.replaceChildren(...rich.map((n) => {
+    // A meal isn't a day, so nothing in it is short.
+    const level = nutrientLevelCell({ ...n, severity: null });
+    const bar = level.querySelector('.nutrient-level-bar');
+    bar.title = `${Math.round(n.idealShare * 100)}% of a day's need`;
+    bar.setAttribute('aria-label', bar.title);
+    const tr = document.createElement('tr');
+    tr.append(nutrientNameCell(n), level, makeCell(nutrientAmountText(n.total)), makeCell(n.unit));
+    return tr;
+  }));
+  if (!rich.length) tbody.append(renderEmptyRow(4, breakdown.length ? 'None of these foods has 🧬 Micronutrients pulled.' : 'Nothing calculated yet.'));
+  document.getElementById('meal-micro-missing').textContent = rich.length && missing.length ? `Not counted, no 🧬 yet: ${missing.join(', ')}` : '';
+}
+
 // The 🧬 row action: Health Insight's Micronutrient table for this one day (no
 // per-day column, as it equals the total). `routed`: open at …/micronutrient/<date>/.
 function openPhysiqueMicronutrients(p, routed = false) {
@@ -1443,6 +1466,7 @@ function syncPhysiqueMealMode() {
   ['physique-day-card', 'physique-sleep-card', 'physique-derived', 'physique-micro-gaps-card', 'physique-activity-breakdown'].forEach((id) => {
     document.getElementById(id).hidden = isMeal;
   });
+  document.getElementById('meal-micro-card').hidden = !isMeal;
   const dateInput = physiqueField('date');
   dateInput.disabled = isMeal;
   dateInput.required = !isMeal;

@@ -1194,6 +1194,7 @@ td:has(.btn) {
 
 /* A line under header rows, closing a table, or ending a group of rows. */
 #physique-micro-table thead th,
+#meal-micro-table thead th,
 #micronutrients-table thead th,
 #insight-micro-table thead th,
 #physique-table thead th,
@@ -1521,6 +1522,7 @@ td:has(.btn) {
 /* A nutrient's sources: opened by a tap on a phone only (below). */
 #insight-micro-table .nutrient-sources,
 #physique-micro-table .nutrient-sources,
+#meal-micro-table .nutrient-sources,
 #micronutrients-table .nutrient-sources,
 #reference-table .nutrient-sources {
     display: none;
@@ -1533,6 +1535,7 @@ td:has(.btn) {
 @media (max-width: 640px) {
     #insight-micro-table td.nutrient-name-cell,
     #physique-micro-table td.nutrient-name-cell,
+    #meal-micro-table td.nutrient-name-cell,
     #micronutrients-table td.nutrient-name-cell,
     #reference-table td.nutrient-name-cell {
         cursor: pointer;
@@ -1543,6 +1546,7 @@ td:has(.btn) {
 
     #insight-micro-table td.nutrient-sources-open .nutrient-sources,
     #physique-micro-table td.nutrient-sources-open .nutrient-sources,
+    #meal-micro-table td.nutrient-sources-open .nutrient-sources,
     #micronutrients-table td.nutrient-sources-open .nutrient-sources,
     #reference-table td.nutrient-sources-open .nutrient-sources {
         display: block;

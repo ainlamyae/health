@@ -203,8 +203,8 @@ function measurableMinimums(dailyDesired) {
 // Every nutrient eaten in [from, to], scaled per ingredient, plus the daily
 // supplements; `contributing`/`missing` say which ingredients made it in.
 // `breakdowns`: as aggregateFoodIntake's, each counted as one day. `openDay`: a day counts with
-// nothing eaten too, and every minimum its foods don't have is there at 0.
-function aggregateMicronutrientIntake(from, to, breakdowns = null, { openDay = false } = {}) {
+// nothing eaten too, and every minimum its foods don't have is there at 0. `supplements`: false for the food alone.
+function aggregateMicronutrientIntake(from, to, breakdowns = null, { openDay = false, supplements = true } = {}) {
   const rows = aggregateFoodIntake(from, to, breakdowns);
   const daysLogged = breakdowns
     ? breakdowns.filter((b) => openDay || b.length).length
@@ -248,7 +248,7 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null, { openDay = f
   // Supplements add amount × days, in the unit food already uses for that
   // nutrient (else its desired unit); a unit that can't convert is skipped.
   const supplementPerDay = new Map();
-  if (daysLogged > 0) {
+  if (supplements && daysLogged > 0) {
     dailySupplementNutrients(dailyDesired).forEach(({ name, unit: from, amount, food }) => {
       const unit = totals.get(name)?.unit || dailyDesired[name]?.unit || from;
       const perDay = convertNutrientAmount(name, amount, from, unit);
