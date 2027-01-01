@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.3.2 | docs(guide): explain Setting → Sleep and the new home cards |
+| (this commit) | 13.3.3 | docs(reference): add the sleep row, the city and the Sleep page |
+| `205d7e5` | 13.3.2 | docs(guide): explain Setting → Sleep and the new home cards |
 | `7e0d434` | 13.3.1 | test: cover sleep, the home cards and the desired activity |
 | `528e790` | **13.3.0** | feat(activity): edit the desired activity in Setting |
 | `61ab1a7` | **13.2.0** | feat(home): put Sleep first and Summary on the right |

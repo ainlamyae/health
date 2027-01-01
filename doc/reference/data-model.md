@@ -115,12 +115,16 @@ Every tab of the Google Sheet behind Health, column by column.
 
 | Key | Fields |
 |---|---|
-| `TUNE_JSON` | `goals`, the phases, oldest first, each with `start`, its `goal` and that phase's own targets; `parameters`, what the equations run on; `macro_rules`, DRI's rules for the macronutrients |
+| `PLAN_JSON` | `goals`, the phases, oldest first, each with `start`, its `goal` and that phase's own targets; `parameters`, what the equations run on; `macro_rules`, DRI's rules for the macronutrients |
+| `SLEEP_JSON` | `schedule`, the bed and wake times; `sleep_length_h`, `deprivation_pct_per_h` and `desired_h` |
 | `PROFILE_JSON` | `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `nutrient_gap_pct`, `supplements` |
 | `AI_JSON` | `provider`; `groq` and `openrouter`, each with `api_key` and `models`; `usda` with `api_key` |
 | `DRI_MICRO_JSON` | The daily amount of each vitamin, mineral and other nutrient |
 | `DISPLAY_JSON` | The [Display](../guide/setting.md) layout and theme |
+| `WIDGET_DEFAULT_CITY` | Not JSON: the city, as `Waterloo, ON`. Ledger's row too; here it picks the public holidays |
 | `INSIGHT_<MODE>_JSON` | That mode's last answer and its time; an `INSIGHT_PROTEIN_JSON` from before is kept and not read |
+
+### `PLAN_JSON`
 
 ```json
 {
@@ -132,6 +136,39 @@ Every tab of the Google Sheet behind Health, column by column.
   "macro_rules": { "protein_g_per_kg_lbm": { "min": 1.8, "max": 2.2 } }
 }
 ```
+
+| Part | Fields |
+|---|---|
+| A phase in `goals` | `start`, `goal` (`fat-loss`, `maintenance`, `lean-gain`, `recomposition`), `solve_for`, `weekly_fat_loss_kg`, `weekly_fat_loss_pct`, `intake_kcal`, `activity_min`, `activity_kcal`, `intake_tolerance_kcal`, `lean_gain_weekly_pct`, `recomposition_mass_kg`, `balance_weekly_kg`, `body_mass_healthy_kg`, `lbm_kg`, `tei_kcal`, and `macro_g` with `protein`, `fiber`, `fat` and `carb`, each a `min` and `max` |
+| `parameters` | `bmr_formula`, `bmr_basis`, `lbm_formula`, `bmr_cal_period_count`, `bmr_cal_limit_pct`, `bmr_cal_period_days`, `adaptation_pct_per_week`, `adaptation_pct_max`, `met_ml_o2_per_kg_min`, `tef_pct`, `tef_protein_pct`, `tef_carb_pct`, `tef_fat_pct`, `intake_low_pct`, `glycogen_swing_kg`, `rep_seconds`, `steps_per_min` |
+| `macro_rules` | `protein_g_per_kg_lbm`, `protein_g_per_kg_lean_gain`, `fat_pct_of_kcal` and `carb_pct_of_kcal`, each a `min` and `max`; `fiber_g_per_1000_kcal.min`, `fiber_g_per_kg.max` |
+
+- **Before version 13:** the row was `TUNE_JSON`, with sleep inside it. It is still read, and the next save renames it and moves the sleep out.
+- **Phases are safe:** only removing a phase on Plan may shorten `goals`; any other save that would is refused.
+
+### `SLEEP_JSON`
+
+```json
+{
+  "schedule": {
+    "work": { "bed": "23:00", "wake": "07:00" },
+    "off": { "bed": "00:30", "wake": "09:00" },
+    "work_days": [1, 2, 3, 4, 5],
+    "tolerance_min": 30
+  },
+  "sleep_length_h": 7.5,
+  "deprivation_pct_per_h": 3
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `schedule.work`, `schedule.off` | — | Bed and wake, `HH:MM` in 24 hours, on working days and on days off |
+| `schedule.work_days` | `[1, 2, 3, 4, 5]` | 1 Monday to 7 Sunday; a night counts for the day it ends on |
+| `schedule.tolerance_min` | 30 | Minutes off the times that are still green, 1 to 240 |
+| `sleep_length_h` | desired sleep | s: the sleep the plan assumes, hours |
+| `deprivation_pct_per_h` | 3 | γ: fat-loss efficiency lost for each hour short, % |
+| `desired_h` | 8 | Desired hours from an older sheet, used only with no `schedule` |
 
 - **Keys:** every key, its default and its page are listed in [Configuration](../development/configuration.md).
 

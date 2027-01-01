@@ -59,6 +59,7 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Add | Form | `/setting/activity/add/` | ➕ |
 | `<activity>` | Row | `/setting/activity/<activity>/` | Row ✏️ |
 | Duplicate | Sub-page | `/setting/activity/<activity>/duplicate/` | Row 📋 |
+| Sleep | Page | `/setting/sleep/` | 🌙 |
 | Display | Page | `/setting/display/` | 🖥️ |
 | AI | Page | `/setting/ai/` | 🤖 |
 | Add | Form | `/setting/add/` | Its address only |

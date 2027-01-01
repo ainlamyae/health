@@ -37,7 +37,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | ε | mL O₂ per kcal | — | 200 |
 | ρ | Energy in 1 kg of body fat | — | 7700 kcal |
 | f | TEF share of intake, % | `TEF_PERCENT_OF_INTAKE` | 13.5 (held to 0–90) |
-| s_des | Desired sleep, h | `SLEEP_DESIRED_HOURS` | 8 |
+| s_des | Desired sleep, h: the day's own in Setting → Sleep, the week's average in the plan | `SLEEP_SCHEDULE`, else `SLEEP_DESIRED_HOURS` | 8 |
 | s | Planned sleep, h | `PLAN_SLEEP_HOURS` | = s_des |
 | γ | Fat-loss efficiency lost per hour of short sleep, % | `SLEEP_DEPRIVATION_PCT_PER_HOUR` | 3 |
 | λ | Metabolic adaptation per week, % | `BMR_ADAPT_PCT_PER_WEEK` | 1 |
@@ -135,7 +135,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 | Figure | Formula | Used by |
 |---|---|---|
-| m̄ | mean of daily means over the L_p days ending at the newest reading before today | Every plan figure, Plan, Status |
+| m̄ | mean of daily means over the L_p days ending at the newest reading before today | Every plan figure, Plan, Summary |
 | EMA | ema(i) = α·v(i) + (1 − α)·ema(i−1), α = 2/(L_p + 1) | L_p-Day Average on every dated chart |
 | Body Mass L_p-Day Trend | EMA over L_p days, restarted after a gap over 14 days | Body Mass, Safe Pace |
 | Trend slope | ema(i) − ema(i − L_p) | Body Mass hover, in g/day |
@@ -327,7 +327,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | To go | abs(m̄ − m_des) kg, shown with ± ΔM_gly |
 | Time bar % | days elapsed / (days elapsed + t) × 100 |
 
-## Today's Status card
+## Today's Summary card
 
 | Row | Figure | Green when |
 |---|---|---|
@@ -344,6 +344,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 - **Macros:** Protein, Fiber, Fat and Carb tiles use the day's stored Physique figures and the bands above.
 - **Activity:** Cardio, NEAT and Strength split the day's entries by the Activity tab's Category; unscored.
 - **Sleep:** Duration is green from 85% of s_des, orange from 30%, red under that.
+- **Sleep window:** the further of bed and wake from its desired time: green within the tolerance, orange up to twice it, then red.
 
 ## Sleep chart axis
 
