@@ -648,6 +648,13 @@ function lerpHex(hexA, hexB, t) {
   return `rgb(${rgb.join(',')})`;
 }
 
+// Black or white, whichever reads better on a #rrggbb or rgb() colour (WCAG contrast, 4.5:1 or more).
+function readableTextOn(color) {
+  const rgb = color.startsWith('#') ? hexToRgb(color) : color.match(/\d+/g).map(Number);
+  const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff';
+}
+
 // Dot radius that shrinks with the range, like bar width: at most 80% of a day's slot.
 const POINT_RADIUS_SLOT_FRACTION = 0.4;
 

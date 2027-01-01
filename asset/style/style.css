@@ -43,7 +43,11 @@ textarea {
     --color-surface: #ffffff;
     --color-border: #c6c6c8;
     --color-text: #1f2937;
-    --color-text-muted: #8e8e93;
+    --color-text-muted: #6c6c70;
+    /* Green, red and orange as text: 4.5:1 or more on a card and on the page. */
+    --color-income-text: #1b7a34;
+    --color-danger-text: #d70015;
+    --color-caution-text: #b45309;
     --color-error-bg: #fef2f2;
     --radius-md: 8px;
     --radius-lg: 16px;
@@ -140,6 +144,9 @@ textarea {
     --color-border: #38383a;
     --color-text: #e2e8f0;
     --color-text-muted: #8e8e93;
+    --color-income-text: #30d158;
+    --color-danger-text: #ff453a;
+    --color-caution-text: #ff9f0a;
     --color-error-bg: #422006;
     --glass-bg: rgba(28, 28, 30, .55);
     --glass-bg-strong: rgba(28, 28, 30, .80);
@@ -639,7 +646,7 @@ header .btn:hover {
 
 .status {
     margin-top: var(--space-l);
-    color: var(--color-danger);
+    color: var(--color-danger-text);
     font-size: var(--text-body);
 }
 
@@ -679,7 +686,7 @@ header .btn:hover {
 
 /* showToast's error: red text and edge. */
 .toast.toast-error {
-    color: var(--color-danger);
+    color: var(--color-danger-text);
     border-color: var(--color-danger);
 }
 
@@ -1242,7 +1249,7 @@ td:has(.btn) {
 #insight-micro-table tr.nutrient-gap td:first-child,
 #physique-micro-table tr.nutrient-gap td:first-child,
 #micronutrients-table tr.nutrient-gap td:first-child {
-    color: var(--color-danger);
+    color: var(--color-danger-text);
 }
 
 /* A nutrient's sources: opened by a tap on a phone only (below). */
@@ -1374,11 +1381,16 @@ th.sortable:hover {
 }
 
 .income {
-    color: var(--color-income);
+    color: var(--color-income-text);
 }
 
 .expense {
-    color: var(--color-danger);
+    color: var(--color-danger-text);
+}
+
+/* Worth a look: body mass changing too slowly or too fast. */
+.caution {
+    color: var(--color-caution-text);
 }
 
 /* Neither good nor bad: a closed account, carbs under their band. */
@@ -1389,6 +1401,7 @@ th.sortable:hover {
 /* Figures line up on the last digit, header included. */
 .income,
 .expense,
+.caution,
 .neutral {
     text-align: right;
 }
@@ -1403,7 +1416,7 @@ th.sortable:hover {
 }
 
 .body-mass-plateau-note.warning {
-    color: var(--color-danger);
+    color: var(--color-danger-text);
     font-weight: 600;
 }
 
@@ -2130,7 +2143,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 .body-mass-progress-meter-pct.danger {
-    color: var(--color-danger);
+    color: var(--color-danger-text);
 }
 
 .hint {
@@ -2627,7 +2640,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 .formula-row input.formula-out-of-band,
 #reference-table input.formula-out-of-band {
     border-color: var(--color-danger);
-    color: var(--color-danger);
+    color: var(--color-danger-text);
     font-weight: 600;
 }
 
@@ -2923,7 +2936,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 
 /* .status is an error slot; this greens a success in it. */
 .status.status-ok {
-    color: var(--color-income);
+    color: var(--color-income-text);
 }
 
 /* --- Hub and pages (page-nav.js, router.js) ---------------------------------

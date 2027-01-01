@@ -54,7 +54,7 @@ function renderHealthHeatmap(entries) {
       if (!hidden.has(grade.name)) {
         cell.className = 'heat-graded';
         cell.style.background = grade.color;
-        cell.style.color = '#fff';
+        cell.style.color = readableTextOn(grade.color);
       }
       // Sign only on negatives, as every chart hover.
       const text = `${shortYearDate(iso)}: ${Math.round(balance)} kcal · ${grade.name}`;

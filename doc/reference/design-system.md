@@ -9,7 +9,8 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **One stylesheet:** pages and scripts carry no inline styles; scripts pass only numbers as custom properties (`--meter-pct`).
 - **Apple system palette:** iOS blue, green and red on an off-white (light) or true-black (dark) page.
 - **Light or dark:** follows the device, or the pick on Display (`theme-boot.js` sets `data-theme` on `<html>`).
-- **Six text colours:** text, muted, white, red, green, blue; nothing else.
+- **Seven text colours:** text, muted, white, red, green, orange, blue; nothing else.
+- **Contrast:** text is at least 4.5:1 on a card and on the page, in both themes.
 - **Four type sizes, one bold:** `system-ui` at 600 weight; no italic, no all-caps.
 - **Reuse before adding:** copy an existing block, row, table pattern or animation rather than writing new CSS.
 
@@ -21,7 +22,10 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--color-income` | `#34C759` | `#30D158` | Green: good, met |
 | `--color-danger` | `#FF3B30` | `#FF453A` | Red: bad, destructive |
 | `--color-text` | `#1F2937` | `#E2E8F0` | Body text |
-| `--color-text-muted` | `#8E8E93` | `#8E8E93` | Muted text, gray tile tint |
+| `--color-income-text` | `#1B7A34` | `#30D158` | Green as text |
+| `--color-danger-text` | `#D70015` | `#FF453A` | Red as text |
+| `--color-caution-text` | `#B45309` | `#FF9F0A` | Orange as text |
+| `--color-text-muted` | `#6C6C70` | `#8E8E93` | Muted text, gray tile tint |
 | `--color-muted` | `#64748B` | `#64748B` | Gray button background |
 | `--color-other` | `#7C3AED` | `#7C3AED` | Purple: AI tiles |
 | `--color-bg` | `#F4F4F4` | `#000000` | Page |
@@ -36,11 +40,12 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | text | `--color-text` | Everything by default |
 | muted | `--color-text-muted` | Hints, labels, secondary figures |
 | white | `#fff` | Text on a coloured button or cell |
-| red | `--color-danger` | Bad, over, missed, errors |
-| green | `--color-income` | Good, met |
+| red | `--color-danger-text` | Bad, over, missed, errors |
+| green | `--color-income-text` | Good, met |
+| orange | `--color-caution-text` | Body mass moving too slowly or too fast |
 | blue | `--color-primary` | Links |
 
-- **No new shades:** a new state reuses one of these six.
+- **No new shades:** a new state reuses one of these seven.
 - **On glass:** text uses `--glass-text` and `--glass-text-muted`, which resolve to text and muted.
 
 ## Surfaces
