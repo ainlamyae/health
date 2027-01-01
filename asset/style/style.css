@@ -1239,7 +1239,7 @@ td:has(.btn) {
     font-weight: 600;
 }
 
-/* A nutrient short of its daily desired value: a red edge (numbers stay legible). */
+/* A nutrient short of its daily desired value: a red edge, orange when mild (numbers stay legible). */
 #insight-micro-table tr.nutrient-gap td,
 #physique-micro-table tr.nutrient-gap td,
 #micronutrients-table tr.nutrient-gap td {
@@ -1250,6 +1250,44 @@ td:has(.btn) {
 #physique-micro-table tr.nutrient-gap td:first-child,
 #micronutrients-table tr.nutrient-gap td:first-child {
     color: var(--color-danger-text);
+}
+
+#insight-micro-table tr.nutrient-gap-mild td,
+#physique-micro-table tr.nutrient-gap-mild td,
+#micronutrients-table tr.nutrient-gap-mild td {
+    border-left-color: var(--chart-warn);
+}
+
+#insight-micro-table tr.nutrient-gap-mild td:first-child,
+#physique-micro-table tr.nutrient-gap-mild td:first-child,
+#micronutrients-table tr.nutrient-gap-mild td:first-child {
+    color: var(--color-caution-text);
+}
+
+/* A nutrient's average against its ideal: a bar, and Low or Very low (nutrientLevel). */
+.nutrient-level {
+    --level-tone: var(--chart-neutral);
+}
+
+.nutrient-level-mild {
+    --level-tone: var(--chart-warn);
+}
+
+.nutrient-level-severe {
+    --level-tone: var(--chart-bad);
+}
+
+.nutrient-level-bar {
+    display: block;
+    width: 3.5rem;
+    height: 6px;
+    background: linear-gradient(var(--level-tone), var(--level-tone)) 0 / calc(var(--level-pct) * 1%) 100% no-repeat var(--color-border);
+}
+
+@media (max-width: 640px) {
+    .table-compact .nutrient-level-bar {
+        width: 2.5rem;
+    }
 }
 
 /* A nutrient's sources: opened by a tap on a phone only (below). */
@@ -1949,6 +1987,21 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     .micro-gaps-rows {
         grid-template-columns: 1fr;
     }
+}
+
+/* Name, bar, figures; the last two fixed, so every bar lines up. */
+.gap-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.5rem 6.75rem;
+    align-items: center;
+}
+
+.gap-row .nutrient-level-bar {
+    width: 100%;
+}
+
+.gap-row > span:last-child {
+    text-align: right;
 }
 
 /* Micronutrient Gaps, full width under the glance columns. */

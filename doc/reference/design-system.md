@@ -133,6 +133,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Cells:** 2.5px side padding, so columns sit 5px apart in every table at every width.
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
 - **Dashed line:** 1px dashed above a Desire or Ideal/day row.
+- **Level bar (`.nutrient-level-bar`):** 6px, square, full at 100% of the ideal; gray, orange when low, red under half.
 - **Compact:** `.table-compact` drops row lines, keeping the line under the header.
 - **Row buttons:** ✏️ 📋 🧬 🗑️ always stay side by side on one line.
 

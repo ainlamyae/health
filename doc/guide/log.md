@@ -50,7 +50,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 
 - **➕ Add:** opens a blank day form.
 - **📍 Today:** opens today's row, or a new form dated today.
-- **🧬 (header):** nutrient totals over a range (1d, 1w default, 1m, 3m, 6m, 1y, All), with Total (period), Avg / day, Supp / day, Ideal / day and the unit once at the end.
+- **🧬 (header):** nutrient totals over a range (1d, 1w default, 1m, 3m, 6m, 1y, All), as **Daily Micronutrient**: Level, then Avg, Supp and Ideal, all per day, and the unit once at the end.
 - **Row actions:** ✏️ Edit, 📋 Duplicate, 🧬 Micronutrient, 🗑️ Delete.
 - **📷 Scan:** pick a meal photo; the AI lists the foods with portions, appends them to Consumption and runs Calculate.
 - **🧬 (form):** the day's Micronutrient view; the day must be saved first.

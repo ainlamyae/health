@@ -49,6 +49,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **Recomposition:** a dot at m̄ on the band, a hollow diamond (◇) at the latest reading, one mark at its centre; the left figure is m̄'s change over the last 28 days (`+0.3 kg in 28 days`); **above**/**below** is m̄'s distance from the centre. **in band** counts the unbroken days whose stored m_avg sat inside. A **drift** warning replaces the flat-trend one.
   - **Lean gain:** no target mass, so the dot shows the measured rate (m̄'s change over 28 days, %/week) on 0 to 2× the **target rate**; no time bar.
 - **Body Mass:** the last year's readings as a line, a dot on the latest, and the healthy body mass dashed, one line for each phase, broken on the day the next phase starts and coloured by its goal: Fat loss blue, Maintenance green, Recomposition yellow, Lean gain purple; no axes or figures. As tall as Progress. The full chart is on [Chart](chart.md).
+- **Micronutrient Gaps (Week):** every nutrient whose last-week average (supplements included) is low (orange) or very low (red), furthest short first, with the Micronutrient page's bar, full at the ideal.
   - **One day's own gaps:** the same card is on each day's Log form.
   - Shown as `average / ideal unit` (`0.006 / 1.6 g`), largest shortfall first, in two columns (one on a phone).
   - Reads **None** (all met) when there is no gap, and **no logged days** when the week is empty.

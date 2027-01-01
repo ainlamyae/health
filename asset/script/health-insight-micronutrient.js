@@ -53,18 +53,46 @@ function nutrientFamilyRank(name) {
   return 2;
 }
 
-// Short of its daily desired value: drawn red, and listed above every other row.
+// How far short: the bar's hover text and the gap cards' colour.
+const NUTRIENT_GAP_LEVELS = { mild: { word: 'Low', tone: 'caution' }, severe: { word: 'Very low', tone: 'expense' } };
+
+// A bar of the average against its minimum or ideal (full at 100%), orange or red when short.
+// Empty with no amount to compare with, or a limit, where a full bar would look good.
+function nutrientLevel(n) {
+  const box = document.createElement('div');
+  box.className = 'nutrient-level';
+  if (n.idealShare === null) return box;
+  const level = NUTRIENT_GAP_LEVELS[n.severity];
+  const pct = Math.round(n.idealShare * 100);
+  const bar = document.createElement('span');
+  bar.className = 'nutrient-level-bar';
+  bar.style.setProperty('--level-pct', Math.min(100, pct));
+  bar.title = `${pct}% of ideal${level ? ` — ${level.word.toLowerCase()}` : ''}`;
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', bar.title);
+  box.append(bar);
+  if (level) box.classList.add(`nutrient-level-${n.severity}`);
+  return box;
+}
+
+function nutrientLevelCell(n) {
+  const td = document.createElement('td');
+  td.append(nutrientLevel(n));
+  return td;
+}
+
+// Short of its daily desired value: orange or red, and listed above every other row.
 function nutrientIsGap(n) {
   return n.severity === 'severe' || n.severity === 'mild';
 }
 
-// The last red row, when other nutrients follow it.
+// The last gap row, when other nutrients follow it.
 function endsGapRows(nutrients, i) {
   return nutrientIsGap(nutrients[i]) && i + 1 < nutrients.length && !nutrientIsGap(nutrients[i + 1]);
 }
 
 // The last Nutrition Facts line, when other nutrients follow it (both tables draw a
-// rule there). Red rows sit above as their own block, so they take no part.
+// rule there). Gap rows sit above as their own block, so they take no part.
 function endsNutritionFactsLines(nutrients, i) {
   return !nutrientIsGap(nutrients[i]) && nutrients[i].factsLine && i + 1 < nutrients.length && !nutrients[i + 1].factsLine;
 }
@@ -164,13 +192,22 @@ function dailySupplementNutrients(dailyDesired) {
   });
 }
 
+// The minimums some pantry item's panel reports, as [name, unit]: what an eaten day could show.
+function measurableMinimums(dailyDesired) {
+  const reported = new Set(allNutritionEntries.flatMap((entry) => Object.keys(parseMicronutrients(entry.micronutrients) ?? {}))
+    .flatMap((name) => [name, GENERIC_PUFA_AS[name]]));
+  return Object.entries(dailyDesired).filter(([name, { kind, amount }]) => kind === 'floor' && amount && reported.has(name))
+    .map(([name, { unit }]) => [name, unit]);
+}
+
 // Every nutrient eaten in [from, to], scaled per ingredient, plus the daily
 // supplements; `contributing`/`missing` say which ingredients made it in.
-// `breakdowns`: as aggregateFoodIntake's, each counted as one day.
-function aggregateMicronutrientIntake(from, to, breakdowns = null) {
+// `breakdowns`: as aggregateFoodIntake's, each counted as one day. `openDay`: a day counts with
+// nothing eaten too, and every minimum its foods don't have is there at 0.
+function aggregateMicronutrientIntake(from, to, breakdowns = null, { openDay = false } = {}) {
   const rows = aggregateFoodIntake(from, to, breakdowns);
   const daysLogged = breakdowns
-    ? breakdowns.filter((b) => b.length).length
+    ? breakdowns.filter((b) => openDay || b.length).length
     : countMicronutrientLoggedDays(from, to);
 
   const totals = new Map();
@@ -201,6 +238,12 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
 
   // Read once: nutrientDailyDesired() re-parses a Setting on every call.
   const dailyDesired = withPhaseOf(to, nutrientDailyDesired);
+
+  if (openDay && daysLogged > 0) {
+    measurableMinimums(dailyDesired).forEach(([name, unit]) => {
+      if (!totals.has(name)) totals.set(name, { unit, total: 0, sources: [] });
+    });
+  }
 
   // Supplements add amount × days, in the unit food already uses for that
   // nutrient (else its desired unit); a unit that can't convert is skipped.
@@ -253,12 +296,13 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
     })
     // Zero with no (or a zero) desired amount says nothing; zero against a real one is a gap.
     .filter((n) => n.total !== 0 || (n.ideal !== null && n.ideal !== 0))
-    // Red rows (short of their desired amount) first; then facts lines with a desired
+    // Gap rows (short of their desired amount) first, severe before mild; then facts lines with a desired
     // amount in label order; then the others with one; then the rest: supplemented
     // first, then by family. Within each, the same order, alphabetical last.
     .sort((a, b) => {
       const aGap = nutrientIsGap(a);
       if (aGap !== nutrientIsGap(b)) return aGap ? -1 : 1;
+      if (aGap && a.severity !== b.severity) return a.severity === 'severe' ? -1 : 1;
       const aRank = a.factsLine ? factsRanks.get(a.name).rank : Infinity;
       const bRank = b.factsLine ? factsRanks.get(b.name).rank : Infinity;
       if (aRank !== bRank) return aRank - bRank;
@@ -425,15 +469,15 @@ function formatMicronutrientCoverageLine(data) {
   return `Based on ${data.contributing.length} ingredient${data.contributing.length === 1 ? '' : 's'} with pulled micronutrient data, over ${data.daysLogged} day${data.daysLogged === 1 ? '' : 's'} logged.`;
 }
 
-const MICRONUTRIENT_TABLE_COLUMN_COUNT = 6;
+const MICRONUTRIENT_TABLE_COLUMN_COUNT = 7;
 
 // At most 4 significant digits; 1000+ rounds to a whole number.
 const formatNutrientAmount = (value) => (Math.abs(value) >= 1000 ? Math.round(value) : Number(value.toPrecision(4)));
 const nutrientAmountText = (value) => (value !== null ? String(formatNutrientAmount(value)) : '');
 
-// A nutrient row's amount cells, then its unit once at the end. An Ideal in
+// A nutrient row's amount cells (`amounts`: total, perDay or both), then its unit once at the end. An Ideal in
 // another unit converts; one that can't keeps its own unit.
-function nutrientAmountCells(n, withPerDay) {
+function nutrientAmountCells(n, amounts) {
   const inRowUnit = (value) => (value === null || n.idealUnit === n.unit ? value : convertNutrientAmount(n.name, value, n.idealUnit, n.unit));
   const end = n.ideal ?? n.idealMax;
   const converts = end === null || inRowUnit(end) !== null;
@@ -441,8 +485,7 @@ function nutrientAmountCells(n, withPerDay) {
   const idealText = end === null ? ''
     : desiredAmountText({ amount: shown(n.ideal), max: shown(n.idealMax), maxFrom: n.idealMaxFrom }, nutrientAmountText) + (converts ? '' : ` ${n.idealUnit}`);
   return [
-    makeCell(nutrientAmountText(n.total)),
-    ...(withPerDay ? [makeCell(nutrientAmountText(n.perDay))] : []),
+    ...amounts.map((key) => makeCell(nutrientAmountText(n[key]))),
     makeCell(nutrientAmountText(n.supplementPerDay)),
     makeCell(idealText),
     makeCell(n.unit),
@@ -466,9 +509,9 @@ function renderMicronutrientInsightPreview(data, from, to) {
 
   data.nutrients.forEach((n, i) => {
     const tr = document.createElement('tr');
-    if (nutrientIsGap(n)) tr.classList.add('nutrient-gap');
+    if (nutrientIsGap(n)) tr.classList.add('nutrient-gap', `nutrient-gap-${n.severity}`);
     if (nutrientSectionEnd(data.nutrients, i)) tr.classList.add('nutrient-facts-end');
-    tr.append(nutrientNameCell(n), ...nutrientAmountCells(n, true));
+    tr.append(nutrientNameCell(n), nutrientLevelCell(n), ...nutrientAmountCells(n, ['total', 'perDay']));
     tbody.appendChild(tr);
   });
 }

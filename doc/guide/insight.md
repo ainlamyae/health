@@ -55,8 +55,9 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
   - **Avg/day:** divides by the days that have calculated data, not the range's calendar length.
 - **Micronutrient:** sums real panel data only, so coverage is partial; the AI is told a missing nutrient is not a zero.
   - **Daily supplements:** each of your daily supplements is added once per logged day, shown as **Supp / day**. List them in [DRI](dri.md).
-  - **Gaps:** a nutrient well under its Ideal / day is flagged red (mild or severe); running over is never flagged.
-  - **Order:** red rows (short of their ideal) first, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrient views on Physique use the same order.
+  - **Gaps:** a nutrient under the share of its Ideal / day set on [DRI](dri.md) (80% to start with) is low (orange bar and text), and very low (red) under half; running over is never flagged.
+  - **Level:** a bar of the average against its ideal, full at 100%; empty for a limit and for a nutrient with no ideal.
+  - **Order:** Very low rows, then Low ones, above a divider; then Nutrition Facts lines, then nutrients with an ideal, then the rest, each alphabetical. The 🧬 Micronutrient views on Physique use the same order.
   - **Hidden:** a nutrient at 0 with no ideal figure is left out.
 - **Activity:** minutes are net active time, so the AI judges training by reps and muscle coverage, not time.
 - **Protein:** uses the same figures as Protein Source Rotation, largest shortfall first.

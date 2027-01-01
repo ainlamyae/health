@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.21.0** | feat(dri): set the share of a minimum below which a nutrient is low |
+| (this commit) | **11.22.0** | feat(micronutrient): show each nutrient on a bar against its ideal |
+| `9350421` | **11.21.0** | feat(dri): set the share of a minimum below which a nutrient is low |
 | `1d991cd` | **11.20.0** | feat(chart): mark a finished day eaten too low |
 | `d2066bf` | **11.19.0** | feat(home): judge body mass by pace and intake within its tolerance |
 | `6ccbd72` | **11.18.0** | feat(log): celebrate the rolling average, not one reading |

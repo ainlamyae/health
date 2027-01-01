@@ -174,7 +174,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   // The day's macros off its breakdown, floored as the Macronutrient card does.
   const breakdown = parsePhysiqueBreakdown(document.getElementById('physique-breakdown').value);
   // This day's own Micronutrient Gaps, off the breakdown as it stands in the form.
-  renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown]), 'no foods calculated yet');
+  renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown], { openDay: true }), '');
   const macroG = {};
   [['protein', 'protein'], ['fiber', 'fiber'], ['fat', 'fat'], ['carb', 'carbohydrate']].forEach(([id, key]) => {
     const rows = breakdown.filter((r) => Number.isFinite(r[key]));
@@ -1343,25 +1343,25 @@ function updatePhysiqueBulkActionsUI() {
   document.getElementById('physique-bulk-calc-btn').disabled = !selected.some(eligibleForBulkCalc);
 }
 
-// One nutrient's table row; `withPerDay` adds the per-day average column.
-function physiqueNutrientRow(nutrients, i, withPerDay) {
+// One nutrient's table row; `amount` is its one amount column: total or perDay.
+function physiqueNutrientRow(nutrients, i, amount) {
   const n = nutrients[i];
   const tr = document.createElement('tr');
-  if (nutrientIsGap(n)) tr.classList.add('nutrient-gap');
+  if (nutrientIsGap(n)) tr.classList.add('nutrient-gap', `nutrient-gap-${n.severity}`);
   if (nutrientSectionEnd(nutrients, i)) tr.classList.add('nutrient-facts-end');
-  tr.append(nutrientNameCell(n), ...nutrientAmountCells(n, withPerDay));
+  tr.append(nutrientNameCell(n), nutrientLevelCell(n), ...nutrientAmountCells(n, [amount]));
   return tr;
 }
 
 // Fills a micronutrient table, or its empty row (`columns` wide) when there's nothing.
-function renderPhysiqueNutrientRows(tbodyId, nutrients, withPerDay, columns, emptyMessage) {
+function renderPhysiqueNutrientRows(tbodyId, nutrients, amount, columns, emptyMessage) {
   const tbody = document.getElementById(tbodyId);
   tbody.innerHTML = '';
   if (nutrients.length === 0) {
     tbody.appendChild(renderEmptyRow(columns, emptyMessage));
     return;
   }
-  nutrients.forEach((n, i) => tbody.appendChild(physiqueNutrientRow(nutrients, i, withPerDay)));
+  nutrients.forEach((n, i) => tbody.appendChild(physiqueNutrientRow(nutrients, i, amount)));
 }
 
 // The 🧬 row action: Health Insight's Micronutrient table for this one day (no
@@ -1374,7 +1374,7 @@ function openPhysiqueMicronutrients(p, routed = false) {
     ? aggregateMicronutrientIntake(p.date, p.date)
     : aggregateMicronutrientIntake(null, null, [parsePhysiqueBreakdown(p.breakdown)]);
 
-  renderPhysiqueNutrientRows('physique-micro-body', data.nutrients, false, 5, 'Nothing to show — see the coverage note above.');
+  renderPhysiqueNutrientRows('physique-micro-body', data.nutrients, 'total', 6, 'Nothing to show — see the coverage note above.');
   document.getElementById('physique-micro-modal').hidden = false;
 }
 
@@ -1393,7 +1393,7 @@ function renderMicronutrientsRange() {
     ? { from: localIso(), to: localIso() }
     : healthRangeDates(micronutrientsRangeSlug);
   const { nutrients } = aggregateMicronutrientIntake(from, to);
-  renderPhysiqueNutrientRows('micronutrients-body', nutrients, true, 6, 'No day in this range has 🧬 Micronutrients pulled.');
+  renderPhysiqueNutrientRows('micronutrients-body', nutrients, 'perDay', 6, 'No day in this range has 🧬 Micronutrients pulled.');
 }
 
 // Form field id suffix → entry property (sheet placement is PHYSIQUE_COLUMNS' job).

@@ -151,17 +151,17 @@ function renderTodayMicronutrientGaps() {
   const box = document.getElementById('today-micro-gaps');
   if (!box || typeof aggregateMicronutrientIntake !== 'function') return;
   const { from, to } = healthRangeDates('1w');
-  renderMicronutrientGaps(box, aggregateMicronutrientIntake(from, to), 'no logged days');
+  renderMicronutrientGaps(box, aggregateMicronutrientIntake(from, to, null, { openDay: true }), 'no logged days');
 }
 
-// Nutrients short of their desired amount in `data` (the Micronutrient tables' red), as
-// average / desired per day. Supplements included, via aggregateMicronutrientIntake.
+// Nutrients short of their desired amount in `data` (the Micronutrient tables' orange and red rows), as
+// the tables' own bar and average / desired per day. Supplements included, via aggregateMicronutrientIntake.
 function renderMicronutrientGaps(box, data, emptyText) {
-  const gaps = data.nutrients.filter((n) => n.severity === 'severe' || n.severity === 'mild');
+  const gaps = data.nutrients.filter(nutrientIsGap);
   // Small amounts keep their decimals, large ones read as whole numbers.
   const fmt = (v) => (v >= 100 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000);
   box.innerHTML = '';
-  const row = (label, text, tone) => {
+  const row = (label, text, tone, level = null) => {
     const div = document.createElement('div');
     div.className = 'widget-row';
     const name = document.createElement('span');
@@ -170,6 +170,10 @@ function renderMicronutrientGaps(box, data, emptyText) {
     value.textContent = text;
     if (tone) value.classList.add(tone);
     div.append(name, value);
+    if (level) {
+      name.after(level);
+      div.classList.add('gap-row');
+    }
     box.appendChild(div);
   };
   if (!data.daysLogged) return row('—', emptyText);
@@ -178,7 +182,7 @@ function renderMicronutrientGaps(box, data, emptyText) {
   gaps
     .map((n) => ({ n, perDay: convertNutrientAmount(n.name, n.perDay, n.unit, n.idealUnit) ?? n.perDay }))
     .sort((a, b) => a.perDay / a.n.ideal - b.perDay / b.n.ideal)
-    .forEach(({ n, perDay }) => row(n.displayName, `${fmt(perDay)} / ${n.ideal} ${n.idealUnit}`, 'expense'));
+    .forEach(({ n, perDay }) => row(n.displayName, `${fmt(perDay)} / ${n.ideal} ${n.idealUnit}`, NUTRIENT_GAP_LEVELS[n.severity].tone, nutrientLevel(n)));
 }
 
 // The Status card: today's energy balance, summing to the same dailyEnergyBalanceKcal the
