@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.4.1 | chore(cache): raise the file version to 75 |
+| (this commit) | **13.5.0** | feat(home): draw the maintenance band as one labelled bar |
+| `6e9ea6b` | 13.4.1 | chore(cache): raise the file version to 75 |
 | `00c0554` | **13.4.0** | feat(home): show the days in the phase on the Maintenance bar |
 | `adc7271` | 13.3.4 | docs: bring the README and the development notes up to date |
 | `6a969f0` | 13.3.3 | docs(reference): add the sleep row, the city and the Sleep page |

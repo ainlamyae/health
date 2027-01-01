@@ -8,6 +8,68 @@ const PROJECTION_METER_MARK_KG = 2;
 const PROJECTION_METER_MARK_DAYS = 28;
 const PROJECTION_AXIS_PAD_FRACTION = 0.08;
 
+// Maintenance and Recomposition: today's mass and m̄ ± its SD, over one bar: the glycogen band, the
+// lowest to the highest reading of the rolling window, and the desired mass. Red outside the band.
+const MASS_BAND_MAX_PAD = 0.6; // of the swing, how far past each end the bar can reach
+const MASS_BAND_ONE_LABEL_PCT = 20; // closer than this, the lowest and highest share a label
+function renderMassBand(entries) {
+  const $id = (id) => document.getElementById(`mass-band${id}`);
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const todayIso = isoFromDate(new Date());
+  const last = entries.filter((e) => e.category === 'Body Mass' && e.amount !== null)
+    .sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const band = maintenanceBand(last?.amount ?? null);
+  const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
+  const sdKg = bodyMassSdKg(entries);
+  const average = $id('-average');
+
+  $id('-latest-label').textContent = !last || last.date === todayIso ? 'Today' : `Latest, ${wordDate(new Date(`${last.date}T12:00:00`))}`;
+  $id('-latest').textContent = last ? `${round1(last.amount)} kg` : '—';
+  average.textContent = Number.isFinite(mBar) ? `${round1(mBar)}${sdKg === null ? '' : ` ± ${sdKg}`} kg` : '—';
+  average.classList.toggle('danger', band !== null && Number.isFinite(mBar) && !band.contains(mBar));
+  $id('-min').textContent = `min ${band ? round1(band.lowKg) : '—'}`;
+  $id('-max').textContent = `${band ? round1(band.highKg) : '—'} max`;
+  $id('-desired').textContent = band ? `${round1(band.centreKg)}` : '—';
+
+  const readings = band ? rollingReadingsKg(entries) : [];
+  const [lowest, highest] = readings.length ? [Math.min(...readings), Math.max(...readings)] : [null, null];
+  const pad = band ? band.swingKg * MASS_BAND_MAX_PAD : 0;
+  const from = band ? Math.max(Math.min(band.lowKg, lowest ?? Infinity), band.lowKg - pad) : 0;
+  const to = band ? Math.min(Math.max(band.highKg, highest ?? -Infinity), band.highKg + pad) : 1;
+  const pct = (kg) => Math.max(0, Math.min(100, ((kg - from) / (to - from)) * 100));
+  const place = (el, lowKg, highKg) => {
+    el.hidden = !(highKg >= lowKg);
+    el.style.setProperty('--from', pct(lowKg));
+    el.style.setProperty('--to', pct(highKg));
+  };
+  const [swing, range, below, above] = $id('').querySelectorAll('.mass-band-swing, .mass-band-range');
+  [swing, range, below, above].forEach((el) => { el.hidden = true; });
+  const marks = [['-min', band?.lowKg], ['-desired', band?.centreKg], ['-max', band?.highKg]];
+  if (band) {
+    place(swing, band.lowKg, band.highKg);
+    swing.title = `Glycogen band: ${round1(band.centreKg)} ± ${round1(band.swingKg)} kg`;
+  }
+  const [lowLabel, highLabel] = [$id('-lowest'), $id('-highest')];
+  [lowLabel, highLabel].forEach((el) => { el.textContent = ''; });
+  if (lowest !== null) {
+    const text = `Lowest to highest reading in the rolling window: ${round1(lowest)}-${round1(highest)} kg`;
+    place(range, Math.max(lowest, band.lowKg), Math.min(highest, band.highKg));
+    if (lowest < band.lowKg) place(below, lowest, Math.min(highest, band.lowKg));
+    if (highest > band.highKg) place(above, Math.max(lowest, band.highKg), highest);
+    [range, below, above, lowLabel, highLabel].forEach((el) => { el.title = text; });
+    if (pct(highest) - pct(lowest) < MASS_BAND_ONE_LABEL_PCT) {
+      lowLabel.textContent = round1(lowest) === round1(highest) ? `${round1(lowest)}` : `${round1(lowest)}-${round1(highest)}`;
+      marks.push(['-lowest', (lowest + highest) / 2]);
+    } else {
+      lowLabel.textContent = `${round1(lowest)}`;
+      highLabel.textContent = `${round1(highest)}`;
+      marks.push(['-lowest', lowest], ['-highest', highest]);
+    }
+  }
+  marks.forEach(([id, kg]) => $id(id).style.setProperty('--at', band ? pct(kg) : { '-min': 0, '-desired': 50, '-max': 100 }[id]));
+  $id('').style.setProperty('--desired', band ? pct(band.centreKg) : 50);
+}
+
 function renderHealthProjectionChart(entries) {
   const ctx = document.getElementById('health-projection-chart');
 
@@ -16,7 +78,6 @@ function renderHealthProjectionChart(entries) {
   const meterCallout = document.getElementById('body-mass-progress-meter-callout');
   const meterDone = document.getElementById('body-mass-progress-meter-done');
   const meterRemaining = document.getElementById('body-mass-progress-meter-remaining');
-  const meterPhase = document.getElementById('body-mass-progress-meter-phase');
   const meterHealthy = document.getElementById('body-mass-progress-meter-healthy');
   const meterDoneLabel = document.getElementById('body-mass-progress-meter-done-label');
   const meterRemainingLabel = document.getElementById('body-mass-progress-meter-remaining-label');
@@ -28,7 +89,6 @@ function renderHealthProjectionChart(entries) {
   const timeEta = document.getElementById('time-progress-meter-eta');
   const [meterTrack, timeTrack] = document.querySelectorAll('.body-mass-progress-meter-track');
   const meterToday = document.getElementById('body-mass-progress-meter-today');
-  const dashes = document.querySelectorAll('.body-mass-progress-meter-dash');
   const etaEl = document.getElementById('body-mass-projection-eta');
   const plateauNote = document.getElementById('body-mass-plateau-note');
   const showText = (el, text) => { el.textContent = text; };
@@ -46,27 +106,24 @@ function renderHealthProjectionChart(entries) {
   });
   [meterTrack, timeTrack].forEach((track) => track.style.removeProperty('--mark-step'));
   [meterFill, meterCallout, meterDone, meterRemaining].forEach((el) => el.classList.remove('danger'));
-  [meterDone, meterPhase, meterRemaining, timeElapsed, timeRemaining].forEach((el) => { el.textContent = '—'; });
+  [meterDone, meterRemaining, timeElapsed, timeRemaining].forEach((el) => { el.textContent = '—'; });
   [meterCallout, meterHealthy, timeEta, etaEl, plateauNote].forEach((el) => { el.textContent = ''; });
   plateauNote.classList.remove('warning');
   // The goal's own words from the first day, before there are readings to fill them.
   const goal = bodyMassGoal();
-  document.querySelector('#body-mass-progress-meter h3').textContent = `Progress (${BODY_MASS_GOAL_LABELS[goal]})`;
-  meterDoneLabel.textContent = goal === 'fat-loss' ? 'lost' : goal === 'lean-gain' ? 'gaining' : `in ${dayCount(MASS_CHANGE_SPAN_DAYS)}`;
-  meterRemainingLabel.textContent = goal === 'fat-loss' ? 'left' : goal === 'lean-gain' ? 'target rate' : 'from centre';
+  document.getElementById('progress-title').textContent = `Progress (${BODY_MASS_GOAL_LABELS[goal]})`;
+  meterDoneLabel.textContent = goal === 'fat-loss' ? 'lost' : 'gaining';
+  meterRemainingLabel.textContent = goal === 'fat-loss' ? 'left' : 'target rate';
   timeElapsedLabel.textContent = isBalanceGoal() ? 'weeks in range' : 'elapsed';
   timeRemainingLabel.textContent = 'ahead';
   meterWrap.classList.remove('is-band');
-  [meterToday, ...dashes].forEach((mark) => { mark.hidden = true; });
-  if (goal === 'maintenance') {
-    meterDoneLabel.textContent = 'min';
-    meterRemainingLabel.textContent = 'max';
-  }
-  // Maintenance's one bar has the days since its phase started, today's too, between the two ends.
-  const phase = phaseToday();
-  if (phase) showText(meterPhase, dayCount(Math.max(1, daysBetween(phase.start, isoFromDate(new Date())) + 1)));
-  meterPhase.parentElement.hidden = goal !== 'maintenance';
-  meterWrap.classList.toggle('is-maintenance', goal === 'maintenance');
+  meterToday.hidden = true;
+  const phase = isBalanceGoal() ? phaseToday() : null;
+  document.getElementById('progress-phase-days').textContent = phase
+    ? dayCount(Math.max(1, daysBetween(phase.start, isoFromDate(new Date())) + 1)) : '';
+  document.getElementById('mass-band').hidden = !isBalanceGoal();
+  meterWrap.classList.toggle('is-mass-band', isBalanceGoal());
+  if (isBalanceGoal()) renderMassBand(entries);
   timeWrap.hidden = goal === 'lean-gain' || goal === 'maintenance';
   timeRemaining.parentElement.hidden = isBalanceGoal();
 
@@ -117,48 +174,15 @@ function renderHealthProjectionChart(entries) {
   }
 
   if (isBalance) {
-    // A dot at m̄ on the band, one mark at its centre. Maintenance names the
-    // band's two ends and marks m̄ ± its standard deviation (dashes) and the
-    // lowest and highest of its readings (arrowheads); Recomposition reads the change.
-    const change = storedMassChange(storedMassByDate(), todayIso);
-    if (goal !== 'maintenance' && change !== null) {
-      showText(meterDone, `${withExplicitSign(round1(change.changeKg))} kg`);
-      meterDoneLabel.textContent = `in ${dayCount(change.days)}`;
-    }
+    // The bar itself is renderMassBand's.
     if (band !== null && Number.isFinite(mBar)) {
-      const inBand = band.contains(mBar);
-      meterWrap.classList.add('is-band');
-      const bandPct = (kg) => ((kg - band.lowKg) / (2 * band.swingKg)) * 100;
-      setMeter(meterWrap, meterTrack, clampPct(bandPct(mBar)), 50);
-      meterWrap.style.setProperty('--fill-pct', `${Math.round(Math.max(0, 1 - Math.abs(mBar - band.centreKg) / band.swingKg) * 100)}`);
-      showCallout();
-      showToday(bandPct(lastBodyMass));
-      if (goal === 'maintenance') {
-        showText(meterDone, `${round1(band.centreKg)} - ${round1(band.swingKg)}`);
-        showText(meterRemaining, `${round1(band.centreKg)} + ${round1(band.swingKg)}`);
-        meterDoneLabel.textContent = 'kg min';
-        meterRemainingLabel.textContent = 'kg max';
-        const sdKg = bodyMassSdKg(entries);
-        // A mark past an end of the band isn't drawn.
-        const readings = rollingReadingsKg(entries);
-        [Math.min(...readings), Math.max(...readings), mBar - sdKg, mBar + sdKg].forEach((kg, i) => {
-          dashes[i].hidden = !sdKg || !band.contains(kg);
-          dashes[i].style.left = `${bandPct(kg)}%`;
-        });
-      } else {
-        showText(meterHealthy, `→ ${round1(band.centreKg)} ± ${round1(band.swingKg)} kg`);
-        meterRemainingLabel.textContent = mBar < band.centreKg ? 'below' : 'above';
-        showText(meterRemaining, `${round1(Math.abs(mBar - band.centreKg))} kg`);
-        meterRemaining.classList.toggle('danger', !inBand);
-      }
-
       const { weeks, held } = maintenanceWeeksInBand(storedMassByDate(), band, todayIso);
       if (weeks) {
         setMeter(timeWrap, timeTrack, (held / weeks) * 100, 100 / weeks);
         timeWrap.style.setProperty('--fill-pct', '100');
         showText(timeElapsed, `${held} of ${weeks === BAND_WEEKS ? 'the last ' : ''}${weeks}`);
       }
-      if (!inBand) showText(etaEl, `Outside the maintenance band — intake target adjusted toward ${round1(band.centreKg)} kg`);
+      if (!band.contains(mBar)) showText(etaEl, `Outside the maintenance band — intake target adjusted toward ${round1(band.centreKg)} kg`);
     }
   } else if (isLeanGain) {
     // No target mass, so the scale checks only the rate: m̄'s change over MASS_CHANGE_SPAN_DAYS

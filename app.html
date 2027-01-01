@@ -83,26 +83,43 @@
 
 
         <div class="card body-mass-progress-meter" id="body-mass-progress-meter" data-card="progress">
-            <h3>Progress</h3>
+            <h3><span id="progress-title">Progress</span><span id="progress-phase-days"></span></h3>
+            <!-- Maintenance and Recomposition (renderMassBand, health-chart-projection.js). -->
+            <div id="mass-band" hidden>
+                <div class="mass-band-figures">
+                    <span><span id="mass-band-latest-label">Today</span> <strong id="mass-band-latest">—</strong></span>
+                    <span title="Rolling average ± the standard deviation of its readings">Average <strong id="mass-band-average">—</strong></span>
+                </div>
+                <div class="mass-band-scale">
+                    <div class="mass-band-labels">
+                        <span id="mass-band-lowest"></span>
+                        <span id="mass-band-highest"></span>
+                    </div>
+                    <div class="mass-band-track">
+                        <div class="mass-band-swing"></div>
+                        <div class="mass-band-range"></div>
+                        <div class="mass-band-range is-out"></div>
+                        <div class="mass-band-range is-out"></div>
+                        <div class="mass-band-desired"></div>
+                    </div>
+                    <div class="mass-band-labels">
+                        <span id="mass-band-min">min —</span>
+                        <span id="mass-band-desired">—</span>
+                        <span id="mass-band-max">— max</span>
+                    </div>
+                </div>
+            </div>
             <div class="body-mass-progress-meter-track-wrap">
                 <span class="body-mass-progress-meter-callout" id="body-mass-progress-meter-callout"></span>
                 <div class="body-mass-progress-meter-track">
                     <div class="body-mass-progress-meter-fill" id="body-mass-progress-meter-fill"></div>
                 </div>
                 <span class="body-mass-progress-meter-today" id="body-mass-progress-meter-today" hidden></span>
-                <span class="body-mass-progress-meter-dash is-lowest" hidden></span>
-                <span class="body-mass-progress-meter-dash is-highest" hidden></span>
-                <span class="body-mass-progress-meter-dash" hidden></span>
-                <span class="body-mass-progress-meter-dash" hidden></span>
             </div>
             <div class="body-mass-progress-meter-stats">
                 <span class="body-mass-progress-meter-stat">
                     <span id="body-mass-progress-meter-done" class="body-mass-progress-meter-pct">—</span>
                     <span id="body-mass-progress-meter-done-label" class="body-mass-progress-meter-stat-label">lost</span>
-                </span>
-                <span class="body-mass-progress-meter-stat" hidden>
-                    <span id="body-mass-progress-meter-phase" class="body-mass-progress-meter-pct">—</span>
-                    <span class="body-mass-progress-meter-stat-label">in this phase</span>
                 </span>
                 <span class="body-mass-progress-meter-stat">
                     <span id="body-mass-progress-meter-remaining" class="body-mass-progress-meter-pct">—</span>
