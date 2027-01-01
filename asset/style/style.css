@@ -1491,7 +1491,7 @@ th.sortable:hover {
 
 /* Each phase in its goal's colour; Fat loss is the first. */
 .body-mass-spark .body-mass-spark-healthy {
-    stroke: var(--chart-bad);
+    stroke: var(--chart-blue);
     stroke-dasharray: 6 6;
     stroke-linecap: butt;
 }
@@ -1505,7 +1505,7 @@ th.sortable:hover {
 }
 
 .body-mass-spark .body-mass-spark-healthy[data-goal="lean-gain"] {
-    stroke: var(--chart-blue);
+    stroke: var(--chart-purple);
 }
 
 /* What Display leaves alone on its line. */
@@ -1925,7 +1925,12 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 
 .body-mass-progress-meter {
     margin-top: var(--space-m);
-    /* Red to green with --fill-pct (set in JS). */
+    /* One calm blue, dark enough for the bubble's white text: far from the goal isn't bad. */
+    --meter-tone: color-mix(in srgb, var(--color-primary) 80%, #000);
+}
+
+/* A band or a rate: green on target to red at its ends, with --fill-pct (set in JS). */
+.body-mass-progress-meter.is-band {
     --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
 }
 
@@ -2032,8 +2037,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 #body-mass-progress-meter.is-band > .body-mass-progress-meter-track-wrap .body-mass-progress-meter-fill {
     width: 8px;
     margin-left: calc(var(--meter-pct, 0) * 1% - 4px);
-    background-image: none;
-    background-color: var(--meter-tone);
 }
 
 /* Maintenance: m̄ ± its standard deviation; blue arrowheads, its lowest and highest reading. */
@@ -2074,17 +2077,12 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     transform: rotate(45deg);
 }
 
-/* One gradient sized to the whole track, so growing the bar reveals more of it. */
 .body-mass-progress-meter-fill {
     /* --meter-pct: how far along (health-chart.js). */
     width: calc(var(--meter-pct, 0) * 1%);
     height: 100%;
     border-radius: 999px;
-    /* A smooth blend, warm to green as the goal nears. */
-    background-image: linear-gradient(to right,
-        #ef4444, #f97316, #f59e0b, #84cc16, #22c55e);
-    background-size: calc(10000% / var(--fill-pct, 100)) 100%;
-    background-position: left;
+    background: var(--meter-tone);
 }
 
 .body-mass-progress-meter-stats {
