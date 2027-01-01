@@ -53,14 +53,14 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `plain` | Paper, Privacy and Copyright: their bars and moves; the licence |
 | `copy` | The tab's copy of the sheet: opening on it, a changed sheet, no API keys, sign-out |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
-| `rest` | A group's page: figures, Time per Unit, rest timer and its stop question, beeps, gym music, lock-screen controls |
-| `display` | Setting → Display: order, hidden pages and cards, theme; the home cards |
+| `rest` | A group's page: figures, Time per Unit, rest timer and its stop question, beeps, gym music, lock-screen controls; the music through Setting, Paper and Privacy |
+| `display` | Setting → Display: order, hidden pages and cards, theme; the home cards; Setting → Activity |
 | `level` | Nutrients short of their ideal: the bars and colours in the tables and on the home card |
 | `verdict` | Green, orange or red on the Status card and a day's form; a day with nothing logged; text contrast |
 | `progress` | The Progress card's words under each goal: a loss, a gain, no reading yet |
-| `profile` | Setting, and what about you Tune and DRI save |
-| `phase` | The phase history: Tune's table, each day on its own phase, what each Insight mode sends |
-| `merge` | Setting's JSON rows; the Setting, Tune and DRI pages, with Tune's paired boxes; emoji buttons at work |
+| `profile` | Setting, and what about you Plan and DRI save |
+| `phase` | The phase history: Plan's table, each day on its own phase, what each Insight mode sends |
+| `merge` | Setting's JSON rows; the Setting, Plan and DRI pages, with Plan's paired boxes; emoji buttons at work |
 
 ## API keys
 

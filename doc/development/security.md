@@ -36,9 +36,8 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 | AI: Food Insight | **Send to AI** | Age, sex, height, body mass, ingredient list by Group and your question |
 | AI: Micronutrient Insight | **Send to AI** | Age, sex, height, body mass, USDA-measured nutrient totals and their Ideal/day figures |
 | AI: Activity Insight | **Send to AI** | Activity-type, per-phase and per-muscle-group breakdown |
-| AI: Protein Insight | **Send to AI** | Protein per tracked source against its desired share |
 | AI: Plan Insight | **Send to AI** | Plan settings (height, age, sex, body mass, desired activity, fat-loss rate, protein rule) and averages |
-| AI: Pattern Insight | **Send to AI** | Profile and period averages over Tune's L_p days |
+| AI: Pattern Insight | **Send to AI** | Profile and period averages over Plan's L_p days |
 | USDA | Pantry lookup or Calculate fallback | The ingredient name |
 
 ## Content-Security-Policy
@@ -52,7 +51,7 @@ GitHub Pages can't send headers, so every page (`app.html`, each stub, `404.html
 | `style-src` | `'self'`, `'unsafe-inline'` (inline `style` attributes from the app and Google sign-in), `accounts.google.com/gsi/style` |
 | `img-src` | `'self'`, `data:`, `blob:`, any `https:` (Activity images are URLs from the sheet) |
 | `connect-src` | `'self'`, Sheets, `www.googleapis.com`, Google sign-in, jsDelivr, Groq, OpenRouter, USDA |
-| `frame-src` | Google sign-in, `docs.google.com`, `drive.google.com` (Picker) |
+| `frame-src` | `'self'` (Paper, Privacy and Copyright over the app), Google sign-in, `docs.google.com`, `drive.google.com` (Picker) |
 | `object-src` | `'none'` |
 | `base-uri`, `form-action` | `'self'` |
 

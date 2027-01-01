@@ -54,6 +54,7 @@ Every folder and file in the repository, one line each.
 | `version.js` | `APP_VERSION`, written by `script/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, account menu, theme change, shortcuts |
 | `router.js` | Page, form and row addresses, history steps, moving between Health and Setting in place |
+| `plain-frame.js` | Paper, Privacy and Copyright in a frame over the app |
 | `rest-timer.js` | Workout: the rest countdown, its beeps, and what the lock screen shows of it |
 | `gym-music.js` | Workout: random gym music, faded out under the beeps, and the lock screen's controls |
 | `side-nav.js` | Showing and hiding the sidebar |
@@ -62,7 +63,7 @@ Every folder and file in the repository, one line each.
 | `page-nav.js` | Tiles, breadcrumb, sidebar links, bottom bar and badges |
 | `section-page.js` | Rebuilds `app.html` in each stub |
 | `phase.js` | The phase history: each phase's start date, and the settings a day was under |
-| `setting-group.js` | The profile, Tune, DRI, AI and Insight settings as JSON rows |
+| `setting-group.js` | The profile, Plan, DRI, AI and Insight settings as JSON rows |
 | `setting.js` | Setting page, default notes, masking, `saveSettingValues` |
 
 ## Health scripts
@@ -78,8 +79,8 @@ Every folder and file in the repository, one line each.
 | `health-physique.js` | Physique block: one row per day, form, and the entries every chart reads |
 | `health-meal.js` | Meal page: a card per dateless row, and adding the ticked ones to a day |
 | `health-physique-breakdown.js` | Physique's Calculate, Combine & Sort (merged rows summed), line sums (`300-100g`), split rounding, toast order, Consumption autocomplete |
-| `health-activity-catalogue.js` | `Activity` tab catalogue: plan table, Workout, MET and muscle lookups |
-| `health-activity.js` | Activity block: logged-today ticks, Log a Workout |
+| `health-activity-catalogue.js` | `Activity` tab catalogue: cards, the activity form, Setting's table and Desired Activity card, MET and muscle lookups |
+| `health-activity.js` | Activity block: today's logged exercises, Log a Workout |
 | `health-activity-estimator.js` | Workout note parsing and MET-based burn |
 | `health-chart.js` | Shared chart helpers, the Today cards, range control |
 | `health-chart-body-mass.js` | Body Mass chart |
@@ -96,12 +97,12 @@ Every folder and file in the repository, one line each.
 | `health-chart-heatmap.js` | Daily Progress heatmap |
 | `health-chart-protein-rotation.js` | Protein Source Rotation bars and donut |
 | `health-chart-activity-rotation.js` | Activity Rotation bars and donut |
-| `health-tune-field.js` | Tune field definitions and input helpers |
-| `health-tune-render.js` | Tune's substituted formulas and section renderers |
-| `health-tune.js` | Tune block: solve for any field, BMR switch, save to `Setting` |
+| `health-tune-field.js` | Plan field definitions and input helpers |
+| `health-tune-render.js` | Plan's substituted formulas and section renderers |
+| `health-tune.js` | Plan block: solve for any field, BMR switch, save to `Setting` |
 | `health-tune-calibration.js` | BMR calibration from logged data |
 | `health-reference-table.js` | DRI's tables, their links and the calculation; no page code |
-| `health-reference-macro.js` | DRI's protein, fiber, fat and carbohydrate bands, shared with Tune's Save |
+| `health-reference-macro.js` | DRI's protein, fiber, fat and carbohydrate bands, shared with Plan's Save |
 | `health-reference-note.js` | DRI's hover texts |
 | `health-reference-intake.js` | The DRI page |
 | `health-insight-wellness.js` | Insight shared helpers and Wellness mode |
@@ -109,7 +110,6 @@ Every folder and file in the repository, one line each.
 | `health-insight-food.js` | Insight Food mode |
 | `health-insight-micronutrient.js` | Insight Micronutrient mode; the unit-column amount cells all three Micronutrients tables share |
 | `health-insight-activity.js` | Insight Activity mode |
-| `health-insight-protein.js` | Insight Protein mode |
 | `health-insight-plan.js` | Insight Plan mode |
 | `health-insight-pattern.js` | Insight Pattern mode |
 | `health-insight.js` | Insight panel: modes, AI call, saved reports |

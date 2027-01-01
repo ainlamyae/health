@@ -51,11 +51,13 @@ flowchart TD
 
 ## Pages
 
-- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/log/`), and Setting (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/tune/`, `/setting/dri/`.
+- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/log/`), and Setting (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/plan/`, `/setting/dri/`, `/setting/activity/`, `/setting/display/`, `/setting/ai/`.
 - **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ. `script/page.cjs` writes them from the page list, `route.js`.
 - **Loader:** `section-page.js` fetches `app.html`, replays its head, body and scripts into the stub, and hides the other section.
 - **Hidden, not removed:** the rest stays in the DOM, so every renderer finds its elements.
 - **Routing:** `router.js` reads the rest of the path from `healthSectionPage.route`, opens that page or form, and keeps the address in step.
+- **One slug, two pages:** `activity` is a page in both sections; a slug is looked up in the section on screen (`routedPanel`, `router.js`).
+- **Moved pages:** an old address is swapped for the new one before the router reads it (`MOVED_PAGES`, `router.js`): `/setting/tune/` is `/setting/plan/`.
 - **Row addresses:** `/pantry/<name>/`, `/log/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
 - **Slugs:** lowercase with hyphens, set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
@@ -105,8 +107,9 @@ flowchart TD
 ## What each page loads
 
 - **Health pages:** Setting, Activity, Physique and Nutrition, in batched reads (see [Data access](data-access.md)).
-- **Setting:** the Setting tab; Tune and DRI read the log too.
+- **Setting:** the Setting tab; its Plan, DRI and Activity pages read the log and the Activity tab too.
 - **Between Health and Setting:** no page load; the router shows the other section in place and reads its tabs again (`enterSection`, `router.js`).
+- **Paper, Privacy and Copyright:** signed in, they open in a frame over the app at their own address (`plain-frame.js`), so the music and rest timer go on. Opened directly, reloaded or signed out, they load as pages of their own.
 - **Opens on:** the tab's copy of the sheet, on every page but Setting's, then the sheet itself (see [Data access](data-access.md#caching)).
 - **Only what is on screen is drawn:** the home page's cards and each block wait until they are shown.
 - **One-off repairs** (missing figures, unit amounts into grams) run when the browser is idle.
@@ -125,9 +128,9 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Core | `config.js`, `auth.js`, `drive.js`, `sheet.js`, `cache.js`, `offline.js`, `shared.js`, `ui-helper.js`, `ai.js` |
 | Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Charts | `chart-base.js`, `health-math.js`, `health-chart.js`, `health-chart-*.js` |
-| Pages | `health-activity*.js`, `health-physique*.js`, `health-meal.js`, `phase.js`, `setting-group.js`, `setting.js` |
-| Insight, Tune and DRI | `health-insight-*.js`, `health-insight.js`, `health-tune*.js`, `health-reference-*.js`, the two rotation charts |
-| Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `side-nav.js`, `page-nav.js` |
+| Pages | `health-activity*.js`, `health-physique*.js`, `health-meal.js`, `phase.js`, `setting-group.js`, `setting.js`, `display.js`, `rest-timer.js`, `gym-music.js` |
+| Insight, Plan and DRI | `health-insight-*.js`, `health-insight.js`, `health-tune*.js`, `health-reference-*.js`, the two rotation charts |
+| Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `plain-frame.js`, `side-nav.js`, `page-nav.js` |
 | Stubs only | `section-page.js` |
 
 - **Order matters:** a file may use globals from any file above it at load time, and from any file once boot runs.
