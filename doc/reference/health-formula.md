@@ -370,6 +370,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 - **Tunable:** each activity's **Time per Unit** (u, seconds per rep or step); blank uses `WORKOUT_REP_SEC` (tempo) or `WORKOUT_STEPS_PER_MIN`; holds and minutes carry their own time.
 - **Note lines:** `30x Name` (30 reps), `3x10 Name` (30 reps), `135sec Name`, `30min Name`, `6000step Name`.
   - **Also read:** any case, a space before the unit, plurals and decimal minutes (`30X Name`, `3 x 10 Name`, `1.5 mins Name`, `6000 steps Name`).
+  - **Load:** ends the line: `30x Name @+110lb`, `@-40lb` for help, `@~+90lb` for an estimate. Burn doesn't use it.
 
 | Line type | Active seconds |
 |---|---|

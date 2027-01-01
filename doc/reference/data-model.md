@@ -46,7 +46,7 @@ Every tab of the Google Sheet behind Health, column by column.
 | M | Fat | Number | g |
 | N | Carbohydrate | Number | g |
 | O | TEF | Number | kcal, measured from the items' macros; blank when nothing is measurable |
-| P | Workout | Text | One activity per line |
+| P | Workout | Text | One activity per line, ending in its load if it has one: `30x Leg Press @+110lb` |
 | Q | Duration | Number | Minutes |
 | R | AEE | Number | kcal |
 
@@ -87,7 +87,7 @@ Every tab of the Google Sheet behind Health, column by column.
 
 ## Activity
 
-- **Rows:** one per exercise, header in row 1, data from row 2 (`A2:K`); read by position.
+- **Rows:** one per exercise, header in row 1, data from row 2 (`A2:L`); read by position.
 - **Join key:** Name must match the Workout lines; an unknown name is priced at MET 3.5, has no muscle group and stacks as `Other`.
 - **Missing tab:** plan tables are empty and everything stacks as `Other`; charts still draw.
 
@@ -101,9 +101,10 @@ Every tab of the Google Sheet behind Health, column by column.
 | F — Image | Text | URL or repo path of the figure; blank is label-only. |
 | G — MET | Number | Metabolic equivalent for the burn formula; the `Walk` row sets desired activity |
 | H — Muscle Group | Text | Feeds the neglected-muscle insight |
-| I — Weight | Text | Shown as **Load** (`45 lbs`, `20kg`) |
+| I — Weight | Text | Shown as **Load**, the one in use now (`45 lbs`, `20kg`, `-40 lb` of help); copied onto each logged line |
 | J — Weekly Desired | Number | Sessions/week for the Group; blank leaves it out of Activity Rotation; max wins |
 | K — Time per Unit | Number | Seconds one rep or step takes; blank uses `WORKOUT_REP_SEC` or `WORKOUT_STEPS_PER_MIN`. Added to an older sheet by the first save of an activity |
+| L — Load Counts As | Text | `Each side`, `Total`, or blank: each side for dumbbells. Added to an older sheet the same way |
 
 ## Setting
 
