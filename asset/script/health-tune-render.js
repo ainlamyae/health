@@ -37,13 +37,13 @@ function renderExpression(el, expression) {
   }
 }
 
-// Each [label, value] as a "label: value" paragraph.
-function appendLabelledRows(el, rows) {
+// Each [label, value] as a "label: value" paragraph; `format` is String where a value holds years.
+function appendLabelledRows(el, rows, format = withCommas) {
   rows.forEach(([label, value]) => {
     const p = document.createElement('p');
     const strong = document.createElement('strong');
     strong.textContent = `${label}: `;
-    p.append(strong, document.createTextNode(value));
+    p.append(strong, document.createTextNode(format(value)));
     el.appendChild(p);
   });
 }

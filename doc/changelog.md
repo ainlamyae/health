@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.27.3 | style(field): use one 13px size for every field, on phones too |
+| (this commit) | **11.28.0** | feat(ui): separate thousands with commas |
+| `b4ffbff` | 11.27.3 | style(field): use one 13px size for every field, on phones too |
 | `4cfb991` | 11.27.2 | style(type): give every digit the same width |
 | `15634a5` | 11.27.1 | chore(cache): raise the file version to 71 |
 | `5b5df85` | **11.27.0** | feat(home): count weeks in range instead of a daily streak |

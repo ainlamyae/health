@@ -170,10 +170,20 @@ function formatThousands(value, places = 0) {
   return value.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places });
 }
 
+// Text for the screen with its numbers' thousands separated: "1824 kcal" → "1,824 kcal". A date,
+// a code (E1420), a source's year ("Helms 2014, g/kg", "2020–2025") and a number in a name
+// ("1000 Island") stay as they are. Never for a field, a saved
+// value or a prompt. No lookbehind, which older iPhones can't read.
+const LONG_NUMBER = /(^|[^\p{L}\p{N}_.,#–])(\d{4,})(?!\d|-\d\d-|–\d|, |\s(?!(?:kcal|[kmµ]?g|IU|mi?n|m?l|mL|steps|of|to|from|in|over|under)(?!\p{L}))\p{L})/gu;
+
+function withCommas(text) {
+  return String(text).replace(LONG_NUMBER, (_, before, digits) => before + formatThousands(Number(digits)));
+}
+
 // A <td> with text and an optional title (e.g. for a truncated value).
 function makeCell(text, title) {
   const td = document.createElement('td');
-  td.textContent = text;
+  td.textContent = withCommas(text ?? '');
   if (title) td.title = title;
   return td;
 }

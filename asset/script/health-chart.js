@@ -54,7 +54,7 @@ const isActivityEntry = (e) => e.category === 'Activity' || e.category === 'Acti
 
 // Text in a figure element.
 function setMaskedText(id, text) {
-  document.getElementById(id).textContent = text;
+  document.getElementById(id).textContent = withCommas(text);
 }
 
 // A Status figure, green when `good`, red when not, uncoloured when null.
@@ -152,7 +152,7 @@ function renderMicronutrientGaps(box, data, emptyText) {
     const name = document.createElement('span');
     name.textContent = label;
     const value = document.createElement('span');
-    value.textContent = text;
+    value.textContent = withCommas(text);
     if (tone) value.classList.add(tone);
     div.append(name, value);
     if (level) {

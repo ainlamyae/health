@@ -101,7 +101,7 @@ function htmlTooltip({ chart, tooltip }) {
       swatch.style.borderColor = color.borderColor;
       line.appendChild(swatch);
     }
-    line.appendChild(document.createTextNode(text));
+    line.appendChild(document.createTextNode(withCommas(text)));
     return line;
   };
   el.replaceChildren(
@@ -404,7 +404,7 @@ function maskHiddenClasses(values, classes, hidden) {
 function unitTick(unit, decimals = null) {
   return (v) => {
     const rounded = decimals !== null ? v.toFixed(decimals) : Math.round(v * 100) / 100;
-    return `${rounded} ${unit}`;
+    return withCommas(`${rounded} ${unit}`);
   };
 }
 

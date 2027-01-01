@@ -259,7 +259,7 @@ function refreshReferenceRow(tr, row, saved) {
     ? { amount: row.savedBand.min, max: row.savedBand.max }
     : { amount, max: inReferenceUnit(row.name, entry, 'max', row.unit), maxFrom: entry?.maxFrom };
   const cleared = !!entry && (entry.amount ?? null) === null;
-  savedCell.textContent = ends.amount !== null || cleared ? referenceEndsText(ends) || 'Off' : (entry ? `${entry.amount} ${entry.unit}` : '');
+  savedCell.textContent = withCommas(ends.amount !== null || cleared ? referenceEndsText(ends) || 'Off' : (entry ? `${entry.amount} ${entry.unit}` : ''));
   const same = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) < 1e-6);
   const unsaved = !same(ends.amount, inForce.amount) || !same(ends.max, inForce.max) || !same(amount, inForce.amount)
     || (entry?.custom ?? []).join() !== inForce.custom.join();
@@ -267,8 +267,8 @@ function refreshReferenceRow(tr, row, saved) {
 
   const basis = REFERENCE_BASIS_LABELS[row.basis] || row.basis;
   const calculated = row.amount === null ? '—' : referenceEndsText({ amount: row.amount, max: row.upper, maxFrom: row.upperOf });
-  const basisText = inForce.custom.length ? `Yours; ${basis} ${calculated}`
-    : row.upperOf && row.upper !== null ? `${basis}; max ${DESIRED_MAX_FROM_LABELS[row.upperOf]} only` : basis;
+  const basisText = withCommas(inForce.custom.length ? `Yours; ${basis} ${calculated}`
+    : row.upperOf && row.upper !== null ? `${basis}; max ${DESIRED_MAX_FROM_LABELS[row.upperOf]} only` : basis);
   const report = referenceReportOf(row.name);
   basisCell.replaceChildren(report ? referenceReportLink(report, basisText) : basisText);
 
@@ -438,7 +438,7 @@ async function saveReferenceIntakes() {
 function initReferenceIntakes() {
   renderExpression(document.getElementById('reference-expression'), REFERENCE_EXPRESSION);
   const sources = document.getElementById('reference-sources');
-  appendLabelledRows(sources, REFERENCE_SOURCES);
+  appendLabelledRows(sources, REFERENCE_SOURCES, String);
   REFERENCE_REPORTS.forEach((report) => {
     const p = document.createElement('p');
     p.append(referenceReportLink(report, report.title));

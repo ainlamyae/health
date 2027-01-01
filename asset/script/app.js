@@ -27,7 +27,7 @@ function showUndoToast(message, onUndo, error = false, actionLabel = null) {
 
   const toast = document.getElementById('undo-toast');
   toast.classList.toggle('toast-error', error);
-  document.getElementById('undo-toast-message').textContent = message;
+  document.getElementById('undo-toast-message').textContent = withCommas(message);
 
   // A fresh button drops the previous toast's Undo listener.
   const oldBtn = document.getElementById('undo-toast-btn');
