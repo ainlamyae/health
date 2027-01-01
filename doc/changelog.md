@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.10.7 | test(progress): cover the days in the band |
+| (this commit) | 13.10.8 | test(progress): check that the card has one text size |
+| `888ac2f` | 13.10.7 | test(progress): cover the days in the band |
 | `6a75187` | 13.10.6 | fix(home): count the days the average has been in the band |
 | `cc86846` | 13.10.5 | fix(home): give the Progress card one text size |
 | `434e67f` | 13.10.4 | chore(cache): raise the file version to 80 |

@@ -2097,6 +2097,8 @@ const GROUPS = {
       t.check(`${goal}: the bar's numbers are the window's lowest and highest, the band and the desired mass`, got.labels === `70.2 | 71.2 | min ${r(lowKg)} | 70 | ${r(highKg)} max` || console.log(got));
       t.check(`${goal}: the solid part runs between those readings`, near(got.range[0], pct(70.2)) && near(got.range[1], pct(71.2)) && !got.below && !got.above && got.inside && got.apart || console.log(got));
     }
+    await bar('recomposition', [70.2, 71, 70.5]);
+    t.check('every text of the card is one size, that of the other cards', await t.eval(`(() => { const size = (e) => getComputedStyle(e).fontSize; const texts = [...document.querySelectorAll('#body-mass-progress-meter *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())); const sizes = new Set([...texts, document.querySelector('#today-sleep .macro-row > span')].map(size)); return (texts.length > 8 && sizes.size === 1) || [...sizes].join(); })()`).then((got) => got === true || console.log(got)));
     t.check('maintenance: one bar, recomposition its weeks under it', !(await bar('maintenance', [70, 70.5]), await t.eval(`shown('#time-progress-meter')`)) && (await bar('recomposition', [70, 70.5]), await t.eval(`shown('#time-progress-meter')`)));
     await bar('recomposition', [70.2, 71, 70.4, 71.2, 70.6, 70.5]); await t.shot('progress-recomposition');
     await bar('maintenance', [70.2, 71, 70.4, 71.2, 70.6, 70.5]); await t.shot('progress-maintenance');
