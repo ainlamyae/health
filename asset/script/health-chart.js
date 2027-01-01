@@ -327,6 +327,15 @@ const MACRO_BAR_NAMES = { protein: 'Protein', fiber: 'Dietary fiber', fat: 'Fat'
 // Each bar ends this far past its range's maximum, so the four maximums line up.
 const MACRO_BAR_HEADROOM = 1.25;
 
+// A range bar (.macro-bar): `amount` over its desired `band`, in the colour of `tone`.
+function paintRangeBar(bar, amount, band, tone) {
+  const full = (band.max || 1) * MACRO_BAR_HEADROOM;
+  const pct = (n) => `${Math.min(100, (n / full) * 100).toFixed(1)}%`;
+  bar.dataset.tone = tone;
+  Object.entries({ '--fill': pct(amount), '--from': pct(band.min), '--to': pct(band.max) })
+    .forEach(([name, at]) => bar.style.setProperty(name, at));
+}
+
 // One macro's bar: the day's grams over its desired range. Blue while under it, since the day isn't
 // over; then the verdict's colour. Whole grams, floored so it never claims a gram not fully there.
 function setMacroBar(key, grams, band, tone) {
@@ -337,12 +346,7 @@ function setMacroBar(key, grams, band, tone) {
   setTone(value, !under ? tone : grams === null ? null : 'still-short');
 
   const row = document.getElementById(`today-${key}`);
-  const bar = row.querySelector('.macro-bar');
-  const full = (band.max || 1) * MACRO_BAR_HEADROOM;
-  const pct = (g) => `${Math.min(100, (g / full) * 100).toFixed(1)}%`;
-  bar.dataset.tone = under ? 'under' : tone;
-  Object.entries({ '--fill': pct(grams ?? 0), '--from': pct(band.min), '--to': pct(band.max) })
-    .forEach(([name, at]) => bar.style.setProperty(name, at));
+  paintRangeBar(row.querySelector('.macro-bar'), grams ?? 0, band, under ? 'under' : tone);
   const left = under ? `${Math.ceil(band.min - (grams ?? 0))} g to the range`
     : grams <= band.max || band.max === band.min ? 'in the range' : `${Math.ceil(grams - band.max)} g over the range`;
   row.title = `${MACRO_BAR_NAMES[key]}: ${shown ?? 0} of ${formatProteinDesiredBand(band)} g, ${left}`;

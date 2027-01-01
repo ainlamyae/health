@@ -890,6 +890,18 @@ body {
     --bar-tone: var(--chart-bad);
 }
 
+.macro-bar[data-tone="caution"] {
+    --bar-tone: var(--chart-warn);
+}
+
+.macro-bar[data-tone="too-low"] {
+    --bar-tone: var(--chart-purple);
+}
+
+.macro-bar[data-tone="neutral"] {
+    --bar-tone: var(--chart-neutral);
+}
+
 /* The desired range, taller than the fill so it still shows once passed. */
 .macro-bar::before,
 .macro-bar::after {
@@ -1200,6 +1212,24 @@ td:has(.btn) {
 #physique-activity-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution, .too-low, .still-short),
 #insight-food-table tr.insight-food-ideal-row td {
     color: var(--color-text-muted);
+}
+
+/* On a phone the Desire row's bands would widen every column, so bars stand in for it. */
+.breakdown-bars {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .calc-breakdown-desired {
+        display: none;
+    }
+
+    .breakdown-bars {
+        display: grid;
+        margin-top: var(--space-s);
+        padding-top: var(--space-xs);
+        border-top: 1px dashed var(--color-border);
+    }
 }
 
 /* The Meal page: two cards a row, one on a phone. */

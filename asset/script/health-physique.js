@@ -280,16 +280,17 @@ function updatePhysiqueDayFigures(sleepHours) {
 
   // The same verdicts under the breakdowns' Totals.
   const macros = macroBands(healthEntries, macroG, dayIsOpen(day.date));
+  const exactly = (n) => ({ min: n, max: n });
   paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Tune and Dietary Reference Intakes", [
-    [2, String(Math.round(calDesired.kcal)), verdictTone(teiGood)],
-    ...['protein', 'fiber', 'fat', 'carb'].map((key, i) => [3 + i, formatProteinDesiredBand(macros[key].band), macros[key].tone]),
-    [7, String(digDesired), verdictTone(tefGood)],
+    [2, exactly(Math.round(calDesired.kcal)), verdictTone(teiGood), 'kcal'],
+    ...['protein', 'fiber', 'fat', 'carb'].map((key, i) => [3 + i, macros[key].band, macros[key].tone, 'g']),
+    [7, exactly(digDesired), verdictTone(tefGood), 'kcal'],
   ]);
   const activeMin = physiqueFieldNumber('activity-duration') || 0;
   const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
   paintBreakdownDesire('physique-activity-breakdown-body', "The day's active minutes and the calories they burn, from Tune", [
-    [3, String(desiredMin), verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date))],
-    [4, actDesiredKcal !== null ? String(actDesiredKcal) : '—', verdictTone(aeeGood)],
+    [3, exactly(desiredMin), verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), 'min'],
+    [4, actDesiredKcal !== null ? exactly(actDesiredKcal) : null, verdictTone(aeeGood), 'kcal'],
   ]);
 
   const short = ate && known(deltaMassPrimeG) && known(desiredGPerDay)

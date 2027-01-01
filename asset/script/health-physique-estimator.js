@@ -794,21 +794,44 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
 }
 
 // A breakdown's Desire row under its Total, both in the colour of the day's verdict. `figures`:
-// [column, desired text, tone], a tone being null where there is nothing to judge.
+// [column, desired band, tone, unit], a tone being null where there is nothing to judge.
+// A phone has no width for the row, so it shows the same figures as bars under the table.
 function paintBreakdownDesire(tbodyId, title, figures) {
   const tbody = document.getElementById(tbodyId);
+  const card = tbody.closest('.card');
   tbody.querySelector('.calc-breakdown-desired')?.remove();
+  card.querySelector('.breakdown-bars')?.remove();
   const total = tbody.querySelector('.calc-breakdown-total');
   // A meal is no day, so it has no desired figures.
   if (!total || physiqueMealMode) return;
   const cells = [...total.cells].map((_, i) => (i ? makeCell('') : makeCell('Desire', title)));
-  figures.forEach(([column, text, tone]) => {
-    cells[column].textContent = text;
-    [total.cells[column], cells[column]].forEach((cell) => {
-      setTone(cell, tone);
-    });
+  const bars = document.createElement('div');
+  bars.className = 'macro-bars breakdown-bars';
+  const heads = card.querySelectorAll('thead th');
+  figures.forEach(([column, band, tone, unit]) => {
+    cells[column].textContent = band ? withCommas(formatProteinDesiredBand(band)) : '—';
+    if (band) bars.appendChild(breakdownBar(heads[column], total.cells[column].textContent, band, tone, unit));
+    [total.cells[column], cells[column]].forEach((cell) => setTone(cell, tone));
   });
   appendTableRow(tbody, 'calc-breakdown-desired', cells);
+  card.appendChild(bars);
+}
+
+// One bar of the phone's Desire: the column's name, its Total over the band, and both figures.
+function breakdownBar(head, totalText, band, tone, unit) {
+  const row = document.createElement('div');
+  row.className = 'widget-row macro-row';
+  row.title = head.title;
+  const [name, bar, value] = ['', 'macro-bar', tone || ''].map((className) => {
+    const span = document.createElement('span');
+    span.className = className;
+    return span;
+  });
+  name.textContent = head.textContent;
+  value.textContent = withCommas(`${totalText} / ${formatProteinDesiredBand(band)} ${unit}`);
+  paintRangeBar(bar, Number(totalText.replaceAll(',', '')) || 0, band, tone ?? 'under');
+  row.append(name, bar, value);
+  return row;
 }
 
 // The per-ingredient table under Consumption. Physique also mirrors the JSON into its
