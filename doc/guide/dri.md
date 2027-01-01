@@ -10,8 +10,8 @@ The [DRI page](https://ainlamyae.github.io/health/setting/dri/) works out how mu
 |---|---|---|
 | σ, h, a | Sex, height, age (1–120 years) | Yes, saved |
 | m̄ | Average body mass, from your log | Yes, for this page only; not logged |
-| LBM | Lean body mass, by the method chosen in Tune | Yes, saved; clear the box for the calculated one |
-| TEI | Desired daily intake, from the plan in Tune | Yes, saved for this page's bands; the plan itself doesn't change |
+| LBM | Lean body mass, by the method chosen in Plan | Yes, saved; clear the box for the calculated one |
+| TEI | Desired daily intake, from the plan on [Plan](plan.md) | Yes, saved for this page's bands; the plan itself doesn't change |
 | p, b, k, q | The protein, fiber, fat and carbohydrate rules | Yes, saved |
 | r | The share of its minimum below which a nutrient is Low (orange), 80% to start with. 100: any shortfall; 0: never | Yes, saved |
 
@@ -67,7 +67,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 | `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged); EPA and DHA always count as `floor` |
 | `custom` | Which of `amount` and `max` you typed or cleared yourself |
 
-The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's phase, and the conditions, low threshold (`nutrient_gap_pct`) and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
+The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's phase, and the conditions, low threshold (`nutrient_gap_pct`) and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving Plan recalculates the four bands on these rules. Sex, age and height are shared with Plan.
 
 ## Sources
 
@@ -84,7 +84,7 @@ The tables are for healthy people from 1 year old. Illness, medicines, surgery, 
 In `asset/script/`:
 
 - `health-reference-table.js`: the reports' tables, their links and the calculation. No page code.
-- `health-reference-macro.js`: the protein, fiber, fat and carbohydrate bands, shared with Tune's Save.
+- `health-reference-macro.js`: the protein, fiber, fat and carbohydrate bands, shared with Plan's Save.
 - `health-reference-note.js`: the hover text.
 - `health-reference-intake.js`: the page.
 
@@ -92,7 +92,7 @@ In `asset/script/`:
 
 ## Related
 
-- [Tune](tune.md): the plan that gives LBM and TEI.
+- [Plan](plan.md): the plan that gives LBM and TEI.
 - [Today](today.md) and [Insight](insight.md): where the gaps show.
 - [Paper](paper.md): Section 5 sets out the same rules with their equations and sources.
 - [Health formulas](../reference/health-formula.md): how the bands are graded.

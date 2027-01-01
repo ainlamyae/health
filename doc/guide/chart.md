@@ -8,27 +8,27 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 
 - **Address:** `/chart/`. ❌ goes home, and every chart reads the Physique tab, one row per day.
 - **One range for all:** 1w, 1m (default), 3m, 6m, 1y, All, each ending today; every chart redraws together. The Rotation cards name it in their heading, here and on Pantry, Activity and Workout: `Activity Rotation (Month)`.
-- **Each day by its own phase:** desired figures, bands and colours are those of the [phase](tune.md) in force that day, so a new phase never recolours the days before it.
+- **Each day by its own phase:** desired figures, bands and colours are those of the [phase](plan.md) in force that day, so a new phase never recolours the days before it.
 - **Graded colours:** bars and dots are coloured by how close the day came to its desired figure, in five grades.
-- **Averages:** each average line smooths over Tune's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).
+- **Averages:** each average line smooths over Plan's period length L_p and is named for it (L_p = 7 reads **7-Day Average**).
 
 ## What it shows
 
-- **Daily Progress:** a calendar heatmap (rows Monday to Sunday, one block per month), each day coloured as its Calorie Balance bar. The card is as tall as its squares, which shrink over a longer range.
-  - **Hover:** `2026-10-04: -450 kcal · Near desired`; a day with no calories logged is an empty square.
+- **Daily Progress:** a calendar heatmap (rows Monday to Sunday, one block per month), each day coloured by its intake against that day's desired intake: dark green on it, fading to light green toward 30% either way (On target), purple further under (Too low), red further over (Too high), and blue for today while it is still under (In progress). The card is as tall as its circles, which shrink over a longer range.
+  - **Hover:** `26-10-04: 1,650 of 1,824 kcal desired, 10% under · On target`, then the day's Balance; a day with no calories logged is an empty circle.
 - **Body Mass:** one dot per reading joined by a thin grey line, with the L_p-Day Trend over them.
   - **Axes:** kg on the left, BMI (kg/m²) on the right.
   - **Overlays:** Healthy Body Mass (cyan marks), Healthy BMI (20–25) band, Calorie Trend, Glycogen + Water Swing and Muscle Loss.
   - **Calorie Trend:** body mass walked forward from logged calories alone; its gap to the trend is water, glycogen or missed logging.
   - **Hover:** the reading, BMI, Δm (Changed Mass) in g/day and the Calorie Trend with its slope.
-- **Safe Pace:** the two "too harsh a cut" checks Tune makes, read off what actually happened.
+- **Safe Pace:** the two "too harsh a cut" checks Plan makes, read off what actually happened.
   - **Weekly Loss** (left axis, %/wk): the trend's weekly change as a % of body mass.
   - **Deficit vs BMR** (right axis, % BMR): each day's (BMR − intake) ÷ BMR as faint dots, plus its L_p-Day Average.
   - **Zones:** Safe (green) up to the 1 %/wk = 20 % line, Too Fast (red) above, Gaining (amber) below 0.
 - **Calorie Balance:** each day's balance D as a bar against the desired balance, with a grams-of-fat twin axis.
-  - **Hover:** TEI, the BMR picked in Tune, AEE, TEF and SD (0 when none), then D and the L_p-Day Average.
+  - **Hover:** TEI, the BMR picked in Plan, AEE, TEF and SD (0 when none), then D and the L_p-Day Average.
 - **Caloric Intake:** protein, dietary fiber, fat and carbohydrate as stacked kcal, scaled so the stack equals the day's TEI.
-  - **Over it:** a graded TEI dot, the L_p-Day Average, the desired cap and a cap at the BMR picked in Tune.
+  - **Over it:** a graded TEI dot, the L_p-Day Average, the desired cap and a cap at the BMR picked in Plan.
   - **Hover:** `Protein: 480 kcal (120 g)` per segment.
 - **Protein, Dietary Fiber, Fat and Carbohydrate Intake:** daily grams against a shaded desired band; grams on the right axis, kcal on the left.
 - **Physical Activity:** stacked minutes per activity type (Strength, Cardio, NEAT, …) with a graded burn dot per day.
@@ -59,12 +59,13 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 | Short of desired | 0.30 |
 | Missed desired | below 0.30 |
 
-- **Too low:** on the calorie charts, a finished day over 25% under its desired intake is purple instead of a grade, however large its deficit. Set the 25% in [Tune](tune.md) (**low**). Today is never too low; a day logged only in part can be.
+- **Too low, Too high:** a finished day over 30% under its desired intake is purple, and a day over 30% over it red, on Daily Progress, Caloric Intake, Calorie Balance, Log, Home and Insight alike. Set the 30% in [Plan](plan.md) (**low**). A day logged only in part can be too low.
+- **In progress:** today is blue, never red or purple, while it can still be met.
 - **Lift:** a day is lifted to one grade under its L_p-Day Average's grade, so one off day in a good stretch reads as a dip.
   - The average behind the grades starts again with each phase.
 - **Band colours:**
   - **Protein:** red under the band, green in it, darker green over it (a ceiling, not extra credit).
-  - **Dietary Fiber:** red under and over the band, green in it.
+  - **Dietary Fiber:** red under the band, green in it, lighter green over it.
   - **Fat:** red under, green in, lighter green over (still within healthy limits).
   - **Carbohydrate:** muted under the band (not a deficiency), green in it, red over it.
 - **Bands:** set on [DRI](dri.md).
@@ -83,7 +84,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 - **Physique tab:** every column; see [Log](log.md).
 - **Nutrition tab:** Group and Percent, for Protein Source Rotation.
 - **Activity tab:** Category, Group and Weekly Desired, for Physical Activity and Activity Rotation.
-- **Setting tab:** the plan saved by Tune and the bands saved by DRI.
+- **Setting tab:** the plan saved by [Plan](plan.md) and the bands saved by DRI.
 - **Columns in full:** see [Data model](../reference/data-model.md).
 
 ## Code
@@ -104,6 +105,6 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 ## Related
 
 - [Today](today.md): the same figures for today only.
-- [Tune](tune.md): sets the plan and L_p; [DRI](dri.md) sets the macro bands.
+- [Plan](plan.md): sets the plan and L_p; [DRI](dri.md) sets the macro bands.
 - [Pantry](pantry.md) and [Activity](activity.md): each carries a copy of its Rotation card.
 - [Design system](../reference/design-system.md): chart colours and conventions.

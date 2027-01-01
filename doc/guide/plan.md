@@ -1,17 +1,17 @@
-# Tune
+# Plan
 
 [Docs](../README.md) › Guide
 
-Tune is the plan's worksheet: it keeps your phases by start date, sets the desired calories, activity, sleep and body mass every page uses, and shows the arithmetic behind each one.
+Plan is the plan's worksheet: it keeps your phases by start date, sets the desired calories, activity, sleep and body mass every page uses, and shows the arithmetic behind each one.
 
 ## At a glance
 
-- **Address:** `/setting/tune/`, 🎛️ on Setting; it reloads its boxes from the sheet every time it opens.
+- **Address:** `/setting/plan/`, 🎛️ on Setting; it reloads its boxes from the sheet every time it opens.
 - **Five cards:** Phase, Plan Choices, Variables, Equations and Calculations.
 - **Live preview:** typing changes nothing in the app until 💾 Save writes the plan to the Setting tab.
 - **Each day by its own phase:** a phase runs from its start date until the next one starts. Charts and Log judge each day by the phase it was under; the home page, Pantry, DRI and the forecast use today's.
 - **One plan everywhere:** Today, Chart, Log and Insight's Plan mode read the same saved figures through the same functions.
-- **Protein, fiber, fat and carbohydrate:** set on [DRI](dri.md); saving Tune recalculates their grams for the new plan, on DRI's rules.
+- **Protein, fiber, fat and carbohydrate:** set on [DRI](dri.md); saving Plan recalculates their grams for the new plan, on DRI's rules.
 - **Calibrated BMR:** BMR_cal is measured from your own logged history, over n_p periods of L_p days ending yesterday.
 
 ## What it shows
@@ -114,7 +114,7 @@ Tune is the plan's worksheet: it keeps your phases by start date, sets the desir
 | f | 13.5 % of TEI |
 | λ, λt_max | 1 %/week, 12 % |
 
-- **New user:** with no settings or readings, Tune opens on male, 170 cm, 35 years, m 78.9 kg, m̄ 79 kg.
+- **New user:** with no settings or readings, Plan opens on male, 170 cm, 35 years, m 78.9 kg, m̄ 79 kg.
 - **Formulas:** see [Health formulas](../reference/health-formula.md).
 
 ## Data
@@ -129,7 +129,7 @@ Tune is the plan's worksheet: it keeps your phases by start date, sets the desir
 
 | File | Role |
 |---|---|
-| `asset/script/health-tune.js` | Opens, seeds and saves Tune (`openFormulaPlayground`, `saveFormulaSettings`) |
+| `asset/script/health-tune.js` | Opens, seeds and saves Plan (`openFormulaPlayground`, `saveFormulaSettings`) |
 | `asset/script/phase.js` | The phase history, and the settings a day was under |
 | `asset/script/health-tune-field.js` | Field list, defaults and the Equations text |
 | `asset/script/health-tune-render.js` | Live preview and the Calculations trace |
@@ -138,7 +138,7 @@ Tune is the plan's worksheet: it keeps your phases by start date, sets the desir
 
 ## Related
 
-- [DRI](dri.md): the macro bands and daily nutrients; it shares sex, age, height and body mass with Tune.
+- [DRI](dri.md): the macro bands and daily nutrients; it shares sex, age, height and body mass with Plan.
 - [Today](today.md) and [Chart](chart.md): where the plan's figures show.
 - [Insight](insight.md): the Plan mode sends this plan to the AI.
 - [Health formulas](../reference/health-formula.md): every equation and constant.

@@ -8,7 +8,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Where:** on the home page (`/`), under the tiles.
 - **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
-- **Colours:** a value reads green when it is on the right side of its desired figure, red when not, orange when body mass moves too slowly or too fast, blue on a macro's bar that is still short, and plain when nothing is logged.
+- **Colours:** a value reads green when it is on the right side of its desired figure, red when not, orange when partly met or when body mass moves too slowly or too fast, blue when it is today's and can still be met, and plain when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Log tile shows a **Today** badge until today has a Physique row, every day of the week.
 - **Weigh reminder:** once the newest body-mass reading is L_p days old, the tile shows **Weigh** and Chrome notifies once a day if allowed; **Today** wins the one slot.
@@ -27,7 +27,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 | TEF | Thermic effect of food (digestion), against the TEF the desired intake would cost | `-118 / -167 kcal` |
 | AEE | Activity Energy Expenditure against the desired activity burn | `0 / -358 kcal` |
 | SD | Sleep Deprivation Effect against 0 (a full night costs nothing) | `16 / 0 kcal` |
-| BMR_… | The one BMR picked in Tune, named by its key (`BMR_mif`, `BMR_kat`, `BMR_cal` or `BMR_adp`) | `-1648 kcal` |
+| BMR_… | The one BMR picked in Plan, named by its key (`BMR_mif`, `BMR_kat`, `BMR_cal` or `BMR_adp`) | `-1648 kcal` |
 | M | Maintenance (BMR + AEE): today's, then with the desired AEE | `-1648 / -2003 kcal` |
 | D | The day's net energy balance against the desired balance | `-1058 / -852 kcal` |
 | Δm′ | Calculated change: D as fat mass (D ÷ 7700 kcal/kg), against the desired D converted the same way | `-137 / -111 g` |
@@ -44,7 +44,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **Fill colour:** blue on Fat loss, however far the goal; a wrong-direction bar is red. A band's dot goes from green at its centre to red at its ends.
   - **Note:** a line appears under the bars only when there is no forecast: reached, no change, wrong direction or levelling off.
   - **Reached:** a toast offers **Maintenance** once a day; only a tap saves it.
-- **Progress by goal** (Tune → Goal), each with its own labels from the first day, before there are readings:
+- **Progress by goal** (Plan → Goal), each with its own labels from the first day, before there are readings:
   - **Maintenance:** the bar is the maintenance band, the healthy body mass minus and plus the glycogen swing written under its ends (`70.5 - 1.9 kg min`, `70.5 + 1.9 kg max`) and the weeks in range between them (`6 of the last 8 weeks in range`), with a mark at its centre. The dot is m̄ and the hollow diamond (◇) the latest reading. The white dashes (dark in light mode) are m̄ ± the standard deviation of the readings it averages; the blue arrowheads (◀ ▶) have their tips on the lowest and highest of those readings, today's included. A mark past the band isn't drawn. No time bar; the weeks and the drift warning are counted as below.
   - **Recomposition:** a dot at m̄ on the band, a hollow diamond (◇) at the latest reading, one mark at its centre; the left figure is m̄'s change over the last 28 days (`+0.3 kg in 28 days`); **above**/**below** is m̄'s distance from the centre. **weeks in range** counts, of the last 8 weeks ending today, those whose average m̄ sat inside the band, so one day outside doesn't undo a week; the lower bar fills with them. Weeks before this goal began aren't counted, and a week without a reading isn't in range. A **drift** warning replaces the flat-trend one.
   - **Lean gain:** no target mass, so the dot shows the measured rate (m̄'s change over 28 days, %/week) on 0 to 2× the **target rate**; no time bar.
@@ -57,17 +57,18 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## Rules & calculations
 
 - **Δm vs Δm′:** Δm is measured on the scale; Δm′ is worked out from the day's calories. The prime keeps them apart.
-- **TEF:** the day's measured TEF if its macros are known, else the TEF share of intake set in Tune.
+- **TEF:** the day's measured TEF if its macros are known, else the TEF share of intake set in Plan.
 - **D:** TEI − BMR − AEE − TEF + SD, the same balance the Calorie Balance chart plots for each day.
 - **SD colour:** green at 0, through amber to red as the short night costs more.
 - **Green or red by goal:**
   - **m, BMI and Δm on Fat loss:** judged by pace until the healthy mass is reached: green when losing at a safe pace, orange when flat (under 30% of the planned pace, either way) or above 1.1% of body mass a week, red when gaining.
-  - **TEI and D:** on a cut, green at or under the desired figure; on a bulk, at or over it. Missing it by no more than the intake tolerance (± 150 kcal) is still green.
+  - **TEI:** green within 30% of the desired figure (Plan's **low**), red further over, blue further under, as the day isn't over; on a past day's Log that is purple.
+  - **D:** the colour of TEI when that isn't green. Else, on a cut, green at or under the desired figure; on a bulk, at or over it. Missing it by no more than the intake tolerance (± 150 kcal) is still green.
   - **TEF:** green at or over the desired figure, whatever the goal: food that costs more to digest is no miss. Under it, red on a cut; on Maintenance and Recomposition only past the intake tolerance.
-  - **AEE and Sleep Duration:** green at or over the desired figure.
+  - **AEE and Sleep Duration:** as their charts: green from 85% of the desired figure, orange from 30%, red under that.
 - **Macro bands:**
   - **On the card:** blue under the floor, as the day isn't over; green in the band. Over the ceiling, Pro, DF and Fat stay green and Crb turns red.
-  - **On a day's [Log](log.md) form:** Pro, DF and Fat are red under the floor, and Crb is muted.
+  - **On a day's [Log](log.md) form:** the same today. On a past day Pro, DF and Fat are red under the floor, and Crb is muted.
 - **BMR:** read from today's stored Physique row (or the latest earlier one); a BMR not yet known falls back to the plain equation.
 - **ETA:** "arrival" means the rolling average m̄ reaching the healthy body mass; m̄ already smooths out water-heavy days.
 - **Formulas:** see [Health formulas](../reference/health-formula.md).
@@ -91,6 +92,6 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## Related
 
 - [Chart](chart.md): the same figures day by day.
-- [Tune](tune.md) and [DRI](dri.md): where every desired figure is set.
+- [Plan](plan.md) and [DRI](dri.md): where every desired figure is set.
 - [Log](log.md): logging the day.
 - [Navigation](navigation.md): the tiles under these cards.

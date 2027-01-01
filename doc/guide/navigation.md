@@ -16,13 +16,13 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 ### Home tiles
 
-- **Look:** home screen icons, as many a row as the screen fits, or the number picked on [Display](setting.md). Setting opens with a card of them too, for Tune, Dietary Reference Intakes, Display and AI.
-- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Meal, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only, as the breadcrumb and the address have them: Plan to Pattern under Insight; Add and Today under Log; Add under Activity, Pantry and Meal; Tune, Dietary Reference Intakes, Display and AI under Setting.
+- **Look:** home screen icons, as many a row as the screen fits, or the number picked on [Display](setting.md). Setting opens with a card of them too, for Plan, Dietary Reference Intakes, Activity, Display and AI; so do Insight, for its modes, and Activity, for its groups.
+- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Meal, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only, as the breadcrumb and the address have them: Plan to Pattern under Insight; Add and Today under Log; Add under Activity, Pantry and Meal; Plan, Dietary Reference Intakes, Activity, Display and AI under Setting.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Activity, Pantry, Meal, Log |
+| Gray | A sheet's rows | Activity (in Setting too) and its groups, Pantry, Meal, Log |
 | Green | A form | Setting |
 | Orange | Charts and reading | Chart, Micronutrient, Paper |
 | Purple | An AI read | Insight and its mode tiles; AI in Setting |
@@ -56,6 +56,8 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 - **At once:** after the first page in a browser tab, the next ones open from the copy that tab keeps, then are checked against your sheet; a page is drawn again if the sheet changed.
 - **A save waits for that check:** if the sheet did change, the save is refused with `Your sheet has changed since`; try again on the fresh page.
 - **Setting's pages** always wait for the sheet.
+
+- **Paper, Privacy and Copyright:** signed in, they open over the app, which keeps running, so the music and rest timer go on. Back returns to the page you left; ❌ goes home.
 
 ### Heartbeat
 
@@ -96,7 +98,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 | Kind | Example |
 |---|---|
-| Page / form | `/setting/tune/`, `/log/add/` |
+| Page / form | `/setting/plan/`, `/log/add/` |
 | View | `/insight/plan/` |
 | Row Edit | `/pantry/chicken-breast/`, `/log/2026-10-03/` |
 | Row duplicate | `/log/2026-10-03/duplicate/` |
@@ -109,7 +111,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ### Motion
 
 - **Down / up:** going a level deeper (home → page → form) slides the old screen up and the new one in from below; back up reverses it.
-- **Sideways:** moving on the same level (next page, Tune to DRI, Paper to Privacy) slides left or right in menu order.
+- **Sideways:** moving on the same level (next page, Plan to DRI, Paper to Privacy) slides left or right in menu order.
 - **What moves:** only cards and fields; the breadcrumb, bars, sidebar and background stay put.
 
 ### Layout and accessibility
@@ -127,6 +129,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 | `asset/script/page-nav.js` | Tiles, breadcrumb, bottom bar and badges |
 | `asset/script/side-nav.js` | Showing and hiding the sidebar |
 | `asset/script/plain-page.js` | The account circle on Paper, Privacy and Copyright |
+| `asset/script/plain-frame.js` | Opening those three over the app, which keeps running |
 | `asset/script/router.js` | Addresses, history and forms as pages |
 | `asset/script/section-page.js` | Builds each page from `app.html` |
 | `asset/script/motion.js` | Every slide, the toast and confetti |
