@@ -1433,13 +1433,6 @@ td:has(.btn) {
     padding-top: var(--space-s);
 }
 
-/* Gap between the stacked table cards at the form's foot. */
-#physique-calc-breakdown,
-#physique-activity-breakdown,
-#physique-derived {
-    margin-bottom: var(--space-s);
-}
-
 /* One-line cells; Nutrition wraps Classification, Name, Amount; Physique only the name. */
 #nutrition-table th:not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)),
 #nutrition-table td:not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)),
@@ -2612,8 +2605,8 @@ html.section-pages[data-page="hub"] .page-tiles {
     color: var(--color-text-muted);
 }
 
-/* The Log form's Day card. */
-#physique-day-card {
+/* One gap between all the Log form's cards, as on the other pages. */
+#physique-form > .card {
     margin-bottom: var(--space-s);
 }
 
