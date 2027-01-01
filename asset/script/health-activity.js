@@ -39,7 +39,8 @@ function repriceWorkoutDay(day, workoutText, bodyMassKg) {
   const { text } = combineWorkoutText(workoutText);
   const { minutes, calories, perLine } = estimateWorkoutActivity(text, bodyMassKg);
   day.workout = [...perLine].sort((a, b) => b.calories - a.calories)
-    .map((line) => `${line.quantity} ${line.name}`).join('\n');
+    .map((line) => `${line.quantity} ${line.name}`)
+    .concat(unparsedWorkoutLines(workoutText)).join('\n');
   day.duration = minutes;
   day.caloriesOut = calories;
 }

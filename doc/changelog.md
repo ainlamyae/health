@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.38.5 | chore(cache): raise the file version to 73 |
+| (this commit) | 11.38.6 | fix(activity): keep unread Workout lines when logging from a card |
+| `7ecc7da` | 11.38.5 | chore(cache): raise the file version to 73 |
 | `f129679` | 11.38.4 | docs: bring the README and the docs index up to date |
 | `e6aacb3` | 11.38.3 | docs(reference): add the line sheet, shared bars and test notes |
 | `f5ff2dd` | 11.38.2 | docs(guide): describe the new Log cards, home bars and chart legend |
