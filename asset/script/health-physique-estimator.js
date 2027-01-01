@@ -805,8 +805,7 @@ function paintBreakdownDesire(tbodyId, title, figures) {
   figures.forEach(([column, text, tone]) => {
     cells[column].textContent = text;
     [total.cells[column], cells[column]].forEach((cell) => {
-      cell.classList.remove('income', 'expense', 'caution', 'neutral');
-      if (tone) cell.classList.add(tone);
+      setTone(cell, tone);
     });
   });
   appendTableRow(tbody, 'calc-breakdown-desired', cells);

@@ -48,6 +48,8 @@ textarea {
     --color-income-text: #1b7a34;
     --color-danger-text: #d70015;
     --color-caution-text: #b45309;
+    --color-too-low-text: #7c3aed;
+    --color-still-short-text: #0060c7;
     --color-error-bg: #fef2f2;
     --radius-md: 8px;
     --radius-lg: 16px;
@@ -141,6 +143,8 @@ textarea {
     --color-income-text: #30d158;
     --color-danger-text: #ff453a;
     --color-caution-text: #ff9f0a;
+    --color-too-low-text: #c084fc;
+    --color-still-short-text: #409cff;
     --color-error-bg: #422006;
     --glass-bg: rgba(28, 28, 30, .55);
     --glass-bg-strong: rgba(28, 28, 30, .80);
@@ -1192,8 +1196,8 @@ td:has(.btn) {
 }
 
 /* Grey, but for a day's figures in their verdict's colour. */
-#physique-calc-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution),
-#physique-activity-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution),
+#physique-calc-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution, .too-low, .still-short),
+#physique-activity-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution, .too-low, .still-short),
 #insight-food-table tr.insight-food-ideal-row td {
     color: var(--color-text-muted);
 }
@@ -1483,9 +1487,19 @@ th.sortable:hover {
     color: var(--color-danger-text);
 }
 
-/* Worth a look: body mass changing too slowly or too fast. */
+/* Worth a look: partly met, or body mass changing too slowly or too fast. */
 .caution {
     color: var(--color-caution-text);
+}
+
+/* Ate far under the desired intake. */
+.too-low {
+    color: var(--color-too-low-text);
+}
+
+/* Today, and not there yet. */
+.still-short {
+    color: var(--color-still-short-text);
 }
 
 /* Neither good nor bad: a closed account, carbs under their band. */
@@ -1497,6 +1511,8 @@ th.sortable:hover {
 .income,
 .expense,
 .caution,
+.too-low,
+.still-short,
 .neutral {
     text-align: right;
 }

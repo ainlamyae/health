@@ -57,12 +57,11 @@ function setMaskedText(id, text) {
   document.getElementById(id).textContent = withCommas(text);
 }
 
-// A Status figure, green when `good`, red when not, uncoloured when null.
+// A Status figure in its verdict's colour (verdictTone).
 function setStatusValue(id, text, good = null) {
   const el = document.getElementById(id);
-  el.classList.remove('income', 'expense', 'caution');
   setMaskedText(id, text);
-  if (good !== null) el.classList.add(verdictTone(good));
+  setTone(el, verdictTone(good));
 }
 
 // Today's actual-vs-desired for every Health Chart metric, in that panel's order.
@@ -121,9 +120,9 @@ function renderTodayGlanceCards(entries) {
   setStatusEnergyTile(entries, calories, activityKcal, tefKcalToday, sleepHours);
 
   const grams = { protein, fiber, fat, carb };
-  Object.entries(macroBands(entries, grams)).forEach(([key, { band, tone }]) => setMacroBar(key, grams[key], band, tone));
+  Object.entries(macroBands(entries, grams, true)).forEach(([key, { band, tone }]) => setMacroBar(key, grams[key], band, tone));
 
-  setTodayGlanceTile('today-sleep-duration', sleepHours, sleepDesired, 'hr', sleepHours !== null && sleepHours >= sleepDesired ? 'income' : 'expense');
+  setTodayGlanceTile('today-sleep-duration', sleepHours, sleepDesired, 'hr', verdictTone(shareVerdict(sleepHours ?? 0, sleepDesired)));
   const windowText = sleepBedMin !== null && sleepWakeMin !== null
     ? `${formatClockTime24(sleepBedMin)}-${formatClockTime24(sleepWakeMin)}`
     : '—';
@@ -226,15 +225,16 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
     massChangeVerdict(changedGPerDay, isCut, band, todayIso, planMassKg),
   );
 
-  // Intake against desired (under the cap on a cut, over the floor on a bulk). Unlogged reads 0,
+  // Intake against desired (intakeGrade). Unlogged reads 0,
   // and neither it nor what follows from it (TEF, D) is judged.
   const ateToday = caloriesToday !== null;
   const intakeKcal = caloriesToday ?? 0;
   const calDesired = getCalorieDesired(entries);
+  const intakeTone = ateToday ? intakeVerdict(intakeKcal, calDesired.kcal, todayIso) : null;
   setStatusValue(
     'today-status-intake-value',
     `${Math.round(intakeKcal)} / ${calDesired.kcal} kcal`,
-    ateToday ? withinCalorieDesired(intakeKcal, calDesired) : null,
+    intakeTone,
   );
 
   // Activity, a burn signed negative; none logged reads 0.
@@ -243,7 +243,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   setStatusValue(
     'today-status-activity-value',
     `${activityKcalSoFar > 0 ? '-' : ''}${activityKcalSoFar} / -${actDesiredKcal} kcal`,
-    activityKcalSoFar >= actDesiredKcal,
+    verdictOnDay(shareVerdict(activityKcalSoFar, actDesiredKcal), todayIso),
   );
 
   // Digestion (TEF): measured if logged, else the non-TEF share of intake (tefVerdict).
@@ -254,7 +254,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   setStatusValue(
     'today-status-digestion-value',
     `${-digKcal} / ${-digDesired} kcal`,
-    ateToday ? tefVerdict(digKcal, digDesired, isCut) : null,
+    ateToday ? verdictOnDay(tefVerdict(digKcal, digDesired, isCut), todayIso) : null,
   );
 
   // Balance and Δm run on Tune's selected BMR basis (from today's stored Derived cell);
@@ -287,14 +287,14 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   setStatusValue(
     'today-status-deprivation-value',
     deprivationKcal !== null ? `${deprivationKcal} / 0 kcal` : '—',
-    deprivationKcal !== null ? !(deprivationKcal > 0) : null,
+    deprivationKcal !== null ? sleepDeprivationVerdict(deprivationKcal) : null,
   );
 
   const balanceDesiredKcal = desiredBalanceKcal(planMassKg);
   setStatusValue(
     'today-status-balance-value',
     balanceKcal !== null ? `${balanceKcal}${balanceDesiredKcal !== null ? ` / ${balanceDesiredKcal}` : ''} kcal` : '—',
-    ateToday ? balanceVerdict(balanceKcal, balanceDesiredKcal, isCut) : null,
+    ateToday ? balanceOnDay(balanceVerdict(balanceKcal, balanceDesiredKcal, isCut), intakeTone, todayIso) : null,
   );
 
   // Δm′: today's Balance and its desire, both converted at the same kcal/kg.
@@ -333,9 +333,8 @@ function setMacroBar(key, grams, band, tone) {
   const under = grams === null || grams < band.min;
   const shown = grams === null ? null : Math.floor(grams);
   const value = document.getElementById(`today-${key}-value`);
-  value.textContent = `${shown ?? '—'} / ${formatProteinDesiredBand(band)} g`;
-  value.classList.remove('income', 'expense');
-  if (!under) value.classList.add(tone);
+  value.textContent = withCommas(`${shown ?? '—'} / ${formatProteinDesiredBand(band)} g`);
+  setTone(value, !under ? tone : grams === null ? null : 'still-short');
 
   const row = document.getElementById(`today-${key}`);
   const bar = row.querySelector('.macro-bar');
@@ -349,12 +348,11 @@ function setMacroBar(key, grams, band, tone) {
   row.title = `${MACRO_BAR_NAMES[key]}: ${shown ?? 0} of ${formatProteinDesiredBand(band)} g, ${left}`;
 }
 
-// `desired` is a number or a preformatted band string. `tone`: 'income', 'expense' or 'neutral'.
+// `desired` is a number or a preformatted band string. `tone`: one of VERDICT_TONES.
 function setTodayGlanceTile(idPrefix, value, desired, unit, tone) {
   const el = document.getElementById(`${idPrefix}-value`);
-  el.classList.remove('income', 'expense', 'neutral');
   setMaskedText(`${idPrefix}-value`, `${value !== null ? value : '—'} / ${desired} ${unit}`);
-  if (value !== null) el.classList.add(tone);
+  setTone(el, value !== null ? tone : null);
 }
 
 // Fixed lengths ending today (rangeStartDate, shared.js).
@@ -585,25 +583,54 @@ function desiredGradeLegend(name) {
   return legendGroup(name, DESIRED_GRADES.map((g) => ({ name: g.name, color: chartColor(g.color) })));
 }
 
-// In place of a grade on a day whose intake was too low (intakeIsTooLow), however large its deficit.
-const INTAKE_TOO_LOW_NAME = 'Too low';
-const intakeTooLowGrade = () => ({ name: INTAKE_TOO_LOW_NAME, color: chartColor('--chart-purple') });
-// Its legend entry, when a day has it, and its hover line.
-const intakeTooLowLegend = (grades) => (grades.some((g) => g?.name === INTAKE_TOO_LOW_NAME) ? [intakeTooLowGrade()] : []);
-const intakeTooLowText = () => `Too low: over ${intakeLowPct()}% under the desired intake`;
+// Every judge of a day's intake (Log, Home, Insight, the charts) reads this one grade: too low or
+// too high past Tune's limit (100%: never); between them dark green on the desired intake, lighter
+// toward either limit. Today isn't over, so a low intake is only in progress.
+const IN_PROGRESS_NAME = 'In progress';
+const INTAKE_TONES = { 'Too low': 'too-low', 'On target': 'income', 'Too high': 'expense', [IN_PROGRESS_NAME]: 'still-short' };
+const dayIsOpen = (date) => date >= isoFromDate(new Date());
+const inProgressGrade = () => ({ name: IN_PROGRESS_NAME, color: chartColor('--chart-blue') });
 
-// r for a day's intake: the share of the desired balance D it leaves, against the
-// maintenance M = desired intake − D that day's desired figure is built on, so it reads
-// exactly as Calorie Balance's balance ÷ D. With no D, the intake against the cap or floor.
-function intakeDesiredR(kcal, dayDesired, balanceKcal) {
-  if (kcal === null || kcal === undefined) return null;
-  // A two-way target: either side by more than the tolerance misses.
-  if (dayDesired.isTarget) return twoSidedDesiredR(kcal - dayDesired.kcal);
-  // D on the other side of zero from the cap or floor's direction can't be read as a share.
-  if (!balanceKcal || (balanceKcal < 0) !== dayDesired.isMax) return dayDesired.isMax ? dayDesired.kcal / kcal : kcal / dayDesired.kcal;
-  const maintenance = dayDesired.kcal - balanceKcal;
-  return (kcal - maintenance) / balanceKcal;
+function intakeGrade(kcal, desiredKcal, date) {
+  const limit = intakeLowPct() / 100;
+  if (intakeIsTooLow(kcal, desiredKcal, date)) return { name: 'Too low', color: chartColor('--chart-purple') };
+  if (dayIsOpen(date) && kcal < desiredKcal * (1 - limit)) return inProgressGrade();
+  if (limit < 1 && kcal > desiredKcal * (1 + limit)) return { name: 'Too high', color: chartColor('--chart-bad') };
+  const off = limit ? Math.min(1, Math.abs(kcal / desiredKcal - 1) / limit) : 0;
+  return { name: 'On target', color: lerpHex(chartColor('--chart-good-high'), chartColor('--chart-good-light'), off) };
 }
+
+// The same as a text's tone (verdictTone).
+const intakeVerdict = (kcal, desiredKcal, date) => INTAKE_TONES[intakeGrade(kcal, desiredKcal, date).name];
+
+// Its legend entries, and the hover line of a day past the limit.
+function intakeLegend(grades) {
+  const [dark, light] = ['--chart-good-high', '--chart-good-light'].map((c) => chartColor(c));
+  return [
+    { name: 'Too low', color: chartColor('--chart-purple') },
+    { name: 'On target', color: `linear-gradient(to right, ${dark}, ${light})` },
+    { name: 'Too high', color: chartColor('--chart-bad') },
+    ...inProgressLegend(grades),
+  ];
+}
+const intakeLimitText = ({ name }) => (name === 'Too low' || name === 'Too high'
+  ? [`${name}: over ${intakeLowPct()}% ${name === 'Too low' ? 'under' : 'over'} the desired intake`] : []);
+
+// A miss today can still be met, so it is in progress (blue) rather than missed.
+const inProgressLegend = (grades) => (grades.some((g) => g?.name === IN_PROGRESS_NAME) ? [inProgressGrade()] : []);
+const MET_GRADES = ['Beat desired', 'Desired met', 'Toward desired'];
+const gradeOnDay = (grade, date) => (grade?.name && dayIsOpen(date) && !MET_GRADES.includes(grade.name) ? inProgressGrade() : grade);
+const verdictOnDay = (good, date) => (good === null || good === true || !dayIsOpen(date) ? good : 'still-short');
+
+// An amount to reach, as the charts grade it: green from Desired met, orange from Short, else red.
+function shareVerdict(amount, desired) {
+  if (!(desired > 0)) return true;
+  const { name } = desiredGrade(amount / desired);
+  return MET_GRADES.includes(name) ? true : name === 'Missed desired' ? false : 'caution';
+}
+
+// A day's balance can't read better than the intake behind it.
+const balanceOnDay = (good, intakeTone, date) => (good === null || intakeTone === 'income' ? verdictOnDay(good, date) : intakeTone);
 
 // A two-way target is met at the chart's 'Desired met' grade or better, so tiles and charts agree.
 function withinTwoWay(deviationKcal) {
@@ -611,8 +638,15 @@ function withinTwoWay(deviationKcal) {
   return r === null ? null : r >= DESIRED_GRADES.find((g) => g.name === 'Desired met').min;
 }
 
-// Status card and Physique verdicts: true green, false red, 'caution' orange, null plain.
-const verdictTone = (good) => (good === 'caution' ? 'caution' : good ? 'income' : 'expense');
+// A figure's colour class: green, red, orange, purple (ate too little), blue (today, still short),
+// grey (not scored). A verdict is true, false, null (plain) or one of these itself.
+const VERDICT_TONES = ['income', 'expense', 'caution', 'too-low', 'still-short', 'neutral'];
+const verdictTone = (good) => (good === null || typeof good === 'string' ? good : good ? 'income' : 'expense');
+
+function setTone(el, tone) {
+  el.classList.remove(...VERDICT_TONES);
+  if (tone) el.classList.add(tone);
+}
 
 // Losing on Fat loss: green at a safe pace; orange when flat (under the grades' Short step of the
 // planned pace, either way) or above the weekly ceiling by the Beat step; red when gaining.
@@ -657,14 +691,15 @@ function balanceVerdict(balanceKcal, desiredKcal, isCut) {
 
 // Each macro's desired band and the colour of `grams` ({ protein, fiber, fat, carb }) against it, as the
 // Macronutrient card has them: over the band is still met, but for carbohydrate, which is a cap
-// and only grey while under. No colour where there is no amount.
-function macroBands(entries, grams) {
+// and only grey while under. On an `open` day anything under is still short. No colour where there
+// is no amount.
+function macroBands(entries, grams, open = false) {
   const bands = { protein: getProteinDesiredBandG, fiber: getFiberDesiredBandG, fat: getFatDesiredBandG, carb: getCarbDesiredBandG };
   return Object.fromEntries(Object.entries(bands).map(([key, bandOf]) => {
     const band = bandOf(entries);
     const g = grams[key] ?? null;
     const met = g !== null && (key === 'carb' ? withinDesiredBand(g, band) : g >= band.min);
-    return [key, { band, tone: g === null ? null : met ? 'income' : key === 'carb' && g < band.min ? 'neutral' : 'expense' }];
+    return [key, { band, tone: g === null ? null : met ? 'income' : g >= band.min ? 'expense' : open ? 'still-short' : key === 'carb' ? 'neutral' : 'expense' }];
   }));
 }
 

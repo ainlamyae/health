@@ -200,7 +200,7 @@
                 <p id="body-mass-plateau-note" class="body-mass-plateau-note"></p>
             </div>
 
-            <!-- The heatmap, coloured by Calorie Balance. -->
+            <!-- The heatmap, coloured by how near intake came to desired. -->
             <div class="body-mass-projection-wrap card health-heatmap-card">
                 <h3>Daily Progress</h3>
                 <div class="chart-box chart-box-flush health-heatmap-box">
@@ -1166,9 +1166,9 @@
                             <input type="text" id="formula-ein" inputmode="decimal">
                             <span class="formula-unit">kcal</span>
                         </label>
-                        <label class="formula-row" title="A finished day further under TEI than this is marked Too low on the charts and its Log form, never green. 100: never.">
+                        <label class="formula-row" title="A finished day further under TEI than this is Too low (purple) everywhere, and a day this far over it Too high (red). Between them it is green. 100: never.">
                             <span class="formula-sym">low</span>
-                            <span class="formula-name">a day is too low when under TEI by more than</span>
+                            <span class="formula-name">intake limit, under or over TEI</span>
                             <input type="text" id="formula-intake-low" inputmode="decimal">
                             <span class="formula-unit">%</span>
                         </label>

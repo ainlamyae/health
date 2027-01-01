@@ -1,7 +1,7 @@
 // Health Chart's heatmap over the range's days (healthDateRange):
 // rows are weekdays (Monday first), columns weeks, each month its own block starting in
-// the next column, so a week spanning two months splits. A day's colour is its
-// Calorie Balance bar's; a day with no food logged is an empty square.
+// the next column, so a week spanning two months splits. A day's colour is
+// how near its intake came to the desired one; a day with no food logged is an empty circle.
 
 function renderHealthHeatmap(entries) {
   const grid = document.getElementById('health-heatmap');
@@ -17,10 +17,12 @@ function renderHealthHeatmap(entries) {
   const sex = getSettingString('SEX', null);
   const canCompute = heightCm !== null && age !== null && (sex === 'male' || sex === 'female')
     && entries.some((e) => e.category === 'Body Mass' && e.amount !== null);
-  const balanceData = canCompute ? energyBalanceDays(entries, dates).balanceData : dates.map(() => null);
+  const { balanceData, detailByDate } = canCompute ? energyBalanceDays(entries, dates) : { balanceData: dates.map(() => null) };
   const hasData = balanceData.some((v) => v !== null);
-  const { desired, grades } = energyBalanceDesires(entries, dates, balanceData);
+  const desiredIntake = hasData ? calorieDesiredSeries(entries, dates) : [];
   const hidden = legendHiddenNames('health-heatmap-legend');
+
+  const grades = balanceData.map((v, i) => (v === null ? null : intakeGrade(detailByDate.get(dates[i]).intake, desiredIntake[i].kcal, dates[i])));
 
   grid.innerHTML = '';
   months.innerHTML = '';
@@ -50,15 +52,18 @@ function renderHealthHeatmap(entries) {
     if (balance === null) {
       cell.title = `${shortYearDate(iso)}: no calories logged`;
     } else {
+      const { intake } = detailByDate.get(iso);
+      const desiredKcal = desiredIntake[i].kcal;
       const grade = grades[i];
       if (!hidden.has(grade.name)) {
         cell.className = 'heat-graded';
         cell.style.background = grade.color;
         cell.style.color = readableTextOn(grade.color);
       }
+      const pct = Math.round((intake / desiredKcal - 1) * 100);
+      const off = pct ? `${Math.abs(pct)}% ${pct < 0 ? 'under' : 'over'}` : 'on it';
       // Sign only on negatives, as every chart hover.
-      const text = `${shortYearDate(iso)}: ${Math.round(balance)} kcal · ${grade.name}`;
-      cell.title = text;
+      cell.title = withCommas(`${shortYearDate(iso)}: ${intake} of ${Math.round(desiredKcal)} kcal desired, ${off} · ${grade.name}\nBalance: ${Math.round(balance)} kcal`);
     }
     grid.appendChild(cell);
   });
@@ -68,12 +73,6 @@ function renderHealthHeatmap(entries) {
   const scroll = document.getElementById('health-heatmap-scroll');
   scroll.scrollLeft = scroll.scrollWidth;
 
-  // Calorie Balance's swatches; clicking one empties its days.
-  renderToggleLegend('health-heatmap-legend', !hasData ? [] : [
-    desired.some(Boolean) ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [
-      { name: 'Toward desired', color: chartColor('--chart-good') },
-      { name: 'Away from desired', color: chartColor('--chart-bad') },
-    ]),
-    ...intakeTooLowLegend(grades),
-  ], () => renderHealthHeatmap(entries));
+  // Clicking an entry empties its days.
+  renderToggleLegend('health-heatmap-legend', !hasData ? [] : intakeLegend(grades), () => renderHealthHeatmap(entries));
 }

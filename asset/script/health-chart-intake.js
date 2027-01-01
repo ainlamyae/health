@@ -17,7 +17,7 @@ function renderHealthIntakeChart(entries) {
 
   const dates = healthCalorieChartDates(entries);
   // Each day's desired figure and balance, on its own phase.
-  const desired = byPhaseDay(entries, dates, (massKg) => ({ ...getCalorieDesired(entries, massKg), balanceKcal: desiredBalanceKcal(massKg) }));
+  const desired = byPhaseDay(entries, dates, (massKg) => getCalorieDesired(entries, massKg));
   const words = new Set(desired.map((d) => d.word));
   const desiredName = words.size === 1 ? `Desired ${[...words][0]}` : 'Desired Intake';
   const byDate = new Map();
@@ -76,18 +76,11 @@ function renderHealthIntakeChart(entries) {
   const hasBmr = bmrByDate.size > 0;
 
   const desiredByDay = calorieDesiredSeries(entries, dates);
-  const dayDesired = (i) => ({ ...desired[i], kcal: desiredByDay[i].kcal });
-
-  // The TEI dot graded like Calorie Balance's bars (intakeDesiredR), coloured along the blend.
+  // The TEI dot, coloured as Daily Progress has the day.
   const values = dates.map((d) => (byDate.has(d) ? byDate.get(d) : null));
   const weeklyAvg = emaSeries(values, bodyMassSmoothingDays());
-  const phaseAvg = phaseEmaSeries(values, dates, bodyMassSmoothingDays());
-  // A two-way target's day is graded by its L_p-day average alone (the week, not the day).
-  const dotGrades = dates.map((d, i) => (intakeIsTooLow(values[i], desiredByDay[i].kcal, d) ? intakeTooLowGrade() : withPhaseOf(d, () => {
-    const day = dayDesired(i);
-    if (day.isTarget) return values[i] === null ? null : desiredGradeBlended(intakeDesiredR(phaseAvg[i], day, day.balanceKcal));
-    return desiredGradeBlended(intakeDesiredR(values[i], day, day.balanceKcal), intakeDesiredR(phaseAvg[i], day, day.balanceKcal));
-  })) ?? { name: null, color: chartColor('--chart-good') });
+  const dotGrades = dates.map((d, i) => (values[i] === null ? { name: null, color: chartColor('--chart-good') }
+    : intakeGrade(values[i], desiredByDay[i].kcal, d)));
   const dotColors = dotGrades.map((g) => g.color);
 
   // Hidden legend entries leave the axes too.
@@ -182,7 +175,7 @@ function renderHealthIntakeChart(entries) {
               const kcal = bmrByDate.get(items[0].label);
               if (kcal !== undefined) lines.push(`${bmrHoverLabel(bmrKeyByDate.get(items[0].label))}: ${Math.round(kcal)} kcal`);
               if (weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
-              if (dotGrades[i].name === INTAKE_TOO_LOW_NAME) lines.push(intakeTooLowText());
+              lines.push(...intakeLimitText(dotGrades[i]));
               return lines;
             },
           },
@@ -205,8 +198,7 @@ function renderHealthIntakeChart(entries) {
 
   renderToggleLegend('health-intake-legend', dates.length === 0 ? [] : [
     ...INTAKE_MACROS.map(({ label }, m) => ({ name: label, color: macroColors[m] })),
-    desiredGradeLegend('Total Energy Intake'),
-    ...intakeTooLowLegend(dotGrades),
+    ...intakeLegend(dotGrades),
     { name: healthAvgName(), color: desiredMarkColor() },
     { name: desiredName, color: chartColor('--chart-cyan') },
     ...(hasBmr ? [{ name: bmrName, color: bmrColor }] : []),

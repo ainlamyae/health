@@ -106,11 +106,11 @@ function renderHealthActivityChart(entries) {
   // Dots, not a line: unlogged days aren't a trend to bridge.
   const caloriesData = dates.map((date) => caloriesByDate.get(date) ?? null);
   const weeklyBurnAvg = emaSeries(caloriesData, bodyMassSmoothingDays());
-  // Burn ÷ desired burn, lifted by the average's grade; neutral violet without a desired burn.
+  // Burn ÷ desired burn, lifted by the average's grade; grey without a desired burn.
   const dotGrades = caloriesData.map((kcal, i) => {
     const desiredKcal = desiredBurnKcal[i];
-    if (kcal === null || desiredKcal === null) return { name: null, color: chartColor('--chart-purple') };
-    return desiredGradeBlended(kcal / desiredKcal, weeklyBurnAvg[i] === null ? null : weeklyBurnAvg[i] / desiredKcal);
+    if (kcal === null || desiredKcal === null) return { name: null, color: chartColor('--chart-neutral') };
+    return gradeOnDay(desiredGradeBlended(kcal / desiredKcal, weeklyBurnAvg[i] === null ? null : weeklyBurnAvg[i] / desiredKcal), dates[i]);
   });
   const caloriesDataset = {
     type: 'line',
@@ -228,6 +228,7 @@ function renderHealthActivityChart(entries) {
   renderToggleLegend('health-activity-legend', !hasData ? [] : [
     ...descriptions.map((d, i) => ({ name: shortActivityLabel(d), color: descriptionColors[i] })),
     desiredGradeLegend('Actual Burn'),
+    ...inProgressLegend(dotGrades),
     { name: burnAvgName, color: desiredMarkColor() },
     { name: desiredBurnName, color: chartColor('--chart-cyan') },
   ], () => renderHealthActivityChart(entries));

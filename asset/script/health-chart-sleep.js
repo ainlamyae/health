@@ -46,6 +46,11 @@ function sleepDeprivationDotColor(deprivationEffectKcal) {
   return desiredGradeBlend(DESIRED_GRADES[1].min * (1 - ratio));
 }
 
+// The dot's colour as a verdict.
+function sleepDeprivationVerdict(kcal) {
+  return kcal > 0 ? (shareVerdict(DESIRED_GRADES[1].min * (1 - kcal / SLEEP_DEPRIVATION_DOT_FULL_RED_KCAL), 1) === false ? false : 'caution') : true;
+}
+
 function renderHealthSleepChart(entries) {
   const ctx = document.getElementById('health-sleep-chart');
   const smoothingDays = bodyMassSmoothingDays();

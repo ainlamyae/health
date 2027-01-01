@@ -44,12 +44,14 @@ function renderHealthMacroBandChart(entries, spec) {
   const values = dates.map((d) => byDate.get(d) || 0);
   const barClasses = dates.map((d, i) => {
     if (!byDate.has(d) || spec.withinBand(values[i], bands[i])) return 'Within desired';
-    return values[i] > bands[i].max ? 'Over desired' : 'Under desired';
+    if (values[i] > bands[i].max) return 'Over desired';
+    return dayIsOpen(d) ? IN_PROGRESS_NAME : 'Under desired';
   });
   const classColors = {
     'Within desired': chartColor('--chart-good'),
     'Over desired': chartColor(spec.overColor),
     'Under desired': chartColor(spec.underColor),
+    [IN_PROGRESS_NAME]: inProgressGrade().color,
   };
   const barColors = barClasses.map((c) => classColors[c]);
 
@@ -174,7 +176,8 @@ function renderHealthMacroBandChart(entries, spec) {
 
   // Swatches under the chart, named as in the hover.
   renderToggleLegend(legendId, dates.length === 0 ? [] : [
-    legendGroup(`Actual ${name}`, Object.entries(classColors).map(([className, color]) => ({ name: className, color }))),
+    legendGroup(`Actual ${name}`, Object.entries(classColors).filter(([className]) => className !== IN_PROGRESS_NAME).map(([className, color]) => ({ name: className, color }))),
+    ...inProgressLegend(barClasses.map((className) => ({ name: className }))),
     { name: healthAvgName(), color: desiredMarkColor() },
     { name: desiredName, color: chartColor('--chart-cyan') },
     ...(hasBand ? [{ name: bandName, color: chartColor('--chart-good', 0.25) }] : []),

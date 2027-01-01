@@ -716,9 +716,10 @@ function intakeToleranceKcal() {
   return tol > 0 ? tol : INTAKE_TOLERANCE_KCAL_DEFAULT;
 }
 
-// A finished day more than this % under its desired intake is too low, not a success.
+// A finished day more than this % under its desired intake is too low, not a success;
+// one as far over it is too high (intakeGrade).
 const INTAKE_LOW_PCT_KEY = 'INTAKE_LOW_PCT';
-const INTAKE_LOW_PCT_DEFAULT = 25;
+const INTAKE_LOW_PCT_DEFAULT = 30;
 const intakeLowPct = () => getSetting(INTAKE_LOW_PCT_KEY, INTAKE_LOW_PCT_DEFAULT);
 
 // Today isn't over, so it is never too low.
@@ -861,13 +862,6 @@ function getCalorieDesired(entries, massKg = planBodyMassKg(entries)) {
     word: { max: 'Max', min: 'Min', target: 'Target' }[kind],
     full: { max: 'Maximum', min: 'Minimum', target: 'Target' }[kind],
   };
-}
-
-// Under a ceiling, over a floor or around a target, each by no more than the tolerance.
-function withinCalorieDesired(kcal, desired) {
-  if (desired.isTarget) return withinTwoWay(kcal - desired.kcal);
-  const tol = intakeToleranceKcal();
-  return desired.isMax ? kcal <= desired.kcal + tol : kcal >= desired.kcal - tol;
 }
 
 // Least squares; the intercept is for the Body Mass weekly trend, which evaluates the line.

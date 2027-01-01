@@ -247,14 +247,10 @@ function updatePhysiqueDayFigures(sleepHours) {
 
   // Amount green/red by the Status and Macronutrient cards' rules (health-chart.js).
   const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
-  // A finished day eaten too low isn't green for its calories or the deficit they left.
-  const tooLow = intakeIsTooLow(day.caloriesIn, calDesired.kcal, day.date);
-  const unlessTooLow = (good) => (good === true && tooLow ? 'caution' : good);
-  const toneOf = (good) => (good === null ? null : typeof good === 'string' ? good : verdictTone(good));
-  const balanceGood = ate && energy ? unlessTooLow(balanceVerdict(balance, balanceDesired, downward)) : null;
-  const teiGood = day.caloriesIn !== null ? unlessTooLow(withinCalorieDesired(day.caloriesIn, calDesired)) : null;
-  const tefGood = tefVerdict(tefKcal, digDesired, downward);
-  const aeeGood = actDesiredKcal !== null ? day.caloriesOut >= actDesiredKcal : null;
+  const teiGood = day.caloriesIn !== null ? intakeVerdict(day.caloriesIn, calDesired.kcal, day.date) : null;
+  const balanceGood = ate && energy ? balanceOnDay(balanceVerdict(balance, balanceDesired, downward), teiGood, day.date) : null;
+  const tefGood = verdictOnDay(tefVerdict(tefKcal, digDesired, downward), day.date);
+  const aeeGood = actDesiredKcal !== null ? verdictOnDay(shareVerdict(day.caloriesOut, actDesiredKcal), day.date) : null;
   // BMR: the calibrated BMR above the mean of Mifflin-St Jeor and Katch-McArdle.
   const bmrGood = [bmr.BMR_cal, bmr.BMR_mif, bmr.BMR_kat].every(Number.isFinite)
     ? bmr.BMR_cal > (bmr.BMR_mif + bmr.BMR_kat) / 2 : null;
@@ -268,7 +264,7 @@ function updatePhysiqueDayFigures(sleepHours) {
     // M at least its desire (AEE's test).
     ['tef-derived', tefGood],
     ['aee', aeeGood],
-    ['sleep-deprivation', sdKcal !== null ? sdKcal <= 0 : null],
+    ['sleep-deprivation', sdKcal !== null ? sleepDeprivationVerdict(sdKcal) : null],
     ...BMR_JSON_ORDER.map((key) => [`bmr-${key.replace('BMR_', '')}`, bmrGood]),
     ['maintenance', bmrShown !== undefined ? aeeGood : null],
     ['balance', balanceGood],
@@ -276,25 +272,24 @@ function updatePhysiqueDayFigures(sleepHours) {
     ['mass-delta-prime', balanceGood],
   ].forEach(([id, good]) => {
     const cell = document.getElementById(`physique-${id}`);
-    cell.classList.remove('income', 'expense', 'caution', 'neutral');
-    const tone = toneOf(good);
-    if (tone) cell.classList.add(tone);
-    // The row's last cell: ✅ for green, ⚠️ for orange, ❌ otherwise (Carb under its band too).
-    cell.parentElement.lastElementChild.textContent = tone === 'income' ? '✅' : tone === 'caution' ? '⚠️' : tone ? '❌' : '';
+    const tone = verdictTone(good);
+    setTone(cell, tone);
+    // The row's last cell.
+    cell.parentElement.lastElementChild.textContent = { income: '✅', caution: '⚠️', 'too-low': '⚠️', 'still-short': '⏳', expense: '❌' }[tone] ?? '';
   });
 
   // The same verdicts under the breakdowns' Totals.
-  const macros = macroBands(healthEntries, macroG);
+  const macros = macroBands(healthEntries, macroG, dayIsOpen(day.date));
   paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Tune and Dietary Reference Intakes", [
-    [2, String(Math.round(calDesired.kcal)), toneOf(teiGood)],
+    [2, String(Math.round(calDesired.kcal)), verdictTone(teiGood)],
     ...['protein', 'fiber', 'fat', 'carb'].map((key, i) => [3 + i, formatProteinDesiredBand(macros[key].band), macros[key].tone]),
-    [7, String(digDesired), toneOf(tefGood)],
+    [7, String(digDesired), verdictTone(tefGood)],
   ]);
   const activeMin = physiqueFieldNumber('activity-duration') || 0;
   const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
   paintBreakdownDesire('physique-activity-breakdown-body', "The day's active minutes and the calories they burn, from Tune", [
-    [3, String(desiredMin), toneOf(activeMin >= desiredMin)],
-    [4, actDesiredKcal !== null ? String(actDesiredKcal) : '—', toneOf(aeeGood)],
+    [3, String(desiredMin), verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date))],
+    [4, actDesiredKcal !== null ? String(actDesiredKcal) : '—', verdictTone(aeeGood)],
   ]);
 
   const short = ate && known(deltaMassPrimeG) && known(desiredGPerDay)

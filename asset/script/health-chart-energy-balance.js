@@ -40,7 +40,12 @@ function energyBalanceDesires(entries, dates, balanceData) {
   const desiredIntake = calorieDesiredSeries(entries, dates);
   return {
     desired: days.map((day) => day.desired),
-    grades: dates.map((date, i) => (balanceData[i] !== null && intakeIsTooLow(intakeByDate.get(date), desiredIntake[i].kcal, date) ? intakeTooLowGrade() : withPhaseOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, phaseAvg[i])))),
+    // Never better than the intake behind it: too low, too high or in progress shows as that.
+    grades: dates.map((date, i) => {
+      const intake = balanceData[i] === null ? null : intakeGrade(intakeByDate.get(date), desiredIntake[i].kcal, date);
+      if (intake && intake.name !== 'On target') return intake;
+      return gradeOnDay(withPhaseOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, phaseAvg[i])), date);
+    }),
   };
 }
 
@@ -222,7 +227,7 @@ function renderHealthEnergyBalanceChart(entries) {
               if (i !== undefined && weeklyAvg[i] !== null) {
                 lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
               }
-              if (i !== undefined && grades[i].name === INTAKE_TOO_LOW_NAME) lines.push(intakeTooLowText());
+              if (i !== undefined) lines.push(...intakeLimitText(grades[i]));
               return lines;
             },
           },
@@ -254,7 +259,7 @@ function renderHealthEnergyBalanceChart(entries) {
 
   renderToggleLegend('health-energy-balance-legend', labels.length === 0 ? [] : [
     desired.some(Boolean) ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [true, false].map(energyBalanceSignGrade)),
-    ...intakeTooLowLegend(grades),
+    ...intakeLegend(grades).filter(({ name }) => name !== 'On target' && grades.some((g) => g.name === name)),
     { name: healthAvgName(), color: desiredMarkColor() },
     ...(hasDesired ? [{ name: desiredName, color: chartColor('--chart-cyan') }] : []),
   ], () => renderHealthEnergyBalanceChart(entries));

@@ -220,7 +220,7 @@ function renderFoodInsightPreview(rows, from, to) {
     dailyDesired: nutrientDailyDesired(),
     // The average's colours, as a day's Total has them on Log.
     tones: daysLogged > 0 ? [
-      verdictTone(withinCalorieDesired(totalCalories / daysLogged, getCalorieDesired(healthEntries, phaseMassKg(healthEntries, to)))),
+      intakeVerdict(totalCalories / daysLogged, getCalorieDesired(healthEntries, phaseMassKg(healthEntries, to)).kcal, ''),
       ...Object.values(macroBands(healthEntries, { protein: totalProtein / daysLogged, fiber: perDay.fiber, fat: perDay.fat, carb: perDay.carbohydrate })).map(({ tone }) => tone),
     ] : [],
   }));
