@@ -54,7 +54,7 @@ function renderHealthProjectionChart(entries) {
   document.querySelector('#body-mass-progress-meter h3').textContent = `Progress (${BODY_MASS_GOAL_LABELS[goal]})`;
   meterDoneLabel.textContent = goal === 'fat-loss' ? 'lost' : goal === 'lean-gain' ? 'gaining' : `in ${dayCount(MASS_CHANGE_SPAN_DAYS)}`;
   meterRemainingLabel.textContent = goal === 'fat-loss' ? 'left' : goal === 'lean-gain' ? 'target rate' : 'from centre';
-  timeElapsedLabel.textContent = isBalanceGoal() ? 'in band' : 'elapsed';
+  timeElapsedLabel.textContent = isBalanceGoal() ? 'weeks in range' : 'elapsed';
   timeRemainingLabel.textContent = 'ahead';
   meterWrap.classList.remove('is-band');
   [meterToday, ...dashes].forEach((mark) => { mark.hidden = true; });
@@ -62,7 +62,7 @@ function renderHealthProjectionChart(entries) {
     meterDoneLabel.textContent = 'min';
     meterRemainingLabel.textContent = 'max';
   }
-  // Maintenance's one bar has its days in band between the two ends.
+  // Maintenance's one bar has its weeks in range between the two ends.
   meterHeld.parentElement.hidden = goal !== 'maintenance';
   meterWrap.classList.toggle('is-maintenance', goal === 'maintenance');
   timeWrap.hidden = goal === 'lean-gain' || goal === 'maintenance';
@@ -115,7 +115,7 @@ function renderHealthProjectionChart(entries) {
   }
 
   if (isBalance) {
-    // A dot at m̄ on the band, one mark at its centre, with the days in band. Maintenance names the
+    // A dot at m̄ on the band, one mark at its centre, with the weeks in range. Maintenance names the
     // band's two ends and marks m̄ ± its standard deviation (dashes) and the
     // lowest and highest of its readings (arrowheads); Recomposition reads the change.
     const change = storedMassChange(storedMassByDate(), todayIso);
@@ -150,10 +150,12 @@ function renderHealthProjectionChart(entries) {
         meterRemaining.classList.toggle('danger', !inBand);
       }
 
-      const daysHeld = maintenanceDaysHeld(storedMassByDate(), band, todayIso);
-      setMeter(timeWrap, timeTrack, daysHeld > 0 ? 100 : 0, daysHeld > 0 ? (PROJECTION_METER_MARK_DAYS / daysHeld) * 100 : 100);
-      timeWrap.style.setProperty('--fill-pct', '100');
-      [meterHeld, timeElapsed].forEach((el) => showText(el, dayCount(daysHeld)));
+      const { weeks, held } = maintenanceWeeksInBand(storedMassByDate(), band, todayIso);
+      if (weeks) {
+        setMeter(timeWrap, timeTrack, (held / weeks) * 100, 100 / weeks);
+        timeWrap.style.setProperty('--fill-pct', '100');
+        [meterHeld, timeElapsed].forEach((el) => showText(el, `${held} of ${weeks === BAND_WEEKS ? 'the last ' : ''}${weeks}`));
+      }
       if (!inBand) showText(etaEl, `Outside the maintenance band — intake target adjusted toward ${round1(band.centreKg)} kg`);
     }
   } else if (isLeanGain) {

@@ -994,12 +994,28 @@ function detectDrift(storedByDate, band, todayIso) {
   return Math.sign(change.changeKg) === awaySign ? change : null;
 }
 
-// Days m_avg has stayed in the band, up to the latest; 0 if it's outside.
-function maintenanceDaysHeld(storedByDate, band, todayIso) {
-  const dates = [...storedByDate.keys()].filter((d) => d <= todayIso && storedByDate.get(d)?.m_avg != null);
-  let runStart = null;
-  for (let i = dates.length - 1; i >= 0 && band.contains(storedByDate.get(dates[i]).m_avg); i--) runStart = dates[i];
-  return runStart === null ? 0 : daysBetween(runStart, todayIso);
+const BAND_WEEKS = 8;
+
+// When today's goal began: phases in a row with one goal count as one. Null if it was the first,
+// which days before its start belong to too.
+function goalSince(todayIso) {
+  const phases = phaseList().filter((phase) => phase.start <= todayIso);
+  const goal = bodyMassGoal();
+  const other = phases.findLastIndex((phase) => withPhase(phase, bodyMassGoal) !== goal);
+  return other < 0 ? null : phases[other + 1]?.start ?? null;
+}
+
+// Of the last BAND_WEEKS weeks, ending today, those whose mean m_avg sat in the band, so one day
+// outside doesn't undo a week. Fewer weeks since the goal or the readings began; a week without a
+// reading isn't in the band.
+function maintenanceWeeksInBand(storedByDate, band, todayIso, since = goalSince(todayIso)) {
+  const dates = [...storedByDate.keys()].filter((d) => d <= todayIso && (!since || d >= since) && storedByDate.get(d)?.m_avg != null);
+  if (!dates.length) return { weeks: 0, held: 0 };
+  const weekOf = (date) => Math.floor(daysBetween(date, todayIso) / 7);
+  const weeks = Math.min(BAND_WEEKS, weekOf(dates[0]) + 1);
+  const means = Array.from({ length: weeks }, (_, week) => dates.filter((d) => weekOf(d) === week).map((d) => storedByDate.get(d).m_avg))
+    .filter((kg) => kg.length).map((kg) => kg.reduce((sum, v) => sum + v, 0) / kg.length);
+  return { weeks, held: means.filter(band.contains).length };
 }
 
 // Maintenance is affine in body mass, M(m) = A + B·m, under both equations (Boer's LBM is

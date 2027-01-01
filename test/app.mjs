@@ -1745,12 +1745,12 @@ const GROUPS = {
     })()`);
     const says = async (name, goal, kg, want) => { const got = await card(goal, kg); t.check(name, want.test(got) || console.log(got)); };
     for (const goal of ['recomposition']) {
-      await says(`${goal}: a gain reads as one`, goal, [75, 70.1, 70.4], /^\+0\.3 kg in 28 days \| 0\.4 kg above.*\| \d+ days? in band$/);
+      await says(`${goal}: a gain reads as one`, goal, [75, 70.1, 70.4], /^\+0\.3 kg in 28 days \| 0\.4 kg above.*\| 2 of the last 8 weeks in range$/);
       await says(`${goal}: a loss reads as one`, goal, [75, 70.4, 69.8], /^-0\.6 kg in 28 days \| 0\.2 kg below/);
-      await says(`${goal}: its own words before any reading`, goal, null, /^— in 28 days \| — from centre \| — in band$/);
+      await says(`${goal}: its own words before any reading`, goal, null, /^— in 28 days \| — from centre \| — weeks in range$/);
     }
-    await says('maintenance: the band\'s ends under the bar', 'maintenance', [75, 70.1, 70.4], /^70 - (\d(\.\d)?) kg min \| \d+ days? in band \| 70 \+ \1 kg max$/);
-    await says('maintenance: its own words before any reading', 'maintenance', null, /^— min \| — in band \| — max$/);
+    await says('maintenance: the band\'s ends under the bar', 'maintenance', [75, 70.1, 70.4], /^70 - (\d(\.\d)?) kg min \| 2 of the last 8 weeks in range \| 70 \+ \1 kg max$/);
+    await says('maintenance: its own words before any reading', 'maintenance', null, /^— min \| — weeks in range \| — max$/);
     // Readings on the last days too, so m̄ has a spread to show.
     const dashes = (goal, kg) => t.eval(`(() => {
       currentSettings = { ...currentSettings, BODY_MASS_GOAL_MODE: '${goal}' };
@@ -1768,7 +1768,7 @@ const GROUPS = {
     t.check('maintenance: a dot at m̄ and a dash each side at the standard deviation', near(spread.dot, spread.m) && spread.sd > 0 && spread.at.length === 4 && near(spread.at[2], spread.m - spread.sd) && near(spread.at[3], spread.m + spread.sd) || console.log(spread));
     t.check('maintenance: an arrowhead\'s tip on the lowest and the highest reading', near(spread.at[0], 70.2) && near(spread.at[1], 71.2) || console.log(spread));
     t.check('maintenance: the bubble has only m̄, a diamond on the latest reading', await t.eval(`(() => { const r = $('#body-mass-progress-meter-today').getBoundingClientRect(); const w = $('.body-mass-progress-meter-track').getBoundingClientRect(); const band = maintenanceBand(71); const kg = band.lowKg + ((r.left + r.width / 2 - w.left) / w.width) * 2 * band.swingKg; return shown('#body-mass-progress-meter-today') && Math.abs(kg - 71) < 0.03 && /^[\\d.]+ kg$/.test($('#body-mass-progress-meter-callout').textContent); })()`));
-    t.check('maintenance: one bar, its days in band at the middle', await t.eval(`!shown('#time-progress-meter') && (() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; return Math.abs(mid($('#body-mass-progress-meter-held').parentElement) - mid($('.body-mass-progress-meter-track'))) < 6; })()`));
+    t.check('maintenance: one bar, its weeks in range at the middle', await t.eval(`!shown('#time-progress-meter') && (() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; return Math.abs(mid($('#body-mass-progress-meter-held').parentElement) - mid($('.body-mass-progress-meter-track'))) < 6; })()`));
     const lean = () => t.eval(`(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; const b = $('#body-mass-progress-meter-callout').getBoundingClientRect(); const w = $('.body-mass-progress-meter-track').getBoundingClientRect(); return { off: mid($('#body-mass-progress-meter-callout')) - mid($('#body-mass-progress-meter-fill')), inside: b.left >= w.left - 1 && b.right <= w.right + 1 }; })()`);
     await sleep(500); const middle = await lean();
     t.check('its bubble is centred on the dot', Math.abs(middle.off) < 1 && middle.inside || console.log(middle));
@@ -1778,6 +1778,14 @@ const GROUPS = {
     const above = await dashes('maintenance', [73, 74, 73.2, 74, 73.4, 74]); await sleep(500);
     t.check('and stays on the bar at its ends', (await lean()).inside || console.log(await lean()));
     t.check('maintenance: past the band, no mark is drawn', above.at.length === 0 || console.log(above));
+    t.check('weeks in range: one bad day keeps its week, a bad or unweighed week is not in, and earlier goals are left out', await t.eval(`(() => {
+      const day = (ago) => isoFromDate(daysAfter(new Date(), -ago)); const today = day(0); const band = { contains: (kg) => kg >= 68 && kg <= 72 };
+      const of = (kgAt, days, since = null) => { const { held, weeks } = maintenanceWeeksInBand(new Map(Array.from({ length: days }, (_, i) => days - 1 - i).filter((ago) => kgAt(ago) !== null).map((ago) => [day(ago), { m_avg: kgAt(ago) }])), band, today, since); return held + '/' + weeks; };
+      const kept = currentSettings; const phase = (ago, goal) => ({ start: day(ago), goal });
+      const since = (phases) => { currentSettings = { ...kept, [PHASE_IN_FORCE]: phases.at(-1).start, BODY_MASS_GOAL_MODE: phases.at(-1).goal, TUNE_JSON: JSON.stringify({ goals: phases }) }; try { return goalSince(today); } finally { currentSettings = kept; } };
+      const got = [of(() => 70, 90), of((a) => (a === 3 ? 73 : 70), 90), of((a) => (a >= 7 && a < 14 ? 74 : 70), 90), of((a) => (a >= 7 && a < 14 ? null : 70), 90), of(() => 70, 15), of(() => 80, 90), of((a) => (a > 20 ? 80 : 70), 90, day(20)), of(() => null, 9),
+        since([phase(99, 'fat-loss'), phase(40, 'maintenance'), phase(9, 'maintenance')]) === day(40), since([phase(40, 'maintenance')]) === null, since([phase(40, 'maintenance'), phase(9, 'fat-loss')]) === day(9)].join();
+      return got === '8/8,8/8,7/8,7/8,3/3,0/8,3/3,0/0,true,true,true' || got; })()`).then((got) => got === true || console.log(got)));
     t.check('recomposition has no dashes', (await dashes('recomposition', [70.2, 71, 70.4, 71.2, 70.6, 71])).at.length === 0);
     await says('lean gain: its own words before any reading', 'lean-gain', null, /^— gaining \| — target rate$/);
     await says('fat loss: kg lost', 'fat-loss', [80, 78, 76], /^4 kg lost \| 6 kg left/);
