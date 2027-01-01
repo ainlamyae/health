@@ -45,7 +45,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **Note:** a line appears under the bars only when there is no forecast: reached, no change, wrong direction or levelling off.
   - **Reached:** a toast offers **Maintenance** once a day; only a tap saves it.
 - **Progress by goal** (Plan → Goal), each with its own labels from the first day, before there are readings:
-  - **Maintenance:** the days in this phase, today included, beside the title; then today's mass (or `Latest, 31 Dec`) and the rolling average ± the standard deviation of its readings (`70.9 ± 0.5 kg`).
+  - **Maintenance:** how long the rolling average has stayed inside the band, today included and whenever the phase began (`12 days in band`, or `out of band`), beside the title; then today's mass (or `Latest, 31 Dec`) and the rolling average ± the standard deviation of its readings (`70.9 ± 0.5 kg`).
     - **Bar:** the pale part is the glycogen band, the healthy body mass minus and plus the glycogen swing (`min 69.1`, `72.9 max`); the solid part runs from the lowest to the highest reading of the rolling window, today's included, each written above its end, or as one label when they are close; the line is the healthy body mass.
     - **Red:** a reading outside the band widens the bar, and that part is red; the average is red only when it is itself outside.
   - **Recomposition:** the same bar around the mass it holds. Under it, **weeks in range** counts, of the last 8 weeks ending today, those whose average m̄ sat inside the band, so one day outside doesn't undo a week; the lower bar fills with them. Weeks before this goal began aren't counted, and a week without a reading isn't in range.

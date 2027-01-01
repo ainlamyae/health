@@ -193,6 +193,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | Lean gain | −g_lean % of m̄ | Target ± tol |
 
 - **Maintenance band:** c ± ΔM_gly, ±2–2.6% of body mass, inside the <3% that defines weight maintenance (Stevens et al. 2006). The 200 kcal edge correction exceeds tol, so a steady bias within tol settles inside the band.
+- **Days in band** (`daysInBand`): from the first day of the latest unbroken run of saved m̄ inside today's band, today included. Phases don't restart it, and a day without a reading doesn't end it.
 - **Two-way grade:** r = 1 − max(0, \|TEI − target\| − tol) / (2·tol), on the L_p-day average; met at the Desired-met grade.
 - **Direction** (Fat loss): m_des vs m̄ while more than ΔM_gly apart; within it, Δm's sign, so a cut stays a cap down to its arrival point.
 - **Drift** (balance goals): m̄ now vs 28 days earlier, flagged past 2.5 × 0.005·m̄ × √(2/L_p) (≈ 0.5 kg; daily SD 0.5% of mass, Khosla & Billewicz 1964) away from c. 28 days spans a menstrual cycle.
