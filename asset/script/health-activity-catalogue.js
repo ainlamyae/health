@@ -853,6 +853,90 @@ function makeInstructionFigure(activity) {
   return figure;
 }
 
+// How an activity went over the last months: its heaviest Load each day, or for one without a Load
+// its reps, steps or time, a week's days averaged. Null under two days to compare.
+const ACTIVITY_TREND_DAYS = 90; // and today: 13 whole weeks
+const ACTIVITY_TREND_STEADY = 0.05; // of steps, reps or time; a Load's every change counts
+const KG_PER_LB = 0.45359237;
+function activityTrend({ name, weight }) {
+  const from = isoFromDate(daysAfter(new Date(), -ACTIVITY_TREND_DAYS));
+  const today = isoFromDate(new Date());
+  const days = allPhysiqueEntries
+    .filter((p) => p.date >= from && p.date <= today && p.workout.toLowerCase().includes(name.toLowerCase()))
+    .map((p) => ({ date: p.date, lines: parseWorkoutNoteLines(p.workout).filter((line) => line.name.toLowerCase() === name.toLowerCase()) }))
+    .filter((day) => day.lines.length)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const hasLoad = Boolean(parseActivityLoad(weight)) || days.some((day) => day.lines.some((line) => line.load));
+  let points;
+  let unit;
+  if (hasLoad) {
+    // In the unit of the latest one.
+    unit = days.flatMap((day) => day.lines).findLast((line) => line.load)?.load.unit;
+    const inUnit = ({ value, unit: own }) => (own === unit ? value : own === 'lb' ? value * KG_PER_LB : value / KG_PER_LB);
+    points = days.map(({ date, lines }) => ({ date, loads: lines.filter((line) => line.load).map((line) => inUnit(line.load)) }))
+      .filter(({ loads }) => loads.length).map(({ date, loads }) => ({ date, value: Math.max(...loads) }));
+  } else {
+    const type = days.at(-1)?.lines[0].type;
+    const amount = { reps: 'reps', steps: 'steps', duration: 'minutes', hold: 'seconds' }[type];
+    unit = { reps: ' reps', steps: ' steps', duration: ' min', hold: ' sec' }[type];
+    points = days.map(({ date, lines }) => ({ date, lines: lines.filter((line) => line.type === type) }))
+      .filter(({ lines }) => lines.length).map(({ date, lines }) => ({ date, value: lines.reduce((sum, line) => sum + line[amount], 0) }));
+    // One day against another says little of a daily walk.
+    if (points.length > 1 && daysBetween(points[0].date, points.at(-1).date) >= 14) points = weeklyMeans(points);
+  }
+  if (points.length < 2) return null;
+
+  const [first, last] = [points[0], points.at(-1)];
+  const steady = !hasLoad && last.value !== first.value && Math.abs(last.value - first.value) < first.value * ACTIVITY_TREND_STEADY;
+  const change = steady ? 0 : roundPlaces(last.value - first.value, 1);
+  const span = trendSpan(daysBetween(first.date, last.date));
+  const size = `${formatThousands(Math.abs(change), Number.isInteger(change) ? 0 : 1)}${unit}`;
+  // Minus is help from the machine, so less of it is a gain.
+  const isHelp = hasLoad && first.value < 0 && last.value < 0;
+  const text = steady ? `about the same for ${span}`
+    : !change ? (points.every((p) => p.value === last.value) ? `same for ${span}` : `same as ${span} ago`)
+    : isHelp ? `${size} ${change > 0 ? 'less' : 'more'} help in ${span}` : `${change > 0 ? '+' : '-'}${size} in ${span}`;
+  return { points, text, tone: change > 0 ? 'up' : change < 0 ? 'down' : 'same' };
+}
+
+// One point a week, counted back from the last: the mean of its days, on the latest of them.
+function weeklyMeans(points) {
+  const weeks = new Map();
+  points.forEach((point) => {
+    const week = Math.floor(daysBetween(point.date, points.at(-1).date) / 7);
+    weeks.set(week, [...(weeks.get(week) ?? []), point]);
+  });
+  return [...weeks.values()].map((days) => ({ date: days.at(-1).date, value: Math.round(meanDailyValues(days.map((d) => d.value))) }));
+}
+
+// Days, then weeks, then months.
+function trendSpan(days) {
+  if (days < 14) return pluralCount(days, 'day');
+  return days < 60 ? pluralCount(Math.round(days / 7), 'week') : pluralCount(Math.round(days / 30.4), 'month');
+}
+
+// The trend as a line across the card, its words below.
+function makeActivityTrend({ points, text, tone }) {
+  const box = document.createElement('div');
+  box.className = `instruction-trend is-${tone}`;
+  const values = points.map((p) => p.value);
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const days = daysBetween(points[0].date, points.at(-1).date);
+  const at = ({ date, value }) => `${roundPlaces((daysBetween(points[0].date, date) / days) * 100, 2)},${high === low ? 10 : roundPlaces(18 - ((value - low) / (high - low)) * 16, 2)}`;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 100 20');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  line.setAttribute('points', points.map(at).join(' '));
+  svg.append(line);
+  const label = document.createElement('span');
+  label.textContent = text;
+  box.append(svg, label);
+  return box;
+}
+
 // One activity's card: tick and ✏️ in the corners, name, prescription, figure.
 function makeInstructionCard(activity, isLogged) {
   const li = document.createElement('li');
@@ -893,6 +977,9 @@ function makeInstructionCard(activity, isLogged) {
     meta.textContent = prescription;
     li.appendChild(meta);
   }
+
+  const trend = activityTrend(activity);
+  if (trend) li.append(makeActivityTrend(trend));
 
   li.appendChild(figure);
   return li;
