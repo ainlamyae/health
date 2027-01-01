@@ -50,7 +50,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Glass:** the floating layer only: sidebar, bottom bars, account menu and wide-screen dialogs.
 - **Glass tokens:** `--glass-bg`, `--glass-bg-strong`, `--glass-blur`, `--glass-border`, `--glass-highlight`.
 - **Phone bars:** lighter glass (40% surface, 12px blur); every glass turns solid without blur support or with reduced transparency.
-- **Home tiles:** a home screen icon: an emoji on a square tinted 16% with `--tile-tint`, its name under it; six a row, four on a phone (`.icon-tile`).
+- **Home tiles:** a home screen icon: an emoji on a square tinted 16% with `--tile-tint`, its name under it; as many a row as fit, or the number picked on Display (`.icon-tile`).
 - **Other tiles** (Insight's modes, Activity's groups): glass capsules over a wash of `--tile-tint`; lift on hover, shrink while pressed.
 
 | Tile kind | `--tile-tint` | Opens |

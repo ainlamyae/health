@@ -1,7 +1,7 @@
 // Setting → Display: light or dark, Activity as cards or a table, and which pages, home cards and bottom-bar buttons
 // show, in what order. All of it is one row of the Setting tab, DISPLAY_JSON:
 //   { "theme": "system" | "light" | "dark", "activity": "cards" | "table",
-//     "pages": { "order": [...], "hidden": [...] }, "cards": {...}, "bar": {...} }
+//     "icons": 8, "pages": { "order": [...], "hidden": [...] }, "cards": {...}, "bar": {...} }
 // No row: the app's own layout, the page list's (route.js) and HOME_CARDS'.
 //
 // Hiding only leaves something off the screen: its address, data and figures stay.
@@ -48,6 +48,20 @@ function displayList(name, text = displayText) {
 
 // The Activity page's look: its cards unless the table was picked.
 const pickedActivityView = (text = displayText) => (parseJsonObject(text)?.activity === 'table' ? 'table' : 'cards');
+
+// Icons a row: the number picked, or null for as many as fit (style.css, .icon-tiles).
+const ICON_ROW_COUNTS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+function pickedIconRow(text = displayText) {
+  const count = parseJsonObject(text)?.icons;
+  return ICON_ROW_COUNTS.includes(count) ? count : null;
+}
+
+function applyIconRow() {
+  const count = pickedIconRow();
+  document.documentElement.style.setProperty('--icon-row', count ?? '');
+  document.documentElement.style.setProperty('--icon-min', count ? '3.5rem' : '');
+}
+applyIconRow();
 
 // Home's pages and shortcuts in the user's order, each entry with `hidden` (sectionEntries).
 function orderHomeEntries(entries) {
@@ -113,6 +127,7 @@ function applyDisplay(text) {
   displayText = next;
   const was = document.documentElement.dataset.theme;
   applyTheme(next);
+  applyIconRow();
   if (document.documentElement.dataset.theme !== was) redrawForTheme();
   layoutHomeCards();
   showActivityView(pickedActivityView());
@@ -168,7 +183,11 @@ function fillDisplayList(name, items) {
 const displayBoxes = (name) => [...document.querySelectorAll(`input[name="display-${name}"]`)];
 const displayPick = (name) => displayBoxes(name).find((box) => box.checked).value;
 
+const iconRowSelect = () => document.getElementById('display-icons');
+
 function fillDisplayPage(text = displayText) {
+  iconRowSelect().replaceChildren(new Option('Auto', ''), ...ICON_ROW_COUNTS.map((count) => new Option(count, count)));
+  iconRowSelect().value = pickedIconRow(text) ?? '';
   displayBoxes('theme').forEach((box) => { box.checked = box.value === pickedTheme(text); });
   displayBoxes('activity').forEach((box) => { box.checked = box.value === pickedActivityView(text); });
   Object.keys(DISPLAY_LISTS).forEach((name) => fillDisplayList(name, displayList(name, text)));
@@ -184,8 +203,9 @@ function readDisplayPage() {
       hidden: rows.filter((row) => !row.querySelector('input').checked).map((row) => row.dataset.id),
     }];
   }));
-  const own = theme === 'system' && activity === 'cards' && Object.entries(DISPLAY_LISTS).every(([name, items]) => !lists[name].hidden.length && lists[name].order.join() === items.map(({ id }) => id).join());
-  return own ? '' : JSON.stringify({ theme, activity, ...lists });
+  const icons = Number(iconRowSelect().value) || null;
+  const own = !icons && theme === 'system' && activity === 'cards' && Object.entries(DISPLAY_LISTS).every(([name, items]) => !lists[name].hidden.length && lists[name].order.join() === items.map(({ id }) => id).join());
+  return own ? '' : JSON.stringify({ theme, activity, icons, ...lists });
 }
 
 // With the other settings (renderSettingForms): none without a Setting tab in the sheet.
@@ -209,6 +229,7 @@ async function saveDisplayPage() {
 
 function initDisplayPage() {
   onAsyncClick('display-save-btn', saveDisplayPage);
+  iconRowSelect().addEventListener('change', () => { displayEdited = true; });
   [...displayBoxes('theme'), ...displayBoxes('activity')].forEach((box) => box.addEventListener('change', () => { displayEdited = true; }));
   document.getElementById('display-reset-btn').addEventListener('click', () => {
     displayEdited = true;

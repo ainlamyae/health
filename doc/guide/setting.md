@@ -20,6 +20,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 - **Display:** light or dark, Activity's look, and what the home page shows, in what order. Tick to show, ↑ and ↓ to move.
   - **Appearance:** Same as device (the default), Light or Dark; the paper follows it on this device too.
   - **Activity Page:** Cards (the default) or Table; see [Activity](activity.md).
+  - **Icons per Row:** Auto (the default) fits as many as the screen has room for; or a fixed number, 3 to 12. A screen too narrow for it shows as many as fit.
   - **Pages:** the home page's icons and the sidebar. Setting can move but always shows.
   - **Home Cards:** Progress, Body Mass, Status, Macronutrient, Physical Activity, Sleep and Micronutrient Gaps.
   - **Bottom Bar:** 📍 Today, which keeps its line in the sidebar.

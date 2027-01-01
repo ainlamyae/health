@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.14.1 | chore(cache): raise the file version to 69 |
+| (this commit) | **11.15.0** | feat(display): choose how many icons a row the home page shows |
+| `483bf22` | 11.14.1 | chore(cache): raise the file version to 69 |
 | `d6ea1d9` | **11.14.0** | feat(paper): redraw the case-study figures from every day |
 | `505eb15` | **11.13.0** | feat(paper): add a section on phases and extend the case study |
 | `be2618e` | **11.12.0** | feat(paper): show page numbers and links in the references |
