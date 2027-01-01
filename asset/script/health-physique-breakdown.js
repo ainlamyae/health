@@ -144,6 +144,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
     tr: appendTableRow(tbody, '', [
       makeCell(titleCaseIngredientName(line.name)),
       makeCell(line.quantity),
+      makeCell(loadText(line.load), loadHover(line)),
       makeCell(String(line.met)),
       makeCell(activityLineMinutes(line.seconds)),
       makeCell(String(Math.round(line.calories))),
@@ -155,6 +156,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
     makeCell('Total'),
     makeCell(''),
     makeCell(''),
+    makeCell(''),
     makeCell(String(minutes)),
     makeCell(String(calories)),
     makeCell(''),
@@ -163,6 +165,15 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
   setLineRows('workout', lineRows);
   // Adds the bars and the Total's colours.
   updatePhysiqueSleepDuration();
+}
+
+// What a line's load means: help, one side of two, or remembered later.
+function loadHover({ name, load }) {
+  if (!load) return '';
+  const size = `${Math.abs(load.value)} ${load.unit}`;
+  const meaning = load.value < 0 ? `${size} of help from the machine`
+    : loadIsEachSide(activityByName(name)) ? `${size} on each side, ${roundPlaces(load.value * 2, 2)} ${load.unit} in all` : `${size} in all`;
+  return load.estimated ? `${meaning}; an estimate, filled in later` : meaning;
 }
 
 // Last column, as Consumption's sourceCell: ✅ on the Activity sheet; AI for an

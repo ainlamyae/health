@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **12.0.0** | feat!: record the load of each Workout line |
+| (this commit) | **12.1.0** | feat(ui): show a Load column on the Workout card |
+| `771b4f3` | **12.0.0** | feat!: record the load of each Workout line |
 | `be3b46e` | **11.39.0** | feat(activity): add Load Counts As to the activity form |
 | `40b307c` | 11.38.6 | fix(activity): keep unread Workout lines when logging from a card |
 | `7ecc7da` | 11.38.5 | chore(cache): raise the file version to 73 |

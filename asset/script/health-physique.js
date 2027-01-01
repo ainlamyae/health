@@ -286,8 +286,8 @@ function updatePhysiqueDayFigures(sleepHours) {
   const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
   const exactly = (n) => ({ min: n, max: n });
   paintBreakdownDesire('physique-activity-breakdown-body', [
-    { column: 3, name: 'Dur', title: 'Active minutes', band: exactly(desiredMin), tone: verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), unit: 'min' },
-    { column: 4, name: 'Cal', title: 'Calories burned', band: actDesiredKcal !== null ? exactly(actDesiredKcal) : null, tone: verdictTone(aeeGood), unit: 'kcal' },
+    { column: 4, name: 'Dur', title: 'Active minutes', band: exactly(desiredMin), tone: verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), unit: 'min' },
+    { column: 5, name: 'Cal', title: 'Calories burned', band: actDesiredKcal !== null ? exactly(actDesiredKcal) : null, tone: verdictTone(aeeGood), unit: 'kcal' },
   ]);
 
   const short = ate && known(deltaMassPrimeG) && known(desiredGPerDay)
