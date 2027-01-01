@@ -138,6 +138,7 @@ async function buildAppendix() {
   day.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
   openPhysiqueForm(null);
   hide(day, '.modal-actions > :not(#physique-calc-btn)');
+  Object.keys(LINE_CARDS).forEach(setupLineCard);
   Object.entries(EXAMPLE_DAY).forEach(([id, value]) => { physiqueField(id).value = value; });
   updatePhysiqueSleepDuration();
   await calculatePhysiqueDay();

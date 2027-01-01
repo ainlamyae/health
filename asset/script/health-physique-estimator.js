@@ -735,10 +735,12 @@ function appendTableRow(tbody, className, cells) {
   if (className) tr.className = className;
   tr.append(...cells);
   tbody.appendChild(tr);
+  return tr;
 }
 
 // A breakdown's rows and its Total, which uses the given `total` (calories, protein, tef),
-// not a re-sum of rounded rows. `lastCell(row)` adds a last column (none on a meal's card).
+// not a re-sum of rounded rows. `lastCell(row)` adds a last column (none on a meal's card) and keeps
+// one row per line; a meal's card adds the same food up. Returns each row and the line it prices.
 function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
   const totals = {};
   let totalGrams = 0;
@@ -750,8 +752,8 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     return td;
   };
 
-  mergeDuplicateBreakdownRows(breakdown).forEach((row) => {
-    appendTableRow(tbody, '', [
+  const lineRows = (lastCell ? breakdown : mergeDuplicateBreakdownRows(breakdown)).map((row) => {
+    const tr = appendTableRow(tbody, '', [
       makeCell(row.name),
       amountCell(row.amount),
       makeCell(String(row.calories)),
@@ -769,6 +771,7 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     OPTIONAL_TOTAL_KEYS.forEach((key) => {
       if (row[key] !== undefined) totals[key] = (totals[key] || 0) + row[key];
     });
+    return { tr, line: row.noteLine, name: row.name.toLowerCase() };
   });
 
   // Whole grams, floored; 0 with nothing eaten, — for a macro no food has measured.
@@ -791,33 +794,31 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     total.tef ?? totals.tef ? macroCell(total.tef ?? totals.tef, 0) : makeCell(unmeasured),
     ...(lastCell ? [makeCell('')] : []),
   ]);
+  return lineRows;
 }
 
-// A breakdown's Desire row under its Total, both in the colour of the day's verdict. `figures`:
-// [column, desired band, tone, unit], a tone being null where there is nothing to judge.
-// A phone has no width for the row, so it shows the same figures as bars under the table.
+// A breakdown's Total against the day's desired ranges, as bars under the table, both in the colour
+// of the day's verdict. `figures`: [column, desired band, tone, unit], a tone being null where
+// there is nothing to judge.
 function paintBreakdownDesire(tbodyId, title, figures) {
   const tbody = document.getElementById(tbodyId);
   const card = tbody.closest('.card');
-  tbody.querySelector('.calc-breakdown-desired')?.remove();
   card.querySelector('.breakdown-bars')?.remove();
   const total = tbody.querySelector('.calc-breakdown-total');
   // A meal is no day, so it has no desired figures.
   if (!total || physiqueMealMode) return;
-  const cells = [...total.cells].map((_, i) => (i ? makeCell('') : makeCell('Desire', title)));
   const bars = document.createElement('div');
   bars.className = 'macro-bars breakdown-bars';
+  bars.title = title;
   const heads = card.querySelectorAll('thead th');
   figures.forEach(([column, band, tone, unit]) => {
-    cells[column].textContent = band ? withCommas(formatProteinDesiredBand(band)) : '—';
     if (band) bars.appendChild(breakdownBar(heads[column], total.cells[column].textContent, band, tone, unit));
-    [total.cells[column], cells[column]].forEach((cell) => setTone(cell, tone));
+    setTone(total.cells[column], tone);
   });
-  appendTableRow(tbody, 'calc-breakdown-desired', cells);
   card.appendChild(bars);
 }
 
-// One bar of the phone's Desire: the column's name, its Total over the band, and both figures.
+// One of those bars: the column's name, its Total over the band, and both figures.
 function breakdownBar(head, totalText, band, tone, unit) {
   const row = document.createElement('div');
   row.className = 'widget-row macro-row';
@@ -834,7 +835,7 @@ function breakdownBar(head, totalText, band, tone, unit) {
   return row;
 }
 
-// The per-ingredient table under Consumption. Physique also mirrors the JSON into its
+// The per-ingredient table beside Consumption. Physique also mirrors the JSON into its
 // Breakdown field.
 function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'physique') {
   const tbody = document.getElementById(`${form}-calc-breakdown-body`);
@@ -843,7 +844,7 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
   // TEF's total is rounded once from the day's raw digestion cost (physiqueField),
   // not re-summed from rows already rounded for display — else the two drift apart.
   const tef = form === 'physique' ? physiqueFieldNumber('tef') : null;
-  appendBreakdownRows(tbody, breakdown, { calories: totalCalories, protein: totalProtein, tef },
+  const lineRows = appendBreakdownRows(tbody, breakdown, { calories: totalCalories, protein: totalProtein, tef },
     (row) => sourceCell(row, breakdown, totalCalories, totalProtein, form));
 
   // Keeps the Breakdown field in step with every redraw (e.g. after 💾); an empty one is left alone,
@@ -852,13 +853,8 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
     document.getElementById('physique-breakdown').value = breakdownToJson(breakdown);
   }
 
-  document.getElementById(`${form}-calc-breakdown`).hidden = false;
-  // Adds the Desire row and the Total's colours.
-  if (form === 'physique') updatePhysiqueSleepDuration();
-}
-
-// Hides only the table; the Breakdown field is the user's to clear.
-function hideCalcBreakdown(form = 'physique') {
-  document.getElementById(`${form}-calc-breakdown`).hidden = true;
-  document.getElementById(`${form}-calc-breakdown-body`).innerHTML = '';
+  if (form !== 'physique') return;
+  setLineRows('consumption', lineRows);
+  // Adds the bars and the Total's colours.
+  updatePhysiqueSleepDuration();
 }

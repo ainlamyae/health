@@ -51,6 +51,8 @@ textarea {
     --color-too-low-text: #7c3aed;
     --color-still-short-text: #0060c7;
     --color-error-bg: #fef2f2;
+    /* A line typed since Calculate. */
+    --color-pending-bg: #fff3b0;
     --radius-md: 8px;
     --radius-lg: 16px;
     --shadow-card: 0 1px 3px rgba(0, 0, 0, .08);
@@ -146,6 +148,7 @@ textarea {
     --color-too-low-text: #c084fc;
     --color-still-short-text: #409cff;
     --color-error-bg: #422006;
+    --color-pending-bg: #574a00;
     --glass-bg: rgba(28, 28, 30, .55);
     --glass-bg-strong: rgba(28, 28, 30, .80);
     --glass-border: rgba(255, 255, 255, .12);
@@ -1224,37 +1227,157 @@ td:has(.btn) {
     text-align: right;
 }
 
-/* Desired rows under a Total: a dashed line, since they aren't measurements. */
-#physique-calc-breakdown tr.calc-breakdown-desired td,
-#physique-activity-breakdown tr.calc-breakdown-desired td,
+/* The desired row under a Total: a dashed line, since it isn't a measurement. */
 #insight-food-table tr.insight-food-ideal-row td {
     font-weight: 600;
     border-top: 1px dashed var(--color-border);
 }
 
-/* Grey, but for a day's figures in their verdict's colour. */
-#physique-calc-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution, .too-low, .still-short),
-#physique-activity-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution, .too-low, .still-short),
 #insight-food-table tr.insight-food-ideal-row td {
     color: var(--color-text-muted);
 }
 
-/* On a phone the Desire row's bands would widen every column, so bars stand in for it. */
+/* A day's Totals against their desired ranges. */
 .breakdown-bars {
-    display: none;
+    margin-top: var(--space-s);
+}
+
+/* Consumption and Workout (syncLineCard): the text box, and each line's figures beside it. Both
+   sides count in lines of one height, so a name that wraps makes its row as many lines tall. */
+.line-sheet {
+    --line: 22px;
+    display: grid;
+    /* The names take what the figures leave; on a narrow screen the figures scroll sideways. */
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, auto);
+    font-size: var(--text-small);
+}
+
+.line-head,
+.line-total {
+    height: var(--line);
+    padding: 0 var(--space-s);
+    font-weight: 600;
+    line-height: var(--line);
+}
+
+.line-head {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.line-total {
+    border-top: 1px solid var(--color-border);
+}
+
+.line-box {
+    position: relative;
+    /* Marks the side to type in. */
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
+}
+
+.line-box:focus-within {
+    outline-color: var(--color-primary);
+}
+
+/* A box's text and its mirror have to wrap at the same letter. */
+.app-form .line-box textarea,
+.line-mirror {
+    margin: 0;
+    padding: 0 var(--space-s);
+    border: 0;
+    font-size: var(--input-font-size);
+    line-height: var(--line);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+.app-form .line-box textarea {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    border-radius: 0;
+    background: none;
+    outline: none;
+    overflow: hidden;
+    resize: none;
+}
+
+.line-mirror {
+    color: transparent;
+    user-select: none;
+}
+
+/* iOS keeps 3px inside a textarea's own padding. */
+@supports (-webkit-touch-callout: none) {
+    .line-mirror {
+        padding-inline: calc(var(--space-s) + 3px);
+    }
+}
+
+.line-mirror > div {
+    min-height: var(--line);
+    margin-inline: calc(-1 * var(--space-s));
+    padding-inline: var(--space-s);
+}
+
+/* A hairline under each line, across both sides. */
+.line-mirror > div:not(:last-child),
+.line-sheet tbody tr:not(:nth-last-child(-n+2)) > td {
+    box-shadow: inset 0 -.5px var(--color-border);
+}
+
+.line-sheet .table-responsive {
+    position: relative;
+}
+
+.line-sheet table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.line-sheet :is(th, td) {
+    height: var(--line) !important;
+    padding: 0 .3rem;
+    line-height: var(--line);
+    vertical-align: top;
+}
+
+/* Their 1px line is part of their height. */
+.line-sheet :is(thead th, .calc-breakdown-total td) {
+    line-height: calc(var(--line) - 1px);
 }
 
 @media (max-width: 640px) {
-    .calc-breakdown-desired {
-        display: none;
+    .line-sheet :is(th, td) {
+        padding: 0 2px;
     }
+}
 
-    .breakdown-bars {
-        display: grid;
-        margin-top: var(--space-s);
-        padding-top: var(--space-xs);
-        border-top: 1px dashed var(--color-border);
-    }
+/* The box has the name; a screen reader still gets it with the figures. */
+.line-sheet :is(th, td):first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px !important;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.line-sheet td .btn {
+    height: 22px;
+    vertical-align: top;
+}
+
+.line-mirror > div,
+.line-total,
+.line-sheet td {
+    transition: background-color .25s ease;
+}
+
+/* Typed since Calculate, so not priced yet. */
+.line-pending,
+.line-sheet tr.line-pending > td {
+    background-color: var(--color-pending-bg);
 }
 
 /* The Meal page: two cards a row, one on a phone. */
@@ -1271,7 +1394,7 @@ td:has(.btn) {
     }
 }
 
-/* As the form's Consumption Breakdown; the buttons line up along a row's cards. */
+/* As the form's Consumption card; the buttons line up along a row's cards. */
 .meal-card {
     cursor: pointer;
     display: flex;
@@ -1331,14 +1454,8 @@ td:has(.btn) {
     white-space: nowrap;
 }
 
-/* Physique's tables fill their cards; Name takes the spare width and shrinks first. */
-#physique-calc-breakdown table,
-#physique-activity-breakdown table,
+/* The Summary fills its card; Name takes the spare width and shrinks first. */
 #physique-derived-table,
-#physique-calc-breakdown th:first-child,
-#physique-calc-breakdown td:first-child,
-#physique-activity-breakdown th:first-child,
-#physique-activity-breakdown td:first-child,
 #physique-derived-table th:first-child,
 #physique-derived-table td:first-child {
     width: 100%;
@@ -2048,14 +2165,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     resize: vertical;
 }
 
-/* As tall as their text and one line (fitTextToBox). */
-#physique-consumption,
-#physique-workout {
-    line-height: 1.3;
-    overflow: hidden;
-    resize: none;
-}
-
 /* Transfer's selects, each with its balance right beside it (content width). */
 .body-mass-projection-header {
     display: flex;
@@ -2503,19 +2612,9 @@ html.section-pages[data-page="hub"] .page-tiles {
     color: var(--color-text-muted);
 }
 
-/* The Log form's Day card; Consumption and Workout are headed as a field's label is. */
+/* The Log form's Day card. */
 #physique-day-card {
     margin-bottom: var(--space-s);
-}
-
-#physique-day-card > section:not(:last-of-type) {
-    margin-bottom: var(--space-xs);
-}
-
-#physique-day-card h4 {
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-    font-weight: 400;
 }
 
 /* Prompts are paragraphs, so they wrap. */

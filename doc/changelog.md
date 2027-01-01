@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.35.6 | chore(cache): raise the file version to 72 |
+| (this commit) | **11.36.0** | feat(log): show each line's figures beside it, yellow until calculated |
+| `2a194cc` | 11.35.6 | chore(cache): raise the file version to 72 |
 | `843e0e5` | 11.35.5 | docs: bring the README and the docs index up to date |
 | `decbdf2` | 11.35.4 | docs(development): update the architecture, structure and test notes |
 | `a3ca9bf` | 11.35.3 | docs(reference): update the formulas, design system and conventions |

@@ -14,14 +14,109 @@ function parsePhysiqueBreakdown(raw) {
   }
 }
 
-// Draws the shared breakdown table (health-physique-estimator.js): on a day with nothing eaten too,
-// at 0 against its Desire, but not on an empty meal.
+// Consumption and Workout are each one card: every line of the text box on the left has its row of
+// figures on the right. `key` is what a line and the row priced from it share; null, a line
+// Calculate can't read.
+const LINE_CARDS = {
+  consumption: { body: 'physique-calc-breakdown-body', key: (line) => line },
+  workout: {
+    body: 'physique-activity-breakdown-body',
+    key: (line) => {
+      const [parsed] = parseWorkoutNoteLines(line);
+      return parsed ? workoutLineKey(workoutNoteQuantityForLine(parsed), parsed.name) : null;
+    },
+  },
+};
+const workoutLineKey = (quantity, name) => `${quantity} ${name}`.toLowerCase();
+
+// The priced rows as last drawn: { tr, line, name }.
+const lineCardRows = { consumption: [], workout: [] };
+
+function setLineRows(id, rows) {
+  lineCardRows[id] = rows;
+  syncLineCard(id);
+}
+
+// With nothing priced the card keeps its box, and its table no Total.
+function clearLineCard(id) {
+  const tbody = document.getElementById(LINE_CARDS[id].body);
+  tbody.innerHTML = '';
+  tbody.closest('.card').querySelector('.breakdown-bars')?.remove();
+  setLineRows(id, []);
+}
+
+// Puts each row beside its line. A line with no row, new or edited since Calculate, is yellow with
+// no figures; so is a Total that no longer adds up what is typed. The mirror behind the box has the
+// same text at the same width, so its lines carry the yellow and say how tall a wrapped name is.
+function syncLineCard(id) {
+  const box = physiqueField(id);
+  const { body, key } = LINE_CARDS[id];
+  const tbody = document.getElementById(body);
+  const card = tbody.closest('.card');
+  const mirror = card.querySelector('.line-mirror');
+  const columns = card.querySelectorAll('thead th').length;
+  const unused = [...lineCardRows[id]];
+  let stale = false;
+
+  // And one empty line, to add the next.
+  const texts = box.value ? [...box.value.split('\n'), ''] : [''];
+  while (mirror.children.length > texts.length) mirror.lastChild.remove();
+  while (mirror.children.length < texts.length) mirror.append(document.createElement('div'));
+
+  const rows = texts.map((text, i) => {
+    const line = text.trim();
+    const lineKey = line ? key(line) : null;
+    // An old day's row may have no line of its own, so its name has to do.
+    const at = lineKey === null ? -1 : unused.findIndex((row) => (
+      row.line ? row.line === lineKey : row.name === extractIngredientName(line).toLowerCase()));
+    const pending = Boolean(line) && at < 0;
+    if (pending && lineKey !== null) stale = true;
+    mirror.children[i].textContent = text;
+    mirror.children[i].classList.toggle('line-pending', pending);
+    if (at >= 0) return unused.splice(at, 1)[0].tr;
+
+    const tr = document.createElement('tr');
+    tr.append(...Array.from({ length: columns }, (_, c) => makeCell(pending && c && c < columns - 1 ? '—' : '')));
+    if (pending) {
+      tr.className = 'line-pending';
+      tr.title = 'Not calculated yet — press 🧮';
+    }
+    return tr;
+  });
+
+  const total = tbody.querySelector('.calc-breakdown-total');
+  // A row whose line is gone is still in the Total.
+  stale = Boolean(total) && (stale || unused.length > 0);
+  const totalLabel = card.querySelector('.line-total');
+  totalLabel.hidden = !total;
+  [total, totalLabel].forEach((el) => el?.classList.toggle('line-pending', stale));
+  tbody.replaceChildren(...rows, ...(total ? [total] : []));
+  fitLineRows(id);
+}
+
+// Each row as tall as its line.
+function fitLineRows(id) {
+  const tbody = document.getElementById(LINE_CARDS[id].body);
+  const mirror = tbody.closest('.card').querySelector('.line-mirror');
+  const heights = [...mirror.children].map((line) => line.offsetHeight);
+  // Not on screen: shown, the observer runs this again.
+  if (!heights[0]) return;
+  heights.forEach((height, i) => { tbody.rows[i].style.height = `${height}px`; });
+}
+
+// As it is typed in, and filled by the app (which fires no event, hence the value setter).
+function setupLineCard(id) {
+  const box = physiqueField(id);
+  const { get, set } = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  Object.defineProperty(box, 'value', { configurable: true, get() { return get.call(this); }, set(text) { set.call(this, text); syncLineCard(id); } });
+  box.addEventListener('input', () => syncLineCard(id));
+  new ResizeObserver(() => fitLineRows(id)).observe(box.parentElement);
+  syncLineCard(id);
+}
+
+// On a day with nothing eaten too, at 0 against its desired ranges.
 function renderPhysiqueBreakdown(breakdown, calories, protein) {
-  if (breakdown.length || !physiqueMealMode) {
-    renderCalcBreakdown(breakdown, calories || 0, protein || 0, 'physique');
-  } else {
-    hideCalcBreakdown('physique');
-  }
+  renderCalcBreakdown(breakdown, calories || 0, protein || 0, 'physique');
 }
 
 // Writes Calories In/Protein In/Fiber/Fat/Carbohydrate/TEF from a breakdown, so
@@ -44,16 +139,17 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
   const tbody = document.getElementById('physique-activity-breakdown-body');
   tbody.innerHTML = '';
 
-  perLine.forEach((line) => {
-    appendTableRow(tbody, '', [
+  const lineRows = perLine.map((line) => ({
+    line: workoutLineKey(line.quantity, line.name),
+    tr: appendTableRow(tbody, '', [
       makeCell(titleCaseIngredientName(line.name)),
       makeCell(line.quantity),
       makeCell(String(line.met)),
       makeCell(activityLineMinutes(line.seconds)),
       makeCell(String(Math.round(line.calories))),
       activitySourceCell(line),
-    ]);
-  });
+    ]),
+  }));
 
   appendTableRow(tbody, 'calc-breakdown-total', [
     makeCell('Total'),
@@ -64,8 +160,8 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
     makeCell(''),
   ]);
 
-  document.getElementById('physique-activity-breakdown').hidden = physiqueMealMode;
-  // Adds the Desire row and the Total's colours.
+  setLineRows('workout', lineRows);
+  // Adds the bars and the Total's colours.
   updatePhysiqueSleepDuration();
 }
 
@@ -165,11 +261,6 @@ function activityLineMinutes(seconds) {
 // write. Warnings are dropped; Calculate is what shows them.
 function refreshPhysiqueActivityBreakdown() {
   runPhysiqueWorkoutCalc(false);
-}
-
-function hidePhysiqueActivityBreakdown() {
-  document.getElementById('physique-activity-breakdown').hidden = true;
-  document.getElementById('physique-activity-breakdown-body').innerHTML = '';
 }
 
 // `item` at `amount`, its figures `from`'s times `scale` (`macroKeys` maps from's keys to the row's).
@@ -313,14 +404,14 @@ function runPhysiqueWorkoutCalc(reorderWorkoutField) {
   // Without the catalogue every line would price at the default MET, and Save
   // would write that flattened burn.
   if (!activitiesDataLoaded) {
-    hidePhysiqueActivityBreakdown();
+    clearLineCard('workout');
     messages.push('⚠️ Workout skipped — loading catalogue.');
     return messages;
   }
 
   const bodyMassKg = physiqueBodyMassKg();
   if (bodyMassKg === null) {
-    hidePhysiqueActivityBreakdown();
+    clearLineCard('workout');
     messages.push(physiqueDataLoaded
       ? '⚠️ Workout skipped — needs Body Mass.'
       : '⚠️ Workout skipped — loading data.');
@@ -352,7 +443,7 @@ function runPhysiqueWorkoutCalc(reorderWorkoutField) {
       messages.push(`⚠️ Couldn't find ${unmatchedNames.map((n) => `"${n}"`).join(', ')} in the Activity Plan — used a default MET.`);
     }
   } catch (err) {
-    hidePhysiqueActivityBreakdown();
+    clearLineCard('workout');
     messages.push(`⚠️ Workout: ${err.message}`);
   }
   return messages;
@@ -476,10 +567,12 @@ function positionPinnedSuggestions(list, field) {
   }
   const vv = window.visualViewport;
   const style = getComputedStyle(field);
-  const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
   const line = field.value.slice(0, field.selectionStart).split('\n').length - 1;
+  // A line card's mirror knows where its line is, wrapped names and all.
+  const mirrored = field.parentElement.querySelector('.line-mirror')?.children[line]?.getBoundingClientRect();
+  const lineHeight = mirrored?.height ?? (parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2);
   // Fixed positions, rects and vv.offsetTop are all in layout-viewport coordinates.
-  const lineTop = field.getBoundingClientRect().top + field.clientTop
+  const lineTop = mirrored?.top ?? field.getBoundingClientRect().top + field.clientTop
     + parseFloat(style.paddingTop) + line * lineHeight - field.scrollTop;
   const above = lineTop - vv.offsetTop;
   const below = vv.offsetTop + vv.height - (lineTop + lineHeight);

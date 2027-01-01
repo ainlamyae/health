@@ -278,7 +278,7 @@ function updatePhysiqueDayFigures(sleepHours) {
     cell.parentElement.lastElementChild.textContent = { income: '✅', caution: '⚠️', 'too-low': '⚠️', 'still-short': '⏳', expense: '❌' }[tone] ?? '';
   });
 
-  // The same verdicts under the breakdowns' Totals.
+  // The same verdicts on the two cards' Totals and bars.
   const macros = macroBands(healthEntries, macroG, dayIsOpen(day.date));
   const exactly = (n) => ({ min: n, max: n });
   paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Plan and Dietary Reference Intakes", [
@@ -310,29 +310,10 @@ function showPhysiquePage(page) {
   renderPhysiqueList();
 }
 
-// A textarea as tall as its text and one empty line: as it is typed in, filled by the app
-// (which fires no event, hence the value setter) and shown or widened.
-function fitTextToBox(box) {
-  const fit = () => {
-    if (!box.offsetWidth) return;
-    const style = getComputedStyle(box);
-    const holder = box.parentElement;
-    // Holds the page still while the box is measured at no height.
-    holder.style.minHeight = `${holder.offsetHeight}px`;
-    box.style.height = '0';
-    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight + (box.value ? parseFloat(style.lineHeight) : 0)}px`;
-    holder.style.minHeight = '';
-  };
-  const { get, set } = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
-  Object.defineProperty(box, 'value', { configurable: true, get() { return get.call(this); }, set(text) { set.call(this, text); fit(); } });
-  box.addEventListener('input', fit);
-  new ResizeObserver(fit).observe(box.parentElement.parentElement);
-}
-
 async function initPhysique(forceRefresh = false, read = undefined) {
   if (!physiqueListenersAttached) {
     physiqueListenersAttached = true;
-    ['consumption', 'workout'].forEach((id) => fitTextToBox(physiqueField(id)));
+    Object.keys(LINE_CARDS).forEach(setupLineCard);
 
     document.getElementById('add-physique-btn').addEventListener('click', () => openPhysiqueForm(null));
     // Today's address is its date, logged yet or not.
@@ -1456,11 +1437,9 @@ function physiqueFieldNumber(id) {
 function syncPhysiqueMealMode() {
   const isMeal = physiqueMealMode;
   document.getElementById('physique-day-title').textContent = isMeal ? 'Meal' : 'Day';
-  ['physique-day-section', 'physique-derived', 'physique-micro-gaps-card', 'physique-workout-section'].forEach((id) => {
+  ['physique-day-section', 'physique-derived', 'physique-micro-gaps-card', 'physique-activity-breakdown'].forEach((id) => {
     document.getElementById(id).hidden = isMeal;
   });
-  const workoutTable = document.getElementById('physique-activity-breakdown');
-  workoutTable.hidden = isMeal || !document.getElementById('physique-activity-breakdown-body').children.length;
   const dateInput = physiqueField('date');
   dateInput.disabled = isMeal;
   dateInput.required = !isMeal;
@@ -1504,8 +1483,7 @@ function openPhysiqueForm(entry, { duplicate = false, meal = false, date: newDat
 
 function closePhysiqueForm() {
   document.getElementById('physique-modal').hidden = true;
-  hideCalcBreakdown('physique');
-  hidePhysiqueActivityBreakdown();
+  Object.keys(LINE_CARDS).forEach(clearLineCard);
   hideConsumptionSuggestions();
   hideWorkoutSuggestions();
 }
