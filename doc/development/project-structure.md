@@ -79,7 +79,7 @@ Every folder and file in the repository, one line each.
 | `health-physique.js` | Physique block: one row per day, form, and the entries every chart reads |
 | `health-meal.js` | Meal page: a card per dateless row, and adding the ticked ones to a day |
 | `health-physique-breakdown.js` | Physique's Calculate, Combine & Sort (merged rows summed), line sums (`300-100g`), split rounding, toast order, each line beside its figures (`syncLineCard`), Consumption autocomplete |
-| `health-activity-catalogue.js` | `Activity` tab catalogue: cards, the activity form, Setting's table and Desired Activity card, MET and muscle lookups |
+| `health-activity-catalogue.js` | `Activity` tab catalogue: cards and their trend, the activity form, Setting's table and Desired Activity card, MET and muscle lookups |
 | `health-activity.js` | Activity block: today's logged exercises, Log a Workout |
 | `health-activity-estimator.js` | Workout note parsing and MET-based burn |
 | `health-chart.js` | Shared chart helpers, the Today cards, the Consumption bars Home and Log share (`consumptionFigures`), range control |

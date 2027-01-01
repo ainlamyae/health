@@ -25,9 +25,9 @@ In the home page's own order, each page's sub-pages after it:
 | **Chart** | Every logged day against the phase it was under: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
 | **Insight** | An AI read of your data in six modes: Plan, Wellness, Food, Micronutrient, Activity, Pattern; each knows your current goal and the phases before it ([details](doc/guide/insight.md)) |
-| **Activity** | Your exercise plan, as an icon per group and a picture card per exercise, with a rest timer that ends in three beeps, with vibration on Android, and asks before a tap stops it, and gym music in random order that plays on from page to page, with its controls and the countdown on the phone's lock screen ([details](doc/guide/activity.md)) |
+| **Activity** | Your exercise plan, as an icon per group and a picture card per exercise with its trend over the last 3 months, with a rest timer that ends in three beeps, with vibration on Android, and asks before a tap stops it, and gym music in random order that plays on from page to page, with its controls and the countdown on the phone's lock screen ([details](doc/guide/activity.md)) |
 | **Pantry** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
-| **Meal** | Your prepared meals, one card each, added to any day |
+| **Meal** | Your prepared meals, one card each, added to any day, and how rich each is in vitamins and minerals ([details](doc/guide/meal.md)) |
 | **Log** | The daily record: one row per day for body mass, sleep, food and workout; each food or exercise you type has its figures beside it, yellow until Calculate prices it, and bars set the day against its own targets ([details](doc/guide/log.md)) |
 | **Today** | Today's log: body mass, sleep, food and workout |
 | **Setting** | Six pages: Plan, DRI, Activity, Sleep, Display and AI ([details](doc/guide/setting.md)) |

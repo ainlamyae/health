@@ -54,10 +54,12 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `copy` | The tab's copy of the sheet: opening on it, a changed sheet, no API keys, sign-out |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
 | `rest` | A group's page: figures, Time per Unit, rest timer and its stop question, beeps, gym music, lock-screen controls; the music through Setting, Paper and Privacy |
+| `trend` | An exercise card's line and words: loads, machine help, steps and time by the week |
+| `meal` | The Meal page: saving, ticking, adding to a day; a meal's Micronutrient card |
 | `display` | Setting → Display: order, hidden pages and cards, theme; the home cards; Setting → Activity |
 | `level` | Nutrients short of their ideal: the bars and colours in the tables and on the home card |
 | `verdict` | Green, orange or red on the Summary card and a day's form; a day with nothing logged; text contrast |
-| `progress` | The Progress card's words under each goal: a loss, a gain, no reading yet |
+| `progress` | The Progress card under each goal: its words, and Maintenance and Recomposition's bar |
 | `profile` | Setting, and what about you Plan and DRI save |
 | `phase` | The phase history: Plan's table, each day on its own phase, what each Insight mode sends |
 | `merge` | Setting's JSON rows; the Setting, Plan and DRI pages, with Plan's paired boxes; emoji buttons at work |
