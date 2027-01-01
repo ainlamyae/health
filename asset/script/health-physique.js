@@ -1440,8 +1440,7 @@ function physiqueFieldNumber(id) {
 // is disabled.
 function syncPhysiqueMealMode() {
   const isMeal = physiqueMealMode;
-  document.getElementById('physique-day-title').textContent = isMeal ? 'Meal' : 'Day';
-  ['physique-day-section', 'physique-sleep-card', 'physique-derived', 'physique-micro-gaps-card', 'physique-activity-breakdown'].forEach((id) => {
+  ['physique-day-card', 'physique-sleep-card', 'physique-derived', 'physique-micro-gaps-card', 'physique-activity-breakdown'].forEach((id) => {
     document.getElementById(id).hidden = isMeal;
   });
   const dateInput = physiqueField('date');
