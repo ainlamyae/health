@@ -2067,7 +2067,13 @@ const GROUPS = {
     await says('recomposition: its weeks in range under the bar', 'recomposition', [75, 70.1, 70.4], /^2 of the last 8 weeks in range$/);
     await says('recomposition: its own words before any reading', 'recomposition', null, /^— weeks in range$/);
     await says('maintenance: no other figures than the bar\'s', 'maintenance', [75, 70.1, 70.4], /^$/);
-    t.check('maintenance: the days of today\'s phase, today\'s too', await t.eval(`(() => { const kept = currentSettings; currentSettings = { ...kept, [PHASE_IN_FORCE]: '', PLAN_JSON: JSON.stringify({ goals: [{ start: isoFromDate(daysAfter(new Date(), -40)), goal: 'fat-loss' }, { start: isoFromDate(daysAfter(new Date(), -3)), goal: 'maintenance' }] }) }; try { renderHealthProjectionChart([]); return $('#progress-phase-days').textContent === '4 days'; } finally { currentSettings = kept; } })()`));
+    // Days in the band, from [days ago, the average] pairs; the phase began 3 days ago.
+    const held = (days) => t.eval(`(() => { const kept = currentSettings; currentSettings = { ...kept, [PHASE_IN_FORCE]: '', GLYCOGEN_SWING_KG: '1.9', PLAN_JSON: JSON.stringify({ goals: [{ start: isoFromDate(daysAfter(new Date(), -40)), goal: 'fat-loss', body_mass_healthy_kg: 70 }, { start: isoFromDate(daysAfter(new Date(), -3)), goal: 'maintenance', body_mass_healthy_kg: 70 }] }) };
+      const days = ${JSON.stringify(days)}.map(([ago, m]) => ({ date: isoFromDate(daysAfter(new Date(), -ago)), m })); storedMassByDate = () => new Map(days.map((d) => [d.date, { m_avg: d.m }])); storedMassAsOf = () => (days.length ? { m_avg: days.at(-1).m } : null);
+      try { renderHealthProjectionChart(days.map(({ date, m }) => ({ date, category: 'Body Mass', amount: m }))); return $('#progress-band-days').textContent; } finally { currentSettings = kept; } })()`);
+    const spans = [];
+    for (const days of [[[20, 75], [12, 73], [11, 71], [5, 70.5], [0, 70]], [[9, 70], [4, 74], [2, 71], [0, 70]], [[6, 70], [0, 75]], [[1, 74], [0, 70]], [[30, 70], [0, 70]], []]) spans.push(await held(days));
+    t.check('the days the average has been in the band, not those of the phase', spans.join('|') === '12 days in band|3 days in band|out of band|1 day in band|31 days in band|' || console.log(spans));
     // Readings up to `ago` days back, drawn; where each label and part is, in kg along the bar.
     const bar = (goal, kg, ago = 0) => t.eval(`(() => {
       currentSettings = { ...currentSettings, BODY_MASS_GOAL_MODE: '${goal}' };
