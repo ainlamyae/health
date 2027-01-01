@@ -31,8 +31,8 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Activity | Page | `/activity/` | Tile |
 | `<group>` | Row | `/activity/<group>/` | Group tile |
 | Add | Form | `/activity/add/` | ➕ |
-| `<activity>` | Row | `/activity/<activity>/` | Row ✏️ |
-| Duplicate | Sub-page | `/activity/<activity>/duplicate/` | Row 📋 |
+| `<activity>` | Row | `/activity/<activity>/` | Card ✏️ |
+| Duplicate | Sub-page | `/activity/<activity>/duplicate/` | Its address only |
 | Micronutrient | Page | `/micronutrient/` | Tile |
 | Meal | Page | `/meal/` | Tile |
 | Add | Form | `/meal/add/` | ➕ |
@@ -55,6 +55,10 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Setting | Page | `/setting/` | Tile |
 | Plan | Page | `/setting/plan/` | 🎛️ |
 | Dietary Reference Intakes | Page | `/setting/dri/` | 🎯 |
+| Activity | Page | `/setting/activity/` | 💪 |
+| Add | Form | `/setting/activity/add/` | ➕ |
+| `<activity>` | Row | `/setting/activity/<activity>/` | Row ✏️ |
+| Duplicate | Sub-page | `/setting/activity/<activity>/duplicate/` | Row 📋 |
 | Display | Page | `/setting/display/` | 🖥️ |
 | AI | Page | `/setting/ai/` | 🤖 |
 | Add | Form | `/setting/add/` | Its address only |

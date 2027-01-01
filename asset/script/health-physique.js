@@ -456,9 +456,7 @@ async function refreshPhysique(forceRefresh = false, read = readPhysique()) {
   renderPhysiqueList();
   renderMeals();
   renderHealthCharts(physiqueAsHealthEntries());
-  // Here rather than in their own inits, so a save re-marks what it just wrote:
-  // the Activity Plan's ticks and Nutrition's logged-today tint.
-  renderWorkoutPlanProgress();
+  // Nutrition's logged-today tint, here so a save re-marks what it just wrote.
   // Only once Nutrition has its own data; before that its first render picks this up.
   if (nutritionDataLoaded) {
     // Today's days changed, so the memoized Uses counts are stale.

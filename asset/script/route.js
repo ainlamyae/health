@@ -52,6 +52,7 @@ const APP_SECTIONS = {
       // Tune in the code and the sheet (health-tune*.js, TUNE_JSON), its name before.
       { route: 'plan', name: 'Plan', icon: '🎛️', tint: 'form' },
       { route: 'dri', name: 'Dietary Reference Intakes', icon: '🎯', tint: 'form' },
+      { route: 'activity', name: 'Activity', icon: '💪', children: [{ route: 'add', name: 'Add' }] },
       { route: 'display', name: 'Display', icon: '🖥️', tint: 'form' },
       { route: 'ai', name: 'AI', icon: '🤖', tint: 'ai' },
     ],

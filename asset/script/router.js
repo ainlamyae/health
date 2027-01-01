@@ -260,7 +260,7 @@ const missedRenders = new Map(); // block slug -> Map(name -> render)
 
 function renderInBlock(blockSlug, name, render) {
   const home = blockSlug === HOME_PAGE;
-  const panel = home ? null : document.querySelector(`.panel[data-route="${blockSlug}"]`);
+  const panel = home ? null : blockPanel(blockSlug);
   const showing = home ? window.healthSectionPage?.section === 'health' && !currentRoutedPanel() : !panel || panel === currentRoutedPanel();
   if (showing || !window.healthSectionPage) {
     missedRenders.get(blockSlug)?.delete(name);
@@ -271,10 +271,13 @@ function renderInBlock(blockSlug, name, render) {
   missedRenders.get(blockSlug).set(name, render);
 }
 
+// The panel renderInBlock means by its slug: Setting's Activity has Health's slug, and no such work.
+const blockPanel = (blockSlug) => document.querySelector(`.panel[data-route="${blockSlug}"]`);
+
 // One at a time, so a page of charts opens at the tap; the rest wait if it closes.
 function renderMissed(panel) {
   const renders = missedRenders.get(panel ? panel.dataset.route : HOME_PAGE);
-  if (!renders?.size || panel !== currentRoutedPanel()) return;
+  if (!renders?.size || panel !== currentRoutedPanel() || (panel && panel !== blockPanel(panel.dataset.route))) return;
   const [name, render] = renders.entries().next().value;
   renders.delete(name);
   setTimeout(() => renderMissed(panel));

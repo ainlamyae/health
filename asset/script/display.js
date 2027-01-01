@@ -1,7 +1,6 @@
-// Setting → Display: light or dark, Activity as cards or a table, and which pages, home cards and bottom-bar buttons
-// show, in what order. All of it is one row of the Setting tab, DISPLAY_JSON:
-//   { "theme": "system" | "light" | "dark", "activity": "cards" | "table",
-//     "icons": 8, "pages": { "order": [...], "hidden": [...] }, "cards": {...}, "bar": {...} }
+// Setting → Display: light or dark, and which pages, home cards and bottom-bar buttons show, in
+// what order. All of it is one row of the Setting tab, DISPLAY_JSON:
+//   { "theme": "system" | "light" | "dark", "icons": 8, "pages": { "order": [...], "hidden": [...] }, "cards": {...}, "bar": {...} }
 // No row: the app's own layout, the page list's (route.js) and HOME_CARDS'.
 //
 // Hiding only leaves something off the screen: its address, data and figures stay.
@@ -45,9 +44,6 @@ function displayList(name, text = displayText) {
   return order.map((id) => items.find((item) => item.id === id))
     .map((item) => ({ ...item, hidden: !item.locked && hidden.includes(item.id) }));
 }
-
-// The Activity page's look: its cards unless the table was picked.
-const pickedActivityView = (text = displayText) => (parseJsonObject(text)?.activity === 'table' ? 'table' : 'cards');
 
 // Icons a row: the number picked, or null for as many as fit (style.css, .icon-tiles).
 const ICON_ROW_COUNTS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -130,7 +126,6 @@ function applyDisplay(text) {
   applyIconRow();
   if (document.documentElement.dataset.theme !== was) redrawForTheme();
   layoutHomeCards();
-  showActivityView(pickedActivityView());
   refreshPageNav();
 }
 
@@ -179,23 +174,20 @@ function fillDisplayList(name, items) {
   }));
 }
 
-// A choice's radio buttons: `theme` or `activity`.
-const displayBoxes = (name) => [...document.querySelectorAll(`input[name="display-${name}"]`)];
-const displayPick = (name) => displayBoxes(name).find((box) => box.checked).value;
+const themeBoxes = () => [...document.querySelectorAll('input[name="display-theme"]')];
 
 const iconRowSelect = () => document.getElementById('display-icons');
 
 function fillDisplayPage(text = displayText) {
   iconRowSelect().replaceChildren(new Option('Auto', ''), ...ICON_ROW_COUNTS.map((count) => new Option(count, count)));
   iconRowSelect().value = pickedIconRow(text) ?? '';
-  displayBoxes('theme').forEach((box) => { box.checked = box.value === pickedTheme(text); });
-  displayBoxes('activity').forEach((box) => { box.checked = box.value === pickedActivityView(text); });
+  themeBoxes().forEach((box) => { box.checked = box.value === pickedTheme(text); });
   Object.keys(DISPLAY_LISTS).forEach((name) => fillDisplayList(name, displayList(name, text)));
 }
 
 // The lists as they stand, as the row's JSON; blank when they are the app's own.
 function readDisplayPage() {
-  const [theme, activity] = [displayPick('theme'), displayPick('activity')];
+  const theme = themeBoxes().find((box) => box.checked).value;
   const lists = Object.fromEntries(Object.keys(DISPLAY_LISTS).map((name) => {
     const rows = [...document.getElementById(`display-${name}`).children];
     return [name, {
@@ -204,8 +196,8 @@ function readDisplayPage() {
     }];
   }));
   const icons = Number(iconRowSelect().value) || null;
-  const own = !icons && theme === 'system' && activity === 'cards' && Object.entries(DISPLAY_LISTS).every(([name, items]) => !lists[name].hidden.length && lists[name].order.join() === items.map(({ id }) => id).join());
-  return own ? '' : JSON.stringify({ theme, activity, icons, ...lists });
+  const own = !icons && theme === 'system' && Object.entries(DISPLAY_LISTS).every(([name, items]) => !lists[name].hidden.length && lists[name].order.join() === items.map(({ id }) => id).join());
+  return own ? '' : JSON.stringify({ theme, icons, ...lists });
 }
 
 // With the other settings (renderSettingForms): none without a Setting tab in the sheet.
@@ -230,7 +222,7 @@ async function saveDisplayPage() {
 function initDisplayPage() {
   onAsyncClick('display-save-btn', saveDisplayPage);
   iconRowSelect().addEventListener('change', () => { displayEdited = true; });
-  [...displayBoxes('theme'), ...displayBoxes('activity')].forEach((box) => box.addEventListener('change', () => { displayEdited = true; }));
+  themeBoxes().forEach((box) => box.addEventListener('change', () => { displayEdited = true; }));
   document.getElementById('display-reset-btn').addEventListener('click', () => {
     displayEdited = true;
     fillDisplayPage('');

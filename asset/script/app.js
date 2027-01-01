@@ -398,7 +398,6 @@ async function loadSheet(forceRefresh = false) {
         // Activity Rotation needs Physique (Workout notes) and Activities (Group, Weekly Desired).
         Promise.all([physiquePromise, activitiesPromise]).then(() => {
           renderActivityRotations();
-          renderActivityPlanTables();
           renderInstructionList();
         }),
       ] : []),

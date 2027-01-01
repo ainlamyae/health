@@ -93,16 +93,19 @@ function activityFromSheetRow(row, i) {
 async function initActivities(forceRefresh = false) {
   if (!activityListenersAttached) {
     activityListenersAttached = true;
-    document.getElementById('add-activity-btn').addEventListener('click', () => openActivityForm(null));
+    ['add-activity-btn', 'setting-add-activity-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => openActivityForm(null));
+    });
     // activity/<group>/ opens the group's cards, activity/<name>/ that activity's Edit,
-    // …/duplicate/ its 📋.
-    registerRecordRoute('activity', (slug, sub) => (sub ? null : openGuideGroup(slug)));
+    // …/duplicate/ its 📋. Setting's Activity has the last two, and no cards.
+    registerRecordRoute('activity', (slug, sub) => (sub || window.healthSectionPage.section === 'setting' ? null : openGuideGroup(slug)));
     registerRecordRoute('activity', (slug, sub) => {
       const activity = allActivities.find((a) => activityRouteStep(a).slug === slug);
       if (!activity || (sub && sub !== 'duplicate')) return null;
       openActivityForm(activity, Boolean(sub));
       return activity.name;
     });
+    registerPageShow('activity', (panel) => { if (panel.id === 'setting-activity-panel') renderDesiredActivity(); });
     document.getElementById('activity-cancel-btn').addEventListener('click', closeActivityForm);
     document.getElementById('activity-log-btn').addEventListener('click', logActivityFromForm);
     onAsyncClick('activity-update-btn', updateActivityAndPropagate);
@@ -123,6 +126,8 @@ async function initActivities(forceRefresh = false) {
   activitiesDataLoaded = true;
 
   renderActivityPlanTables();
+  // A changed Walk row changes its MET. The first load draws it once the log is in too.
+  if (dashboardDataLoaded) renderDesiredActivity();
   renderInstructionList();
 }
 
@@ -170,21 +175,6 @@ function groupInOrder(items, key) {
 }
 
 // Copied onto the checkbox's dataset when present, in this order.
-const ACTIVITY_QUANTITY_KEYS = ['sets', 'reps', 'hold', 'steps', 'minutes'];
-
-function makeActivityCheckbox(activity) {
-  const box = document.createElement('input');
-  box.type = 'checkbox';
-  box.className = 'workout-check';
-
-  ACTIVITY_QUANTITY_KEYS.forEach((key) => {
-    if (activity.quantity[key] !== undefined) box.dataset[key] = activity.quantity[key];
-  });
-  if (activity.restSec !== null) box.dataset.rest = activity.restSec;
-
-  return box;
-}
-
 // Seated Row's "Rhomboids, Trapezius, Latissimus Dorsi" would widen the column;
 // the full text stays in the title.
 const ACTIVITY_MUSCLE_GROUP_DISPLAY_MAX = 16;
@@ -211,7 +201,7 @@ const ACTIVITY_PLAN_META_COLUMNS = [
   { visibleKey: 'muscleGroup', label: 'Muscle Group', className: 'workout-muscle-group-cell',
     cell: (a) => makeCell(truncateMuscleGroup(a.muscleGroup), a.muscleGroup) },
   { visibleKey: 'weight', label: 'Load', cell: (a) => makeCell(a.weight) },
-  { label: 'Amount', className: 'workout-quantity-cell', cell: (a) => makeCell(a.amount) },
+  { label: 'Amount', cell: (a) => makeCell(a.amount) },
   { visibleKey: 'rest', label: 'Rest', cell: (a) => makeCell(a.rest) },
 ];
 
@@ -228,8 +218,8 @@ function openActivityFormPage(activity, duplicate = false) {
   openActivityForm(activity, duplicate);
 }
 
-// One table for every activity, Category and Group first. health-activity.js
-// and the mobile rules find cells by class, not position.
+// One table for every activity, Category and Group first. The mobile rules find
+// cells by class, not position.
 function makeActivityTable(rows, columnVisibility) {
   const table = document.createElement('table');
   table.className = 'table-compact workout-table-strength';
@@ -237,8 +227,7 @@ function makeActivityTable(rows, columnVisibility) {
   const metaColumns = ACTIVITY_PLAN_META_COLUMNS
     .filter((c) => !c.visibleKey || columnVisibility[c.visibleKey]);
   const headers = [
-    { label: '', className: 'workout-check-col' },
-    { label: 'Category' },
+    { label: 'Category', className: 'workout-category-cell' },
     { label: 'Group' },
     { label: 'Activity' },
     ...metaColumns.map((c) => ({ label: c.label, className: c.className ? `workout-meta-cell ${c.className}` : 'workout-meta-cell' })),
@@ -261,14 +250,9 @@ function makeActivityTable(rows, columnVisibility) {
     // A line where the Group changes, as Breakdown does per Category.
     if (i > 0 && activity.group !== rows[i - 1].group) tr.classList.add('workout-group-start');
 
-    const checkCell = document.createElement('td');
-    checkCell.className = 'workout-check-cell';
-    checkCell.appendChild(makeActivityCheckbox(activity));
-    tr.appendChild(checkCell);
-
-    const nameCell = makeCell(activity.name);
-    nameCell.className = 'workout-name-cell';
-    tr.append(makeCell(activity.category), makeCell(activity.group), nameCell);
+    const category = makeCell(activity.category);
+    category.className = 'workout-category-cell';
+    tr.append(category, makeCell(activity.group), makeCell(activity.name));
 
     tr.append(...metaColumns.map((c) => {
       const cell = c.cell(activity);
@@ -294,7 +278,7 @@ function makeActivityTable(rows, columnVisibility) {
 }
 
 // Least-done Group (biggest rotation gap) first; untracked Groups last, in
-// sheet order. Shared by the plan table and the cards.
+// sheet order.
 function sortActivitiesByRotation(activities) {
   const { from, to } = healthDateRange();
   const rotationRows = computeActivityRotationRows(from, to);
@@ -313,6 +297,21 @@ function noActivitiesHint() {
   return empty;
 }
 
+// Setting → Activity's first card: the activity part of the plan in force, as Tune has it.
+function renderDesiredActivity() {
+  const bodyMassKg = planBodyMassKg(physiqueAsHealthEntries());
+  Object.entries({
+    min: roundPlaces(activityDesiredMin(), 1),
+    met: activityMet(),
+    o2: metMlO2PerKgMin(),
+    yield: ML_O2_PER_KCAL,
+    kcal: bodyMassKg === null ? '—' : Math.round(activityDesiredKcal(bodyMassKg)),
+  }).forEach(([id, value]) => {
+    document.getElementById(`desired-activity-${id}`).textContent = withCommas(String(value));
+  });
+}
+
+// Setting → Activity: the whole plan in one table, in the sheet's order.
 function renderActivityPlanTables() {
   const container = document.getElementById('activity-plan-tables');
   container.innerHTML = '';
@@ -322,9 +321,8 @@ function renderActivityPlanTables() {
     return;
   }
 
-  const sorted = sortActivitiesByRotation(allActivities);
-  // Category, then Group, in rotation order.
-  const rows = [...groupInOrder(sorted, 'category').values()]
+  // Category, then Group.
+  const rows = [...groupInOrder(allActivities, 'category').values()]
     .flatMap((categoryRows) => [...groupInOrder(categoryRows, 'group').values()].flat());
 
   const day = document.createElement('div');
@@ -337,9 +335,6 @@ function renderActivityPlanTables() {
   wrap.appendChild(makeActivityTable(rows, activityPlanColumnVisibility(rows)));
   day.appendChild(wrap);
   container.appendChild(day);
-
-  // The rebuild dropped today's tints; put them back.
-  renderWorkoutPlanProgress();
 }
 
 // --- Add / Edit / Duplicate / Delete --------------------------------------
@@ -379,6 +374,8 @@ function openActivityForm(activity, duplicate = false) {
 // Always 📝; the hover says whether today's workout already has lines.
 function updateActivityLogButtonLabel() {
   const btn = document.getElementById('activity-log-btn');
+  // Logging is the Activity page's; Setting only edits the plan.
+  btn.hidden = window.healthSectionPage.section === 'setting';
   const hasToday = loggedWorkoutQuantities().size > 0;
   btn.textContent = '📝';
   btn.title = hasToday
@@ -386,15 +383,15 @@ function updateActivityLogButtonLabel() {
     : "Log this activity as today's workout";
 }
 
-// The note-line quantity ("30x", "6000step") for a Unit and amount, as
-// workoutNoteQuantityForBox (health-activity.js) gives for a ticked row.
+// The note-line quantity ("30x", "6000step") for a Unit and amount. No space before
+// the unit, or the estimator won't parse it back.
 function workoutNoteQuantityForForm(unit, amount) {
   const { sets, reps, hold, steps, minutes } = parseActivityAmount(amount, unit);
   if (steps !== undefined) return `${steps}step`;
   if (minutes !== undefined) return `${minutes}min`;
   if (hold !== undefined) return `${sets * hold}sec`;
   if (reps !== undefined) return `${sets * reps}x`;
-  // Decimal sets/reps ("2.5 x 4") total up the same way a ticked plan row does.
+  // Decimal sets/reps ("2.5 x 4") total up too.
   const totalReps = totalRepsFromSetsCell(amount);
   if (totalReps !== null) return `${totalReps}x`;
   return amount.trim().replace(REPS_SEPARATOR_PATTERN, 'x');
@@ -718,7 +715,7 @@ function instructionPrescription(activity) {
 // --- The cards ------------------------------------------------------------
 //
 // The Activity page as cards: one tile per Group, and a group's exercises on a page of
-// their own, …/activity/<group>/. Setting → Display picks these or the table.
+// their own, …/activity/<group>/.
 let guideGroupSlug = null; // the group shown last
 
 const GUIDE_TICKED_SELECTOR = '#instruction-body .instruction-check:checked';
@@ -746,15 +743,6 @@ function openGuideGroup(slug) {
   renderInstructionList();
   document.getElementById('activity-instruction-modal').hidden = false;
   return name;
-}
-
-// The Activity page as its cards or its table, as picked on Setting → Display.
-function showActivityView(view) {
-  const table = view === 'table';
-  document.getElementById('instruction-groups-card').hidden = table;
-  document.getElementById('activity-plan-tables').hidden = !table;
-  // It logs the table's ticks; a group's page has its own.
-  document.getElementById('log-workout-btn').hidden = !table;
 }
 
 // The figure, or an empty box of the same size when there's no image or it 404s.

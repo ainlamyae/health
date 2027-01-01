@@ -467,16 +467,14 @@
             <div class="panel-header">
                 <h2>Activity</h2>
                 <!-- Short labels; tooltips hold the full wording. -->
-                <button type="button" id="log-workout-btn" class="btn btn-icon panel-header-btn" title="Log the ticked activities as today's workout" aria-label="Log">📝</button>
                 <button type="button" id="add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
             </div>
 
-            <!-- Both are built from the Activity tab (health-activity-catalogue.js); Setting → Display picks which shows. -->
+            <!-- Built from the Activity tab (health-activity-catalogue.js); Setting → Activity has it as a table. -->
             <div class="card" id="instruction-groups-card">
                 <h3>Plan</h3>
                 <div class="page-tiles instruction-groups" id="instruction-groups"></div>
             </div>
-            <div id="activity-plan-tables" hidden></div>
 
             <!-- Copy of Health → Chart's Activity Rotation card. -->
             <div class="body-mass-projection-wrap card page-rotation-card">
@@ -691,7 +689,7 @@
             </div>
         </div>
 
-        <!-- Pages of their own, at /setting/ai/, /setting/display/, /setting/tune/ and /setting/dri/. -->
+        <!-- Pages of their own, at /setting/ai/, /setting/activity/, /setting/display/, /setting/plan/ and /setting/dri/. -->
         <div class="panel" id="setting-ai-panel" data-route="ai">
             <div class="panel-header">
                 <h2>AI</h2>
@@ -703,6 +701,53 @@
                 <div class="formula-inputs" id="setting-ai" hidden></div>
                 <p id="settings-status" class="status" hidden></p>
             </div>
+        </div>
+
+        <!-- Every activity in one table, to add, edit, duplicate or delete (health-activity-catalogue.js). -->
+        <div class="panel" id="setting-activity-panel" data-route="activity">
+            <div class="panel-header">
+                <h2>Activity</h2>
+                <button type="button" id="setting-add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
+            </div>
+
+            <!-- Tune's activity rows as they are in force; Tune changes them (renderDesiredActivity). -->
+            <div class="panel-section card" id="desired-activity-card">
+                <h3>Desired Activity</h3>
+                <div class="formula-inputs">
+                    <div class="formula-row">
+                        <span class="formula-sym">τ</span>
+                        <span class="formula-name">desired walking activity</span>
+                        <span class="formula-fixed" id="desired-activity-min"></span>
+                        <span class="formula-unit">min/day</span>
+                    </div>
+                    <div class="formula-row" title="The Walk row's MET, in the table below">
+                        <span class="formula-sym">MET</span>
+                        <span class="formula-name">walking activity intensity</span>
+                        <span class="formula-fixed" id="desired-activity-met"></span>
+                        <span class="formula-unit">MET</span>
+                    </div>
+                    <div class="formula-row">
+                        <span class="formula-sym">κ</span>
+                        <span class="formula-name">oxygen uptake per MET</span>
+                        <span class="formula-fixed" id="desired-activity-o2"></span>
+                        <span class="formula-unit">mL O₂/kg/min</span>
+                    </div>
+                    <div class="formula-row">
+                        <span class="formula-sym">ε</span>
+                        <span class="formula-name">oxygen energy yield</span>
+                        <span class="formula-fixed" id="desired-activity-yield"></span>
+                        <span class="formula-unit">mL O₂/kcal</span>
+                    </div>
+                    <div class="formula-row" title="AEE = MET × m̄ × τ × κ / ε, at your average body mass">
+                        <span class="formula-sym">AEE</span>
+                        <span class="formula-name">daily desired activity energy expenditure</span>
+                        <span class="formula-fixed" id="desired-activity-kcal"></span>
+                        <span class="formula-unit">kcal/day</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="activity-plan-tables"></div>
         </div>
 
         <!-- What shows and in what order (display.js), a line per item. -->
@@ -720,13 +765,6 @@
                         <label title="Light or dark with your phone or computer"><input type="radio" name="display-theme" value="system"> Same as device</label>
                         <label><input type="radio" name="display-theme" value="light"> Light</label>
                         <label><input type="radio" name="display-theme" value="dark"> Dark</label>
-                    </div>
-                </div>
-                <div class="panel-section card">
-                    <h3>Activity Page</h3>
-                    <div class="display-theme" role="radiogroup" aria-label="Activity Page">
-                        <label title="A tile per group, then a picture card per exercise"><input type="radio" name="display-activity" value="cards"> Cards</label>
-                        <label title="Every exercise in one table"><input type="radio" name="display-activity" value="table"> Table</label>
                     </div>
                 </div>
                 <div class="panel-section card">

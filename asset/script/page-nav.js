@@ -404,7 +404,6 @@ function buildSectionNav(sectionId) {
   buildPageTiles(section);
   if (section.id === 'health') {
     layoutHomeCards();
-    showActivityView(pickedActivityView());
     matchBodyMassCardHeight();
   }
   buildHubBar(section);

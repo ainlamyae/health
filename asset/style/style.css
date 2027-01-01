@@ -1138,7 +1138,7 @@ table {
         min-width: 100%;
     }
 
-    .card .table-responsive > table :is(th, td):is(:has(> input[type="checkbox"]), :has(> .btn), :has(> .workout-check)) {
+    .card .table-responsive > table :is(th, td):is(:has(> input[type="checkbox"]), :has(> .btn)) {
         width: 1%;
         white-space: nowrap;
     }
@@ -2079,11 +2079,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     margin: 0 0 var(--space-s);
 }
 
-/* Ending its page, the gap goes above. */
-#activity-plan-tables + .page-rotation-card {
-    margin: var(--space-s) 0 0;
-}
-
 /* A field row ending its card (nothing shown after it) adds no space under it. */
 .card > :is(.panel-range, .filters, .insight-question-label, details):not(:has(~ :not([hidden]))) {
     margin-bottom: 0;
@@ -2360,12 +2355,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     margin-top: 0;
 }
 
-/* Left, like every other column. */
-.workout-check-col,
-.workout-check-cell {
-    text-align: left;
-}
-
 /* A plan row's buttons stay on one line. */
 .workout-actions-cell {
     white-space: nowrap;
@@ -2376,7 +2365,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 /* Logged today, or today's row: one green tint for both themes. */
-.workout-row-logged > td,
 .instruction-activities li.instruction-logged,
 .nutrition-row-logged > td,
 .today-row > td {
@@ -2410,7 +2398,8 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 @media (max-width: 820px) {
-    /* Muscle Group is dropped on a phone (by class: column counts vary). */
+    /* Category and Muscle Group are dropped on a phone (by class: column counts vary). */
+    .workout-category-cell,
     .workout-muscle-group-cell {
         display: none;
     }
@@ -3019,6 +3008,16 @@ html.section-pages[data-page="hub"] .page-tiles,
 #health-tune-panel .formula-fixed {
     display: flex;
     align-items: center;
+}
+
+/* Values to read, not boxes: as wide as they are, so a phone fits the row. */
+#desired-activity-card .formula-inputs {
+    grid-template-columns: max-content minmax(0, max-content) max-content max-content;
+    margin-bottom: 0;
+}
+
+#desired-activity-card .formula-fixed {
+    color: var(--color-text);
 }
 
 .formula-fixed {
