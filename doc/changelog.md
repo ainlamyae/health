@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.10.5 | fix(home): give the Progress card one text size |
+| (this commit) | 13.10.6 | fix(home): count the days the average has been in the band |
+| `cc86846` | 13.10.5 | fix(home): give the Progress card one text size |
 | `434e67f` | 13.10.4 | chore(cache): raise the file version to 80 |
 | `33eb970` | 13.10.3 | docs: mention the Log's marks in the README and the development notes |
 | `79641fd` | 13.10.2 | docs(guide): describe the marks on the Log form's bars |

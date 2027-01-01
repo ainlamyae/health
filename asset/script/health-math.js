@@ -1012,6 +1012,15 @@ function maintenanceWeeksInBand(storedByDate, band, todayIso, since = goalSince(
   return { weeks, held: means.filter(band.contains).length };
 }
 
+// For how many days, today's too, m̄ has sat in the band without leaving it, whatever the phase. A day
+// without a reading doesn't end the run. 0 when it is outside now.
+function daysInBand(storedByDate, band, todayIso) {
+  const days = [...storedByDate].filter(([date, mass]) => date <= todayIso && mass?.m_avg != null)
+    .sort(([a], [b]) => a.localeCompare(b));
+  const since = days[days.findLastIndex(([, mass]) => !band.contains(mass.m_avg)) + 1]?.[0];
+  return since ? daysBetween(since, todayIso) + 1 : 0;
+}
+
 // Maintenance is affine in body mass, M(m) = A + B·m, under both equations (Boer's LBM is
 // itself affine in m, so Katch is too). Shared by the forecast and Plan's reverse solve.
 // TEF divides both halves. `formula`/`tef` let Plan preview unsaved choices; aBmr, bBmr and

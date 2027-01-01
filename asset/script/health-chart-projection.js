@@ -27,6 +27,10 @@ function renderMassBand(entries) {
   $id('-latest').textContent = last ? `${round1(last.amount)} kg` : '—';
   average.textContent = Number.isFinite(mBar) ? `${round1(mBar)}${sdKg === null ? '' : ` ± ${sdKg}`} kg` : '—';
   average.classList.toggle('danger', band !== null && Number.isFinite(mBar) && !band.contains(mBar));
+  const inBand = band ? daysInBand(storedMassByDate(), band, todayIso) : 0;
+  const daysText = document.getElementById('progress-band-days');
+  daysText.textContent = band && Number.isFinite(mBar) ? (inBand ? `${inBand} ${inBand === 1 ? 'day' : 'days'} in band` : 'out of band') : '';
+  daysText.title = 'How long the rolling average has stayed inside the glycogen band';
   $id('-min').textContent = `min ${band ? round1(band.lowKg) : '—'}`;
   $id('-max').textContent = `${band ? round1(band.highKg) : '—'} max`;
   $id('-desired').textContent = band ? `${round1(band.centreKg)}` : '—';
@@ -118,9 +122,7 @@ function renderHealthProjectionChart(entries) {
   timeRemainingLabel.textContent = 'ahead';
   meterWrap.classList.remove('is-band');
   meterToday.hidden = true;
-  const phase = isBalanceGoal() ? phaseToday() : null;
-  document.getElementById('progress-phase-days').textContent = phase
-    ? dayCount(Math.max(1, daysBetween(phase.start, isoFromDate(new Date())) + 1)) : '';
+  document.getElementById('progress-band-days').textContent = '';
   document.getElementById('mass-band').hidden = !isBalanceGoal();
   meterWrap.classList.toggle('is-mass-band', isBalanceGoal());
   if (isBalanceGoal()) renderMassBand(entries);
