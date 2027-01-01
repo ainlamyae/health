@@ -36,9 +36,11 @@ function energyBalanceDesires(entries, dates, balanceData) {
   if (!balanceData.some((v) => v !== null)) return { desired: dates.map(() => null), grades: dates.map(() => energyBalanceGrade(null)) };
   const days = byPhaseDay(entries, dates, (massKg) => ({ desired: desiredBalanceKcal(massKg), isCut: bodyMassHealthyIsDownward(entries, massKg) }));
   const phaseAvg = phaseEmaSeries(balanceData, dates, bodyMassSmoothingDays());
+  const intakeByDate = dailyValues(calorieLogEntries(entries), () => true, (e) => e.amount, sumDailyValues);
+  const desiredIntake = calorieDesiredSeries(entries, dates);
   return {
     desired: days.map((day) => day.desired),
-    grades: dates.map((date, i) => withPhaseOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, phaseAvg[i]))),
+    grades: dates.map((date, i) => (balanceData[i] !== null && intakeIsTooLow(intakeByDate.get(date), desiredIntake[i].kcal, date) ? intakeTooLowGrade() : withPhaseOf(date, () => energyBalanceGrade(balanceData[i], days[i].isCut, days[i].desired, phaseAvg[i])))),
   };
 }
 
@@ -220,6 +222,7 @@ function renderHealthEnergyBalanceChart(entries) {
               if (i !== undefined && weeklyAvg[i] !== null) {
                 lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
               }
+              if (i !== undefined && grades[i].name === INTAKE_TOO_LOW_NAME) lines.push(intakeTooLowText());
               return lines;
             },
           },
@@ -251,6 +254,7 @@ function renderHealthEnergyBalanceChart(entries) {
 
   renderToggleLegend('health-energy-balance-legend', labels.length === 0 ? [] : [
     desired.some(Boolean) ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [true, false].map(energyBalanceSignGrade)),
+    ...intakeTooLowLegend(grades),
     { name: healthAvgName(), color: desiredMarkColor() },
     ...(hasDesired ? [{ name: desiredName, color: chartColor('--chart-cyan') }] : []),
   ], () => renderHealthEnergyBalanceChart(entries));

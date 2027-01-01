@@ -43,6 +43,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | λ | Metabolic adaptation per week, % | `BMR_ADAPT_PCT_PER_WEEK` | 1 |
 | λt_max | Adaptation cap, % | `BMR_ADAPT_PCT_CAP` | 12 |
 | n_p | Calibration periods | `BMR_CALIBRATION_PERIOD_COUNT` | 4 |
+| low | A finished day is too low when under TEI by more than this, % | `INTAKE_LOW_PCT` | 25 |
 | lim | Calibration limit, % | `BMR_CAL_LIMIT_PCT` | 10 |
 | L_p | Period length, days (also every average and trend window) | `BMR_CALIBRATION_PERIOD_DAYS` | 7 |
 
@@ -76,6 +77,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 - **Grade:** each day gets r, the share of the desired change it made (1 = desired, 0 = none, below 0 = wrong way).
 - **Lift:** a day grades at most one step below its L_p-day average's grade, so one off day reads as a dip, not red.
+- **Too low:** a finished day whose intake is more than low % under its desired intake is purple, in place of its grade, on Calorie Balance, the heatmap and Caloric Intake. Today is never too low.
 - **Blend:** bar and dot colours blend between grade colours along r rather than jumping.
 
 | Grade | r from | Colour token |

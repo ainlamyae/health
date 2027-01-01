@@ -716,6 +716,17 @@ function intakeToleranceKcal() {
   return tol > 0 ? tol : INTAKE_TOLERANCE_KCAL_DEFAULT;
 }
 
+// A finished day more than this % under its desired intake is too low, not a success.
+const INTAKE_LOW_PCT_KEY = 'INTAKE_LOW_PCT';
+const INTAKE_LOW_PCT_DEFAULT = 25;
+const intakeLowPct = () => getSetting(INTAKE_LOW_PCT_KEY, INTAKE_LOW_PCT_DEFAULT);
+
+// Today isn't over, so it is never too low.
+function intakeIsTooLow(kcal, desiredKcal, date) {
+  if (kcal === null || kcal === undefined || !(desiredKcal > 0) || date >= isoFromDate(new Date())) return false;
+  return kcal < desiredKcal * (1 - intakeLowPct() / 100);
+}
+
 // r for a two-way target on DESIRED_GRADES' scale: 1 within ± tolerance, then 0.5 lower per
 // further tolerance.
 function twoSidedDesiredR(deviationKcal) {

@@ -59,6 +59,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 | Short of desired | 0.30 |
 | Missed desired | below 0.30 |
 
+- **Too low:** on the calorie charts, a finished day over 25% under its desired intake is purple instead of a grade, however large its deficit. Set the 25% in [Tune](tune.md) (**low**). Today is never too low; a day logged only in part can be.
 - **Lift:** a day is lifted to one grade under its L_p-Day Average's grade, so one off day in a good stretch reads as a dip.
   - The average behind the grades starts again with each phase.
 - **Band colours:**

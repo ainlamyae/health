@@ -47,9 +47,12 @@ const CALIBRATION_FORMULA_FIELDS = [
   { key: BMR_CAL_LIMIT_PCT_KEY, inputId: 'formula-cal-limit', fallback: () => BMR_CAL_LIMIT_PCT_DEFAULT },
 ];
 
+// How far under TEI a day is too low.
+const INTAKE_LOW_FORMULA_FIELDS = [{ key: INTAKE_LOW_PCT_KEY, inputId: 'formula-intake-low', fallback: () => INTAKE_LOW_PCT_DEFAULT }];
+
 // Every settings-backed Tune field, for loading and live re-rendering.
 const ALL_FORMULA_FIELDS = [
-  ...FORMULA_FIELDS, ...ADAPT_FORMULA_FIELDS, ...CALIBRATION_FORMULA_FIELDS, ...NAVY_FORMULA_FIELDS,
+  ...FORMULA_FIELDS, ...ADAPT_FORMULA_FIELDS, ...CALIBRATION_FORMULA_FIELDS, ...NAVY_FORMULA_FIELDS, ...INTAKE_LOW_FORMULA_FIELDS,
 ];
 
 // The box each "Solve for" value fills. MET isn't solvable; τ is.
@@ -305,6 +308,12 @@ function formulaNumber(inputId) {
 function tuneBmrCalLimit() {
   const pct = formulaNumber('formula-cal-limit');
   return pct !== null && pct >= 0 && pct <= 100 ? { [BMR_CAL_LIMIT_PCT_KEY]: pct } : {};
+}
+
+// The too-low box's setting, likewise.
+function tuneIntakeLow() {
+  const pct = formulaNumber('formula-intake-low');
+  return pct !== null && pct >= 0 && pct <= 100 ? { [INTAKE_LOW_PCT_KEY]: pct } : {};
 }
 
 // Tune's n_p × L_p window and what Calibrate measures over it; null while either box is invalid.

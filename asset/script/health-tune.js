@@ -330,7 +330,7 @@ function readTunePlan() {
     overrides[BMR_CALIBRATION_PERIOD_COUNT_KEY] = calibration.periodCount;
     overrides[BMR_CALIBRATION_PERIOD_DAYS_KEY] = calibration.periodDays;
   }
-  Object.assign(overrides, tuneBmrCalLimit());
+  Object.assign(overrides, tuneBmrCalLimit(), tuneIntakeLow());
   // The MET box is a preview-only what-if; the Activity sheet's Walk row is its home.
   delete overrides[ACTIVITY_MET_PREVIEW_KEY];
   // Tune's ΔM_gly becomes the swing every display reads (GLYCOGEN_SWING_KG); not at an ended phase's mass.

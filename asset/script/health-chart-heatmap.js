@@ -74,5 +74,6 @@ function renderHealthHeatmap(entries) {
       { name: 'Toward desired', color: chartColor('--chart-good') },
       { name: 'Away from desired', color: chartColor('--chart-bad') },
     ]),
+    ...intakeTooLowLegend(grades),
   ], () => renderHealthHeatmap(entries));
 }

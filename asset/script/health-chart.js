@@ -570,6 +570,13 @@ function desiredGradeLegend(name) {
   return legendGroup(name, DESIRED_GRADES.map((g) => ({ name: g.name, color: chartColor(g.color) })));
 }
 
+// In place of a grade on a day whose intake was too low (intakeIsTooLow), however large its deficit.
+const INTAKE_TOO_LOW_NAME = 'Too low';
+const intakeTooLowGrade = () => ({ name: INTAKE_TOO_LOW_NAME, color: chartColor('--chart-purple') });
+// Its legend entry, when a day has it, and its hover line.
+const intakeTooLowLegend = (grades) => (grades.some((g) => g?.name === INTAKE_TOO_LOW_NAME) ? [intakeTooLowGrade()] : []);
+const intakeTooLowText = () => `Too low: over ${intakeLowPct()}% under the desired intake`;
+
 // r for a day's intake: the share of the desired balance D it leaves, against the
 // maintenance M = desired intake − D that day's desired figure is built on, so it reads
 // exactly as Calorie Balance's balance ÷ D. With no D, the intake against the cap or floor.

@@ -83,11 +83,11 @@ function renderHealthIntakeChart(entries) {
   const weeklyAvg = emaSeries(values, bodyMassSmoothingDays());
   const phaseAvg = phaseEmaSeries(values, dates, bodyMassSmoothingDays());
   // A two-way target's day is graded by its L_p-day average alone (the week, not the day).
-  const dotGrades = dates.map((d, i) => withPhaseOf(d, () => {
+  const dotGrades = dates.map((d, i) => (intakeIsTooLow(values[i], desiredByDay[i].kcal, d) ? intakeTooLowGrade() : withPhaseOf(d, () => {
     const day = dayDesired(i);
     if (day.isTarget) return values[i] === null ? null : desiredGradeBlended(intakeDesiredR(phaseAvg[i], day, day.balanceKcal));
     return desiredGradeBlended(intakeDesiredR(values[i], day, day.balanceKcal), intakeDesiredR(phaseAvg[i], day, day.balanceKcal));
-  }) ?? { name: null, color: chartColor('--chart-good') });
+  })) ?? { name: null, color: chartColor('--chart-good') });
   const dotColors = dotGrades.map((g) => g.color);
 
   // Hidden legend entries leave the axes too.
@@ -182,6 +182,7 @@ function renderHealthIntakeChart(entries) {
               const kcal = bmrByDate.get(items[0].label);
               if (kcal !== undefined) lines.push(`${bmrHoverLabel(bmrKeyByDate.get(items[0].label))}: ${Math.round(kcal)} kcal`);
               if (weeklyAvg[i] !== null) lines.push(`${healthAvgName()}: ${Math.round(weeklyAvg[i])} kcal`);
+              if (dotGrades[i].name === INTAKE_TOO_LOW_NAME) lines.push(intakeTooLowText());
               return lines;
             },
           },
@@ -205,6 +206,7 @@ function renderHealthIntakeChart(entries) {
   renderToggleLegend('health-intake-legend', dates.length === 0 ? [] : [
     ...INTAKE_MACROS.map(({ label }, m) => ({ name: label, color: macroColors[m] })),
     desiredGradeLegend('Total Energy Intake'),
+    ...intakeTooLowLegend(dotGrades),
     { name: healthAvgName(), color: desiredMarkColor() },
     { name: desiredName, color: chartColor('--chart-cyan') },
     ...(hasBmr ? [{ name: bmrName, color: bmrColor }] : []),
