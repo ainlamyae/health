@@ -76,7 +76,7 @@ function renderHealthIntakeChart(entries) {
   const hasBmr = bmrByDate.size > 0;
 
   const desiredByDay = calorieDesiredSeries(entries, dates);
-  // The TEI dot, coloured as Daily Progress has the day.
+  // The TEI dot, coloured as Daily Progress has the day; its legend explains the colours, and a hover names a miss.
   const values = dates.map((d) => (byDate.has(d) ? byDate.get(d) : null));
   const weeklyAvg = emaSeries(values, bodyMassSmoothingDays());
   const dotGrades = dates.map((d, i) => (values[i] === null ? { name: null, color: chartColor('--chart-good') }
@@ -85,8 +85,6 @@ function renderHealthIntakeChart(entries) {
 
   // Hidden legend entries leave the axes too.
   const hidden = legendHiddenNames('health-intake-legend');
-  const dotClasses = dotGrades.map((g) => g.name);
-  const shownValues = maskHiddenClasses(values, dotClasses, hidden);
 
   const macroDatasets = INTAKE_MACROS.map(({ label }, m) => ({
     type: 'bar',
@@ -101,7 +99,7 @@ function renderHealthIntakeChart(entries) {
 
   const restingKcalValues = hidden.has(bmrName) ? [] : [...bmrByDate.values()];
   const axis = calorieAxisBounds(
-    shownValues.filter((v) => v !== null).concat(stackTops.filter((v) => v > 0), hidden.has(healthAvgName()) ? [] : weeklyAvg.filter((v) => v !== null)),
+    values.filter((v) => v !== null).concat(stackTops.filter((v) => v > 0), hidden.has(healthAvgName()) ? [] : weeklyAvg.filter((v) => v !== null)),
     (hidden.has(desiredName) ? [] : desiredByDay.map((b) => b.kcal)).concat(restingKcalValues),
   );
   const capHalf = (axis.max - axis.min) * 0.004;
@@ -131,7 +129,7 @@ function renderHealthIntakeChart(entries) {
         {
           type: 'line',
           label: 'Calories',
-          data: shownValues,
+          data: values,
           yAxisID: 'y1',
           showLine: false,
           pointRadius: fitPointRadius(5),
@@ -198,7 +196,6 @@ function renderHealthIntakeChart(entries) {
 
   renderToggleLegend('health-intake-legend', dates.length === 0 ? [] : [
     ...INTAKE_MACROS.map(({ label }, m) => ({ name: label, color: macroColors[m] })),
-    ...intakeLegend(dotGrades),
     { name: healthAvgName(), color: desiredMarkColor() },
     { name: desiredName, color: chartColor('--chart-cyan') },
     ...(hasBmr ? [{ name: bmrName, color: bmrColor }] : []),

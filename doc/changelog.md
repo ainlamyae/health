@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.37.1 | fix(log): total the day from its saved figures, as the home page does |
+| (this commit) | **11.38.0** | feat(chart): drop the intake grades from Caloric Intake's legend |
+| `cee6382` | 11.37.1 | fix(log): total the day from its saved figures, as the home page does |
 | `ba44960` | **11.37.0** | feat(home): turn the Macronutrient card into the Log's Consumption bars |
 | `05ed877` | **11.36.0** | feat(log): show each line's figures beside it, yellow until calculated |
 | `2a194cc` | 11.35.6 | chore(cache): raise the file version to 72 |
