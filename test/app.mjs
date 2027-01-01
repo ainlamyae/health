@@ -337,7 +337,7 @@ const GROUPS = {
     t.check('Pantry opens on Eaten, high to low', await t.eval(`(() => { const all = getFilteredNutritionEntries().map((n) => nutritionEatenOf(n)); return all[0].grams === 100 && all[1].grams === 50 && all.every((e, i) => !i || all[i - 1].grams >= e.grams) && $('#nutrition-table th[data-sort="eaten"]').textContent.includes('▼'); })()`));
     // A ">" for each level.
     const tree = `(() => { return [...document.querySelectorAll('#side-nav a')].map((a) => (a.classList.contains('side-nav-child') ? '>'.repeat(a.style.getPropertyValue('--depth')) : '') + a.textContent).join(); })()`;
-    t.check('the sidebar has each page\'s own pages under it', await t.eval(tree) === 'Paper,Chart,Micronutrient,Insight,>Plan,>Wellness,>Food,>Micronutrient,>Activity,>Pattern,Activity,>Add,Pantry,>Add,Meal,>Add,Log,>Add,>Today,Setting,>Plan,>Dietary Reference Intakes,>Activity,>Display,>AI' || console.log(await t.eval(tree)));
+    t.check('the sidebar has each page\'s own pages under it', await t.eval(tree) === 'Paper,Chart,Micronutrient,Insight,>Plan,>Wellness,>Food,>Micronutrient,>Activity,>Pattern,Activity,>Add,Pantry,>Add,Meal,>Add,Log,>Add,>Today,Setting,>Plan,>Dietary Reference Intakes,>Activity,>Sleep,>Display,>AI' || console.log(await t.eval(tree)));
     // Every child's breadcrumb goes through the page it is under.
     const crumbs = `[...document.querySelectorAll('.page-crumb, #form-crumb')].filter((e) => e.checkVisibility()).map((e) => e.innerText.replace(/\\s+/g, ' ').trim()).join()`;
     for (const [link, crumb] of [['[data-route="chart"]', 'Health / Chart'], ['[data-quick="today"]', 'Health / Log / '], ['[data-button="log/add"]', 'Health / Log / Add'], ['[data-button="activity/add"]', 'Health / Activity / Add'], ['[data-button="insight/food"]', 'Health / Insight / Food'], ['[data-button="insight/plan"]', 'Health / Insight / Plan'], ['[data-button="pantry/add"]', 'Health / Pantry / Add']]) {
@@ -405,7 +405,7 @@ const GROUPS = {
     t.check('and D and Δm′ are the burn so far, unjudged too', await t.eval(`(() => { openPhysiqueForm(null, { date: isoFromDate(daysAfter(new Date(), 1)) }); const kcal = (id) => Number($('#physique-' + id).textContent.replaceAll(',', '')); const cell = (id) => $('#physique-' + id); return kcal('balance') < 0 && kcal('balance') === kcal('maintenance') && kcal('mass-delta-prime') < 0 && ['balance', 'mass-delta-prime'].every((id) => !/income|expense|caution/.test(cell(id).className) && !cell(id).parentElement.lastElementChild.textContent) || console.log(kcal('balance'), kcal('maintenance')); })()`));
     t.check('and its Micronutrient Gaps list what is still missing', await t.eval(`(() => { const rows = [...document.querySelectorAll('#physique-micro-gaps .gap-row')].map((r) => r.textContent); return rows.length > 5 && rows.some((r) => /^Calcium ?0 \\//.test(r)) && !rows.some((r) => /^Biotin/.test(r)) || console.log(rows); })()`));
     await t.open(''); await t.loaded();
-    t.check('the Status card opens with the Summary\'s own m, m̄, Δm and BMI', massRows === summaryRows && /^m 82\.4 \/ /.test(massRows) || console.log(massRows, '//', summaryRows));
+    t.check('the Summary card opens with the Summary\'s own m, m̄, Δm and BMI', massRows === summaryRows && /^m 82\.4 \/ /.test(massRows) || console.log(massRows, '//', summaryRows));
     await t.open(''); await t.loaded(); await t.shot('home-status');
     // Two days before the window of 7, three of 71.5 in it, and today's 70.8.
     t.check('its ± is the standard deviation, today included', await t.eval(`(() => {
@@ -768,12 +768,119 @@ const GROUPS = {
     t.check('a run has no timer, and a tap stops one only once confirmed', await t.eval(`(() => { startRestTimer({ name: 'Run', restSec: null, quantity: { minutes: 30 } }); const none = !restTimer; startRestTimer(activityByName('Plank')); const held = restTimer.phases[1].endsAt - restTimer.phases[0].endsAt === 45000; const kept = window.confirm; const asked = []; window.confirm = (text) => { asked.push(text); return asked.length > 1; }; try { $('#rest-timer-btn').click(); const runs = !!restTimer && shown('#rest-timer-btn'); $('#rest-timer-btn').click(); return none && held && runs && asked.length === 2 && /Plank/.test(asked[0]) && !restTimer && !$('#rest-timer-btn'); } finally { window.confirm = kept; } })()`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
+  async sleep(t) {
+    await t.newUser();
+    const bars = (box) => `[...$('${box}').children].map((r) => [r.children[0].textContent, r.children[1].dataset.tone, r.children[2].textContent].join('|'))`;
+    await t.open('log/add/'); await t.loaded(); await t.eval(`(physiqueField('date').value = isoFromDate(daysAfter(new Date(), -2)), true)`); await t.set('#physique-body-mass', '80');
+    await t.set('#physique-bedtime', '23:30'); await t.set('#physique-wake-time', '07:00');
+    t.check('with no schedule, the night is read against 8 hours', (await t.eval(bars('#physique-sleep-bars'))).slice(0, 2).join() === 'Window|under|23:30-7:00,Duration|income|7.5 / 8 hr' || console.log(await t.eval(bars('#physique-sleep-bars'))));
+    t.check('Sleep is a card of its own after Day', await t.eval(`$('#physique-day-card').nextElementSibling.id === 'physique-sleep-card' && $('#physique-sleep-card').contains($('#physique-bedtime')) && shown('#physique-sleep-card')`));
+    await t.click('#physique-form button[type="submit"]'); await t.until(`physiqueBodyMassKgFromLog() === 80`);
+
+    await t.eval(`saveSettingValues({ SEX: 'male', BIRTH_DATE: '1990-01-01', HEIGHT_CM: 175, WEEKLY_FAT_LOSS_KG: 0.5 }).then(() => true)`);
+    await t.open('setting/'); await t.loaded(); await t.click('#setting .page-tile[data-route="sleep"]'); await t.until(`shown('#setting-sleep')`);
+    t.check('Setting has a Sleep page, filled in with a start', await t.eval(`location.pathname === '/setting/sleep/' && $('#sleep-work-bed').value === '23:00' && $('#sleep-work-hours').textContent === '8' && document.querySelectorAll('#sleep-work-days input:checked').length === 5`));
+    await t.set('#sleep-work-bed', '23:00'); await t.set('#sleep-work-wake', '06:30'); await t.set('#sleep-off-bed', '00:30'); await t.set('#sleep-off-wake', '09:00');
+    t.check('the hours follow the times', await t.eval(`$('#sleep-work-hours').textContent === '7.5' && $('#sleep-off-hours').textContent === '8.5'`));
+    await t.click('#sleep-save-btn'); await t.until(`currentSettings.SLEEP_SCHEDULE`);
+    t.check('it is saved in SLEEP_JSON, none of it in the plan', await t.eval(`(() => { const { schedule } = JSON.parse(currentSettings.SLEEP_JSON); return schedule.off.bed === '00:30' && schedule.work_days.join() === '1,2,3,4,5' && !/sleep/.test(currentSettings.PLAN_JSON ?? ''); })()`) || console.log(await t.eval('[currentSettings.SLEEP_JSON, currentSettings.PLAN_JSON].join()')));
+    await sleep(300); await t.shot('setting-sleep');
+    await t.open('setting/sleep/'); await t.loaded(); await t.until(`shown('#setting-sleep')`);
+    t.check('and is there after a reload', await t.eval(`$('#sleep-off-wake').value === '09:00'`));
+    t.check('a working day, a weekend and a holiday have their own night', await t.eval(`['2026-12-24', '2026-12-25', '2026-12-26', '2027-01-04'].map((d) => desiredSleepWindow(d).kind).join()`) === 'work,off,off,work');
+    const holidays = (year) => t.eval(`[...publicHolidays(${year}, 'ON').keys()].sort().join()`);
+    t.check('Ontario\'s holidays of a year, a weekend one on the next weekday too', await holidays(2026) === '2026-01-01,2026-02-16,2026-04-03,2026-05-18,2026-07-01,2026-09-07,2026-10-12,2026-12-25,2026-12-26,2026-12-28' && (await holidays(2027)).startsWith('2027-01-01,2027-02-15,2027-03-26,2027-05-24,2027-07-01,2027-09-06,2027-10-11,2027-12-25,2027-12-26,2027-12-27,2027-12-28') || console.log(await holidays(2026), await holidays(2027)));
+    t.check('each province has its own, an unknown place none', await t.eval(`['NL', 'NS', 'PE', 'ON', 'QC', 'NB', 'MB', 'AB', 'SK', 'NU', 'NT', 'BC', 'YT', null].map((code) => new Set(publicHolidays(2026, code).values()).size).join()`) === '6,6,8,9,8,8,9,9,10,11,11,11,11,0' && await t.eval(`publicHolidays(2026, 'QC').get('2026-06-24') === 'Saint-Jean-Baptiste Day' && publicHolidays(2026, 'YT').get('2026-08-17') === 'Discovery Day' && publicHolidays(2026, 'BC').get('2026-08-03') === 'British Columbia Day'`) || console.log(await t.eval(`['NL', 'NS', 'PE', 'ON', 'QC', 'NB', 'MB', 'AB', 'SK', 'NU', 'NT', 'BC', 'YT'].map((code) => code + new Set(publicHolidays(2026, code).values()).size).join()`)));
+    t.check('a city reads with or without its province', await t.eval(`['waterloo', 'Waterloo, Ontario', 'London, ON', 'Elora, ON', 'Paris', 'waterloo on', 'St. John\\'s Newfoundland and Labrador', 'Quebec City, Quebec, Canada'].map((text) => cityText(parseCity(text))).join('|')`) === 'Waterloo, ON|Waterloo, ON|London, ON|Elora, ON|Paris|Waterloo, ON|St. John\'s, NL|Quebec City, QC');
+    const maps = `(() => { const real = window.__realFetch ??= window.fetch; window.fetch = async (url, ...rest) => { const reply = (body) => new Response(JSON.stringify(body)); if (/open-meteo/.test(url)) return reply({ results: [{ name: 'Elora', admin1: 'Ontario', country_code: 'CA', feature_code: 'PPL' }, { name: 'Elora', admin1: 'Iowa', country_code: 'US', feature_code: 'PPL' }] }); if (/bigdatacloud/.test(url)) return reply({ city: 'Montreal', principalSubdivision: 'Quebec', countryCode: 'CA' }); return real(url, ...rest); }; return true; })()`;
+    await t.eval(maps);
+    t.check('the page opens on Waterloo, and adds no row until another is chosen', await t.eval(`$('#sleep-city').value === 'Waterloo, ON' && !('WIDGET_DEFAULT_CITY' in currentSettings) && !/public holidays in/.test($('#setting-sleep').textContent)`));
+    t.check('the page may reach both city services', await t.eval(`['https://geocoding-api.open-meteo.com', 'https://api.bigdatacloud.net'].every((host) => $('meta[http-equiv="Content-Security-Policy"]').content.match(/connect-src[^;]*/)[0].includes(host))`));
+    await t.set('#sleep-city', 'Elor'); await t.until(`[...$('#sleep-city-options').options].some((o) => o.value === 'Elora, ON')`);
+    t.check('typing suggests Canada\'s cities only', await t.eval(`[...$('#sleep-city-options').options].filter((o) => /^Elora/.test(o.value)).length === 1 && [...$('#sleep-city-options').options].some((o) => o.value === 'Waterloo, ON')`));
+    await t.eval(`(() => { const box = $('#sleep-city'); box.value = 'elora'; box.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    t.check('a city typed alone gets its province', await t.until(`$('#sleep-city').value === 'Elora, ON'`).then(() => true, () => false));
+    await t.set('#sleep-city', 'Atlantis'); await t.click('#sleep-save-btn'); await sleep(600);
+    t.check('an unknown city is refused', await t.eval(`/Canadian city/.test($('#undo-toast')?.textContent ?? '') && !('WIDGET_DEFAULT_CITY' in currentSettings)`));
+    await t.eval(`(Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok) => ok({ coords: { latitude: 45.5, longitude: -73.6 } }) } }), true)`); await t.click('#sleep-locate-btn');
+    t.check('📍 fills in the city of the location', await t.until(`$('#sleep-city').value === 'Montreal, QC'`).then(() => true, () => false));
+    await t.click('#sleep-save-btn'); await t.until(`currentSettings.WIDGET_DEFAULT_CITY === 'Montreal, QC'`);
+    await t.open('setting/sleep/'); await t.loaded(); await t.until(`shown('#setting-sleep')`);
+    t.check('the city is saved in a row of its own, and its holidays are the days off', await t.eval(`$('#sleep-city').value === 'Montreal, QC' && desiredSleepWindow('2026-06-24').kind === 'off' && desiredSleepWindow('2026-02-16').kind === 'work' && !/Montreal/.test(currentSettings.SLEEP_JSON)`) || console.log(await t.eval(`[$('#sleep-city').value, currentSettings.WIDGET_DEFAULT_CITY, desiredSleepWindow('2026-06-24').kind, desiredSleepWindow('2026-02-16').kind].join()`)));
+    t.check('the plan takes the average night', await t.eval(`desiredSleepHours()`) === 7.8);
+    t.check('green within the tolerance, orange up to twice it, then red, over midnight too', await t.eval(`[[0, 30], [-31, 0], [60, 0], [0, 61]].map((off) => sleepWindowVerdict(off, 30)).join() + clockDifference(10, 1420) + clockDifference(1420, 10)`) === 'true,caution,caution,false30-30');
+    t.check('new times count as changed sleep, a new tolerance does not', await t.eval(`(() => { const key = (bed, tolerance_min) => desiredSleepKey({ SLEEP_SCHEDULE: JSON.stringify({ work: { bed, wake: '07:00' }, off: { bed: '23:00', wake: '07:00' }, work_days: [1], tolerance_min }) }); return key('23:00', 30) === key('23:00', 45) && key('23:00', 30) !== key('22:00', 30); })()`));
+    for (const width of [390, 1400]) {
+      await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 821 }); await sleep(300);
+      const look = await t.eval(`(() => { const all = (q) => [...document.querySelectorAll('#setting-sleep ' + q)]; const distinct = (list) => [...new Set(list)].join('/'); const box = (e) => e.getBoundingClientRect();
+        return [distinct(all('.formula-row > *, #sleep-work-days label').map((e) => getComputedStyle(e).fontSize)), distinct(all('.formula-row > :nth-child(3)').map((e) => Math.round(box(e).height))), distinct(all('.formula-row > :nth-child(3)').map((e) => Math.round(box(e).left))).split('/').length, distinct(all('.formula-row > :nth-child(4)').map((e) => Math.round(box(e).left))).split('/').length, document.documentElement.scrollWidth <= innerWidth && all('.formula-inputs').every((e) => e.scrollWidth <= e.clientWidth + 1)].join(); })()`);
+      t.check(`${width}px wide: one text size, one box height, and the boxes and units in line`, look === '13px,21,1,1,true' && await t.eval(`new Set([...document.querySelectorAll('#sleep-work-days label')].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1`) || console.log(look)); await t.shot(`setting-sleep-${width}`);
+    }
+    await t.cdp('Emulation.clearDeviceMetricsOverride');
+    t.check('s is blank on the desired sleep, which costs nothing', await t.eval(`$('#sleep-plan-hours').value === '' && $('#sleep-plan-hours').placeholder === '7.8' && $('#sleep-rate').value === '3' && $('#sleep-effect').textContent === '0'`) || console.log(await t.eval(`[$('#sleep-plan-hours').value, $('#sleep-plan-hours').placeholder, $('#sleep-rate').value, $('#sleep-effect').textContent].join('|')`)));
+    await t.set('#sleep-plan-hours', '6'); await t.set('#sleep-rate', '4');
+    const effect = await t.eval(`Number($('#sleep-effect').textContent)`);
+    await t.click('#sleep-save-btn'); await t.until(`currentSettings.PLAN_SLEEP_HOURS === 6 || currentSettings.PLAN_SLEEP_HOURS === '6'`);
+    await t.open('setting/plan/'); await t.loaded(); await sleep(400);
+    t.check('s, γ and SD saved there are Plan\'s', effect > 0 && await t.eval(`[$('#formula-plan-sleep-hours').value, $('#formula-sleep-deprivation-pct').value, $('#formula-deprivation-effect').value].join()`) === `6,4,${effect}` || console.log(effect, await t.eval(`$('#formula-deprivation-effect').value`)));
+    await t.open('setting/activity/'); await t.loaded(); await t.until(`$('#desired-activity-kcal').value`);
+    await t.set('#desired-activity-kcal', '240');
+    const minutes = await t.eval(`$('#desired-activity-min').value`);
+    await t.set('#desired-activity-met', '4');
+    t.check('a typed AEE sets τ, and keeps it as MET changes', Number(minutes) > 0 && await t.eval(`$('#desired-activity-kcal').value === '240' && Number($('#desired-activity-min').value) < ${minutes}`));
+    const tau = await t.eval(`$('#desired-activity-min').value`);
+    await t.shot('setting-activity');
+    await t.click('#desired-activity-save-btn'); await t.until(`activityByName('Walk').met === 4 && Number(currentSettings.ACTIVITY_DESIRED_MIN) === ${tau}`); await sleep(500);
+    await t.open('setting/plan/'); await t.loaded(); await sleep(400);
+    t.check('the desired activity saved there is Plan\'s, MET the Walk row\'s', await t.eval(`[$('#formula-activity-min').value, $('#formula-met').value].join()`) === `${tau},4` || console.log(tau, await t.eval(`$('#formula-activity-min').value`)));
+    t.check('new macronutrient grams are saved when the desired intake moves, none before they were ever saved', await t.eval(`(() => { const before = withMacroTargets({ ACTIVITY_DESIRED_MIN: 200 }); return withFormulaOverrides({ PROTEIN_DESIRED_G_MIN: 100, PROTEIN_DESIRED_G_MAX: 120 }, () => { const after = withMacroTargets({ ACTIVITY_DESIRED_MIN: 200 }); return Object.keys(before).join() === 'ACTIVITY_DESIRED_MIN' && after.CARB_DESIRED_G_MAX > 0 && Object.keys(withMacroTargets({})).length === 0; }); })()`));
+    await t.eval(`(() => { const book = JSON.parse(localStorage.__fake_sheet); const rows = book.sheets.find((s) => s.title === 'Setting').rows; const plan = rows.find((r) => r[0] === 'PLAN_JSON'); plan[0] = 'TUNE_JSON'; const city = rows.find((r) => r[0] === 'WIDGET_DEFAULT_CITY'); city[1] = 'waterloo on'; localStorage.__fake_sheet = JSON.stringify(book); return true; })()`);
+    const keysBefore = (await t.eval(sheet('Setting'))).map((r) => r[0]);
+    await t.open('setting/sleep/'); await t.loaded(); await t.until(`$('#sleep-city').value === 'Waterloo, ON' && $('#sleep-work-wake').value === '06:30'`);
+    await t.eval(`saveSettingValues({ ACTIVITY_DESIRED_MIN: 33 }).then(() => true)`);
+    t.check('the plan\'s old row is renamed where it stands, and the city as typed is left alone', (await t.eval(sheet('Setting'))).map((r) => r[0]).join() === keysBefore.map((key) => (key === 'TUNE_JSON' ? 'PLAN_JSON' : key)).join() && keysBefore.includes('TUNE_JSON') && (await t.eval(sheet('Setting'))).some((r) => r[1] === 'waterloo on') || console.log(keysBefore, (await t.eval(sheet('Setting'))).map((r) => r[0])));
+    t.check('a save that would lose a phase writes nothing', await t.eval(`(async () => {
+      const real = gatherSettingGroups; const two = JSON.stringify({ goals: [{ start: '2026-01-01' }, { start: '2026-12-29' }] });
+      await updateValues(settingRange('B' + allSettingRows.find((r) => r.key === 'PLAN_JSON').row), [[two]], 'RAW');
+      gatherSettingGroups = () => ({ PLAN_JSON: JSON.stringify({ goals: [{ start: '2026-01-01' }] }) });
+      try { await saveSettingValues({ ACTIVITY_DESIRED_MIN: 34 }); return false; } catch (err) { await refreshSettingsList(true); return /removed a phase/.test(err.message) && allSettingRows.find((r) => r.key === 'PLAN_JSON').value === two; } finally { gatherSettingGroups = real; }
+    })()`));
+    t.check('a sheet from before reads the same, and a save moves its sleep out of the plan', await t.eval(`(() => {
+      const sleep = { work: { bed: '00:30', wake: '08:30' }, off: { bed: '00:30', wake: '09:30' }, work_days: [1, 2, 3, 4, 5], tolerance_min: 30 };
+      const old = { goals: [{ start: '2026-01-01', activity_min: 60, sleep, plan_sleep_h: 7, sleep_desired_h: 8 }], parameters: { sleep_deprivation_pct_per_h: 2, tef_pct: 10 } };
+      const saved = expandSettingGroups({ TUNE_JSON: JSON.stringify(old) });
+      const rows = gatherSettingGroups({ ACTIVITY_DESIRED_MIN: 70 }, saved);
+      const next = expandSettingGroups({ ...rows });
+      const same = ['SLEEP_SCHEDULE', 'PLAN_SLEEP_HOURS', 'SLEEP_DESIRED_HOURS', 'SLEEP_DEPRIVATION_PCT_PER_HOUR', 'TEF_PERCENT_OF_INTAKE'].every((key) => saved[key] !== undefined && saved[key] === next[key]);
+      return same && !('TUNE_JSON' in saved) && next.ACTIVITY_DESIRED_MIN === 70 && !/sleep/.test(rows.PLAN_JSON) && Object.keys(rows).sort().join() === 'PLAN_JSON,SLEEP_JSON';
+    })()`));
+
+    for (const width of [390, 1400]) {
+      await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 821 });
+      await t.open('log/add/'); await t.loaded(); await t.set('#physique-date', '2026-12-22'); await t.set('#physique-body-mass', '80');
+      const nights = [];
+      for (const [bed, wake] of [['23:10', '06:40'], ['22:10', '06:30'], ['01:30', '06:30']]) {
+        await t.set('#physique-bedtime', bed); await t.set('#physique-wake-time', wake); nights.push(await t.eval(bars('#physique-sleep-bars')));
+        await t.eval(`($('#physique-sleep-card').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await sleep(150); await t.shot(`log-sleep-${width}-${nights.length}`);
+      }
+      t.check(`${width}px wide: on time, a little early and far too late`, nights.map((n) => n[0]).join() === 'Window|income|23:10-6:40 / 23:00-6:30,Window|caution|22:10-6:30 / 23:00-6:30,Window|expense|1:30-6:30 / 23:00-6:30' && nights[2][1] === 'Duration|caution|5 / 7.5 hr' && /^SD\|(caution|expense)\|\d+ \/ 0 kcal$/.test(nights[2][2]) || console.log(nights));
+      const gaps = await t.eval(`(() => { const r = [...document.querySelectorAll('#physique-form > .card')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()); return [r.length, ...new Set(r.slice(1).map((c, i) => Math.round(c.top - r[i].bottom)))]; })()`);
+      t.check(`${width}px wide: every card of the form has the same gap`, gaps[0] === 6 && gaps.length === 2 && gaps[1] >= 8 || console.log(gaps));
+      t.check(`${width}px wide: the bars fit their card`, await t.eval(`(() => { const box = $('#physique-sleep-bars'); const edge = box.getBoundingClientRect().right + 1; return [...box.querySelectorAll('span')].every((e) => e.getBoundingClientRect().right <= edge) && box.querySelector('.macro-bar').offsetWidth >= 48 && document.documentElement.scrollWidth <= innerWidth; })()`));
+      await t.open(''); await t.loaded(); await sleep(300);
+      t.check(`${width}px wide: Home's card has the same three bars`, await t.eval(`${bars('#today-sleep')}.map((r) => r.split('|')[0]).join()`) === 'Window,Duration,SD' && await t.eval(`[...$('#today-sleep').querySelectorAll('span')].every((e) => e.getBoundingClientRect().right <= $('#today-sleep').getBoundingClientRect().right + 1)`));
+      await t.eval(`($('#today-sleep').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await sleep(150); await t.shot(`home-sleep-${width}`);
+    }
+    await t.open('meal/add/'); await t.loaded();
+    t.check('a meal has no Sleep card', await t.eval(`shown('#physique-consumption') && !shown('#physique-sleep-card')`));
+    t.check('no script errors', !t.errors.length || console.log(t.errors));
+  },
   async crumb(t) {
     await t.newUser();
     const toastPlace = `(async () => { showToast('Saved'); await new Promise((r) => setTimeout(r, 900)); const m = $('#undo-toast').getBoundingClientRect(); const c = [...document.querySelectorAll('.page-crumb')].find((e) => e.checkVisibility()).getBoundingClientRect(); const bar = $('.action-bar').getBoundingClientRect(); return m.top >= c.bottom - 1 && m.top - c.bottom < 24 && Math.abs((m.left + m.right) - (bar.left + bar.right)) < 4; })()`;
     t.check('a message shows under the breadcrumb, in the middle', await t.eval(toastPlace)); await t.shot('toast');
     t.check('no message uses the browser\'s own pop-up', !readdirSync(join(ROOT, 'asset/script')).some((f) => /\balert\(/.test(readFileSync(join(ROOT, 'asset/script', f), 'utf8'))));
-    t.check('the home cards: icons, Progress, Body Mass, Status and the rest, Micronutrient Gaps', await t.eval(`[...document.querySelectorAll('#health > :is(.card, .cards)')].filter((e) => e.checkVisibility()).map((e) => (e.querySelector('.page-tiles') ? 'icons' : e.querySelector('h3').textContent)).join()`) === 'icons,Progress (Fat loss),Body Mass,Status,Micronutrient Gaps (Week)');
+    t.check('the home cards: icons, Progress, Body Mass, Summary and the rest, Micronutrient Gaps', await t.eval(`[...document.querySelectorAll('#health > :is(.card, .cards)')].filter((e) => e.checkVisibility()).map((e) => (e.querySelector('.page-tiles') ? 'icons' : e.querySelector('h3').textContent)).join()`) === 'icons,Progress (Fat loss),Body Mass,Status,Micronutrient Gaps (Week)');
     t.check('the app icon leads the breadcrumb', await t.eval(`$('#health > .page-crumb').firstElementChild.matches('.page-crumb-icon') && $('.page-crumb-icon img').naturalWidth > 0`));
     const open = `$('.side-nav').getBoundingClientRect().right > 0 && getComputedStyle($('.side-nav')).visibility === 'visible'`;
     await t.click('#side-nav-toggle'); await t.until(`!(${open})`);
@@ -892,7 +999,7 @@ const GROUPS = {
     await t.until(`${sheet('Setting')}.some((r) => r[0] === 'PROFILE_JSON' && JSON.parse(r[1]).life_stage === 'pregnant')`);
     await t.until(`!$('#reference-save-btn').dataset.busy`);
     const rowOf = async (key) => JSON.parse(await t.eval(`${sheet('Setting')}.find((r) => r[0] === '${key}')[1]`));
-    const saved = await rowOf('DRI_MICRO_JSON'), { goals: [{ macro_g: macros }], macro_rules: rules } = await rowOf('TUNE_JSON');
+    const saved = await rowOf('DRI_MICRO_JSON'), { goals: [{ macro_g: macros }], macro_rules: rules } = await rowOf('PLAN_JSON');
     t.check('Save writes the JSON setting, units and all', saved['Folate, DFE'].amount === 600 && saved['Folate, DFE'].unit === 'µg' && saved['Copper, Cu'].amount === 1 && saved['Copper, Cu'].unit === 'mg' && saved['Sodium, Na'].kind === 'ceiling' && saved['Alcohol, ethyl'].amount === 0 && saved['Alcohol, ethyl'].kind === 'ceiling');
     // A woman now, 0.252 × 80 + 0.473 × 175 − 48.3 = 54.6 kg lean.
     t.check('minimum and maximum are both saved', macros.protein.min === 109 && macros.protein.max === 120 && saved['Vitamin C, total ascorbic acid'].max === 2000 && saved['Magnesium, Mg'].max === 350 && saved['Magnesium, Mg'].maxFrom === 'supplements' && saved['Vitamin K (phylloquinone)'].max === undefined);
@@ -1258,7 +1365,7 @@ const GROUPS = {
     const [d40, d20, d10, d5, today] = await Promise.all([40, 20, 10, 5, 0].map(iso));
     const old = {
       PROFILE_JSON: '{"birth_date":"1990-05-01","of_another_app":1,"sex":"male","height_cm":175}', ANOTHER_APP: 'kept',
-      TUNE_JSON: JSON.stringify({
+      PLAN_JSON: JSON.stringify({
         goals: [{ start: d40, goal: 'fat-loss', solve_for: 'EIN', weekly_fat_loss_kg: 0.6, activity_min: 60, sleep_desired_h: 8, plan_sleep_h: 7.5, body_mass_healthy_kg: 72, tei_kcal: 1700, macro_g: { protein: { min: 110, max: 135 } } }],
         parameters: { tef_pct: 10, glycogen_swing_kg: 1.9 }, macro_rules: { protein_g_per_kg_lbm: { min: 1.8, max: 2.2 } },
       }),
@@ -1267,7 +1374,7 @@ const GROUPS = {
       for (let i = 40; i >= 0; i--) rows('Physique').push([isoFromDate(daysAfter(new Date(), -i)), 84 - (40 - i) / 10, '', '23:00', '06:30', 7.5, '', '100g Almond', '', 1500 + (i * 97) % 900, 100, 25, 60, 200, 200, '30x Leg Press', 30, 200]);
       rows('Setting').splice(1, 9, ...Object.entries(${JSON.stringify(old)}).map(([k, v]) => [k, v, 'n'])); localStorage.__fake_sheet = JSON.stringify(b); return true; })()`);
     const setting = async () => Object.fromEntries((await t.eval(sheet('Setting'))).slice(1).map((r) => [r[0], r[1]]));
-    const planJson = async () => JSON.parse((await setting()).TUNE_JSON);
+    const planJson = async () => JSON.parse((await setting()).PLAN_JSON);
     const days = `(() => { const e = physiqueAsHealthEntries(); const d = datesInRange('${d40}', '${today}'); return JSON.stringify([calorieDesiredSeries(e, d), byPhaseDay(e, d, (m) => [desiredBalanceKcal(m), getProteinDesiredBandG(e), getCalorieDesired(e, m)])]); })()`;
     await t.open('log/'); await t.loaded(); await sleep(1500);
     await t.open('chart/'); await t.loaded(); await sleep(300);
@@ -1318,7 +1425,7 @@ const GROUPS = {
     const arrival = oldEta.match(/^(\d+) days? \((.+)\)$/);
     t.check('a day\'s ETA is its own: counted from its date, under its phase', arrival && Number(arrival[1]) > 0 && await t.eval(`shortYearDate(isoFromDate(daysAfter(new Date('${d20}T00:00'), ${arrival[1]}))) === '${arrival[2]}'`) || console.log(oldEta));
     await t.open(''); await t.loaded(); await t.until(`$('#today-status-eta-value').textContent !== '—'`);
-    t.check('and today\'s is the Status card\'s', /band/.test(todayEta) && await t.eval(`$('#today-status-eta-value').textContent`) === todayEta || console.log(todayEta));
+    t.check('and today\'s is the Summary card\'s', /band/.test(todayEta) && await t.eval(`$('#today-status-eta-value').textContent`) === todayEta || console.log(todayEta));
     t.check('Log judges a day by its own phase', /72 ± /.test(oldDay) && /-670/.test(oldDay) && /80 ± /.test(newDay) && !/-670/.test(newDay) || console.log(oldDay, newDay));
     // Insight: every mode sends the current goal, and an earlier phase the range reaches into.
     const insight = (mode, from) => t.eval(`(() => { const mode = INSIGHT_MODES['${mode}'], ctx = { from: '${from}', to: '${today}', question: '' }; const data = mode.gather(ctx.from, ctx.to); return insightSystemPrompt(mode, data) + '\\n=====\\n' + insightUserMessage(mode, data, ctx); })()`);
@@ -1336,7 +1443,7 @@ const GROUPS = {
     t.check('Wellness gives each phase its own averages', /FAT LOSS, .*\n[^]*\(max: [^]*MAINTENANCE, .*\n[^]*\(target: [^]*WHOLE PERIOD/.test(wellness) && !/\((max|min|target|desired|reference): /.test(whole) || console.log(wellness));
     t.check('a kept nutrient entry takes each phase\'s own grams', await t.eval(`(() => {
       const name = 'Carbohydrate, by difference';
-      const read = (min) => JSON.parse(expandSettingGroups({ TUNE_JSON: JSON.stringify({ goals: [{ start: '2026-01-01', macro_g: { carb: { min, max: 200 } } }] }), DRI_MICRO_JSON: JSON.stringify({ [name]: { unit: 'g', amount: 132, max: 220, kind: 'floor' } }) }).MICRONUTRIENT_DAILY_DESIRED_JSON)[name];
+      const read = (min) => JSON.parse(expandSettingGroups({ PLAN_JSON: JSON.stringify({ goals: [{ start: '2026-01-01', macro_g: { carb: { min, max: 200 } } }] }), DRI_MICRO_JSON: JSON.stringify({ [name]: { unit: 'g', amount: 132, max: 220, kind: 'floor' } }) }).MICRONUTRIENT_DAILY_DESIRED_JSON)[name];
       return read(106).amount === 106 && read(120).amount === 120 && read(106).max === 200 && read(106).kind === 'floor';
     })()`));
     t.check('no Pattern period mixes two phases', await t.eval(`gatherFatLossPattern('${d20}', '${today}', 7).periods.every((r) => r.phase === (r.weekStart >= '${d10}' ? 'Maintenance' : 'Fat loss') && !(r.weekStart < '${d10}' && r.weekEnd >= '${d10}'))`));
@@ -1354,7 +1461,7 @@ const GROUPS = {
     await t.newUser();
     const saved = {
       PROFILE_JSON: { height_cm: 175, birth_date: '1990-05-01', sex: 'male', supplements: { 'Magnesium, Mg': { unit: 'mg', amount: 200 } } },
-      TUNE_JSON: {
+      PLAN_JSON: {
         goals: [{ start: '2026-01-01', weekly_fat_loss_kg: 0.715, weekly_fat_loss_pct: 1, activity_min: 90, sleep_desired_h: 7.5, plan_sleep_h: 7, tei_kcal: 1500, macro_g: { protein: { min: 107, max: 130 }, fat: { min: 30, max: 53 } } }],
         parameters: { bmr_formula: 'katch', lbm_formula: 'navy', bmr_cal_period_days: 5, tef_pct: 14.7, rep_seconds: 4, glycogen_swing_kg: 1.9 },
         macro_rules: { protein_g_per_kg_lbm: { min: 1.8, max: 2.2 }, fiber_g_per_kg: { max: 0.5 } },
@@ -1565,7 +1672,7 @@ const GROUPS = {
       await t.shot(`setting-${tab}-phone`);
     }
     await t.open('setting/'); await t.loaded(); await sleep(300); await t.shot('setting-phone');
-    t.check('Setting holds its five icons and nothing else', await t.eval(`[...document.querySelectorAll('#setting .page-tile-title')].map((e) => e.textContent).join() === 'Plan,Dietary Reference Intakes,Activity,Display,AI' && [...document.querySelectorAll('#setting .card')].filter((e) => e.checkVisibility()).length === 1`));
+    t.check('Setting holds its six icons and nothing else', await t.eval(`[...document.querySelectorAll('#setting .page-tile-title')].map((e) => e.textContent).join() === 'Plan,Dietary Reference Intakes,Activity,Sleep,Display,AI' && [...document.querySelectorAll('#setting .card')].filter((e) => e.checkVisibility()).length === 1`));
     await t.open('setting/ai/'); await t.loaded(); await sleep(300); await t.shot('setting-ai-phone');
     t.check('AI is one size on a phone too', await t.eval(oneSize));
     t.check('and fits it', await t.eval(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('#setting-ai')].every((f) => f.scrollWidth <= f.clientWidth + 1)`));
@@ -1629,7 +1736,7 @@ const GROUPS = {
   async verdict(t) {
     await t.newUser(); await t.until(`Object.keys(currentSettings).length`);
     const out = await t.eval(`(() => { const kept = currentSettings;
-      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', TUNE_JSON: '', BODY_MASS_GOAL: 'fat-loss', BODY_MASS_HEALTHY_KG: '70', WEEKLY_FAT_LOSS_KG: '0.5', WEEKLY_FAT_LOSS_PCT: '' };
+      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', PLAN_JSON: '', BODY_MASS_GOAL: 'fat-loss', BODY_MASS_HEALTHY_KG: '70', WEEKLY_FAT_LOSS_KG: '0.5', WEEKLY_FAT_LOSS_PCT: '' };
       try { const on = (n) => isoFromDate(daysAfter(new Date(), -n));
         return { goal: bodyMassGoal(),
           past: [1399, 1400, 2000, 2600, 2601].map((k) => intakeVerdict(k, 2000, on(1))).join(), today: [1399, 1400, 2601].map((k) => intakeVerdict(k, 2000, on(0))).join(),
@@ -1646,7 +1753,7 @@ const GROUPS = {
     t.check('Fat loss: body mass by pace: safe, flat, gaining, too fast, unknown', out.pace === 'true,true,caution,caution,caution,false,true,caution,null' && out.change === 'true,caution,false' || console.log(out));
     t.check('and green once the healthy mass is reached', out.there === 'true,true');
     await t.eval(`(openPhysiqueForm(null, { date: isoFromDate(daysAfter(new Date(), -3)) }), true)`); await sleep(600);
-    t.check('a past day\'s form shows Day, Consumption and Workout, with nothing to open', await t.eval(`[...document.querySelectorAll('#physique-form > .card > h3')].map((e) => e.textContent).slice(0, 3).join() === 'Day,Consumption,Workout' && ['#physique-body-mass', '#physique-consumption', '#physique-workout'].every((q) => shown(q)) && !$('#physique-form details')`)); await t.shot('log-past-day');
+    t.check('a past day\'s form shows Day, Sleep, Consumption and Workout, with nothing to open', await t.eval(`[...document.querySelectorAll('#physique-form > .card > h3')].map((e) => e.textContent).slice(0, 4).join() === 'Day,Sleep,Consumption,Workout' && ['#physique-body-mass', '#physique-consumption', '#physique-workout'].every((q) => shown(q)) && !$('#physique-form details')`)); await t.shot('log-past-day');
     const lines = (id, n) => t.eval(`(() => { const box = $('#physique-${id}'); const s = getComputedStyle(box); const line = parseFloat(s.lineHeight); return Math.abs(box.offsetHeight / line - ${n}) < .05 && box.scrollHeight <= box.clientHeight + 1 ? 'fits' : box.offsetHeight + '/' + line; })()`);
     const heights = `['date', 'body-mass', 'bedtime', 'wake-time'].map((id) => $('#physique-' + id).offsetHeight).join()`;
     const small = await t.eval(heights);
@@ -1655,7 +1762,7 @@ const GROUPS = {
     await t.eval(`(document.documentElement.style.removeProperty('--input-font-size'), ['consumption', 'workout'].forEach((id) => { physiqueField(id).value = ''; }), true)`);
     t.check('every one-line field has one height, at both text sizes', [small, large].every((h) => new Set(h.split(',')).size === 1) && small !== large || console.log(small, large));
     const nothing = `['calc', 'activity'].map((id) => { const box = $('#physique-' + id + '-breakdown'); const total = box.querySelector('.calc-breakdown-total'); return [box.checkVisibility(), box.querySelectorAll('tbody tr').length, [...total.cells].map((c) => c.textContent).join(' ').trim(), box.querySelectorAll('.macro-bar').length].join(); }).join('|')`;
-    t.check('both cards show with nothing logged, at 0 against the ranges known without a body mass', await t.eval(nothing) === 'true,2,Total  0 0 0 0 0 0,6|true,2,Total   0 0,1' || console.log(await t.eval(nothing)));
+    t.check('both cards show with nothing logged, at 0 against the ranges known without a body mass', await t.eval(nothing) === 'true,2,Total  0 0 0 0 0 0,6|true,2,Total    0 0,1' || console.log(await t.eval(nothing)));
     t.check('and drawing them writes nothing into the form', await t.eval(`['breakdown', 'calories-in', 'protein-in', 'tef'].every((id) => physiqueField(id).value === '')`));
     t.check('with no food, the Summary has TEI and TEF at 0, unjudged', await t.eval(`['tei', 'tef-derived'].map((id) => { const c = $('#physique-' + id); return [c.textContent, /income|expense|caution/.test(c.className), c.parentElement.cells[2].textContent === c.parentElement.cells[3].textContent, c.parentElement.lastElementChild.textContent].join(); }).join('|')`) === '0,false,true,|0,false,true,');
     const grown = [await lines('consumption', 1), await lines('workout', 1)];
@@ -1672,7 +1779,7 @@ const GROUPS = {
       try { return energyBalanceDesires([900, 1900, 1600, 300].map((amount, i) => ({ date: dates[i], category: 'Calories', amount })), dates, [-1500, -500, -700, -2000]).grades.map((g) => g.name); } finally { calorieDesiredSeries = kept; } })()`);
     t.check('a very large deficit from eating too little no longer beats the desired', graded[0] === 'Too low' && !graded.slice(1).includes('Too low') || console.log(graded));
     const party = async (kg) => t.eval(`(() => { const kept = [physiqueAsHealthEntries, currentSettings]; document.querySelector('.confetti-canvas')?.remove(); const ago = (n) => isoFromDate(daysAfter(new Date(), -n));
-      currentSettings = { ...currentSettings, [PHASE_IN_FORCE]: '', TUNE_JSON: '', BODY_MASS_HEALTHY_KG: '70' };
+      currentSettings = { ...currentSettings, [PHASE_IN_FORCE]: '', PLAN_JSON: '', BODY_MASS_HEALTHY_KG: '70' };
       physiqueAsHealthEntries = () => ${JSON.stringify(kg)}.map((amount, i) => ({ category: 'Body Mass', date: ago(${kg.length - 1} - i), amount }));
       try { celebrateBodyMassProgress(ago(0), ${kg.at(-1)}); return document.querySelector('.confetti-canvas') ? 1 : 0; } finally { [physiqueAsHealthEntries, currentSettings] = kept; document.querySelector('.confetti-canvas')?.remove(); } })()`);
     await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
@@ -1699,7 +1806,7 @@ const GROUPS = {
     const box = (id) => `$('[data-card="${id}"]').getBoundingClientRect()`;
     const bar = `[...document.querySelectorAll('.hub-actions [data-quick]')].map((e) => e.dataset.quick).join()`;
     const own = [await t.eval(tiles), await t.eval(cards), await t.eval(bar)];
-    t.check('the app\'s own layout', own.join(' ') === 'Paper,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log,Setting progress,mass,status,macronutrient,activity,sleep,gaps today' || console.log(own));
+    t.check('the app\'s own layout', own.join(' ') === 'Paper,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log,Setting progress,mass,sleep,macronutrient,activity,status,gaps today' || console.log(own));
 
     // Home's Body Mass card.
     const spark = (kg, step = 7) => t.eval(`(() => { renderBodyMassSpark(${JSON.stringify(kg)}.map((amount, i) => ({ date: isoFromDate(daysAfter(new Date(), -(${JSON.stringify(kg)}.length - 1 - i) * ${step})), category: 'Body Mass', amount }))); const svg = $('#body-mass-spark'); return [svg.querySelectorAll('path').length, svg.textContent.trim() === '' && !/NaN|Infinity/.test(svg.innerHTML), svg.getBoundingClientRect().height > 40].join(); })()`);
@@ -1707,27 +1814,27 @@ const GROUPS = {
     // 200 days apart: today's, 200 days ago's, and one too old to count.
     t.check('and only the last year\'s readings', await spark([120, 81, 80], 200) === '3,true,true' && await t.eval(`$('#body-mass-spark').getAttribute('aria-label').startsWith('Body mass from 81 to 80 kg')`));
     const phased = await t.eval(`(() => { const kept = currentSettings; const ago = (n) => isoFromDate(daysAfter(new Date(), -n));
-      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', TUNE_JSON: JSON.stringify({ goals: [{ start: ago(100), body_mass_healthy_kg: 70 }, { start: ago(50), body_mass_healthy_kg: 72 }] }) };
+      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', PLAN_JSON: JSON.stringify({ goals: [{ start: ago(100), body_mass_healthy_kg: 70 }, { start: ago(50), body_mass_healthy_kg: 72 }] }) };
       try { renderBodyMassSpark([100, 60, 0].map((n, i) => ({ date: ago(n), category: 'Body Mass', amount: 80 - i }))); } finally { currentSettings = kept; }
       return [...document.querySelectorAll('.body-mass-spark-healthy')].map((e) => e.getAttribute('d').match(/[\\d.]+/g).map(Number)); })()`);
     t.check('Body Mass: a healthy line for each phase, broken where the next one starts', phased.length === 2 && phased[0][0] === 0 && phased[0][2] < 50 && phased[1][0] === 50 && phased[1][2] === 100 && phased[0][1] > phased[1][1] || console.log(phased));
     const goalColors = await t.eval(`(() => { const kept = currentSettings; const ago = (n) => isoFromDate(daysAfter(new Date(), -n)); const goals = ['fat-loss', 'maintenance', 'recomposition', 'lean-gain'];
-      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', TUNE_JSON: JSON.stringify({ goals: goals.map((goal, i) => ({ start: ago(100 - i * 25), goal, body_mass_healthy_kg: 76 - i * 2 })) }) };
+      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', PLAN_JSON: JSON.stringify({ goals: goals.map((goal, i) => ({ start: ago(100 - i * 25), goal, body_mass_healthy_kg: 76 - i * 2 })) }) };
       try { renderBodyMassSpark([100, 60, 0].map((n, i) => ({ date: ago(n), category: 'Body Mass', amount: 80 - i }))); } finally { currentSettings = kept; }
       const probe = document.body.appendChild(document.createElement('i'));
       const want = ['blue', 'good', 'yellow', 'purple'].map((name) => { probe.style.color = 'var(--chart-' + name + ')'; return getComputedStyle(probe).color; }); probe.remove();
       return { want, got: [...document.querySelectorAll('.body-mass-spark-healthy')].map((e) => getComputedStyle(e).stroke), label: $('#body-mass-spark').getAttribute('aria-label') }; })()`);
     t.check('Body Mass: each phase in its goal\'s colour: blue, green, yellow, purple', goalColors.got.join() === goalColors.want.join() && new Set(goalColors.got).size === 4 && goalColors.label.endsWith('76 kg (Fat loss), then 74 kg (Maintenance), then 72 kg (Recomposition), then 70 kg (Lean gain)') || console.log(goalColors));
     const adaptation = await t.eval(`(() => { const kept = currentSettings; const ago = (n) => isoFromDate(daysAfter(new Date(), -n)); const goals = ['fat-loss', 'maintenance', 'fat-loss', 'lean-gain'];
-      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', TUNE_JSON: JSON.stringify({ goals: goals.map((goal, i) => ({ start: ago(100 - i * 25), goal })) }) };
+      currentSettings = { ...kept, [PHASE_IN_FORCE]: '', PLAN_JSON: JSON.stringify({ goals: goals.map((goal, i) => ({ start: ago(100 - i * 25), goal })) }) };
       try { return [100, 86, 76, 75, 60, 50, 43, 25, 0].map((n) => daysOnDiet(ago(200), ago(n))).join(); } finally { currentSettings = kept; } })()`);
     t.check('the days on the diet start over with each Fat loss phase, and are 0 in the others', adaptation === '0,14,24,0,0,0,7,0,0' || console.log(adaptation));
-    t.check('with no phase saved they count from the first weigh-in', await t.eval(`(() => { const kept = currentSettings; currentSettings = { ...kept, TUNE_JSON: '' }; try { return daysOnDiet(isoFromDate(daysAfter(new Date(), -30))) === (bodyMassGoal() === 'fat-loss' ? 30 : 0) && daysOnDiet(null) === null; } finally { currentSettings = kept; } })()`));
+    t.check('with no phase saved they count from the first weigh-in', await t.eval(`(() => { const kept = currentSettings; currentSettings = { ...kept, PLAN_JSON: '' }; try { return daysOnDiet(isoFromDate(daysAfter(new Date(), -30))) === (bodyMassGoal() === 'fat-loss' ? 30 : 0) && daysOnDiet(null) === null; } finally { currentSettings = kept; } })()`));
     await sleep(200); await t.shot('body-mass-phases');
     await spark([82, 81, 81.5, 80, 79, 78.2], 60);
     t.check('no home card has a popup text of its own', await t.eval(`!$('#health [data-card][title]')`));
-    t.check('Body Mass is right under Progress, as tall, and above Status', await t.eval(`${box('mass')}.top > ${box('progress')}.bottom && ${box('mass')}.top - ${box('progress')}.bottom < 20 && Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1 && ${box('status')}.top > ${box('mass')}.bottom`));
-    t.check('Status is on the left, the other three beside it', await t.eval(`${box('status')}.right < ${box('sleep')}.left && ${box('macronutrient')}.top === ${box('status')}.top && ${box('gaps')}.top > ${box('status')}.bottom`));
+    t.check('Body Mass is right under Progress, as tall, and above Summary', await t.eval(`${box('mass')}.top > ${box('progress')}.bottom && ${box('mass')}.top - ${box('progress')}.bottom < 20 && Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1 && ${box('status')}.top > ${box('mass')}.bottom`));
+    t.check('Summary is on the right, the other three beside it', await t.eval(`${box('sleep')}.right < ${box('status')}.left && ${box('sleep')}.top === ${box('status')}.top && ${box('macronutrient')}.top > ${box('sleep')}.bottom && ${box('gaps')}.top > ${box('status')}.bottom`));
     await t.eval(`($('#body-mass-projection-eta').innerHTML = 'a<br>b<br>c', true)`);
     await t.until(`Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1`);
     t.check('and it follows Progress when that grows', await t.eval(`${box('progress')}.height > 180`));
@@ -1747,7 +1854,7 @@ const GROUPS = {
     const json = await t.eval(`(() => { const rows = ${saved}; return rows.length === 1 && JSON.parse(rows[0][1]); })()`);
     t.check('one JSON row holds all of it', json && json.pages.hidden.join() === 'paper' && json.cards.hidden.join() === 'sleep' && json.bar.hidden.join() === 'today' || console.log(json));
     t.check('the sidebar follows at once', await t.eval(`!$('#side-nav [data-quick="paper"]') && !!$('#side-nav [data-quick="today"]')`));
-    const mine = ['Chart,Insight,Micronutrient,Activity,Pantry,Meal,Log,Setting', 'progress,mass,status,macronutrient,activity,gaps', ''].join(' ');
+    const mine = ['Chart,Insight,Micronutrient,Activity,Pantry,Meal,Log,Setting', 'progress,mass,macronutrient,activity,gaps,status', ''].join(' ');
     const home = async () => [await t.eval(tiles), await t.eval(cards), await t.eval(bar)].join(' ');
     await t.open('');
     t.check('home opens in it, before the sheet is read', await home() === mine || console.log(await home()));
@@ -1762,15 +1869,15 @@ const GROUPS = {
     const at = `location.pathname + ' ' + [...document.querySelectorAll('.page-crumb, #form-crumb')].filter((e) => e.checkVisibility()).map((e) => e.innerText.replace(/\\s+/g, ' ').trim()).join()`;
     t.check('its icon opens every activity in one table, with no ticks', await t.eval(`${at} === '/setting/activity/ Health / Setting / Activity' && $('#activity-plan-tables tbody').rows.length === allActivities.length && allActivities.length > 30 && !$('#activity-plan-tables input') && shown('#setting-add-activity-btn')`) || console.log(await t.eval(at)));
     await t.shot('setting-activity');
-    const desired = `['min', 'met', 'o2', 'yield', 'kcal'].map((id) => $('#desired-activity-' + id).textContent.replace(',', '')).join()`;
+    const desired = `['min', 'met', 'o2', 'yield', 'kcal'].map((id) => ((e) => e.value ?? e.textContent)($('#desired-activity-' + id)).replace(',', '')).join()`;
     await t.eval(`saveSettingValues({ ACTIVITY_DESIRED_MIN: 62.6 }).then(() => true)`);
-    t.check('with no weigh-in its AEE is blank', await t.eval(`$('#desired-activity-kcal').textContent === '—'`));
+    t.check('with no weigh-in its AEE is blank', await t.eval(`$('#desired-activity-kcal').value === ''`));
     await t.eval(`(window.planBodyMassKg = () => 79, window.sameDocument = true)`); await t.click('#side-nav a[data-section="setting"][data-route="plan"]'); await t.until(`shown('#formula-activity-min')`); await sleep(900);
     const inPlan = await t.eval(`['#formula-activity-min', '#formula-met', '#formula-met-o2'].map((q) => $(q).value).join() + ',200,' + $('#formula-activity-kcal').value.replace(',', '')`);
     await t.eval(`(history.back(), true)`); await t.until(`shown('#desired-activity-card')`); await sleep(900);
-    t.check('its first card has the desired activity as Plan has it', await t.eval(`${desired} === '${inPlan}' && sameDocument && $('#desired-activity-min').textContent === '62.6' && Number($('#desired-activity-kcal').textContent) > 0`) || console.log(inPlan, await t.eval(desired)));
+    t.check('its first card has the desired activity as Plan has it', await t.eval(`${desired} === '${inPlan}' && sameDocument && $('#desired-activity-min').value === '62.6' && Number($('#desired-activity-kcal').value) > 0`) || console.log(inPlan, await t.eval(desired)));
     await t.eval(`(async () => { const walk = activityByName('Walk'); openActivityForm(walk); $('#activity-met').value = '4'; const { values } = readActivityFormFields(); await saveActivityFormFields(values); closeActivityForm(); await initActivities(true); return true; })()`);
-    t.check('and follows the Walk row at once', await t.eval(`$('#desired-activity-met').textContent === '4'`));
+    t.check('and follows the Walk row at once', await t.eval(`$('#desired-activity-met').value === '4'`));
     await t.shot('setting-activity-desired');
     const line = `[...$('#activity-plan-tables tbody').rows].find((r) => /Chest Press machine/.test(r.textContent))`;
     await t.eval(`(${line}.querySelector('button').click(), true)`); await t.until(`shown('#activity-name')`); await sleep(900);
@@ -1913,7 +2020,7 @@ const GROUPS = {
       const day = (ago) => isoFromDate(daysAfter(new Date(), -ago)); const today = day(0); const band = { contains: (kg) => kg >= 68 && kg <= 72 };
       const of = (kgAt, days, since = null) => { const { held, weeks } = maintenanceWeeksInBand(new Map(Array.from({ length: days }, (_, i) => days - 1 - i).filter((ago) => kgAt(ago) !== null).map((ago) => [day(ago), { m_avg: kgAt(ago) }])), band, today, since); return held + '/' + weeks; };
       const kept = currentSettings; const phase = (ago, goal) => ({ start: day(ago), goal });
-      const since = (phases) => { currentSettings = { ...kept, [PHASE_IN_FORCE]: phases.at(-1).start, BODY_MASS_GOAL_MODE: phases.at(-1).goal, TUNE_JSON: JSON.stringify({ goals: phases }) }; try { return goalSince(today); } finally { currentSettings = kept; } };
+      const since = (phases) => { currentSettings = { ...kept, [PHASE_IN_FORCE]: phases.at(-1).start, BODY_MASS_GOAL_MODE: phases.at(-1).goal, PLAN_JSON: JSON.stringify({ goals: phases }) }; try { return goalSince(today); } finally { currentSettings = kept; } };
       const got = [of(() => 70, 90), of((a) => (a === 3 ? 73 : 70), 90), of((a) => (a >= 7 && a < 14 ? 74 : 70), 90), of((a) => (a >= 7 && a < 14 ? null : 70), 90), of(() => 70, 15), of(() => 80, 90), of((a) => (a > 20 ? 80 : 70), 90, day(20)), of(() => null, 9),
         since([phase(99, 'fat-loss'), phase(40, 'maintenance'), phase(9, 'maintenance')]) === day(40), since([phase(40, 'maintenance')]) === null, since([phase(40, 'maintenance'), phase(9, 'fat-loss')]) === day(9)].join();
       return got === '8/8,8/8,7/8,7/8,3/3,0/8,3/3,0/0,true,true,true' || got; })()`).then((got) => got === true || console.log(got)));

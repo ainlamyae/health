@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.3.0** | feat(activity): edit the desired activity in Setting |
+| (this commit) | 13.3.1 | test: cover sleep, the home cards and the desired activity |
+| `528e790` | **13.3.0** | feat(activity): edit the desired activity in Setting |
 | `61ab1a7` | **13.2.0** | feat(home): put Sleep first and Summary on the right |
 | `ad4f69a` | **13.1.0** | feat(sleep): show the night as bars on the Log and the home page |
 | `6c880dd` | 13.0.1 | fix(setting): refuse a save that would drop a phase |
