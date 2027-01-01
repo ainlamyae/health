@@ -53,7 +53,7 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `plain` | Paper, Privacy and Copyright: their bars and moves; the licence |
 | `copy` | The tab's copy of the sheet: opening on it, a changed sheet, no API keys, sign-out |
 | `offline` | Works offline: saving, sending, conflicts; the heartbeat |
-| `rest` | A group's page: figures, Time per Unit, rest timer, beeps, gym music, lock-screen controls |
+| `rest` | A group's page: figures, Time per Unit, rest timer and its stop question, beeps, gym music, lock-screen controls |
 | `display` | Setting → Display: order, hidden pages and cards, theme; the home cards |
 | `level` | Nutrients short of their ideal: the bars and colours in the tables and on the home card |
 | `verdict` | Green, orange or red on the Status card and a day's form; a day with nothing logged; text contrast |
