@@ -154,7 +154,8 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Height | Used for |
 |---|---|
 | 24px | Row buttons in tables |
-| 30px | Every other button, same as a field |
+| 30px | Every other button, same as a search box |
+| One text line (25px; 29px on a phone) | A form's one-line field, same as an empty Consumption |
 | 42px | Phone action bar and tiles |
 
 - **Square emoji:** emoji buttons are square and always white, whatever role class they carry.

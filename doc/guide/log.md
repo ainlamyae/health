@@ -30,7 +30,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 | AEE | Activity Energy Expenditure (kcal) |
 
 - **Today's row:** tinted green.
-- **Log form:** three dropdowns, all open on today's form; Consumption is also open on a future day; past days start collapsed.
+- **Log form:** one **Day** card with three parts, always shown on every day. Consumption and Workout are as tall as their text and one empty line; one line when empty.
   - **Day:** Date, Body Mass, Bed, Wake; the sleep duration updates live as you type.
   - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type.
   - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`).

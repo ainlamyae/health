@@ -1931,7 +1931,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     margin: 0;
 }
 
-/* One 30px height for every single-line control. */
+/* One height for every single-line control. */
 .app-form input:not([type="checkbox"]):not([type="radio"]),
 .app-form select,
 .filters input:not([type="checkbox"]):not([type="radio"]) {
@@ -1939,6 +1939,13 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     line-height: 1.2;
     /* An intrinsic minimum could only make a field overflow. */
     min-width: 0;
+}
+
+/* In a form, one line of text in its padding and border: as tall as an empty Consumption. */
+.app-form input:not([type="checkbox"]):not([type="radio"]),
+.app-form select {
+    height: calc(1.3em + 2 * var(--space-xs) + 2px);
+    line-height: 1.3;
 }
 
 /* iOS sizes a native date/time input to its content; appearance: none fixes it. */
@@ -1963,6 +1970,14 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 .app-form textarea,
 .insight-question-label textarea {
     resize: vertical;
+}
+
+/* As tall as their text and one line (fitTextToBox). */
+#physique-consumption,
+#physique-workout {
+    line-height: 1.3;
+    overflow: hidden;
+    resize: none;
 }
 
 /* Transfer's selects, each with its balance right beside it (content width). */
@@ -2427,25 +2442,24 @@ html.section-pages[data-page="hub"] .page-tiles,
     font-size: var(--text-small);
 }
 
-#insight-prompt-details summary,
-#physique-day-details summary,
-#physique-consumption-details summary,
-#physique-workout-details summary {
+#insight-prompt-details summary {
     cursor: pointer;
     color: var(--color-text-muted);
 }
 
-/* Matches .app-form label's own size/spacing, since these replace a label. */
-#physique-day-details,
-#physique-consumption-details,
-#physique-workout-details {
+/* The Log form's Day card; Consumption and Workout are headed as a field's label is. */
+#physique-day-card {
+    margin-bottom: var(--space-s);
+}
+
+#physique-day-card > section:not(:last-of-type) {
     margin-bottom: var(--space-xs);
 }
 
-#physique-day-details summary,
-#physique-consumption-details summary,
-#physique-workout-details summary {
+#physique-day-card h4 {
+    color: var(--color-text-muted);
     font-size: var(--text-small);
+    font-weight: 400;
 }
 
 /* Prompts are paragraphs, so they wrap. */

@@ -114,7 +114,6 @@ function logTickedMeals() {
   routeRecordEdit('log', { slug: date, label: date });
   openPhysiqueForm(savedPhysiqueDay(date) ?? null, { date });
   meals.forEach(addMealToForm);
-  document.getElementById('physique-consumption-details').open = true;
   setPhysiqueFormHint(`Add to ${date}'s Consumption`);
   boxes.forEach((box) => { box.checked = false; });
   updateMealLogButton();

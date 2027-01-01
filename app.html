@@ -1574,73 +1574,74 @@
 <div id="physique-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a day" hidden>
     <div class="modal-card">
         <form id="physique-form" class="app-form">
-            <!-- Hidden on a meal; open on today only. -->
-            <details id="physique-day-details">
-                <summary>Day</summary>
-                <div class="form-row" id="physique-date-row">
-                    <label>Date
-                        <input type="date" id="physique-date">
-                    </label>
-                    <label>Body Mass
-                        <input type="text" id="physique-body-mass" inputmode="decimal" placeholder="e.g. 94 (kg)">
-                    </label>
-                </div>
-                <div class="form-row" id="physique-sleep-row">
-                    <label>Bed
-                        <input type="time" id="physique-bedtime">
-                    </label>
-                    <label>Wake
-                        <input type="time" id="physique-wake-time">
-                    </label>
-                </div>
-            </details>
-            <!-- Collapsed on any day but today (openPhysiqueForm). -->
-            <details id="physique-consumption-details">
-                <summary>Consumption</summary>
-                <div class="autocomplete-anchor">
-                    <textarea id="physique-consumption" aria-label="Consumption" rows="4" placeholder="e.g. 100g ground beef&#10;60g frozen okra&#10;38g onion&#10;12.5g tomato paste&#10;4.5g garlic"></textarea>
-                    <ul id="physique-consumption-suggestions" class="autocomplete-suggestions" hidden></ul>
-                </div>
-            </details>
-            <label hidden>Breakdown
-                <textarea id="physique-breakdown" rows="4"></textarea>
-            </label>
+            <div id="physique-day-card" class="card">
+                <!-- "Meal" on a meal (syncPhysiqueMealMode). -->
+                <h3 id="physique-day-title">Day</h3>
+                <!-- Hidden on a meal. -->
+                <section id="physique-day-section">
+                    <div class="form-row" id="physique-date-row">
+                        <label>Date
+                            <input type="date" id="physique-date">
+                        </label>
+                        <label>Body Mass (kg)
+                            <input type="text" id="physique-body-mass" inputmode="decimal">
+                        </label>
+                    </div>
+                    <div class="form-row" id="physique-sleep-row">
+                        <label>Bed
+                            <input type="time" id="physique-bedtime">
+                        </label>
+                        <label>Wake
+                            <input type="time" id="physique-wake-time">
+                        </label>
+                    </div>
+                </section>
+                <section id="physique-consumption-section">
+                    <h4>Consumption</h4>
+                    <div class="autocomplete-anchor">
+                        <textarea id="physique-consumption" aria-label="Consumption" rows="1"></textarea>
+                        <ul id="physique-consumption-suggestions" class="autocomplete-suggestions" hidden></ul>
+                    </div>
+                </section>
+                <label hidden>Breakdown
+                    <textarea id="physique-breakdown" rows="4"></textarea>
+                </label>
 
-            <!-- Totals from the Total row; Save sends G-L. -->
-            <label hidden>Calories In
-                <input type="text" id="physique-calories-in" placeholder="e.g. 2100 (kcal)">
-            </label>
-            <label hidden>Protein In
-                <input type="text" id="physique-protein-in" placeholder="e.g. 140 (g)">
-            </label>
-            <label hidden>Fiber
-                <input type="text" id="physique-fiber" placeholder="e.g. 23 (g)">
-            </label>
-            <label hidden>Fat
-                <input type="text" id="physique-fat" placeholder="e.g. 52 (g)">
-            </label>
-            <label hidden>Carbohydrate
-                <input type="text" id="physique-carbohydrate" placeholder="e.g. 187 (g)">
-            </label>
-            <label hidden>TEF
-                <input type="text" id="physique-tef" placeholder="e.g. 96 (kcal)">
-            </label>
+                <!-- Totals from the Total row; Save sends G-L. -->
+                <label hidden>Calories In
+                    <input type="text" id="physique-calories-in" placeholder="e.g. 2100 (kcal)">
+                </label>
+                <label hidden>Protein In
+                    <input type="text" id="physique-protein-in" placeholder="e.g. 140 (g)">
+                </label>
+                <label hidden>Fiber
+                    <input type="text" id="physique-fiber" placeholder="e.g. 23 (g)">
+                </label>
+                <label hidden>Fat
+                    <input type="text" id="physique-fat" placeholder="e.g. 52 (g)">
+                </label>
+                <label hidden>Carbohydrate
+                    <input type="text" id="physique-carbohydrate" placeholder="e.g. 187 (g)">
+                </label>
+                <label hidden>TEF
+                    <input type="text" id="physique-tef" placeholder="e.g. 96 (kcal)">
+                </label>
 
-            <!-- Collapsed on any day but today (openPhysiqueForm). -->
-            <details id="physique-workout-details">
-                <summary>Workout</summary>
-                <div class="autocomplete-anchor">
-                    <textarea id="physique-workout" aria-label="Workout" rows="4" placeholder="e.g. 36x Rear Delt Fly machine (or cable)&#10;30x Seated Row machine&#10;36x Cable Bicep Curl&#10;30x Lat Pulldown"></textarea>
-                    <ul id="physique-workout-suggestions" class="autocomplete-suggestions" hidden></ul>
-                </div>
-            </details>
-            <!-- From the Total row below; Save sends these to N and O. -->
-            <label hidden>Activity Duration
-                <input type="text" id="physique-activity-duration" placeholder="e.g. 45 (min)">
-            </label>
-            <label hidden>Calories Out
-                <input type="text" id="physique-calories-out" placeholder="e.g. 520 (kcal)">
-            </label>
+                <section id="physique-workout-section">
+                    <h4>Workout</h4>
+                    <div class="autocomplete-anchor">
+                        <textarea id="physique-workout" aria-label="Workout" rows="1"></textarea>
+                        <ul id="physique-workout-suggestions" class="autocomplete-suggestions" hidden></ul>
+                    </div>
+                </section>
+                <!-- From the Total row below; Save sends these to N and O. -->
+                <label hidden>Activity Duration
+                    <input type="text" id="physique-activity-duration" placeholder="e.g. 45 (min)">
+                </label>
+                <label hidden>Calories Out
+                    <input type="text" id="physique-calories-out" placeholder="e.g. 520 (kcal)">
+                </label>
+            </div>
 
             <p id="physique-form-error" class="status" hidden></p>
 

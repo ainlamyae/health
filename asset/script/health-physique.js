@@ -301,9 +301,29 @@ function showPhysiquePage(page) {
   renderPhysiqueList();
 }
 
+// A textarea as tall as its text and one empty line: as it is typed in, filled by the app
+// (which fires no event, hence the value setter) and shown or widened.
+function fitTextToBox(box) {
+  const fit = () => {
+    if (!box.offsetWidth) return;
+    const style = getComputedStyle(box);
+    const holder = box.parentElement;
+    // Holds the page still while the box is measured at no height.
+    holder.style.minHeight = `${holder.offsetHeight}px`;
+    box.style.height = '0';
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight + (box.value ? parseFloat(style.lineHeight) : 0)}px`;
+    holder.style.minHeight = '';
+  };
+  const { get, set } = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  Object.defineProperty(box, 'value', { configurable: true, get() { return get.call(this); }, set(text) { set.call(this, text); fit(); } });
+  box.addEventListener('input', fit);
+  new ResizeObserver(fit).observe(box.parentElement.parentElement);
+}
+
 async function initPhysique(forceRefresh = false, read = undefined) {
   if (!physiqueListenersAttached) {
     physiqueListenersAttached = true;
+    ['consumption', 'workout'].forEach((id) => fitTextToBox(physiqueField(id)));
 
     document.getElementById('add-physique-btn').addEventListener('click', () => openPhysiqueForm(null));
     // Today's address is its date, logged yet or not.
@@ -1428,7 +1448,8 @@ function physiqueFieldNumber(id) {
 // is disabled.
 function syncPhysiqueMealMode() {
   const isMeal = physiqueMealMode;
-  ['physique-day-details', 'physique-derived', 'physique-micro-gaps-card', 'physique-workout-details'].forEach((id) => {
+  document.getElementById('physique-day-title').textContent = isMeal ? 'Meal' : 'Day';
+  ['physique-day-section', 'physique-derived', 'physique-micro-gaps-card', 'physique-workout-section'].forEach((id) => {
     document.getElementById(id).hidden = isMeal;
   });
   const workoutTable = document.getElementById('physique-activity-breakdown');
@@ -1462,16 +1483,6 @@ function openPhysiqueForm(entry, { duplicate = false, meal = false, date: newDat
   if (duplicate) physiqueField('date').value = localIso();
   else if (!entry) physiqueField('date').value = newDate;
   syncPhysiqueMealMode();
-
-  // Day and Workout start open only on today. Consumption also opens on a future day
-  // (food planned ahead) and on a meal; past days start collapsed. ISO dates
-  // compare as text.
-  const date = physiqueField('date').value;
-  const today = localIso();
-  const isToday = date === today;
-  document.getElementById('physique-day-details').open = isToday;
-  document.getElementById('physique-consumption-details').open = physiqueMealMode || date >= today;
-  document.getElementById('physique-workout-details').open = isToday;
 
   // Saved breakdown with macros and TEF freshened; activity table repriced at the Body Mass above.
   const openedBreakdown = entry ? parsePhysiqueBreakdown(entry.breakdown) : [];
