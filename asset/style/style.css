@@ -2292,7 +2292,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 .mass-band-figures strong {
-    font-size: var(--text-title);
     color: var(--color-text);
 }
 
