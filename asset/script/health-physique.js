@@ -1120,14 +1120,16 @@ function noteMassDeltaShort(date, derived) {
   Motion.highlightRow(document.getElementById('physique-mass-delta-prime').parentElement);
 }
 
-// Confetti when today's saved body mass is closer to the healthy mass than the last earlier reading.
+// Confetti when today's reading is saved and m̄, the rolling average every plan figure reads, is
+// closer to the healthy mass than it was yesterday: one reading is mostly water.
 function celebrateBodyMassProgress(date, bodyMass) {
   const today = localIso();
   if (date !== today || !bodyMass) return;
-  const previous = physiqueBodyMassAsOf(isoDatePlusDays(today, -1));
-  if (previous === null) return;
+  const entries = physiqueAsHealthEntries();
+  const [average, previous] = [today, isoDatePlusDays(today, -1)].map((asOf) => smoothedBodyMassKgOn(entries, asOf));
+  if (average === null || previous === null) return;
   const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
-  if (Math.abs(bodyMass - healthyKg) < Math.abs(previous - healthyKg)) Motion.confetti();
+  if (Math.abs(average - healthyKg) < Math.abs(previous - healthyKg)) Motion.confetti();
 }
 
 // Which days came across incomplete (console only), since a chart gap looks like an unlogged day.

@@ -171,6 +171,12 @@ function smoothedBodyMassKg(entries, windowDays = bodyMassSmoothingDays()) {
   return inWindow.length ? Math.round(meanDailyValues(inWindow) * 10) / 10 : null;
 }
 
+// m̄ as it stood on `date`, from the readings before it.
+function smoothedBodyMassKgOn(entries, date) {
+  const window = readSmoothingWindowKg(entries, bodyMassSmoothingDays(), date);
+  return window.length ? Math.round(meanDailyValues(window) * 10) / 10 : null;
+}
+
 // m̄'s readings and today's.
 function rollingReadingsKg(entries, windowDays = bodyMassSmoothingDays()) {
   const today = isoFromDate(new Date());

@@ -90,7 +90,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 - **Meals:** rows of the same tab with no date; Log leaves them out.
 - **Stored figures:** a changed profile or BMR setting rewrites every day's figures in one request.
 - **Short of desire:** saving today while Δm′ is short says by how many grams in the Saved toast, and briefly tints its Summary row.
-- **Confetti:** saving today's body mass closer to the healthy body mass than the last reading drops confetti.
+- **Confetti:** saving today's body mass drops confetti when m̄, the rolling average, is closer to the healthy body mass than it was yesterday; one reading alone doesn't count.
 - **Formulas:** see [Health formulas](../reference/health-formula.md).
 
 ## Data
