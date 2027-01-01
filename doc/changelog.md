@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.5.5 | test(phone): check the rows against the box at narrow widths |
+| (this commit) | 13.5.6 | chore(cache): raise the file version to 77 |
+| `bbf2af9` | 13.5.5 | test(phone): check the rows against the box at narrow widths |
 | `738eaea` | 13.5.4 | fix(log): keep each ingredient on its own row on iPhone |
 | `b84293c` | 13.5.3 | chore(cache): raise the file version to 76 |
 | `c0173b4` | 13.5.2 | docs(guide): describe the maintenance band bar |
