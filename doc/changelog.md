@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.10.9 | docs: define the days in the band in the guide and the reference |
+| (this commit) | 13.10.10 | docs: bring the README and the test list up to date |
+| `c7c7888` | 13.10.9 | docs: define the days in the band in the guide and the reference |
 | `f40b01d` | 13.10.8 | test(progress): check that the card has one text size |
 | `888ac2f` | 13.10.7 | test(progress): cover the days in the band |
 | `6a75187` | 13.10.6 | fix(home): count the days the average has been in the band |

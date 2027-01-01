@@ -20,7 +20,7 @@ In the home page's own order, each page's sub-pages after it:
 
 | Page | What it holds |
 |---|---|
-| **Health** | Last night's sleep, today's calories, macros and TEF on bars with their desired ranges, activity, the day's summary, progress toward the healthy body mass, and micronutrient gaps ([details](doc/guide/today.md)) |
+| **Health** | Last night's sleep, today's calories, macros and TEF on bars with their desired ranges, activity, the day's summary, progress toward the healthy body mass or how long you have held it, and micronutrient gaps ([details](doc/guide/today.md)) |
 | **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
 | **Chart** | Every logged day against the phase it was under: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
