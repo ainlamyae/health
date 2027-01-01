@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.5.1 | test(progress): cover the maintenance band bar |
+| (this commit) | 13.5.2 | docs(guide): describe the maintenance band bar |
+| `40c2922` | 13.5.1 | test(progress): cover the maintenance band bar |
 | `51e82eb` | **13.5.0** | feat(home): draw the maintenance band as one labelled bar |
 | `6e9ea6b` | 13.4.1 | chore(cache): raise the file version to 75 |
 | `00c0554` | **13.4.0** | feat(home): show the days in the phase on the Maintenance bar |
