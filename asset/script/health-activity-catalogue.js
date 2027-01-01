@@ -721,6 +721,13 @@ let guideGroupSlug = null; // the group shown last
 const GUIDE_TICKED_SELECTOR = '#instruction-body .instruction-check:checked';
 const NO_GROUP_NAME = 'Other';
 
+// A Group's emoji (no emoji is a dumbbell, so that one is drawn), by a word in its name ("Leg", "Leg Day"); any other gets the page's own.
+const GROUP_ICONS = { cardio: '🏊', pull: '🧲', push: '🫸', neat: '🚶', dumbbell: 'asset/image/dumbbell.svg', leg: '🦵', bodyweight: '🧗' };
+function groupIcon(group) {
+  const name = group.toLowerCase();
+  return Object.entries(GROUP_ICONS).find(([word]) => name.includes(word))?.[1] ?? '💪';
+}
+
 // Group name -> its activities, the group most behind first; those without one last.
 function guideGroups() {
   const groups = groupInOrder(sortActivitiesByRotation(allActivities), 'group');
@@ -824,6 +831,7 @@ function renderInstructionList() {
     title.className = 'page-tile-title';
     title.textContent = group;
     tile.appendChild(title);
+    addTileIcon(tile, groupIcon(group));
     tile.addEventListener('click', () => {
       routeRecordEdit('activity', { slug, label: group });
       openGuideGroup(slug);

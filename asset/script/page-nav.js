@@ -114,6 +114,17 @@ function setEntryLink(el, section, entry) {
   });
 }
 
+// Makes a tile a home screen icon: its emoji (or a picture's path) on a tinted square, its name
+// under it.
+function addTileIcon(tile, icon) {
+  const span = Object.assign(document.createElement('span'), { className: 'page-tile-icon' });
+  if (icon.endsWith('.svg')) span.append(Object.assign(document.createElement('img'), { src: icon, alt: '' }));
+  else span.textContent = icon;
+  span.setAttribute('aria-hidden', 'true');
+  tile.prepend(span);
+  tile.classList.add('icon-tile');
+}
+
 function fillPageTiles(section, grid) {
   grid.replaceChildren();
   sectionEntries(section).filter((entry) => entry.page.tile !== false && !entry.hidden).forEach((entry) => {
@@ -122,10 +133,7 @@ function fillPageTiles(section, grid) {
     });
     const { icon } = entry.page;
     if (icon) {
-      const span = Object.assign(document.createElement('span'), { className: 'page-tile-icon', textContent: icon });
-      span.setAttribute('aria-hidden', 'true');
-      tile.prepend(span);
-      tile.classList.add('icon-tile');
+      addTileIcon(tile, icon);
       grid.classList.add('icon-tiles');
     }
     setEntryLink(tile, section, entry);
@@ -373,7 +381,7 @@ function updatePageNav(panel) {
       crumb.querySelector('.page-crumb-current').before(link, crumbSeparator('page-crumb-block'));
     }
     document.querySelector(`#${sectionId} .page-crumb-current`).textContent = view
-      ? view.textContent.trim()
+      ? buttonName(view)
       : (panel ? routedHeadingText(panel) : section.label);
   }
   renderPageBadges();

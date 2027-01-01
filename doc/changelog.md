@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.34.0** | feat(activity): always show cards, and edit the plan in Setting |
+| (this commit) | **11.35.0** | feat(ui): give Activity's groups and Insight's modes home-style icons |
+| `995943c` | **11.34.0** | feat(activity): always show cards, and edit the plan in Setting |
 | `c23ff9d` | **11.33.0** | feat(setting): rename Tune to Plan |
 | `3e548e7` | **11.32.0** | feat(nav): keep the music playing on Paper, Privacy and Copyright |
 | `94d181f` | **11.31.0** | feat(insight): remove the Protein mode, which Food covers |

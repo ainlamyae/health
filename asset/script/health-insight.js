@@ -128,6 +128,8 @@ function initInsightPanel() {
   };
   renderRangeButtons('insight-range', HEALTH_RANGES, insightRangeSlug, pick);
 
+  const { children } = APP_SECTIONS.health.pages.find(({ route }) => route === 'insight');
+  insightModeButtons().forEach((btn) => addTileIcon(btn, children.find(({ route }) => route === btn.dataset.route).icon));
   document.getElementById('insight-mode-actions').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-insight-mode]');
     if (btn) loadInsightMode(btn.dataset.insightMode);

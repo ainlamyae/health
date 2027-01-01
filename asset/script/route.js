@@ -6,7 +6,7 @@
 //   name      its step in the breadcrumb and the browser tab
 //   icon      its tile's emoji
 //   tint      its tile's colour (.page-tile[data-kind], style.css); without one, gray
-//   children  the pages its own buttons open, one folder deeper
+//   children  the pages its own buttons open, one folder deeper; an `icon` for Insight's tiles
 //
 // An entry with an `href` is a shortcut to a page listed elsewhere, or to one that isn't
 // built from app.html (paper/): it gets no folder. `button` is the header button it clicks
@@ -23,12 +23,12 @@ const APP_SECTIONS = {
       {
         route: 'insight', name: 'Insight', icon: '🤖', tint: 'ai',
         children: [
-          { route: 'plan', name: 'Plan' },
-          { route: 'wellness', name: 'Wellness' },
-          { route: 'food', name: 'Food' },
-          { route: 'micronutrient', name: 'Micronutrient' },
-          { route: 'activity', name: 'Activity' },
-          { route: 'pattern', name: 'Pattern' },
+          { route: 'plan', name: 'Plan', icon: '🎛️' },
+          { route: 'wellness', name: 'Wellness', icon: '🧘' },
+          { route: 'food', name: 'Food', icon: '🥗' },
+          { route: 'micronutrient', name: 'Micronutrient', icon: '🧬' },
+          { route: 'activity', name: 'Activity', icon: '💪' },
+          { route: 'pattern', name: 'Pattern', icon: '📈' },
         ],
       },
       {

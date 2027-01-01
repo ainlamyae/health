@@ -20,9 +20,12 @@ let formHandoff = false;     // a form closed to hand its history entry to the n
 const PENDING_LABEL = '…';
 const ISO_DATE_SLUG = /^\d{4}-\d{2}-\d{2}$/;
 
+// A tile's name alone, without its icon or badge.
+const buttonName = (button) => (button.querySelector('.page-tile-title') ?? button).textContent.trim();
+
 // A step below the block: { slug, label }. An emoji button (➕) is named by its aria-label.
 function buttonStep(button) {
-  return { slug: button.dataset.route, label: button.getAttribute('aria-label') || button.textContent.trim() };
+  return { slug: button.dataset.route, label: button.getAttribute('aria-label') || buttonName(button) };
 }
 
 // A view button (data-route-view) rewrites the address instead of opening a form.
