@@ -40,7 +40,7 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 |---|---|
 | `structure` | Page folders, `404.html` and `app.html` match the page list |
 | `signedout` | The signed-out home page, tiles and footer |
-| `newuser` | Creating a sheet, logging a day line by line, Home's Consumption card against the Log's, Food insight |
+| `newuser` | Creating a sheet, logging a day line by line, Home's Consumption card against the Log's, the marks on the Log's bars, Food insight |
 | `pages` | Every address opens its page |
 | `phone` | Phone layout |
 | `paper` | The paper: sections, tables, sample day |
