@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.0.0** | feat!: set the desired sleep on a page of its own |
+| (this commit) | 13.0.1 | fix(setting): refuse a save that would drop a phase |
+| `e117521` | **13.0.0** | feat!: set the desired sleep on a page of its own |
 | `404655e` | 12.1.7 | fix(log): give the cards of the day form one gap |
 | `503eefb` | 12.1.6 | refactor(plan): rename Tune to Plan in the code and the docs |
 | `57affc0` | 12.1.5 | chore(cache): raise the file version to 74 |

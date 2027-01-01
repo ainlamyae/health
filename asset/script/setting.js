@@ -520,6 +520,13 @@ async function writeSettingValues(values, phaseEdit) {
     // The desired list's macronutrients are today's: another phase's grams stay in that phase.
     if (phaseEdit && phaseToday(plan.goals).start !== (phaseEdit.start ?? phaseEdit.from)) delete rows[DRI_MICRO_KEY];
   }
+  // Only 🗑️ removes a phase: a save that would lose one is a fault, so the sheet keeps what it has.
+  const planRow = existingByKey.get(PLAN_KEY)?.value || existingByKey.get(OLD_PLAN_KEY)?.value;
+  if (rows[PLAN_KEY] && !phaseEdit?.remove && (parsePlan(planRow)?.goals.length ?? 0) > parsePlan(rows[PLAN_KEY]).goals.length) {
+    throw new Error('Nothing was saved: it would have removed a phase of your plan. Reload the page and try again.');
+  }
+  // Each day's Deprivation runs on the desired sleep.
+  if (desiredSleepKey(saved) !== desiredSleepKey({ ...saved, ...values })) changedKeys.push('SLEEP_DESIRED_HOURS');
   Object.entries(rows).forEach(([key, value]) => {
     const existing = existingByKey.get(key) ?? (key === PLAN_KEY ? existingByKey.get(OLD_PLAN_KEY) : undefined);
     const defaultNote = settingDefaultNote(key);
