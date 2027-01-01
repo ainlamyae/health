@@ -115,7 +115,7 @@ Every tab of the Google Sheet behind Health, column by column.
 | Key | Fields |
 |---|---|
 | `TUNE_JSON` | `goals`, the phases, oldest first, each with `start`, its `goal` and that phase's own targets; `parameters`, what the equations run on; `macro_rules`, DRI's rules for the macronutrients |
-| `PROFILE_JSON` | `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `supplements` |
+| `PROFILE_JSON` | `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `nutrient_gap_pct`, `supplements` |
 | `AI_JSON` | `provider`; `groq` and `openrouter`, each with `api_key` and `models`; `usda` with `api_key` |
 | `DRI_MICRO_JSON` | The daily amount of each vitamin, mineral and other nutrient |
 | `DISPLAY_JSON` | The [Display](../guide/setting.md) layout and theme |

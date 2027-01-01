@@ -13,6 +13,7 @@ The [DRI page](https://ainlamyae.github.io/health/setting/dri/) works out how mu
 | LBM | Lean body mass, by the method chosen in Tune | Yes, saved; clear the box for the calculated one |
 | TEI | Desired daily intake, from the plan in Tune | Yes, saved for this page's bands; the plan itself doesn't change |
 | p, b, k, q | The protein, fiber, fat and carbohydrate rules | Yes, saved |
+| r | The share of its minimum below which a nutrient is Low (orange), 80% to start with. 100: any shortfall; 0: never | Yes, saved |
 
 Sex and age are never guessed: until both are set, the page asks for them and shows no amounts.
 
@@ -48,7 +49,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 
 ## Your own nutrients and supplements
 
-**Supplements**, under the table, lists what you take every day: change an amount, ➕ adds one (names are suggested as you type), 🗑️ asks, then deletes it at once. 💾 saves the list with the rest. A nutrient this page doesn't work out keeps its saved amounts when you Save; change them in `DRI_MICRO_JSON`, at `/setting/dri_micro_json/`.
+**Supplements**, under the table, lists what you take every day: change an amount, ➕ adds one (names are suggested as you type), 🗑️ asks, then deletes it at once. 💾 saves the list with the rest. Name one after an item in your [pantry](pantry.md), with its grams (`Tap Water`, 2400 g), and everything in that item's Micronutrients counts. A nutrient this page doesn't work out keeps its saved amounts when you Save; change them in `DRI_MICRO_JSON`, at `/setting/dri_micro_json/`.
 
 ## What it saves
 
@@ -63,10 +64,10 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 | `amount` | The minimum; on a `ceiling`, the limit. Missing when you cleared it |
 | `max` | The most a day, where there is one |
 | `maxFrom` | The maximum counts only `supplements` or `preformed` vitamin A |
-| `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged) |
+| `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged); EPA and DHA always count as `floor` |
 | `custom` | Which of `amount` and `max` you typed or cleared yourself |
 
-The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's phase, and the conditions and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
+The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's phase, and the conditions, low threshold (`nutrient_gap_pct`) and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving a plan in Tune recalculates the four bands on these rules. Sex, age and height are shared with Tune.
 
 ## Sources
 

@@ -76,7 +76,7 @@ const SETTING_GROUPS = {
   },
   // What stays the same from day to day. Body mass, sleep and the like are the Log's.
   [PROFILE_KEY]: {
-    note: 'Your sex, birth date, height, measurements, diet and daily supplements, saved by Tune and Dietary Reference Intakes',
+    note: 'Your sex, birth date, height, measurements, diet, nutrient gap threshold and daily supplements, saved by Tune and Dietary Reference Intakes',
     fields: [
       { key: 'SEX', path: 'sex', text: true },
       { key: 'BIRTH_DATE', path: 'birth_date', text: true },
@@ -88,6 +88,7 @@ const SETTING_GROUPS = {
       { key: 'NUTRIENT_SMOKING', path: 'smoking', text: true },
       { key: 'NUTRIENT_LIFE_STAGE', path: 'life_stage', text: true },
       { key: 'NUTRIENT_MENSTRUATION', path: 'menstruation', text: true },
+      { key: 'NUTRIENT_GAP_PCT', path: 'nutrient_gap_pct' },
       { key: 'DAILY_SUPPLEMENTS', path: 'supplements', json: true },
     ],
   },

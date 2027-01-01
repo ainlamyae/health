@@ -65,6 +65,9 @@ const NUTRIENT_DAILY_DESIRED_DEFAULT = {
   'Valine': { unit: 'g', amount: 1.68, kind: 'floor' },
 };
 
+// Older lists saved these as 'reference', so a shortfall never showed: with an amount, it is a minimum.
+const OMEGA_3_MINIMUMS = ['PUFA 20:5 n-3 (EPA)', 'PUFA 22:6 n-3 (DHA)'];
+
 function nutrientDailyDesired() {
   const raw = getSettingString('MICRONUTRIENT_DAILY_DESIRED_JSON', null);
   if (!raw) return NUTRIENT_DAILY_DESIRED_DEFAULT;
@@ -72,6 +75,7 @@ function nutrientDailyDesired() {
     // The whole list, not overrides: a nutrient deleted from it has no desired amount.
     const desired = JSON.parse(raw);
     Object.values(desired).forEach((entry) => { if (entry && entry.unit) entry.unit = standardUnit(entry.unit); });
+    OMEGA_3_MINIMUMS.forEach((name) => { if (desired[name]?.kind === 'reference') desired[name].kind = 'floor'; });
     return desired;
   } catch {
     return NUTRIENT_DAILY_DESIRED_DEFAULT;
@@ -106,8 +110,12 @@ function patchMicronutrientDailyDesiredAmounts(patch) {
   return JSON.stringify(overrides);
 }
 
+// Below half its minimum a nutrient is very low (red).
 const NUTRIENT_GAP_SEVERE_FLOOR_RATIO = 0.5;
-const NUTRIENT_GAP_MILD_FLOOR_RATIO = 0.8;
+// Below this % of its minimum a nutrient is low (orange); yours to set on the DRI page.
+const NUTRIENT_GAP_KEY = 'NUTRIENT_GAP_PCT';
+const NUTRIENT_GAP_PCT_DEFAULT = 80;
+const nutrientGapPct = () => getSetting(NUTRIENT_GAP_KEY, NUTRIENT_GAP_PCT_DEFAULT);
 
 // Flags only a shortfall on a floor nutrient; running over any desired amount is
 // never colored.
@@ -116,7 +124,6 @@ function nutrientGapSeverity(kind, avgPerDay, desiredAmount) {
   if (!desiredAmount || avgPerDay === null) return null;
   const ratio = avgPerDay / desiredAmount;
 
-  if (ratio < NUTRIENT_GAP_SEVERE_FLOOR_RATIO) return 'severe';
-  if (ratio < NUTRIENT_GAP_MILD_FLOOR_RATIO) return 'mild';
-  return null;
+  if (ratio >= nutrientGapPct() / 100) return null;
+  return ratio < NUTRIENT_GAP_SEVERE_FLOOR_RATIO ? 'severe' : 'mild';
 }

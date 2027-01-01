@@ -30,7 +30,9 @@ Limits to stay under
     Sodium   =  CDRR, from the table
     Caffeine =  ${REFERENCE_CAFFEINE_ADULT_MG} mg,  or  ${REFERENCE_CAFFEINE_PREGNANT_MG} mg when pregnant or breastfeeding
     Caffeine =  min(${REFERENCE_CAFFEINE_MINOR_MG_PER_KG} mg × m̄, the figure above)      (under 18)
-    Alcohol  =  0`;
+    Alcohol  =  0
+Gap — a nutrient is red while your daily average is short of its minimum by more than you allow
+    average  <  r/100 × Min`;
 
 // The amounts typed over the calculated ones: nutrient -> { amount, max }, either or both.
 // null is a cleared box: that end isn't tracked.
@@ -154,6 +156,7 @@ function openReferenceIntakes() {
   document.getElementById('reference-age').value = ageFromBirthDate(getSettingString('BIRTH_DATE', null)) ?? '';
   document.getElementById('reference-body-mass').value = planBodyMassKg(physiqueAsHealthEntries()) ?? '';
   MACRO_FORMULA_FIELDS.forEach((field) => { document.getElementById(field.inputId).value = formulaFieldValue(field); });
+  document.getElementById('reference-gap-pct').value = nutrientGapPct();
   // Only the goal's own protein rule.
   const { byBodyMass } = proteinRule();
   document.querySelectorAll('#reference-intakes-panel [data-protein]').forEach((row) => { row.hidden = (row.dataset.protein === 'body-mass') !== byBodyMass; });
@@ -387,6 +390,11 @@ async function saveReferenceIntakes() {
     showFieldError('reference-status', editsError);
     return;
   }
+  const gapPct = formulaNumber('reference-gap-pct');
+  if (!(gapPct !== null && gapPct >= 0 && gapPct <= 100)) {
+    showFieldError('reference-status', 'Enter the low threshold as a % of the minimum, from 0 to 100.');
+    return;
+  }
   // One typed but not yet added goes in too.
   if (!referenceSupplementAdder.submit()) return;
   const supplements = readReferenceSupplements();
@@ -396,7 +404,7 @@ async function saveReferenceIntakes() {
   }
   const { bands, rules, rows } = renderReferenceMacros(profile);
   const all = referenceSections(rows, sections);
-  const values = { SEX: profile.sex, ...macroBandSettings(bands, rules), MICRONUTRIENT_DAILY_DESIRED_JSON: referenceDesiredJson(all), ...supplements.values };
+  const values = { SEX: profile.sex, ...macroBandSettings(bands, rules), MICRONUTRIENT_DAILY_DESIRED_JSON: referenceDesiredJson(all), [NUTRIENT_GAP_KEY]: gapPct, ...supplements.values };
   if (profile.heightCm !== null) values.HEIGHT_CM = profile.heightCm;
   // As in Tune: a real birth date isn't swapped for one made from the same age.
   if (Math.floor(profile.age) !== ageFromBirthDate(getSettingString('BIRTH_DATE', null))) {

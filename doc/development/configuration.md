@@ -21,7 +21,7 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 ## Setting keys
 
 - **Plan and nutrients:** each key's symbol and default are in [Health formulas](../reference/health-formula.md#symbols); DRI's are in [DRI](../guide/dri.md#what-it-saves).
-- **Profile (`PROFILE_JSON`):** `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `supplements`.
+- **Profile (`PROFILE_JSON`):** `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `nutrient_gap_pct`, `supplements`.
 - **Services (`AI_JSON`):**
 
 | Field | Default | Meaning |

@@ -150,6 +150,20 @@ function convertNutrientAmount(name, amount, fromUnit, toUnit) {
 
 const roundThousandth = (value) => Math.round(value * 1000) / 1000;
 
+// The daily supplements as { name, unit, amount, food } per nutrient. One named after a
+// pantry item (Tap Water, 2400 g) stands for everything in that item's panel.
+function dailySupplementNutrients(dailyDesired) {
+  return Object.entries(dailySupplements()).flatMap(([name, { unit, amount }]) => {
+    const entry = dailyDesired[name] ? null : findNutritionEntry(name);
+    const panel = entry && parseMicronutrients(entry.micronutrients);
+    const grams = convertNutrientAmount(name, amount, unit, 'g');
+    const scale = panel && grams ? micronutrientScaleFactor(entry, { grams, count: 0 }) : 0;
+    if (scale <= 0) return [{ name, unit, amount }];
+    return Object.entries(panel).filter(([, v]) => v.amount > 0)
+      .map(([nutrient, v]) => ({ name: nutrient, unit: v.unit, amount: v.amount * scale, food: entry.name }));
+  });
+}
+
 // Every nutrient eaten in [from, to], scaled per ingredient, plus the daily
 // supplements; `contributing`/`missing` say which ingredients made it in.
 // `breakdowns`: as aggregateFoodIntake's, each counted as one day.
@@ -192,14 +206,14 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
   // nutrient (else its desired unit); a unit that can't convert is skipped.
   const supplementPerDay = new Map();
   if (daysLogged > 0) {
-    Object.entries(dailySupplements()).forEach(([name, s]) => {
-      const unit = totals.get(name)?.unit || dailyDesired[name]?.unit || s.unit;
-      const perDay = convertNutrientAmount(name, s.amount, s.unit, unit);
+    dailySupplementNutrients(dailyDesired).forEach(({ name, unit: from, amount, food }) => {
+      const unit = totals.get(name)?.unit || dailyDesired[name]?.unit || from;
+      const perDay = convertNutrientAmount(name, amount, from, unit);
       if (perDay === null) return;
       if (!totals.has(name)) totals.set(name, { unit, total: 0, sources: [] });
       totals.get(name).total += perDay * daysLogged;
-      totals.get(name).sources.push({ from: `${DAILY_SUPPLEMENTS_LABEL} (${daysLogged} ${daysLogged === 1 ? 'day' : 'days'})`, amount: perDay * daysLogged });
-      supplementPerDay.set(name, perDay);
+      totals.get(name).sources.push({ from: `${food ?? DAILY_SUPPLEMENTS_LABEL} (${daysLogged} ${daysLogged === 1 ? 'day' : 'days'})`, amount: perDay * daysLogged });
+      supplementPerDay.set(name, (supplementPerDay.get(name) ?? 0) + perDay);
     });
   }
   if (supplementPerDay.size) contributing.add(DAILY_SUPPLEMENTS_LABEL);
@@ -214,6 +228,7 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
     .map(([name, v]) => {
       const perDay = daysLogged > 0 ? roundThousandth(v.total / daysLogged) : null;
       const desired = dailyDesired[name] || null;
+      const inIdealUnit = desired && perDay !== null ? convertNutrientAmount(name, perDay, v.unit, desired.unit) : null;
       return {
         name,
         displayName: factsRanks.get(name)?.label || NUTRIENT_DISPLAY_NAME[name] || name,
@@ -232,7 +247,8 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
         idealMaxFrom: desired?.maxFrom ?? null,
         idealUnit: desired ? desired.unit : null,
         kind: desired ? desired.kind : null,
-        severity: desired ? nutrientGapSeverity(desired.kind, perDay, desired.amount) : null,
+        severity: desired && perDay !== null ? nutrientGapSeverity(desired.kind, inIdealUnit, desired.amount) : null,
+        idealShare: desired?.amount && desired.kind !== 'ceiling' && inIdealUnit !== null ? inIdealUnit / desired.amount : null,
       };
     })
     // Zero with no (or a zero) desired amount says nothing; zero against a real one is a gap.
