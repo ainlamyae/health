@@ -278,7 +278,20 @@ const GROUPS = {
       t.check(`${width}px wide: a long name shows whole, its row as tall`, wrapped.lines.every((l) => l.split('|')[2] === 'true') && wrapped.fits && wrapped.total && (width > 390 || wrapped.lineHeights[1] > 1) || console.log(wrapped));
       await t.eval(`($('#physique-calc-breakdown').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await sleep(200); await t.shot(`log-lines-${width}`);
       await t.set('#physique-consumption', '50g Almond\n100g Chicken Breast');
+      await t.set('#physique-workout', '30x Leg Press @110 lb\n24x Hip Abduction machine @-42.5lb\n6000step Walk'); await t.eval(`(runPhysiqueWorkoutCalc(true), true)`);
+      const loads = await t.eval(`[...$('#physique-activity-breakdown-body').rows].map((r) => r.cells[2].textContent).join()`);
+      const typed = await t.eval(`physiqueField('workout').value`);
+      t.check(`${width}px wide: each line has its load, and both sides still fit`, loads.split(',').filter(Boolean).sort().join() === '+110lb,-42.5lb' && /^30x Leg Press @\+110lb$/m.test(typed) && await t.eval(shows) === '6,true,true|2,true,true' && (await level('workout')).fits || console.log(loads, typed, await t.eval(shows), await level('workout')));
+      await t.eval(`($('#physique-activity-breakdown').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await sleep(200); await t.shot(`log-loads-${width}`);
+      await t.set('#physique-workout', '30x Leg Press'); await t.eval(`(runPhysiqueWorkoutCalc(false), true)`);
     }
+    t.check('a picked name brings its Load on today, not on a past day', await t.eval(`(async () => {
+      const press = activityByName('Leg Press'), kept = press.weight, box = physiqueField('workout'), date = physiqueField('date'), today = date.value; press.weight = '110 lb';
+      const pick = async () => { box.focus(); box.value = '30x leg pre'; box.setSelectionRange(11, 11); box.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 300));
+        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return box.value; };
+      const now = await pick(); date.value = isoFromDate(daysAfter(new Date(), -3)); const past = await pick();
+      press.weight = kept; date.value = today; box.value = '30x Leg Press'; box.dispatchEvent(new Event('input', { bubbles: true })); return [now, past].join('|');
+    })()`).then((r) => r === '30x Leg Press @+110lb|30x Leg Press' || console.log(r)));
     t.check('the Summary leaves the macros to it, and Δm is in grams', await t.eval(`(() => { const rows = [...$('#physique-derived-table tbody').rows].map((r) => [r.cells[0].textContent, r.cells[4]?.textContent]); return !rows.some(([n]) => ['Pro', 'DF', 'Fat', 'Crb'].includes(n)) && rows.find(([n]) => n === 'Δm')[1] === 'g'; })()`));
     t.check('a past day has its bars too', await t.eval(`(() => { const date = physiqueField('date'), kept = date.value; date.value = isoFromDate(daysAfter(new Date(), -3)); renderPhysiqueBreakdown(parsePhysiqueBreakdown(physiqueField('breakdown').value), 500, 50); const has = !!$('#physique-calc-breakdown .macro-bar'); date.value = kept; renderPhysiqueBreakdown(parsePhysiqueBreakdown(physiqueField('breakdown').value), physiqueFieldNumber('calories-in'), physiqueFieldNumber('protein-in')); return has; })()`));
     t.check('a macro is met from its floor up, carbohydrate only inside its band', await t.eval(`(() => { const e = physiqueAsHealthEntries(); const at = (k) => Object.values(macroBands(e, Object.fromEntries(Object.entries(macroBands(e, {})).map(([key, { band }]) => [key, k(band)])))).map((m) => m.tone).join(); const kept = getCarbDesiredBandG; getCarbDesiredBandG = () => ({ min: 100, max: 200 }); try { return [at((b) => b.min - 1), at((b) => b.min), at((b) => b.max + 50)].join('|'); } finally { getCarbDesiredBandG = kept; } })()`) === 'expense,expense,expense,neutral|income,income,income,income|income,income,income,expense');
@@ -658,6 +671,19 @@ const GROUPS = {
       const saved = activityByName('Chest Press machine').unitSec; openActivityForm(activityByName('Chest Press machine')); const shows = $('#activity-unit-sec').value; closeActivityForm();
       return !zero && ok && saved === 3 && shows === '3 sec' && activityByName('Chest Press machine').weeklyDesired === press.weeklyDesired;
     })()`));
+    const parsedLoads = await t.eval(`['30x Leg Press @+110lb', '30x Leg Press @ 110 lbs', '24x Pull Up @-40lb', '30x Leg Press @~+90lb', '30x Curl @+12.5kg', '6000step Walk', '3x10 Leg Press @20kg', '30x Leg Press @heavy'].map((l) => parseWorkoutNoteLines(l).map((p) => p.name + '|' + loadText(p.load)).join())`);
+    t.check('a line carries its load, tidied, and an @ that is no load is left unread', parsedLoads.join(';') === 'Leg Press|+110lb;Leg Press|+110lb;Pull Up|-40lb;Leg Press|~+90lb;Curl|+12.5kg;Walk|;Leg Press|+20kg;' || console.log(parsedLoads));
+    t.check('the same load sums, another stays its own line', await t.eval(`combineWorkoutText('10x Leg Press @+110lb\\n20x Leg Press @110 lb\\n10x Leg Press @+120lb\\n10x Leg Press').text`) === '30x Leg Press @+110lb\n10x Leg Press @+120lb\n10x Leg Press');
+    t.check('a load leaves the calories alone', await t.eval(`estimateWorkoutActivity('30x Leg Press @+110lb', 80).calories === estimateWorkoutActivity('30x Leg Press', 80).calories && estimateWorkoutActivity('30x Leg Press @+110lb', 80).perLine[0].source === 'table'`));
+    t.check('a rename keeps the day\'s load', await t.eval(`renamedWorkoutLine('30x Leg Press @+90lb', 'Press')`) === '30x Press @+90lb');
+    t.check('repricing keeps loads and unread lines', await t.eval(`(() => { const day = {}; repriceWorkoutDay(day, '30x Leg Press @+90lb\\nsome stretching', 80); return day.workout; })()`) === '30x Leg Press @+90lb\nsome stretching');
+    t.check('a dumbbell counts each side unless set', await t.eval(`loadIsEachSide({ group: 'Dumbbell', name: 'Curl', loadCountsAs: '' }) && !loadIsEachSide({ group: 'Dumbbell', name: 'Curl', loadCountsAs: 'Total' }) && !loadIsEachSide({ group: 'Leg', name: 'Leg Press', loadCountsAs: '' }) && loadIsEachSide({ group: 'Leg', name: 'Leg Press', loadCountsAs: 'Each side' })`));
+    t.check('the form saves Load and Load Counts As, and the card\'s line takes the load', await t.eval(`(async () => {
+      openActivityForm(activityByName('Chest Press machine')); $('#activity-weight').value = '45 lb'; $('#activity-load-counts-as').value = 'Each side';
+      await saveActivityFormFields(readActivityFormFields().values); closeActivityForm(); await initActivities(true);
+      const a = activityByName('Chest Press machine'); openActivityForm(a); const shows = $('#activity-load-counts-as').value; closeActivityForm(); renderInstructionList();
+      return a.weight === '45 lb' && a.loadCountsAs === 'Each side' && shows === 'Each side' && plannedWorkoutLine(a) === '30x Chest Press machine @+45lb';
+    })()`));
     // The clock is moved on by hand; each beep is counted, then sounded for real.
     await t.eval(`(window.ahead = 0, window.realNow = Date.now.bind(Date), Date.now = () => realNow() + ahead, window.beeps = 0, window.realBeeps = restBeeps, window.restBeeps = (left) => { beeps += 1; realBeeps(left); window.toneCount = restTones.length; window.silentIn = left; }, true)`);
     await t.eval(`(window.buzzes = [], navigator.vibrate = (pattern) => buzzes.push(JSON.stringify(pattern)), true)`);
@@ -671,7 +697,7 @@ const GROUPS = {
     await t.until(`shown('.action-bar #rest-timer-btn')`);
     const reads = (icon, set) => t.eval(`(() => { const [time, label] = [...$('#rest-timer-btn').children].map((e) => e.textContent); const n = Number(time.split(' ')[1]); return time.startsWith('${icon}') && label === 'Set ${set}/3' && n; })()`);
     let left = await reads('⏱️', 2);
-    t.check('saved, the bar counts the rest down from 90', left > 85 && left <= 90 && await t.eval(`/Chest Press machine/.test(todaysLoggedWorkoutText()) && beeps === 0 && restAudio.state === 'running'`) || console.log(left, await t.eval('restAudio.state')));
+    t.check('saved, the bar counts the rest down from 90', left > 85 && left <= 90 && await t.eval(`/30x Chest Press machine @\\+45lb/i.test(todaysLoggedWorkoutText()) && isLoggedToday({ name: 'Chest Press machine', weight: '45 lb' }) && !isLoggedToday({ name: 'Chest Press machine', weight: '50 lb' }) && beeps === 0 && restAudio.state === 'running'`) || console.log(left, await t.eval('restAudio.state')));
     await t.shot('rest-timer');
     await sleep(1300);
     t.check('second by second', await reads('⏱️', 2) < left);
