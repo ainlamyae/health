@@ -442,6 +442,49 @@ const GROUPS = {
       if (['setting/plan/', 'chart/', 'pantry/'].includes(path)) await t.shot(path.replace(/\W/g, ''));
     }
   },
+  async trend(t) {
+    await t.newUser(); await t.open('activity/push/'); await t.loaded(); await t.until(`document.querySelectorAll('.instruction-activities li').length > 3`);
+    // The trend of one activity from [days ago, its Workout] pairs.
+    const of = (weight, days, name = 'Lat Pulldown') => t.eval(`(() => { const kept = allPhysiqueEntries; allPhysiqueEntries = ${JSON.stringify(days)}.map(([ago, workout]) => ({ date: isoFromDate(daysAfter(new Date(), -ago)), workout }));
+      try { const got = activityTrend({ name: '${name}', weight: '${weight}' }); return got && got.tone + ': ' + got.text + ' [' + got.points.map((p) => Math.round(p.value * 10) / 10).join() + ']'; } finally { allPhysiqueEntries = kept; } })()`);
+    const says = async (what, want, ...args) => { const got = await of(...args); t.check(what, got === want || console.log(got)); };
+    const lat = (load, reps = 24) => `10x Leg Press @+200lb\n${reps}x Lat Pulldown${load && ` @${load}`}`;
+    await says('a heavier load is a gain, in its own time', 'up: +4kg in 6 weeks [48,50,52]', '52kg', [[42, lat('+48kg')], [20, lat('+50kg')], [0, lat('+52kg')]]);
+    await says('the order of the rows doesn\'t matter', 'up: +4kg in 6 weeks [48,52]', '52kg', [[0, lat('+52kg')], [42, lat('+48kg')]]);
+    await says('the same load', 'same: same for 3 weeks [52,52]', '52kg', [[21, lat('+52kg')], [0, lat('+52kg')]]);
+    await says('back to the same load', 'same: same as 3 weeks ago [52,54,52]', '52kg', [[21, lat('+52kg')], [9, lat('+54kg')], [0, lat('+52kg')]]);
+    await says('a lighter load', 'down: -2.5kg in 5 days [52.5,50]', '50kg', [[6, lat('+52.5kg')], [1, lat('+50kg')]]);
+    await says('less help from the machine is a gain', 'up: 15lb less help in 2 months [-55,-40]', '-40 lb', [[62, lat('-55lb')], [1, lat('-40lb')]]);
+    await says('more help is not', 'down: 5lb more help in 1 day [-40,-45]', '-45 lb', [[1, lat('-40lb')], [0, lat('-45lb')]]);
+    await says('pounds and kilograms compare', 'up: +4.6kg in 10 days [45.4,50]', '50kg', [[10, lat('+100lb')], [0, lat('+50kg')]]);
+    await says('the heaviest line of a day counts', 'up: +2kg in 7 days [50,52]', '52kg', [[7, lat('+50kg')], [0, `${lat('+52kg')}\n10x Lat Pulldown @+40kg`]]);
+    await says('days without a load don\'t count for an activity with one', null, '52kg', [[30, lat('')], [20, lat('')], [0, lat('+52kg')]]);
+    await says('older than three months is left out', null, '52kg', [[120, lat('+40kg')], [0, lat('+52kg')]]);
+    await says('without a load, its steps', 'up: +1,500 steps in 4 weeks [4500,6000]', '', [[28, '4500step Walk'], [0, '6000step Walk']], 'Walk');
+    await says('or its minutes', 'down: -5 min in 2 weeks [30,25]', '', [[14, '30min Walk'], [0, '25min Walk']], 'Walk');
+    await says('a daily walk compares weeks, not one day with another', 'up: +1,000 steps in 3 weeks [5000,5000,6000,6000]', '', Array.from({ length: 28 }, (_, ago) => [ago, `${ago === 0 ? 9000 : ago === 27 ? 2000 : ago === 1 ? 3000 : ago === 26 ? 8000 : ago < 14 ? 6000 : 5000}step Walk`]), 'Walk');
+    await says('a part week at the far end is left out, and a small change is steady', 'same: about the same for 3 months [' + [11000, ...Array(11).fill(10500), 10800].join() + ']', '', Array.from({ length: 100 }, (_, ago) => [ago, `${ago > 90 ? 2000 : ago > 83 ? 11000 : ago < 7 ? 10800 : 10500}step Walk`]), 'Walk');
+    await says('another name isn\'t it', null, '', [[14, '30min Walk Uphill'], [0, '25min Walk']], 'Walk');
+    t.check('with no history a card has no line', await t.eval(`!document.querySelector('.instruction-trend')`));
+    // Drawn on real cards, the third without one.
+    await t.eval(`(() => { const names = [...document.querySelectorAll('.instruction-activities .instruction-check')].map((c) => c.dataset.name);
+      const loads = [['+40kg', '+42kg', '+42kg', '+48kg'], ['-55lb', '-50lb', '-40lb', '-45lb'], [], ['+20kg', '+20kg', '+20kg', '+18kg']];
+      allPhysiqueEntries = [70, 45, 20, 2].map((ago, d) => ({ date: isoFromDate(daysAfter(new Date(), -ago)), workout: names.slice(0, 4).map((n, i) => '30x ' + n + (loads[i][d] ? ' @' + loads[i][d] : '')).join('\\n') }));
+      names.slice(0, 4).forEach((n, i) => { activityByName(n).weight = ['48kg', '-45 lb', '20kg', '18kg'][i]; }); renderInstructionList(); return true; })()`);
+    const drawn = `(() => { const cards = [...document.querySelectorAll('.instruction-activities li')].slice(0, 4), box = (e) => e.getBoundingClientRect(); return cards.map((c) => { const trend = c.querySelector('.instruction-trend'); if (!trend) return 'none'; const [svg, words] = trend.children; return [words.textContent, box(words).top >= box(svg).bottom - 1, box(svg).width > box(c).width * .8, box(trend).right <= box(c).right && words.offsetHeight < 24, box(c.querySelector('.instruction-figure')).top >= box(words).bottom].join(); }).join('|'); })()`;
+    const want = '+8kg in 2 months,true,true,true,true|10lb less help in 2 months,true,true,true,true|none|-2kg in 2 months,true,true,true,true';
+    for (const width of [1400, 390, 360]) {
+      await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 821 }); await sleep(300);
+      t.check(`${width}px wide: the line, then its words on one line below, then the picture`, await t.eval(drawn) === want || console.log(await t.eval(drawn)));
+      t.check(`${width}px wide: cards side by side are as tall`, await t.eval(`(() => { const rows = {}; document.querySelectorAll('.instruction-activities li').forEach((c) => { const r = c.getBoundingClientRect(); (rows[Math.round(r.top)] ??= new Set()).add(Math.round(r.height)); }); return Object.values(rows).every((h) => h.size === 1) && document.documentElement.scrollWidth <= innerWidth + 1; })()`));
+      await t.shot(`trend-${width}`);
+    }
+    await t.cdp('Emulation.clearDeviceMetricsOverride');
+    await t.eval(`(document.querySelector('.instruction-trend').click(), true)`);
+    t.check('a tap on the line ticks the card, as anywhere on it', await t.eval(`document.querySelector('.instruction-check').checked`));
+    // A group's address is the site's 404 page, which opens the app.
+    const errors = t.errors.filter((e) => !/404 \(Not Found\)/.test(e)); t.check('no script errors', !errors.length || console.log(errors));
+  },
   async phone(t) {
     await t.phone();
     await t.newUser();
