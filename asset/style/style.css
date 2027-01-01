@@ -1434,7 +1434,7 @@ th.sortable:hover {
 
 .day-heatmap > span {
     aspect-ratio: 1;
-    border-radius: 2px;
+    border-radius: 50%;
     border: 1px solid var(--color-border);
 }
 
@@ -1445,7 +1445,7 @@ th.sortable:hover {
     line-height: 1;
 }
 
-/* Health Chart's copy: the largest square cells that fit its width, up to 23px, scrolling
+/* Health Chart's copy: the largest round cells that fit its width, up to 23px, scrolling
    below 11px. The box is as tall as they are. */
 .chart-box.health-heatmap-box {
     container-type: inline-size;
