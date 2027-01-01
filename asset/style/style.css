@@ -55,6 +55,7 @@ textarea {
     --shadow-dropdown: 0 4px 16px rgba(0, 0, 0, .15);
     /* A hovered tile or panel's lift, darker than a dropdown's. */
     --shadow-hover: 0 6px 20px rgba(0, 0, 0, .32);
+    /* On touch too: the pages' maximum-scale=1 keeps iOS Safari from zooming into a small field. */
     --input-font-size: 13px;
     /* The six spacing steps every margin, padding and gap uses. */
     --space-xs: .2rem;
@@ -121,13 +122,6 @@ textarea {
 @media (max-width: 1179px) {
     :root {
         --page-top: calc(var(--space-l) + env(safe-area-inset-top, 0px));
-    }
-}
-
-/* iOS Safari zooms into any field under 16px on tap. */
-@media (pointer: coarse) {
-    :root {
-        --input-font-size: 16px;
     }
 }
 
@@ -2862,7 +2856,7 @@ html.section-pages[data-page="hub"] .page-tiles,
 }
 
 /* Setting → AI: boxes wide enough for a key; a line's 👁️ or 🗑️ no taller than it. Names,
-   boxes and links are all one size, the boxes' own (16px on a phone). */
+   boxes and links are all one size, the boxes' own. */
 #setting-ai {
     grid-template-columns: max-content max-content minmax(0, 22rem) max-content;
     margin-bottom: 0;
