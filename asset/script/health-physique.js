@@ -136,7 +136,14 @@ function updatePhysiqueDayFigures(sleepHours) {
   // Blank for null/undefined.
   const show = (id, value) => setMaskedText(id, value !== null && value !== undefined ? `${value}` : '');
 
-  // TEF and AEE are expenditures, so shown negative like the Status card's rows.
+  // The Sleep card's bars. A meal has no night.
+  if (!isMeal) {
+    renderSleepBars(document.getElementById('physique-sleep-bars'), day.date, {
+      bed: parseClockTime(physiqueField('bedtime').value), wake: parseClockTime(physiqueField('wake-time').value), deprivationKcal: energy?.deprivationKcal ?? null,
+    });
+  }
+
+  // TEF and AEE are expenditures, so shown negative like the Summary card's rows.
   show('physique-tei', day.caloriesIn ?? 0);
   // Needs only intake, not the sleep times D does.
   const tefKcal = !ate ? null : energy ? energy.tef : day.tef ?? physiqueTefKcal(day.caloriesIn);
@@ -1434,7 +1441,7 @@ function physiqueFieldNumber(id) {
 function syncPhysiqueMealMode() {
   const isMeal = physiqueMealMode;
   document.getElementById('physique-day-title').textContent = isMeal ? 'Meal' : 'Day';
-  ['physique-day-section', 'physique-derived', 'physique-micro-gaps-card', 'physique-activity-breakdown'].forEach((id) => {
+  ['physique-day-section', 'physique-sleep-card', 'physique-derived', 'physique-micro-gaps-card', 'physique-activity-breakdown'].forEach((id) => {
     document.getElementById(id).hidden = isMeal;
   });
   const dateInput = physiqueField('date');

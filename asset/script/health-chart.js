@@ -95,7 +95,6 @@ function renderTodayGlanceCards(entries) {
     }
   });
 
-  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
   const bodyMassKg = latestBodyMassKg(entries);
 
   // Burn by the same per-entry rule as the Activity/Calorie Balance charts, so they agree.
@@ -117,7 +116,7 @@ function renderTodayGlanceCards(entries) {
     setMaskedText(`today-activity-${prefix}-value`, text);
   });
 
-  setStatusEnergyTile(entries, calories, activityKcal, tefKcalToday, sleepHours);
+  const deprivationKcal = setStatusEnergyTile(entries, calories, activityKcal, tefKcalToday, sleepHours);
 
   // Whole grams, floored as the Log form's Total is, so neither claims a gram not fully there.
   const grams = Object.fromEntries(Object.entries({ protein, fiber, fat, carb }).map(([key, g]) => [key, g === null ? null : Math.floor(g)]));
@@ -128,11 +127,7 @@ function renderTodayGlanceCards(entries) {
       .map((figure) => rangeBar({ ...figure, text: String(figure.amount ?? unmeasured) })),
   );
 
-  setTodayGlanceTile('today-sleep-duration', sleepHours, sleepDesired, 'hr', verdictTone(shareVerdict(sleepHours ?? 0, sleepDesired)));
-  const windowText = sleepBedMin !== null && sleepWakeMin !== null
-    ? `${formatClockTime24(sleepBedMin)}-${formatClockTime24(sleepWakeMin)}`
-    : '—';
-  setMaskedText('today-sleep-window-value', windowText);
+  renderSleepBars(document.getElementById('today-sleep'), localIso(), { bed: sleepBedMin, wake: sleepWakeMin, deprivationKcal });
   renderTodayMicronutrientGaps();
 }
 
@@ -175,8 +170,8 @@ function renderMicronutrientGaps(box, data, emptyText) {
     .forEach(({ n, perDay }) => row(n.displayName, `${fmt(perDay)} / ${n.ideal} ${n.idealUnit}`, NUTRIENT_GAP_LEVELS[n.severity].tone, nutrientLevel(n)));
 }
 
-// The Status card: today's energy balance, summing to the same dailyEnergyBalanceKcal the
-// Calorie Balance chart plots. Each row lives only here.
+// The Summary card: today's energy balance, summing to the same dailyEnergyBalanceKcal the
+// Calorie Balance chart plots. Returns today's Sleep Deprivation Effect, for the Sleep card.
 function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalToday, sleepHoursToday) {
   const todayIso = isoFromDate(new Date());
   const heightCm = getSetting('HEIGHT_CM', null);
@@ -312,6 +307,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
     : '—');
 
   setMaskedText('today-status-eta-value', etaText(entries));
+  return deprivationKcal;
 }
 
 // ETA: the plan's forecast (calcProjection), as on the Progress card. A day's Summary passes its
@@ -333,30 +329,37 @@ function etaText(entries, asOf = localIso()) {
 const MACRO_BAR_HEADROOM = 1.25;
 
 // A range bar (.macro-bar): `amount` over its desired `band`, in the colour of `tone`.
-function paintRangeBar(bar, amount, band, tone) {
-  const full = (band.max || 1) * MACRO_BAR_HEADROOM;
+function paintRangeBar(bar, amount, band, tone, whole = 1) {
+  const full = (band.max || whole) * MACRO_BAR_HEADROOM;
   const pct = (n) => `${Math.min(100, (n / full) * 100).toFixed(1)}%`;
   bar.dataset.tone = tone;
   Object.entries({ '--fill': pct(amount), '--from': pct(band.min), '--to': pct(band.max) })
     .forEach(([name, at]) => bar.style.setProperty(name, at));
 }
 
-// One row of bars: a short name, the amount (`text`) over its desired range, and both figures.
-function rangeBar({ name, title, text, band, tone, unit }) {
-  const amount = Number(text.replaceAll(',', '')) || 0;
-  const desired = formatProteinDesiredBand(band);
+// One row of bars: a short name, the painted `bar`, and its figures in the colour of `tone`.
+function barRow({ name, title, bar, tone, value }) {
   const row = document.createElement('div');
   row.className = 'widget-row macro-row';
-  const [label, bar, value] = ['', 'macro-bar', tone || ''].map((className) => Object.assign(document.createElement('span'), { className }));
-  label.textContent = name;
-  value.textContent = withCommas(`${text} / ${desired} ${unit}`);
-  paintRangeBar(bar, amount, band, tone ?? 'under');
-  const goal = band.min === band.max ? 'target' : 'range';
-  const left = amount < band.min ? `${Math.ceil(band.min - amount)} ${unit} to the ${goal}`
-    : amount > band.max ? `${Math.ceil(amount - band.max)} ${unit} over the ${goal}` : `${goal === 'range' ? 'in' : 'on'} the ${goal}`;
-  row.title = withCommas(`${title}: ${text} of ${desired} ${unit}, ${left}`);
-  row.append(label, bar, value);
+  const [label, figures] = [[name, ''], [value, tone || '']]
+    .map(([textContent, className]) => Object.assign(document.createElement('span'), { textContent: withCommas(textContent), className }));
+  row.title = withCommas(title);
+  row.append(label, bar, figures);
   return row;
+}
+
+// A bar of the amount (`text`) over its desired range. `full`: what fills it when that is 0;
+// `digits`: the decimals of what is left.
+function rangeBar({ name, title, text, band, tone, unit, full, digits = 0 }) {
+  const amount = Number(text.replaceAll(',', '')) || 0;
+  const desired = formatProteinDesiredBand(band);
+  const bar = Object.assign(document.createElement('span'), { className: 'macro-bar' });
+  paintRangeBar(bar, amount, band, tone ?? 'under', full);
+  const up = (n) => Math.ceil(Math.round(n * 10 ** digits * 100) / 100) / 10 ** digits;
+  const goal = band.min === band.max ? 'target' : 'range';
+  const left = amount < band.min ? `${up(band.min - amount)} ${unit} to the ${goal}`
+    : amount > band.max ? `${up(amount - band.max)} ${unit} over the ${goal}` : `${goal === 'range' ? 'in' : 'on'} the ${goal}`;
+  return barRow({ name, bar, tone, title: `${title}: ${text} of ${desired} ${unit}, ${left}`, value: `${text} / ${desired} ${unit}` });
 }
 
 // What a day ate against its desired figures, in the breakdown's column order, for the home page's
@@ -377,13 +380,6 @@ function consumptionFigures(entries, date, { kcal, grams, tefKcal }) {
     macro('carb', 'Crb', 'Carbohydrate'),
     { name: 'TEF', title: 'Thermic effect of food', amount: tefKcal, band: exactly(tefDesired), tone: verdictTone(verdictOnDay(tefVerdict(tefKcal, tefDesired, bodyMassHealthyIsDownward(entries, planMassKg)), date)), unit: 'kcal' },
   ];
-}
-
-// `desired` is a number or a preformatted band string. `tone`: one of VERDICT_TONES.
-function setTodayGlanceTile(idPrefix, value, desired, unit, tone) {
-  const el = document.getElementById(`${idPrefix}-value`);
-  setMaskedText(`${idPrefix}-value`, `${value !== null ? value : '—'} / ${desired} ${unit}`);
-  setTone(el, value !== null ? tone : null);
 }
 
 // Fixed lengths ending today (rangeStartDate, shared.js).

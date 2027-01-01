@@ -944,7 +944,7 @@ body {
 }
 
 .macro-bar::after {
-    inset: 3px auto 3px 0;
+    inset: 3px auto 3px var(--start, 0);
     width: var(--fill, 0);
     background: var(--bar-tone);
 }
@@ -3078,6 +3078,10 @@ html.section-pages[data-page="hub"] .page-tiles {
 
 .setting-adder input:first-child {
     flex: 1 1 8rem;
+}
+
+#physique-sleep-bars {
+    margin-top: var(--space-s);
 }
 
 /* 🗑️ at the right edge of every line, whatever its unit. */

@@ -175,8 +175,8 @@
                 </div>
                 <div class="card" data-card="sleep">
                     <h3>Sleep</h3>
-                    <div class="widget-row"><span>Window</span><span id="today-sleep-window-value">—</span></div>
-                    <div class="widget-row"><span>Duration</span><span id="today-sleep-duration-value">—</span></div>
+                    <!-- The Log form's Sleep bars (renderSleepBars, health-sleep.js). -->
+                    <div id="today-sleep" class="macro-bars"></div>
                 </div>
             </div>
         </div>
@@ -1688,14 +1688,6 @@
                             <input type="text" id="physique-body-mass" inputmode="decimal">
                         </label>
                     </div>
-                    <div class="form-row" id="physique-sleep-row">
-                        <label>Bed
-                            <input type="time" id="physique-bedtime">
-                        </label>
-                        <label>Wake
-                            <input type="time" id="physique-wake-time">
-                        </label>
-                    </div>
                 </section>
                 <label hidden>Breakdown
                     <textarea id="physique-breakdown" rows="4"></textarea>
@@ -1728,6 +1720,20 @@
                 <label hidden>Calories Out
                     <input type="text" id="physique-calories-out" placeholder="e.g. 520 (kcal)">
                 </label>
+            </div>
+
+            <!-- Hidden on a meal. Its bars are read against Setting → Sleep (health-sleep.js). -->
+            <div id="physique-sleep-card" class="card">
+                <h3>Sleep</h3>
+                <div class="form-row">
+                    <label>Bed
+                        <input type="time" id="physique-bedtime">
+                    </label>
+                    <label>Wake
+                        <input type="time" id="physique-wake-time">
+                    </label>
+                </div>
+                <div id="physique-sleep-bars" class="macro-bars"></div>
             </div>
 
             <!-- Each line of the box beside its row of figures (syncLineCard, health-physique-breakdown.js). -->
