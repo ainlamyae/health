@@ -228,8 +228,10 @@ function redirectForToken({ silent }) {
 
   leavingPage = true;
   const url = `${OAUTH_AUTHORIZE_URL}?${params}`;
-  if (silent) location.replace(url);
-  else location.assign(url);
+  // From a page framed in the app (plain-frame.js) the whole window goes: Google allows no frame.
+  const page = window.frameElement ? window.top.location : location;
+  if (silent) page.replace(url);
+  else page.assign(url);
   return true;
 }
 

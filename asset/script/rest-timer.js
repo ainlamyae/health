@@ -191,7 +191,7 @@ function showRestTimer({ kind, set, endsAt }, now) {
     btn.append(document.createElement('strong'), document.createElement('span'));
     btn.addEventListener('click', confirmStopRestTimer);
   }
-  const bar = document.querySelector('.action-bar');
+  const bar = shownActionBar();
   if (bar && btn.parentElement !== bar) {
     const close = bar.querySelector(':scope > .modal-close');
     if (close) close.before(btn);

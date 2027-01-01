@@ -145,7 +145,7 @@ let musicBtn = null; // kept here: the section it was last in may be off the pag
 
 // Shown on Activity and its groups' pages, and in any page's bottom bar while music plays.
 function placeMusicButton() {
-  const bar = document.querySelector('.action-bar');
+  const bar = shownActionBar();
   const onActivity = !!bar?.closest('#workout-plan-panel, #activity-instruction-modal');
   let btn = musicBtn;
   if (!bar || !(onActivity || musicOn || musicWaiting)) {
@@ -216,8 +216,8 @@ function showOnLockScreen() {
 }
 
 // --- Across a page load --------------------------------------------------------
-// Health and Setting switch in place (router.js). Paper, Privacy, a reload or a sign-in
-// load a page: the song goes on from its place, on an iPhone at the first tap.
+// Health and Setting switch in place (router.js), and Paper and Privacy open over them
+// (plain-frame.js). A reload or a sign-in loads a page: the song goes on from its place, on an iPhone at the first tap.
 
 function noteMusicForNextPage() {
   if (!musicSong || !(musicOn || musicWaiting)) return;

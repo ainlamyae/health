@@ -182,6 +182,31 @@ html[data-routing] {
     overflow: hidden;
 }
 
+/* Paper, Privacy or Copyright over the app (plain-frame.js), once it has loaded. */
+.plain-frame {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--color-bg);
+    visibility: hidden;
+    /* Over the app's dialogs, under its messages. */
+    z-index: 105;
+}
+
+html[data-plain-page] {
+    overflow: hidden;
+}
+
+html[data-plain-page] body > :not(.plain-frame, .toast) {
+    visibility: hidden;
+}
+
+html[data-plain-page] .plain-frame {
+    visibility: visible;
+}
+
 /* The message shown when the page can't run. */
 .page-note {
     margin: var(--space-xxl);

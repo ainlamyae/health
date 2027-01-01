@@ -536,10 +536,16 @@ function openSectionAddress(href) {
   enterSection(sectionId);
 }
 
-// A plain click on a link to the other section that nothing else took.
+// A plain click on a link to the other section, or to Paper, Privacy or Copyright
+// (plain-frame.js), that nothing else took.
 function followSectionLink(event) {
   const link = event.target.closest?.('a[href]');
   if (event.defaultPrevented || !link || link.target || !isPlainClick(event)) return;
+  if (isPlainAddress(link.href) && canSwitchSection()) {
+    event.preventDefault();
+    openPlainPage(link.href);
+    return;
+  }
   const sectionId = sectionOfAddress(link.href);
   if (!sectionId || sectionId === window.healthSectionPage.section || !canSwitchSection()) return;
   event.preventDefault();
@@ -612,6 +618,7 @@ function initRouter() {
   });
 
   window.addEventListener('popstate', () => {
+    if (plainPagePopped()) return;
     const sectionId = sectionOfAddress(location.href);
     if (sectionId && sectionId !== window.healthSectionPage.section) {
       if (canSwitchSection()) enterSection(sectionId, { back: true });

@@ -96,6 +96,8 @@ function initPlainPage() {
   document.getElementById('signout-btn').addEventListener('click', () => {
     setMenuOpen(false);
     signOut();
+    // Framed in the app: the app behind is still signed in until it loads again.
+    if (window.frameElement) window.top.location.reload();
   });
 
   Motion.heartbeat(() => isSignedIn() && navigator.onLine);
