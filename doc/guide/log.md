@@ -38,12 +38,14 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
 - **Workout Breakdown:** each exercise's Amount, MET, Dur and Cal, a Total row, and a source column.
   - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
-- **Desire row:** on today's form only, under each Total, the day's desired figures.
+- **Desire row:** under each Total, on every day, with nothing logged yet too (the Total is then 0): the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories. The Total and its desire are green when met and red when not; carbohydrate is grey while under its band and red over it, and a finished day eaten too low is orange.
 - **A past day** is judged by the [phase](tune.md) it was under, not today's.
-- **Summary:** the Status card's rows worked out from the open form: m, m̄, Δm, BMI, Pro, DF, Fat, Crb, TEI, TEF, AEE, SD, BMR, M, D, Δm′.
+- **Summary:** the Status card's rows worked out from the open form: m, m̄, Δm, BMI, TEI, TEF, AEE, SD, BMR, M, D, Δm′, ETA.
   - **Columns:** Name, Amount, Desire, Remain (Desire − Amount, blank once met), Unit and a ✅/❌ mark.
   - **Δm′:** both Amount and Desire are D's in grams (÷ 7700 kcal/kg), so the row always reads as D does.
-- **Micronutrient Gaps:** after the Summary, the nutrients this day falls short of, updated by Calculate; the same rows as the home page's card, for one day.
+  - **No food logged:** TEI and TEF read 0, and D and Δm′ what the body burned so far, as on the Status card; none has a colour or mark.
+  - **ETA:** as it stood on that day: counted from its date, its rolling average m̄ and its phase. Today's is the Status card's.
+- **Micronutrient Gaps:** after the Summary, the nutrients this day falls short of, updated by Calculate; with nothing eaten, every minimum but what your supplements cover. The same rows as the home page's card, for one day.
 - **🧬 Micronutrient:** a day's real nutrient totals: Nutrient, Amount, Supp / day, Ideal / day, then the unit once.
 
 ## Actions

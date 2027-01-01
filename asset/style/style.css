@@ -1188,8 +1188,14 @@ td:has(.btn) {
 #physique-activity-breakdown tr.calc-breakdown-desired td,
 #insight-food-table tr.insight-food-ideal-row td {
     font-weight: 600;
-    color: var(--color-text-muted);
     border-top: 1px dashed var(--color-border);
+}
+
+/* Grey, but for a day's figures in their verdict's colour. */
+#physique-calc-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution),
+#physique-activity-breakdown tr.calc-breakdown-desired td:not(.income, .expense, .caution),
+#insight-food-table tr.insight-food-ideal-row td {
+    color: var(--color-text-muted);
 }
 
 /* The Meal page: two cards a row, one on a phone. */

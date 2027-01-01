@@ -14,10 +14,10 @@ function parsePhysiqueBreakdown(raw) {
   }
 }
 
-// Draws the shared breakdown table (health-physique-estimator.js), or hides it
-// when there's nothing to show.
+// Draws the shared breakdown table (health-physique-estimator.js): on a day with nothing eaten too,
+// at 0 against its Desire, but not on an empty meal.
 function renderPhysiqueBreakdown(breakdown, calories, protein) {
-  if (breakdown.length) {
+  if (breakdown.length || !physiqueMealMode) {
     renderCalcBreakdown(breakdown, calories || 0, protein || 0, 'physique');
   } else {
     hideCalcBreakdown('physique');
@@ -40,7 +40,7 @@ function syncPhysiqueTotalsFromBreakdown(breakdown, calories, protein) {
 
 // The Workout's table: one row per exercise and the MET it was priced at. Not
 // stored: it's rebuilt from the Workout text (health-activity-estimator.js).
-function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg) {
+function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
   const tbody = document.getElementById('physique-activity-breakdown-body');
   tbody.innerHTML = '';
 
@@ -64,22 +64,9 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories, bodyMassKg)
     makeCell(''),
   ]);
 
-  // Today's workout goal at today's body mass, as the Physical Activity tile
-  // reads it (health-math.js). Only on today's form.
-  if (physiqueField('date').value === isoFromDate(new Date())) {
-    const desireMin = Math.round(getActivityDesiredMin(bodyMassKg));
-    const desireKcal = Math.round(getActivityDesiredKcal(bodyMassKg));
-    appendTableRow(tbody, 'calc-breakdown-desired', [
-      makeCell('Desire', 'Workout duration/burn goal — from Tune and Setting, not today\'s Workout'),
-      makeCell(''),
-      makeCell(''),
-      makeCell(String(desireMin)),
-      makeCell(String(desireKcal)),
-      makeCell(''),
-    ]);
-  }
-
   document.getElementById('physique-activity-breakdown').hidden = physiqueMealMode;
+  // Adds the Desire row and the Total's colours.
+  updatePhysiqueSleepDuration();
 }
 
 // Last column, as Consumption's sourceCell: ✅ on the Activity sheet; AI for an
@@ -318,8 +305,8 @@ function runPhysiqueWorkoutCalc(reorderWorkoutField) {
   const messages = [];
   const workout = physiqueField('workout').value.trim();
   if (!workout) {
-    // No table (and no 0 Total against the Desire) until there's a workout.
-    hidePhysiqueActivityBreakdown();
+    // No exercises, but the day's Total against its Desire.
+    renderPhysiqueActivityBreakdown([], physiqueFieldNumber('activity-duration') || 0, physiqueFieldNumber('calories-out') || 0);
     return messages;
   }
 
@@ -360,7 +347,7 @@ function runPhysiqueWorkoutCalc(reorderWorkoutField) {
     if (unread.length) messages.push(`⚠️ Not read, not counted: ${unread.map((l) => `"${l}"`).join(', ')}.`);
     physiqueField('activity-duration').value = minutes;
     physiqueField('calories-out').value = calories;
-    renderPhysiqueActivityBreakdown(sortedPerLine, minutes, calories, bodyMassKg);
+    renderPhysiqueActivityBreakdown(sortedPerLine, minutes, calories);
     if (unmatchedNames.length) {
       messages.push(`⚠️ Couldn't find ${unmatchedNames.map((n) => `"${n}"`).join(', ')} in the Activity Plan — used a default MET.`);
     }
@@ -889,7 +876,7 @@ function clearConsumptionDerivedFields() {
   ['breakdown', 'calories-in', 'protein-in', 'fiber', 'fat', 'carbohydrate', 'tef'].forEach((id) => {
     physiqueField(id).value = '';
   });
-  hideCalcBreakdown('physique');
+  renderPhysiqueBreakdown([], 0, 0);
   return true;
 }
 

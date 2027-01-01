@@ -771,8 +771,9 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     });
   });
 
-  // Whole grams, floored as the Derived table shows them.
-  const totalCell = (value) => makeCell(value === undefined ? '—' : String(Math.floor(value)));
+  // Whole grams, floored; 0 with nothing eaten, — for a macro no food has measured.
+  const unmeasured = breakdown.length || total.calories ? '—' : '0';
+  const totalCell = (value) => makeCell(value === undefined ? unmeasured : String(Math.floor(value)));
   // Grams and counts can't add, so each sums on its own: "850g + ×2.5". Grams in
   // whole units; counts keep a decimal, since half an egg still matters.
   const totalAmount = [
@@ -787,9 +788,28 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     totalCell(totals.fiber),
     totalCell(totals.fat),
     totalCell(totals.carbohydrate),
-    macroCell(total.tef ?? totals.tef, 0),
+    total.tef ?? totals.tef ? macroCell(total.tef ?? totals.tef, 0) : makeCell(unmeasured),
     ...(lastCell ? [makeCell('')] : []),
   ]);
+}
+
+// A breakdown's Desire row under its Total, both in the colour of the day's verdict. `figures`:
+// [column, desired text, tone], a tone being null where there is nothing to judge.
+function paintBreakdownDesire(tbodyId, title, figures) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.querySelector('.calc-breakdown-desired')?.remove();
+  const total = tbody.querySelector('.calc-breakdown-total');
+  // A meal is no day, so it has no desired figures.
+  if (!total || physiqueMealMode) return;
+  const cells = [...total.cells].map((_, i) => (i ? makeCell('') : makeCell('Desire', title)));
+  figures.forEach(([column, text, tone]) => {
+    cells[column].textContent = text;
+    [total.cells[column], cells[column]].forEach((cell) => {
+      cell.classList.remove('income', 'expense', 'caution', 'neutral');
+      if (tone) cell.classList.add(tone);
+    });
+  });
+  appendTableRow(tbody, 'calc-breakdown-desired', cells);
 }
 
 // The per-ingredient table under Consumption. Physique also mirrors the JSON into its
@@ -804,39 +824,15 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
   appendBreakdownRows(tbody, breakdown, { calories: totalCalories, protein: totalProtein, tef },
     (row) => sourceCell(row, breakdown, totalCalories, totalProtein, form));
 
-  // Today's desired figures, on Physique's form for today only. Fat/Carbohydrate are
-  // FDA Daily Values; TEF is the desired calories' digestion cost.
-  if (form === 'physique' && physiqueField('date').value === isoFromDate(new Date())) {
-    const healthEntries = physiqueAsHealthEntries();
-    const calorieDesired = getCalorieDesired(healthEntries);
-    const proteinBand = getProteinDesiredBandG(healthEntries);
-    const fiberBand = getFiberDesiredBandG(healthEntries);
-    const dailyDesired = nutrientDailyDesired();
-
-    const desireCalories = Math.round(calorieDesired.kcal);
-    // Null when Setting leaves the nutrient out: shown as —.
-    const desireFat = dailyDesired[USDA_MACRO_NUTRIENT.fat]?.amount ?? null;
-    const desireCarb = dailyDesired[USDA_MACRO_NUTRIENT.carb]?.amount ?? null;
-    const desireTef = Math.round(calorieDesired.kcal * (1 - tefDivisor()));
-    appendTableRow(tbody, 'calc-breakdown-desired', [
-      makeCell('Desire', `${calorieDesired.full} desired calories, current protein/fiber band floors (${formatProteinDesiredBand(proteinBand)} / ${formatProteinDesiredBand(fiberBand)} full range), Fat/Carbohydrate FDA Daily Values and the TEF their own digestion costs — from Tune and Setting, not today's Consumption`),
-      makeCell(''),
-      makeCell(String(desireCalories)),
-      makeCell(String(proteinBand.min)),
-      makeCell(String(fiberBand.min)),
-      makeCell(desireFat === null ? '—' : String(desireFat)),
-      makeCell(desireCarb === null ? '—' : String(desireCarb)),
-      makeCell(desireTef > 0 ? String(desireTef) : '—'),
-      makeCell(''),
-    ]);
-  }
-
-  // Keeps the Breakdown field in step with every redraw (e.g. after 💾).
-  if (form === 'physique') {
+  // Keeps the Breakdown field in step with every redraw (e.g. after 💾); an empty one is left alone,
+  // since a cell that didn't parse draws as empty too.
+  if (form === 'physique' && breakdown.length) {
     document.getElementById('physique-breakdown').value = breakdownToJson(breakdown);
   }
 
   document.getElementById(`${form}-calc-breakdown`).hidden = false;
+  // Adds the Desire row and the Total's colours.
+  if (form === 'physique') updatePhysiqueSleepDuration();
 }
 
 // Hides only the table; the Breakdown field is the user's to clear.

@@ -128,17 +128,19 @@ function updatePhysiqueDayFigures(sleepHours) {
   // A meal has no date, so no BMR.
   const bmr = isMeal ? {} : physiqueBmrForSave(day.date, day.bodyMass);
   // No Bed/Wake yet: SD = 0, so D and Δm′ still show.
-  const energy = physiqueEnergyBalance(day, sleepHours, bmr, { sleepOptional: true });
+  // With nothing eaten, TEI, TEF, D and Δm′ count it as 0, as the Status card does, and aren't judged.
+  const ate = day.caloriesIn !== null;
+  const energy = physiqueEnergyBalance({ ...day, caloriesIn: day.caloriesIn ?? 0 }, sleepHours, bmr, { sleepOptional: true });
   el.textContent = energy ? `${energy.deprivationKcal}` : sleepHours === null ? '0' : '';
 
   // Blank for null/undefined.
   const show = (id, value) => setMaskedText(id, value !== null && value !== undefined ? `${value}` : '');
 
   // TEF and AEE are expenditures, so shown negative like the Status card's rows.
-  show('physique-tei', day.caloriesIn);
+  show('physique-tei', day.caloriesIn ?? 0);
   // Needs only intake, not the sleep times D does.
-  const tefKcal = energy ? energy.tef : day.tef ?? (day.caloriesIn !== null ? physiqueTefKcal(day.caloriesIn) : null);
-  show('physique-tef-derived', tefKcal !== null ? -tefKcal : null);
+  const tefKcal = !ate ? null : energy ? energy.tef : day.tef ?? physiqueTefKcal(day.caloriesIn);
+  show('physique-tef-derived', tefKcal ? -tefKcal : 0);
   show('physique-aee', `${day.caloriesOut > 0 ? '-' : ''}${day.caloriesOut}`);
 
   // D (Balance) and Δm′, the mass change it implies in g/day.
@@ -152,7 +154,9 @@ function updatePhysiqueDayFigures(sleepHours) {
   const showsMassDelta = mass.m_d !== undefined && !massChangeStoredInGrams(mass);
   show('physique-mass-reading', day.bodyMass);
   show('physique-mass-mean', mass.m_avg);
-  show('physique-mass-delta', showsMassDelta ? mass.m_d : null);
+  // Stored in kg, shown in grams.
+  const massChangeG = showsMassDelta ? Math.round(mass.m_d * GRAMS_PER_KG) : null;
+  show('physique-mass-delta', massChangeG);
   show('physique-mass-bmi', mass.BMI);
 
   // Only the Tune's picked BMR row shows, named by its own key with its definition
@@ -179,7 +183,6 @@ function updatePhysiqueDayFigures(sleepHours) {
   [['protein', 'protein'], ['fiber', 'fiber'], ['fat', 'fat'], ['carb', 'carbohydrate']].forEach(([id, key]) => {
     const rows = breakdown.filter((r) => Number.isFinite(r[key]));
     if (rows.length) macroG[id] = Math.floor(rows.reduce((sum, r) => sum + r[key], 0));
-    show(`physique-macro-${id}`, rows.length ? macroG[id] : null);
   });
 
   // Desire: the plan figure each row is read against (as setStatusEnergyTile pairs
@@ -188,29 +191,23 @@ function updatePhysiqueDayFigures(sleepHours) {
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const healthEntries = physiqueAsHealthEntries();
   const planMassKg = phaseMassKg(healthEntries, day.date);
+  // As it stood on the form's day; today's is the Status card's.
+  show('physique-eta', etaText(healthEntries, day.date));
   const calDesired = getCalorieDesired(healthEntries, planMassKg);
   const digDesired = physiqueTefKcal(calDesired.kcal);
   // At the latest reading on or before the day when it has none of its own.
   const actMassKg = day.bodyMass ?? physiqueBodyMassAsOf(day.date);
   const actDesiredKcal = actMassKg !== null ? Math.round(getActivityDesiredKcal(actMassKg)) : null;
   const weeklyFatLossKg = weeklyFatLossKgAt(planMassKg);
-  const desiredDailyKg = weeklyFatLossKg !== null ? -weeklyFatLossKg / 7 : null;
-  const desiredKgPerDay = desiredDailyKg !== null ? Math.round(desiredDailyKg * 1000) / 1000 : null;
+  const desiredChangeG = weeklyFatLossKg !== null ? Math.round((-weeklyFatLossKg / 7) * GRAMS_PER_KG) : null;
   const bmiDesired = heightCm !== null ? computeBmi(healthyMassKg, heightCm) : null;
 
   // The healthy mass ± glycogen swing, as the Progress meter shows it.
   const swingKg = glycogenSwingKg(day.bodyMass, heightCm, getSettingString('SEX', null));
   show('physique-mass-reading-desire', swingKg === null ? healthyMassKg : `${healthyMassKg} ± ${Math.round(swingKg * 10) / 10}`);
   show('physique-mass-mean-desire', healthyMassKg);
-  show('physique-mass-delta-desire', desiredKgPerDay);
+  show('physique-mass-delta-desire', desiredChangeG);
   show('physique-mass-bmi-desire', bmiDesired);
-  const bands = {
-    protein: getProteinDesiredBandG(healthEntries),
-    fiber: getFiberDesiredBandG(healthEntries),
-    fat: getFatDesiredBandG(healthEntries),
-    carb: getCarbDesiredBandG(healthEntries),
-  };
-  Object.entries(bands).forEach(([id, band]) => show(`physique-macro-${id}-desire`, formatProteinDesiredBand(band)));
   show('physique-tei-desire', calDesired.kcal);
   show('physique-tef-desire', -digDesired);
   show('physique-aee-desire', actDesiredKcal !== null ? -actDesiredKcal : null);
@@ -233,11 +230,10 @@ function updatePhysiqueDayFigures(sleepHours) {
   [
     ['mass-reading', day.bodyMass, healthyMassKg, 1, massDir],
     ['mass-mean', mass.m_avg, healthyMassKg, 1, massDir],
-    ['mass-delta', showsMassDelta ? mass.m_d : null, desiredKgPerDay, 3, rateDir(desiredKgPerDay)],
+    ['mass-delta', massChangeG, desiredChangeG, 0, rateDir(desiredChangeG)],
     ['mass-bmi', mass.BMI, bmiDesired, 1, massDir],
-    ...Object.entries(bands).map(([id, band]) => [`macro-${id}`, macroG[id], band.min, 0, 1]),
-    ['tei', day.caloriesIn, calDesired.kcal, 0, 1],
-    ['tef-derived', tefKcal !== null ? -tefKcal : null, -digDesired, 0, massDir],
+    ['tei', day.caloriesIn ?? 0, calDesired.kcal, 0, 1],
+    ['tef-derived', tefKcal ? -tefKcal : 0, -digDesired, 0, -1],
     ['aee', -day.caloriesOut, actDesiredKcal !== null ? -actDesiredKcal : null, 0, -1],
     ['sleep-deprivation', sdKcal, 0, 0, -1],
     ['maintenance', maintenanceKcal, mDesired, 0, -1],
@@ -251,40 +247,57 @@ function updatePhysiqueDayFigures(sleepHours) {
 
   // Amount green/red by the Status and Macronutrient cards' rules (health-chart.js).
   const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
-  const bandTone = (g, band, within) => (within(g, band) || g > band.max ? 'income' : 'expense');
-  const carbTone = (g) => (withinCarbBand(g, bands.carb) ? 'income' : g > bands.carb.max ? 'expense' : 'neutral');
-  const balanceGood = energy ? balanceVerdict(balance, balanceDesired, downward) : null;
+  // A finished day eaten too low isn't green for its calories or the deficit they left.
+  const tooLow = intakeIsTooLow(day.caloriesIn, calDesired.kcal, day.date);
+  const unlessTooLow = (good) => (good === true && tooLow ? 'caution' : good);
+  const toneOf = (good) => (good === null ? null : typeof good === 'string' ? good : verdictTone(good));
+  const balanceGood = ate && energy ? unlessTooLow(balanceVerdict(balance, balanceDesired, downward)) : null;
+  const teiGood = day.caloriesIn !== null ? unlessTooLow(withinCalorieDesired(day.caloriesIn, calDesired)) : null;
+  const tefGood = tefVerdict(tefKcal, digDesired, downward);
+  const aeeGood = actDesiredKcal !== null ? day.caloriesOut >= actDesiredKcal : null;
   // BMR: the calibrated BMR above the mean of Mifflin-St Jeor and Katch-McArdle.
   const bmrGood = [bmr.BMR_cal, bmr.BMR_mif, bmr.BMR_kat].every(Number.isFinite)
     ? bmr.BMR_cal > (bmr.BMR_mif + bmr.BMR_kat) / 2 : null;
   [
-    ['mass-reading', massVerdict(day.bodyMass, downward, massBand)],
-    ['mass-mean', massVerdict(mass.m_avg, downward, massBand)],
-    ['mass-delta', showsMassDelta ? massChangeVerdict(mass.m_d * GRAMS_PER_KG, downward, massBand, day.date) : null],
+    ['mass-reading', massVerdict(day.bodyMass, downward, massBand, massChangeG)],
+    ['mass-mean', massVerdict(mass.m_avg, downward, massBand, massChangeG)],
+    ['mass-delta', showsMassDelta ? massChangeVerdict(massChangeG, downward, massBand, day.date, planMassKg) : null],
     // BMI is of m_avg, so it reads as m_avg does.
-    ['mass-bmi', mass.BMI !== undefined && bmiDesired !== null ? massVerdict(mass.m_avg, downward, massBand) : null],
-    ...[['protein', withinProteinBand], ['fiber', withinFiberBand], ['fat', withinFatBand]].map(([id, within]) => (
-      [`macro-${id}`, macroG[id] !== undefined ? bandTone(macroG[id], bands[id], within) : null])),
-    ['macro-carb', macroG.carb !== undefined ? carbTone(macroG.carb) : null],
-    ['tei', day.caloriesIn !== null ? withinCalorieDesired(day.caloriesIn, calDesired) : null],
+    ['mass-bmi', mass.BMI !== undefined && bmiDesired !== null ? massVerdict(mass.m_avg, downward, massBand, massChangeG) : null],
+    ['tei', teiGood],
     // M at least its desire (AEE's test).
-    ['tef-derived', tefVerdict(tefKcal, digDesired, downward)],
-    ['aee', actDesiredKcal !== null ? day.caloriesOut >= actDesiredKcal : null],
+    ['tef-derived', tefGood],
+    ['aee', aeeGood],
     ['sleep-deprivation', sdKcal !== null ? sdKcal <= 0 : null],
     ...BMR_JSON_ORDER.map((key) => [`bmr-${key.replace('BMR_', '')}`, bmrGood]),
-    ['maintenance', bmrShown !== undefined && actDesiredKcal !== null ? day.caloriesOut >= actDesiredKcal : null],
+    ['maintenance', bmrShown !== undefined ? aeeGood : null],
     ['balance', balanceGood],
     // Δm′ is D in grams, so it reads as D does.
     ['mass-delta-prime', balanceGood],
   ].forEach(([id, good]) => {
     const cell = document.getElementById(`physique-${id}`);
-    cell.classList.remove('income', 'expense', 'neutral');
-    const tone = good === null ? null : typeof good === 'string' ? good : good ? 'income' : 'expense';
+    cell.classList.remove('income', 'expense', 'caution', 'neutral');
+    const tone = toneOf(good);
     if (tone) cell.classList.add(tone);
-    // The row's last cell: ✅ for green, ❌ otherwise (Carb under its band too).
-    cell.parentElement.lastElementChild.textContent = tone === 'income' ? '✅' : tone ? '❌' : '';
+    // The row's last cell: ✅ for green, ⚠️ for orange, ❌ otherwise (Carb under its band too).
+    cell.parentElement.lastElementChild.textContent = tone === 'income' ? '✅' : tone === 'caution' ? '⚠️' : tone ? '❌' : '';
   });
-  const short = known(deltaMassPrimeG) && known(desiredGPerDay)
+
+  // The same verdicts under the breakdowns' Totals.
+  const macros = macroBands(healthEntries, macroG);
+  paintBreakdownDesire('physique-calc-breakdown-body', "The day's calorie target, macro bands and TEF, from Tune and Dietary Reference Intakes", [
+    [2, String(Math.round(calDesired.kcal)), toneOf(teiGood)],
+    ...['protein', 'fiber', 'fat', 'carb'].map((key, i) => [3 + i, formatProteinDesiredBand(macros[key].band), macros[key].tone]),
+    [7, String(digDesired), toneOf(tefGood)],
+  ]);
+  const activeMin = physiqueFieldNumber('activity-duration') || 0;
+  const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
+  paintBreakdownDesire('physique-activity-breakdown-body', "The day's active minutes and the calories they burn, from Tune", [
+    [3, String(desiredMin), toneOf(activeMin >= desiredMin)],
+    [4, actDesiredKcal !== null ? String(actDesiredKcal) : '—', toneOf(aeeGood)],
+  ]);
+
+  const short = ate && known(deltaMassPrimeG) && known(desiredGPerDay)
     && rateDir(desiredGPerDay) * (deltaMassPrimeG - desiredGPerDay) < 0;
   return { shortG: short ? Math.abs(deltaMassPrimeG - desiredGPerDay) : 0 };
 }
