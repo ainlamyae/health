@@ -903,6 +903,20 @@ body {
     text-align: right;
 }
 
+/* The Log form's bars end in the Summary's marks. */
+#physique-form .macro-bars {
+    grid-template-columns: auto minmax(3rem, 1fr) auto 1.25rem;
+}
+
+#physique-form .macro-row::after {
+    content: attr(data-mark);
+    text-align: right;
+}
+
+#physique-form .macro-row > span:last-child {
+    white-space: nowrap;
+}
+
 .macro-bar {
     --bar-tone: var(--chart-blue);
     position: relative;

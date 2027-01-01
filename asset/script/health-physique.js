@@ -284,7 +284,7 @@ function updatePhysiqueDayFigures(sleepHours) {
     const tone = verdictTone(good);
     setTone(cell, tone);
     // The row's last cell.
-    cell.parentElement.lastElementChild.textContent = { income: '✅', caution: '⚠️', 'too-low': '⚠️', 'still-short': '⏳', expense: '❌' }[tone] ?? '';
+    cell.parentElement.lastElementChild.textContent = verdictMark(tone);
   });
 
   // The same verdicts on the two cards' Totals and bars.

@@ -344,6 +344,8 @@ function barRow({ name, title, bar, tone, value }) {
   const [label, figures] = [[name, ''], [value, tone || '']]
     .map(([textContent, className]) => Object.assign(document.createElement('span'), { textContent: withCommas(textContent), className }));
   row.title = withCommas(title);
+  // Shown on the Log form only (style.css).
+  row.dataset.mark = verdictMark(tone);
   row.append(label, bar, figures);
   return row;
 }
@@ -669,6 +671,9 @@ function withinTwoWay(deviationKcal) {
 // grey (not scored). A verdict is true, false, null (plain) or one of these itself.
 const VERDICT_TONES = ['income', 'expense', 'caution', 'too-low', 'still-short', 'neutral'];
 const verdictTone = (good) => (good === null || typeof good === 'string' ? good : good ? 'income' : 'expense');
+
+// The Log form's mark for a tone: met, partly met or too low, still short today, missed.
+const verdictMark = (tone) => ({ income: '✅', caution: '⚠️', 'too-low': '⚠️', 'still-short': '⏳', expense: '❌' }[tone] ?? '');
 
 function setTone(el, tone) {
   el.classList.remove(...VERDICT_TONES);
