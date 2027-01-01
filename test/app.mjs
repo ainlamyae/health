@@ -488,6 +488,22 @@ const GROUPS = {
     await t.until(`location.pathname === '/' && !('routing' in document.documentElement.dataset) && typeof dashboardDataLoaded !== 'undefined' && dashboardDataLoaded`);
     t.check('the breadcrumb icon goes to the main page', await t.eval(`location.pathname === '/' && shown('.page-tile')`) || console.log(await t.eval(`location.href + ' ' + document.documentElement.outerHTML.slice(0, 300) + $('.page-tile')?.outerHTML`)));
     t.check('no section bar on a phone', await t.eval(`!shown('#main-nav')`));
+    // The box may wrap a little sooner or later than the mirror behind it, as on iOS: each line's row has to be as tall as the box itself draws it.
+    await t.open('meal/add/'); await t.loaded(); await t.until(`shown('#physique-consumption')`);
+    const uneven = await t.eval(`(async () => {
+      const box = $('#physique-consumption'), card = $('#physique-calc-breakdown'), style = document.head.appendChild(document.createElement('style')), bad = [];
+      const lines = ['450g Ground Beef', '170g Onion', '78g Tomato Paste', '221g Mushroom', '10g Garlic', '100g Boneless Skinless Chicken Breast'];
+      for (const [mirror, own] of [[0, 0], [3, 0], [0, 3], [9, 0], [0, 9]]) for (const width of [112, 116, 120, 124, 128, 132, 140, 160]) {
+        style.textContent = '#physique-calc-breakdown .line-box { width: ' + width + 'px } #physique-calc-breakdown .line-mirror { padding-inline: ' + (8 + mirror) + 'px !important } #physique-calc-breakdown .line-box textarea { padding-inline: ' + (8 + own) + 'px !important }';
+        box.value = lines.join('\\n'); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const rows = [...card.querySelectorAll('tbody tr')].map((r) => r.getBoundingClientRect().height), left = [...card.querySelectorAll('.line-mirror > div')].map((r) => r.getBoundingClientRect().height);
+        // The box's own height for the first n lines.
+        const copy = box.cloneNode(); copy.removeAttribute('id'); copy.style.cssText = 'height: 0; visibility: hidden'; box.after(copy);
+        lines.forEach((_, i) => { copy.value = lines.slice(0, i + 1).join('\\n'); const sum = (all) => all.slice(0, i + 1).reduce((a, b) => a + b, 0); if (Math.abs(copy.scrollHeight - sum(rows)) > 2 || Math.abs(copy.scrollHeight - sum(left)) > 2) bad.push([mirror, own, width, lines[i], copy.scrollHeight, sum(rows)].join(' ')); });
+        copy.remove();
+      }
+      style.remove(); box.value = ''; return bad; })()`);
+    t.check('every ingredient keeps a row of its own however the box wraps', !uneven.length || console.log(uneven.length, uneven.slice(0, 4)));
   },
   async paper(t) {
     await t.cdp('Page.navigate', { url: `${SITE}paper/` });
