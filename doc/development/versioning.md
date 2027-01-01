@@ -34,6 +34,11 @@ Start each commit message with a [Conventional Commits](https://www.conventional
 | 5 | Goals: maintenance, lean gain, recomposition |
 | 6 | An app on each user's own sheet |
 | 7 | DRI |
+| 8 | Works offline |
+| 9 | Settings kept in JSON rows |
+| 10 | A history of goals |
+| 11 | The Meal page |
+| 12 | Each day's loads |
 
 ## Commands
 
