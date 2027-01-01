@@ -30,16 +30,17 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 | AEE | Activity Energy Expenditure (kcal) |
 
 - **Today's row:** tinted green.
-- **Log form:** one **Day** card with three parts, always shown on every day. Consumption and Workout are as tall as their text and one empty line; one line when empty.
+- **Log form:** three cards, always shown on every day: Day, Consumption and Workout.
   - **Day:** Date, Body Mass, Bed, Wake; the sleep duration updates live as you type.
-  - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type.
-  - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`).
-- **Consumption Breakdown:** each food's Amount, Cal, Pro, DF, Fat, Crb and TEF, a Total row, and a source column.
-  - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
-- **Workout Breakdown:** each exercise's Amount, MET, Dur and Cal, a Total row, and a source column.
-  - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
-- **Desire row:** under each Total, on every day, with nothing logged yet too (the Total is then 0): the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories. The Total and its desire are green when met, orange when partly met and red when missed; calories are purple when too low; carbohydrate is grey while under its band and red over it. Today, whatever is still short is blue.
-  - **On a phone:** bars under the table instead of the row, each Total over its desired range as on Home's Macronutrient card, so the columns stay narrow.
+  - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type. Beside each line: its Amount, Cal, Pro, DF, Fat, Crb, TEF and source.
+    - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
+  - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, MET, Dur, Cal and source.
+    - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
+- **Line by line:** the text box is on the left and each line's figures are level with it on the right, with one empty line to add the next.
+  - **Yellow:** a line added or edited since 🧮 Calculate shows `—` until the next one. The Total is yellow while it doesn't add up what is typed, after a line is removed too. Typing a line back as it was brings its figures back. A Workout line Calculate can't read stays yellow.
+  - **Long names:** wrap in full, and the row grows with them.
+  - **Narrow screens:** figures wider than the space left scroll sideways; the names stay.
+- **Range bars:** under each Total, on every device and every day, with nothing logged yet too: the Total over the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories (these need a body mass). The Total and its bar's figures are green when met, orange when partly met and red when missed; calories are purple when too low; carbohydrate is grey while under its band and red over it. Today, whatever is still short is blue.
 - **A past day** is judged by the [phase](plan.md) it was under, not today's.
 - **Summary:** the Status card's rows worked out from the open form: m, m̄, Δm, BMI, TEI, TEF, AEE, SD, BMR, M, D, Δm′, ETA.
   - **Columns:** Name, Amount, Desire, Remain (Desire − Amount, blank once met), Unit and a mark: ✅ met, ⚠️ partly met or too low, ⏳ today and still short, ❌ missed.
@@ -110,7 +111,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 | File | Role |
 |---|---|
 | `asset/script/health-physique.js` | Table, form, save, stored figures, micronutrient views |
-| `asset/script/health-physique-breakdown.js` | Consumption pricing and tidy-up |
+| `asset/script/health-physique-breakdown.js` | Consumption pricing and tidy-up; each line beside its figures |
 | `asset/script/health-physique-estimator.js` | USDA and AI food estimates |
 | `asset/script/health-activity-estimator.js` | AI exercise estimates |
 

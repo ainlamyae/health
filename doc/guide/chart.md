@@ -28,7 +28,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 - **Calorie Balance:** each day's balance D as a bar against the desired balance, with a grams-of-fat twin axis.
   - **Hover:** TEI, the BMR picked in Plan, AEE, TEF and SD (0 when none), then D and the L_p-Day Average.
 - **Caloric Intake:** protein, dietary fiber, fat and carbohydrate as stacked kcal, scaled so the stack equals the day's TEI.
-  - **Over it:** a graded TEI dot, the L_p-Day Average, the desired cap and a cap at the BMR picked in Plan.
+  - **Over it:** a graded TEI dot, the L_p-Day Average, the desired cap and a cap at the BMR picked in Plan. The dot has Daily Progress's colours, so its legend isn't repeated here.
   - **Hover:** `Protein: 480 kcal (120 g)` per segment.
 - **Protein, Dietary Fiber, Fat and Carbohydrate Intake:** daily grams against a shaded desired band; grams on the right axis, kcal on the left.
 - **Physical Activity:** stacked minutes per activity type (Strength, Cardio, NEAT, …) with a graded burn dot per day.

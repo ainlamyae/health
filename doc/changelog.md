@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.38.1 | test: cover the line-by-line Log, the shared bars and the chart legend |
+| (this commit) | 11.38.2 | docs(guide): describe the new Log cards, home bars and chart legend |
+| `0a581fb` | 11.38.1 | test: cover the line-by-line Log, the shared bars and the chart legend |
 | `20b1efa` | **11.38.0** | feat(chart): drop the intake grades from Caloric Intake's legend |
 | `cee6382` | 11.37.1 | fix(log): total the day from its saved figures, as the home page does |
 | `ba44960` | **11.37.0** | feat(home): turn the Macronutrient card into the Log's Consumption bars |

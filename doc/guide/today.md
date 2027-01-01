@@ -7,7 +7,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## At a glance
 
 - **Where:** on the home page (`/`), under the tiles.
-- **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
+- **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Status, Consumption, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, orange when partly met or when body mass moves too slowly or too fast, blue when it is today's and can still be met, and plain when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Log tile shows a **Today** badge until today has a Physique row, every day of the week.
@@ -35,7 +35,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`; with no food logged, TEI, TEF and D have no colour.
 - **Row hovers:** each row's tooltip spells out its short label.
-- **Macronutrient:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`), on a bar with the band marked. Every bar ends a quarter past its band's maximum. Hover or tap a row for the grams still to go.
+- **Consumption:** the same bars as on the day's [Log](log.md) form, one to one: **Cal** (calories), **Pro** (protein), **DF** (dietary fiber), **Fat**, **Crb** (carbohydrate) and **TEF** (thermic effect of food), each against its desired figure or range (`53 / 112~154 g`), which is marked on the bar. Every bar ends a quarter past its maximum. Hover or tap a row for what is still to go.
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
 - **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
@@ -84,7 +84,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 | File | Role |
 |---|---|
-| `asset/script/health-chart.js` | Fills the four cards (`setStatusEnergyTile`) and Micronutrient Gaps (`renderTodayMicronutrientGaps`) |
+| `asset/script/health-chart.js` | Fills the four cards (`setStatusEnergyTile`, `consumptionFigures`) and Micronutrient Gaps (`renderTodayMicronutrientGaps`) |
 | `asset/script/health-chart-projection.js` | Progress bars and the forecast behind ETA |
 | `asset/script/health-physique.js` | Physique data and the **Today** badge |
 | `asset/script/health-math.js` | Desired figures, m̄, energy balance |

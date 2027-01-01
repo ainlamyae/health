@@ -26,7 +26,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
   - **Appearance:** Same as device (the default), Light or Dark; the paper follows it on this device too.
   - **Icons per Row:** Auto (the default) fits as many as the screen has room for; or a fixed number, 3 to 12. A screen too narrow for it shows as many as fit.
   - **Pages:** the home page's icons and the sidebar. Setting can move but always shows.
-  - **Home Cards:** Progress, Body Mass, Status, Macronutrient, Physical Activity, Sleep and Micronutrient Gaps.
+  - **Home Cards:** Progress, Body Mass, Status, Consumption, Physical Activity, Sleep and Micronutrient Gaps.
   - **Bottom Bar:** 📍 Today, which keeps its line in the sidebar.
   - **Hiding only tidies the screen:** a hidden page still opens by its address, and no data or figure changes.
 

@@ -12,7 +12,7 @@ Meal is a library of prepared food: each card is a set of foods to add to a day 
 ## What it shows
 
 - **Date:** the date 📝 adds to; today unless you pick another.
-- **A card per meal:** each food's Amount, Cal, Pro, DF, Fat, Crb and TEF, then a Total row, as in Log's Consumption Breakdown.
+- **A card per meal:** each food's Amount, Cal, Pro, DF, Fat, Crb and TEF, then a Total row, as in Log's Consumption card.
 - **Number:** the meal's place among the meals in the sheet, on its card, in the breadcrumb and in its address; deleting one renumbers those after it.
 
 ## Actions
