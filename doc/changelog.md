@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.5.3 | chore(cache): raise the file version to 76 |
+| (this commit) | 13.5.4 | fix(log): keep each ingredient on its own row on iPhone |
+| `b84293c` | 13.5.3 | chore(cache): raise the file version to 76 |
 | `c0173b4` | 13.5.2 | docs(guide): describe the maintenance band bar |
 | `40c2922` | 13.5.1 | test(progress): cover the maintenance band bar |
 | `51e82eb` | **13.5.0** | feat(home): draw the maintenance band as one labelled bar |

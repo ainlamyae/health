@@ -46,8 +46,8 @@ function clearLineCard(id) {
 }
 
 // Puts each row beside its line. A line with no row, new or edited since Calculate, is yellow with
-// no figures; so is a Total that no longer adds up what is typed. The mirror behind the box has the
-// same text at the same width, so its lines carry the yellow and say how tall a wrapped name is.
+// no figures; so is a Total that no longer adds up what is typed. The mirror behind the box has a
+// line for each of its lines, which carries the yellow.
 function syncLineCard(id) {
   const box = physiqueField(id);
   const { body, key } = LINE_CARDS[id];
@@ -94,14 +94,24 @@ function syncLineCard(id) {
   fitLineRows(id);
 }
 
-// Each row as tall as its line.
+// Each row as tall as its line, by a second text box of the same width: only a text box wraps a name
+// where a text box does (iOS has its own inner space).
 function fitLineRows(id) {
   const tbody = document.getElementById(LINE_CARDS[id].body);
-  const mirror = tbody.closest('.card').querySelector('.line-mirror');
-  const heights = [...mirror.children].map((line) => line.offsetHeight);
+  const card = tbody.closest('.card');
+  const ruler = card.querySelector('.line-ruler');
   // Not on screen: shown, the observer runs this again.
-  if (!heights[0]) return;
-  heights.forEach((height, i) => { tbody.rows[i].style.height = `${height}px`; });
+  if (!ruler?.clientWidth) return;
+  const lineHeight = parseFloat(getComputedStyle(ruler).lineHeight);
+  const mirrored = [...card.querySelector('.line-mirror').children];
+  const heights = mirrored.map((line) => {
+    ruler.value = line.textContent;
+    return Math.max(1, Math.round(ruler.scrollHeight / lineHeight)) * lineHeight;
+  });
+  heights.forEach((height, i) => {
+    mirrored[i].style.height = `${height}px`;
+    tbody.rows[i].style.height = `${height}px`;
+  });
 }
 
 // As it is typed in, and filled by the app (which fires no event, hence the value setter).
@@ -110,6 +120,9 @@ function setupLineCard(id) {
   const { get, set } = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
   Object.defineProperty(box, 'value', { configurable: true, get() { return get.call(this); }, set(text) { set.call(this, text); syncLineCard(id); } });
   box.addEventListener('input', () => syncLineCard(id));
+  const ruler = Object.assign(document.createElement('textarea'), { className: 'line-ruler', rows: 1, tabIndex: -1, readOnly: true });
+  ruler.setAttribute('aria-hidden', 'true');
+  box.after(ruler);
   new ResizeObserver(() => fitLineRows(id)).observe(box.parentElement);
   syncLineCard(id);
 }

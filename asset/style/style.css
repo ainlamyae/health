@@ -1279,7 +1279,6 @@ td:has(.btn) {
     outline-color: var(--color-primary);
 }
 
-/* A box's text and its mirror have to wrap at the same letter. */
 .app-form .line-box textarea,
 .line-mirror {
     margin: 0;
@@ -1307,15 +1306,17 @@ td:has(.btn) {
     user-select: none;
 }
 
-/* iOS keeps 3px inside a textarea's own padding. */
-@supports (-webkit-touch-callout: none) {
-    .line-mirror {
-        padding-inline: calc(var(--space-s) + 3px);
-    }
+/* Measures each line (fitLineRows). */
+.app-form .line-box .line-ruler {
+    height: 0;
+    min-height: 0;
+    visibility: hidden;
 }
 
+/* Its height is the ruler's. */
 .line-mirror > div {
     min-height: var(--line);
+    overflow: hidden;
     margin-inline: calc(-1 * var(--space-s));
     padding-inline: var(--space-s);
 }
