@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.8.0** | feat(meal): remove the micronutrient button from the cards |
+| (this commit) | 13.8.1 | test(home): expect Sleep first among the home cards |
+| `386a6a2` | **13.8.0** | feat(meal): remove the micronutrient button from the cards |
 | `66b4bdd` | **13.7.0** | feat(meal): show how rich a meal is in micronutrients |
 | `14e67fc` | 13.6.1 | fix(meal): hide the empty Day card on a meal |
 | `cf384f5` | **13.6.0** | feat(activity): show how each exercise is going on its card |
