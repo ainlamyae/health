@@ -84,7 +84,6 @@ function makeMealCard(meal, ticked) {
   actions.className = 'meal-actions';
   actions.append(
     makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => editMeal(meal) }),
-    makeRowActionButton({ emoji: '🧬', title: 'Micronutrient', onClick: () => openPhysiqueMicronutrients(meal, true) }),
     makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deletePhysiqueEntry(meal) }),
   );
   const tick = document.createElement('input');
