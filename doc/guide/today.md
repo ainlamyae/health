@@ -10,8 +10,8 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, and muted when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
-- **Log reminder:** the Log tile shows a **Log** badge until today has a Physique row, every day of the week.
-- **Weigh reminder:** once the newest body-mass reading is L_p days old, the tile shows **Weigh** and Chrome notifies once a day if allowed; **Log** wins the one slot.
+- **Log reminder:** the Log tile shows a **Today** badge until today has a Physique row, every day of the week.
+- **Weigh reminder:** once the newest body-mass reading is L_p days old, the tile shows **Weigh** and Chrome notifies once a day if allowed; **Today** wins the one slot.
 
 ## What it shows
 
@@ -83,7 +83,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 |---|---|
 | `asset/script/health-chart.js` | Fills the four cards (`setStatusEnergyTile`) and Micronutrient Gaps (`renderTodayMicronutrientGaps`) |
 | `asset/script/health-chart-projection.js` | Progress bars and the forecast behind ETA |
-| `asset/script/health-physique.js` | Physique data and the **Log** badge |
+| `asset/script/health-physique.js` | Physique data and the **Today** badge |
 | `asset/script/health-math.js` | Desired figures, m̄, energy balance |
 
 ## Related

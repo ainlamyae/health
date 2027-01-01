@@ -1000,7 +1000,7 @@ async function recomputeStoredPhysiqueBmr(changedKeys, { force = false } = {}) {
 }
 
 // Every day needs a row (unlike the weekday-only work-time reminder); a Body Mass reading every
-// L_p days, m̄'s window. "Log" wins the one badge slot.
+// L_p days, m̄'s window. "Today" wins the one badge slot.
 function checkHealthReminder() {
   const today = localIso();
   const logged = Boolean(savedPhysiqueDay(today));
@@ -1009,7 +1009,7 @@ function checkHealthReminder() {
   const weighDue = daysSinceWeighed !== null && daysSinceWeighed >= bodyMassSmoothingDays();
 
   let badge = null;
-  if (!logged) badge = { text: 'Log', title: "Today isn't logged", record: today };
+  if (!logged) badge = { text: 'Today', title: "Today isn't logged", record: today };
   else if (weighDue) badge = { text: 'Weigh', title: `No body mass reading in ${daysSinceWeighed} days`, record: today };
   setPageBadge('health', 'log', badge);
   if (weighDue) notifyOncePerDay('health_last_weigh_notified', today, `Weigh in: no body mass reading in ${daysSinceWeighed} days`);

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.15.0** | feat(display): choose how many icons a row the home page shows |
+| (this commit) | **11.16.0** | feat(home): say Today on the Log tile until the day is logged |
+| `72f4e3d` | **11.15.0** | feat(display): choose how many icons a row the home page shows |
 | `483bf22` | 11.14.1 | chore(cache): raise the file version to 69 |
 | `d6ea1d9` | **11.14.0** | feat(paper): redraw the case-study figures from every day |
 | `505eb15` | **11.13.0** | feat(paper): add a section on phases and extend the case study |
