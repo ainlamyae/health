@@ -1,9 +1,9 @@
 // The Health Insight panel, shared by every AI read (Plan, Wellness, Food,
-// Micronutrient, Activity, Protein, Pattern). The flow (pick a range, preview, ask,
+// Micronutrient, Activity, Pattern). The flow (pick a range, preview, ask,
 // send, persist) lives here once; the per-mode differences live in INSIGHT_MODES.
 // Nothing is computed until a mode button is clicked.
 
-// Wellness, Activity, Protein and Plan preview their prompt text as lines here.
+// Wellness, Activity and Plan preview their prompt text as lines here.
 const INSIGHT_TEXT_PREVIEW_ID = 'insight-preview-text';
 
 // Every per-mode difference. resultKey and generatedAtKey share one JSON row in
@@ -62,18 +62,6 @@ const INSIGHT_MODES = {
     systemPrompt: ACTIVITY_INSIGHT_SYSTEM_PROMPT,
     resultKey: 'INSIGHT_ACTIVITY_LAST_RESULT',
     generatedAtKey: 'INSIGHT_ACTIVITY_LAST_GENERATED_AT',
-  },
-  protein: {
-    label: 'Protein',
-    questionPlaceholder: 'e.g. Which source should I prioritize next?',
-    // The Protein Source Rotation chart's own rows, so the two can't disagree.
-    gather: (from, to) => computeProteinRotationRows(from, to),
-    formatPrompt: (rows, { from, to }) => formatProteinRotationInsightPrompt(rows, from, to),
-    appendQuestion: true,
-    needsNutrition: true,
-    systemPrompt: PROTEIN_ROTATION_INSIGHT_SYSTEM_PROMPT,
-    resultKey: 'INSIGHT_PROTEIN_LAST_RESULT',
-    generatedAtKey: 'INSIGHT_PROTEIN_LAST_GENERATED_AT',
   },
   plan: {
     label: 'Plan',

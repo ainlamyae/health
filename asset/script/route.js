@@ -28,7 +28,6 @@ const APP_SECTIONS = {
           { route: 'food', name: 'Food' },
           { route: 'micronutrient', name: 'Micronutrient' },
           { route: 'activity', name: 'Activity' },
-          { route: 'protein', name: 'Protein' },
           { route: 'pattern', name: 'Pattern' },
         ],
       },

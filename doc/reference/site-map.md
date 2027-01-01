@@ -27,7 +27,6 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 | Food | View | `/insight/food/` | Mode tile |
 | Micronutrient | View | `/insight/micronutrient/` | Mode tile |
 | Activity | View | `/insight/activity/` | Mode tile |
-| Protein | View | `/insight/protein/` | Mode tile |
 | Pattern | View | `/insight/pattern/` | Mode tile |
 | Activity | Page | `/activity/` | Tile |
 | `<group>` | Row | `/activity/<group>/` | Group tile |

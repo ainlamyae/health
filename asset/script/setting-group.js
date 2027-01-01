@@ -110,7 +110,7 @@ const SETTING_GROUPS = {
     fields: [{ key: DESIRED_LIST_KEY }],
   },
   // Insight's last answer in each mode and its time.
-  ...Object.fromEntries(['ACTIVITY', 'FOOD', 'MICRONUTRIENT', 'PATTERN', 'PLAN', 'PROTEIN', 'WELLNESS'].map((mode) => [`INSIGHT_${mode}_JSON`, {
+  ...Object.fromEntries(['ACTIVITY', 'FOOD', 'MICRONUTRIENT', 'PATTERN', 'PLAN', 'WELLNESS'].map((mode) => [`INSIGHT_${mode}_JSON`, {
     note: `Insight's last ${mode.toLowerCase()} answer and when it was generated`,
     fields: ['LAST_GENERATED_AT', 'LAST_RESULT'].map((path) => ({ key: `INSIGHT_${mode}_${path}`, path, text: true })),
   }])),

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.30.0** | feat(log): show the day's desired ranges as bars on a phone |
+| (this commit) | **11.31.0** | feat(insight): remove the Protein mode, which Food covers |
+| `4c8e822` | **11.30.0** | feat(log): show the day's desired ranges as bars on a phone |
 | `ec7a8d8` | 11.29.1 | style(chart): draw the Daily Progress days as circles |
 | `57825d9` | **11.29.0** | feat(chart): grade a day's intake the same way on every page |
 | `c8d1077` | **11.28.0** | feat(ui): separate thousands with commas |
