@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.26.1 | test: cover the verdicts, nutrient bars, targets and icon rows |
+| (this commit) | 11.26.2 | docs: describe the new bars, targets and icon rows in the README |
+| `d78bea8` | 11.26.1 | test: cover the verdicts, nutrient bars, targets and icon rows |
 | `449cdca` | **11.26.0** | feat(log): compare every day with its own targets |
 | `77640ee` | **11.25.0** | feat(log): put the day, consumption and workout on one card |
 | `b775e0d` | **11.24.0** | feat(insight): colour the average row of the Food table |
