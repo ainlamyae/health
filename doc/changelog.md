@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.9.0** | feat(sleep): show the sleep window in decimal hours |
+| (this commit) | 13.9.1 | test(sleep): expect the window in decimal hours |
+| `28d9aef` | **13.9.0** | feat(sleep): show the sleep window in decimal hours |
 | `a34bbed` | 13.8.7 | chore(cache): raise the file version to 78 |
 | `1d18463` | 13.8.6 | docs: bring the README and the development notes up to date |
 | `7d74b54` | 13.8.5 | docs(guide): describe a meal's micronutrient card |

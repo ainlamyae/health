@@ -847,7 +847,8 @@ const GROUPS = {
     const bars = (box) => `[...$('${box}').children].map((r) => [r.children[0].textContent, r.children[1].dataset.tone, r.children[2].textContent].join('|'))`;
     await t.open('log/add/'); await t.loaded(); await t.eval(`(physiqueField('date').value = isoFromDate(daysAfter(new Date(), -2)), true)`); await t.set('#physique-body-mass', '80');
     await t.set('#physique-bedtime', '23:30'); await t.set('#physique-wake-time', '07:00');
-    t.check('with no schedule, the night is read against 8 hours', (await t.eval(bars('#physique-sleep-bars'))).slice(0, 2).join() === 'Window|under|23:30-7:00,Duration|income|7.5 / 8 hr' || console.log(await t.eval(bars('#physique-sleep-bars'))));
+    t.check('the window is in hours, its hover in clock times', await t.eval(`[[180, 630], [30, 570], [1439, 5]].map(([bed, wake]) => hourRange({ bed, wake })).join() === '3-10.5,0.5-9.5,0-0.1' && $('#physique-sleep-bars').children[0].title.startsWith('Bed to wake 23:30-7:00')`));
+    t.check('with no schedule, the night is read against 8 hours', (await t.eval(bars('#physique-sleep-bars'))).slice(0, 2).join() === 'Window|under|23.5-7,Duration|income|7.5 / 8 hr' || console.log(await t.eval(bars('#physique-sleep-bars'))));
     t.check('Sleep is a card of its own after Day', await t.eval(`$('#physique-day-card').nextElementSibling.id === 'physique-sleep-card' && $('#physique-sleep-card').contains($('#physique-bedtime')) && shown('#physique-sleep-card')`));
     await t.click('#physique-form button[type="submit"]'); await t.until(`physiqueBodyMassKgFromLog() === 80`);
 
@@ -937,7 +938,7 @@ const GROUPS = {
         await t.set('#physique-bedtime', bed); await t.set('#physique-wake-time', wake); nights.push(await t.eval(bars('#physique-sleep-bars')));
         await t.eval(`($('#physique-sleep-card').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await sleep(150); await t.shot(`log-sleep-${width}-${nights.length}`);
       }
-      t.check(`${width}px wide: on time, a little early and far too late`, nights.map((n) => n[0]).join() === 'Window|income|23:10-6:40 / 23:00-6:30,Window|caution|22:10-6:30 / 23:00-6:30,Window|expense|1:30-6:30 / 23:00-6:30' && nights[2][1] === 'Duration|caution|5 / 7.5 hr' && /^SD\|(caution|expense)\|\d+ \/ 0 kcal$/.test(nights[2][2]) || console.log(nights));
+      t.check(`${width}px wide: on time, a little early and far too late`, nights.map((n) => n[0]).join() === 'Window|income|23.2-6.7 / 23-6.5,Window|caution|22.2-6.5 / 23-6.5,Window|expense|1.5-6.5 / 23-6.5' && nights[2][1] === 'Duration|caution|5 / 7.5 hr' && /^SD\|(caution|expense)\|\d+ \/ 0 kcal$/.test(nights[2][2]) || console.log(nights));
       const gaps = await t.eval(`(() => { const r = [...document.querySelectorAll('#physique-form > .card')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()); return [r.length, ...new Set(r.slice(1).map((c, i) => Math.round(c.top - r[i].bottom)))]; })()`);
       t.check(`${width}px wide: every card of the form has the same gap`, gaps[0] === 6 && gaps.length === 2 && gaps[1] >= 8 || console.log(gaps));
       t.check(`${width}px wide: the bars fit their card`, await t.eval(`(() => { const box = $('#physique-sleep-bars'); const edge = box.getBoundingClientRect().right + 1; return [...box.querySelectorAll('span')].every((e) => e.getBoundingClientRect().right <= edge) && box.querySelector('.macro-bar').offsetWidth >= 48 && document.documentElement.scrollWidth <= innerWidth; })()`));
