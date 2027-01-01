@@ -8,7 +8,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Where:** on the home page (`/`), under the tiles.
 - **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Status, Macronutrient, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
-- **Colours:** a value reads green when it is on the right side of its desired figure, red when not, and muted when nothing is logged.
+- **Colours:** a value reads green when it is on the right side of its desired figure, red when not, orange when body mass moves too slowly or too fast, blue on a macro's bar that is still short, and plain when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Log tile shows a **Today** badge until today has a Physique row, every day of the week.
 - **Weigh reminder:** once the newest body-mass reading is L_p days old, the tile shows **Weigh** and Chrome notifies once a day if allowed; **Today** wins the one slot.
@@ -19,9 +19,10 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 | Row | Meaning | Example |
 |---|---|---|
-| m | m̄ (L_p-day average) ± the standard deviation of its daily readings and today's, against the healthy body mass ± the glycogen + water swing | `80.6 ± 0.3 / 70 ± 1.9 kg` |
+| m | The latest reading, against the healthy body mass ± the glycogen + water swing | `80.9 / 70 ± 1.9 kg` |
+| m̄ | The L_p-day rolling average, against the healthy body mass | `80.6 / 70 kg` |
+| Δm | Measured change per day: the slope of the smoothed body-mass trend, against the desired weekly fat loss ÷ 7 | `-108 / -101 g` |
 | BMI | BMI of m̄ against the BMI of the healthy body mass | `27.9 / 24.2 kg/m²` |
-| Δm | Measured change: the slope of the smoothed body-mass trend, against the desired weekly fat loss ÷ 7 | `-108 / -101 g/day` |
 | TEI | Total Energy Intake against the desired intake | `706 / 1335 kcal` |
 | TEF | Thermic effect of food (digestion), against the TEF the desired intake would cost | `-118 / -167 kcal` |
 | AEE | Activity Energy Expenditure against the desired activity burn | `0 / -358 kcal` |
@@ -32,7 +33,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 | Δm′ | Calculated change: D as fat mass (D ÷ 7700 kcal/kg), against the desired D converted the same way | `-137 / -111 g` |
 | ETA | Days to the healthy body mass and the arrival date, as on the Progress card; **In band** / **Out of band** on Maintenance and Recomposition | `102 days (2027-01-27)` |
 
-- **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`.
+- **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`; with no food logged, TEI, TEF and D have no colour.
 - **Row hovers:** each row's tooltip spells out its short label.
 - **Macronutrient:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`).
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
@@ -59,8 +60,9 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **D:** TEI − BMR − AEE − TEF + SD, the same balance the Calorie Balance chart plots for each day.
 - **SD colour:** green at 0, through amber to red as the short night costs more.
 - **Green or red by goal:**
-  - **TEI and D:** on a cut, green at or under the desired figure; on a bulk, at or over it.
-  - **TEF:** green when more than desired on a cut, less on a bulk.
+  - **m, BMI and Δm on Fat loss:** judged by pace until the healthy mass is reached: green when losing at a safe pace, orange when flat (under 30% of the planned pace, either way) or above 1.1% of body mass a week, red when gaining.
+  - **TEI and D:** on a cut, green at or under the desired figure; on a bulk, at or over it. Missing it by no more than the intake tolerance (± 150 kcal) is still green.
+  - **TEF:** green at or over the desired figure, whatever the goal: food that costs more to digest is no miss. Under it, red on a cut; on Maintenance and Recomposition only past the intake tolerance.
   - **AEE and Sleep Duration:** green at or over the desired figure.
 - **Macro bands:**
   - **Pro, DF and Fat:** red under the floor, green in the band, still green over the ceiling.

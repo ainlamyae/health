@@ -27,7 +27,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | Δm | Desired weekly fat loss, kg/week (negative = bulk) | `WEEKLY_FAT_LOSS_KG` | 1% of m̄ in Tune |
 | Δm% | Desired weekly loss as % of body mass (pin) | `WEEKLY_FAT_LOSS_PCT` | blank |
 | goal | Fat loss, Maintenance, Lean gain or Recomposition | `BODY_MASS_GOAL_MODE` | `fat-loss` |
-| tol | Two-way intake tolerance, kcal/day | `INTAKE_TOLERANCE_KCAL` | 150 |
+| tol | Intake tolerance, kcal/day | `INTAKE_TOLERANCE_KCAL` | 150 |
 | g_lean | Lean gain's target gain, % of m̄ a week (Iraki et al. 2019) | `LEAN_GAIN_WEEKLY_PCT` | 0.25 |
 | Δm_bal | Weekly change typed on Maintenance or Recomposition, kg/week (negative = gain) | `BALANCE_WEEKLY_KG` | blank: computed |
 | m_rec | Recomposition's band centre: m̄ when the goal was saved | `RECOMPOSITION_MASS_KG` | — |
@@ -327,14 +327,14 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 | Row | Figure | Green when |
 |---|---|---|
-| m, BMI | m̄ and its BMI | On the side of m_des the plan heads to |
+| m, BMI | m̄ and its BMI | Fat loss: losing at a safe pace (see Δm), or at m_des; else on the side of m_des the plan heads to |
 | BMR | BMR at m̄, the one selected in Tune | — |
-| TEI | Intake vs the desired intake | Under a ceiling or over a floor |
-| TEF | desired intake × f | — |
+| TEI | Intake vs the desired intake | Under a ceiling or over a floor, ± tol; uncoloured with no food logged |
+| TEF | desired intake × f | At or over it; under it, red on a cut, else only past tol |
 | AEE | Σ entry burn | At or over the desired burn |
 | SD | Sleep Deprivation Effect | 0 |
-| D | TEI − BMR − AEE − TEF + SD | On the desired side of −Δm·ρ/7 |
-| Δm | Slope of the smoothed body-mass trend | On the desired side of −Δm/7 |
+| D | TEI − BMR − AEE − TEF + SD | On the desired side of −Δm·ρ/7, ± tol |
+| Δm | Slope of the smoothed body-mass trend | Fat loss: at least 30% of −Δm/7 and at most 1.1% of m̄ a week; orange when flatter or faster, red when gaining. Else the goal's way |
 | Δm′ | D / ρ | On the desired side of −Δm/7 |
 
 - **Macros:** Protein, Fiber, Fat and Carb tiles use the day's stored Physique figures and the bands above.

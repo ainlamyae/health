@@ -140,9 +140,10 @@
         <div class="cards today-glance-cards">
             <div class="card" data-card="status">
                 <h3>Status</h3>
-                <div class="widget-row"><span>m</span><span id="today-status-m-value">—</span></div>
-                <div class="widget-row"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
-                <div class="widget-row widget-row-divider" title="Changed mass: the slope of the smoothed body-mass trend at the latest body-mass reading, the same Δm (Changed Mass) the Body Mass chart shows"><span>Δm</span><span id="today-status-changed-mass-value">—</span></div>
+                <div class="widget-row" title="The latest body-mass reading, against the healthy body mass ± the glycogen swing"><span>m</span><span id="today-status-m-value">—</span></div>
+                <div class="widget-row" title="The L_p-day rolling average body mass, against the healthy body mass"><span>m̄</span><span id="today-status-mbar-value">—</span></div>
+                <div class="widget-row" title="Changed mass per day: the slope of the smoothed body-mass trend at the latest reading, as the Body Mass chart shows, against the plan's own daily rate"><span>Δm</span><span id="today-status-changed-mass-value">—</span></div>
+                <div class="widget-row widget-row-divider" title="BMI at the rolling average body mass, against BMI at the healthy body mass"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
                 <div class="widget-row"><span>TEI</span><span id="today-status-intake-value">—</span></div>
                 <div class="widget-row"><span>TEF</span><span id="today-status-digestion-value">—</span></div>
                 <div class="widget-row"><span>AEE</span><span id="today-status-activity-value">—</span></div>
@@ -150,7 +151,7 @@
                 <div class="widget-row widget-row-divider" id="today-status-bmr-row"><span id="today-status-bmr-label">BMR</span><span id="today-status-bmr-value">—</span></div>
                 <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
                 <div class="widget-row"><span>D</span><span id="today-status-balance-value">—</span></div>
-                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale (that is Δm under BMI)"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
+                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale (that is Δm above)"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
                 <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
             </div>
             <div class="today-glance-stack">

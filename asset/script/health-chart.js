@@ -60,9 +60,9 @@ function setMaskedText(id, text) {
 // A Status figure, green when `good`, red when not, uncoloured when null.
 function setStatusValue(id, text, good = null) {
   const el = document.getElementById(id);
-  el.classList.remove('income', 'expense');
+  el.classList.remove('income', 'expense', 'caution');
   setMaskedText(id, text);
-  if (good !== null) el.classList.add(good ? 'income' : 'expense');
+  if (good !== null) el.classList.add(verdictTone(good));
 }
 
 // Today's actual-vs-desired for every Health Chart metric, in that panel's order.
@@ -194,31 +194,12 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   const isCut = bodyMassHealthyIsDownward(entries);
   const band = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
 
-  // m̄ (what every plan figure reads) ± the standard deviation, today's reading included, then the
-  // healthy mass ± the glycogen/water swing, within which a reading is water, not a miss.
+  // The latest reading, then m̄ (what every plan figure reads), against the healthy mass; the
+  // reading's ± is the glycogen/water swing, within which it is water, not a miss.
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const mBar = stored?.m_avg ?? planMassKg;
   const swingKg = glycogenSwingKg(bodyMassKg, heightCm, getSettingString('SEX', null));
   const swingText = swingKg === null ? '' : ` ± ${Math.round(swingKg * 10) / 10}`;
-  const sdKg = bodyMassSdKg(entries);
-  const sdText = mBar === null || sdKg === null ? '' : ` ± ${sdKg}`;
-  const shownKg = mBar ?? bodyMassKg;
-  setStatusValue(
-    'today-status-m-value',
-    shownKg !== null ? `${shownKg}${sdText} / ${healthyMassKg}${swingText} kg` : '—',
-    massVerdict(shownKg, isCut, band),
-  );
-
-  // BMI of m̄ against the healthy mass's BMI; needs only height.
-  const bmi = stored?.BMI ?? (mBar !== null && heightCm !== null ? computeBmi(mBar, heightCm) : null);
-  const healthyBmi = heightCm !== null ? computeBmi(healthyMassKg, heightCm) : null;
-  const hasBmi = bmi !== null && healthyBmi !== null;
-  setStatusValue(
-    'today-status-bmi-value',
-    hasBmi ? `${bmi} / ${healthyBmi} kg/m²` : '—',
-    hasBmi ? massVerdict(mBar, isCut, band) : null,
-  );
-
   // Δm (Changed Mass): the Body Mass chart's trend slope at the latest reading, in g/day.
   let changedGPerDay = massChangeGPerDay(stored);
   if (changedGPerDay === null) {
@@ -230,24 +211,41 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
       ? computeBodyMassTrendSlopeGramsPerDay(trendMap).get(trendDates[trendDates.length - 1]) ?? null
       : null;
   }
-  // Tune's weekly fat loss as g/day, signed like Δm (a loss is negative).
+
+  [['m', bodyMassKg, swingText], ['mbar', mBar, '']].forEach(([id, kg, swing]) => setStatusValue(
+    `today-status-${id}-value`,
+    kg !== null ? `${kg} / ${healthyMassKg}${swing} kg` : '—',
+    kg !== null ? massVerdict(kg, isCut, band, changedGPerDay) : null,
+  ));
+
+  // BMI of m̄ against the healthy mass's BMI; needs only height.
+  const bmi = stored?.BMI ?? (mBar !== null && heightCm !== null ? computeBmi(mBar, heightCm) : null);
+  const healthyBmi = heightCm !== null ? computeBmi(healthyMassKg, heightCm) : null;
+  const hasBmi = bmi !== null && healthyBmi !== null;
+  setStatusValue(
+    'today-status-bmi-value',
+    hasBmi ? `${bmi} / ${healthyBmi} kg/m²` : '—',
+    hasBmi ? massVerdict(mBar, isCut, band, changedGPerDay) : null,
+  );
+
+  // Tune's weekly fat loss per day, signed like Δm (a loss is negative).
   const desiredWeeklyLossKg = weeklyFatLossKgAt(planMassKg);
   const desiredGPerDay = desiredWeeklyLossKg !== null ? Math.round((-desiredWeeklyLossKg / 7) * 1000) : null;
   setStatusValue(
     'today-status-changed-mass-value',
-    changedGPerDay !== null
-      ? `${withExplicitSign(changedGPerDay)}${desiredGPerDay !== null ? ` / ${withExplicitSign(desiredGPerDay)}` : ''} g/day`
-      : '—',
-    massChangeVerdict(changedGPerDay, isCut, band, todayIso),
+    changedGPerDay !== null ? `${changedGPerDay}${desiredGPerDay !== null ? ` / ${desiredGPerDay}` : ''} g` : '—',
+    massChangeVerdict(changedGPerDay, isCut, band, todayIso, planMassKg),
   );
 
-  // Intake against desired (under the cap on a cut, over the floor on a bulk). Unlogged reads 0.
+  // Intake against desired (under the cap on a cut, over the floor on a bulk). Unlogged reads 0,
+  // and neither it nor what follows from it (TEF, D) is judged.
+  const ateToday = caloriesToday !== null;
   const intakeKcal = caloriesToday ?? 0;
   const calDesired = getCalorieDesired(entries);
   setStatusValue(
     'today-status-intake-value',
     `${Math.round(intakeKcal)} / ${calDesired.kcal} kcal`,
-    withinCalorieDesired(intakeKcal, calDesired),
+    ateToday ? withinCalorieDesired(intakeKcal, calDesired) : null,
   );
 
   // Activity, a burn signed negative; none logged reads 0.
@@ -259,8 +257,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
     activityKcalSoFar >= actDesiredKcal,
   );
 
-  // Digestion (TEF): measured if logged, else the non-TEF share of intake. More is good on
-  // a cut, less on a bulk.
+  // Digestion (TEF): measured if logged, else the non-TEF share of intake (tefVerdict).
   const digKcal = tefKcalToday !== null
     ? Math.round(tefKcalToday)
     : Math.round(intakeKcal * (1 - tefDivisor()));
@@ -268,7 +265,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   setStatusValue(
     'today-status-digestion-value',
     `${-digKcal} / ${-digDesired} kcal`,
-    tefVerdict(digKcal, digDesired, isCut),
+    ateToday ? tefVerdict(digKcal, digDesired, isCut) : null,
   );
 
   // Balance and Δm run on Tune's selected BMR basis (from today's stored Derived cell);
@@ -308,7 +305,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   setStatusValue(
     'today-status-balance-value',
     balanceKcal !== null ? `${balanceKcal}${balanceDesiredKcal !== null ? ` / ${balanceDesiredKcal}` : ''} kcal` : '—',
-    balanceVerdict(balanceKcal, balanceDesiredKcal, isCut),
+    ateToday ? balanceVerdict(balanceKcal, balanceDesiredKcal, isCut) : null,
   );
 
   // Δm′: today's Balance and its desire, both converted at the same kcal/kg.
@@ -319,14 +316,22 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
     ? `${dmActual}${dmDesired !== null ? ` / ${dmDesired}` : ''} g`
     : '—');
 
-  // ETA: the plan's forecast (calcProjection), as on the Progress card.
-  const projection = calcProjection(entries);
-  const etaText = projection?.status === 'reached' ? '0 days'
-    : projection?.status === 'balance' ? (band?.contains(mBar) ? 'In band' : 'Out of band')
-    : projection?.status === 'ok'
-      ? `${projection.daysToHealthy} ${projection.daysToHealthy === 1 ? 'day' : 'days'} (${shortYearDate(isoFromDate(projection.etaDate))})`
-      : '—';
-  setMaskedText('today-status-eta-value', etaText);
+  setMaskedText('today-status-eta-value', etaText(entries));
+}
+
+// ETA: the plan's forecast (calcProjection), as on the Progress card. A day's Summary passes its
+// date, for the forecast as it stood then, from that day's own m̄.
+function etaText(entries, asOf = localIso()) {
+  const planMassKg = asOf === localIso() ? planBodyMassKg(entries)
+    : storedMassAsOf(asOf)?.m_avg ?? smoothedBodyMassKgOn(entries, asOf);
+  const projection = calcProjection(entries, asOf, planMassKg);
+  if (projection?.status === 'reached') return '0 days';
+  if (projection?.status === 'balance') {
+    return maintenanceBand(planMassKg)?.contains(storedMassAsOf(asOf)?.m_avg ?? planMassKg) ? 'In band' : 'Out of band';
+  }
+  if (projection?.status !== 'ok') return '—';
+  const days = projection.daysToHealthy;
+  return `${days} ${days === 1 ? 'day' : 'days'} (${shortYearDate(isoFromDate(projection.etaDate))})`;
 }
 
 // `desired` is a number or a preformatted band string. `tone`: 'income', 'expense' or 'neutral'.
@@ -584,35 +589,57 @@ function withinTwoWay(deviationKcal) {
   return r === null ? null : r >= DESIRED_GRADES.find((g) => g.name === 'Desired met').min;
 }
 
-// Status card and Physique verdicts: true green, false red, null muted.
-// A body mass: inside the maintenance band on a balance goal, else on the goal's side of healthy.
-function massVerdict(kg, isCut, band) {
+// Status card and Physique verdicts: true green, false red, 'caution' orange, null plain.
+const verdictTone = (good) => (good === 'caution' ? 'caution' : good ? 'income' : 'expense');
+
+// Losing on Fat loss: green at a safe pace; orange when flat (under the grades' Short step of the
+// planned pace, either way) or above the weekly ceiling by the Beat step; red when gaining.
+function fatLossPaceVerdict(gPerDay, kg) {
+  if (gPerDay === null || gPerDay === undefined || !(kg > 0)) return null;
+  const plannedKg = weeklyFatLossKgAt(kg);
+  const plannedG = ((plannedKg > 0 ? plannedKg : weeklyFatLossKgFromPct(WEEKLY_FAT_LOSS_PCT_FLOOR, kg)) * 1000) / 7;
+  const flat = DESIRED_GRADES.find((g) => g.name === 'Short of desired').min;
+  const r = -gPerDay / plannedG;
+  if (r <= -flat) return false;
+  const pctPerWeek = (-gPerDay * 7) / 1000 / kg * 100;
+  return r < flat || pctPerWeek > WEEKLY_FAT_LOSS_PCT_CEILING * DESIRED_GRADES[0].min ? 'caution' : true;
+}
+
+// A body mass: inside the maintenance band on a balance goal; on Fat loss, the pace until the
+// healthy mass is reached; else on the goal's side of healthy.
+function massVerdict(kg, isCut, band, gPerDay = null) {
   if (kg === null || kg === undefined) return null;
   if (isBalanceGoal()) return band ? band.contains(kg) : null;
   const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  if (bodyMassGoal() === 'fat-loss' && isCut && kg > healthyKg) return fatLossPaceVerdict(gPerDay, kg);
   return isCut ? kg <= healthyKg : kg >= healthyKg;
 }
 
 // The trend Δm (g/day): no drift on a balance goal (its slope is mostly water), else the goal's way.
-function massChangeVerdict(gPerDay, isCut, band, todayIso) {
+function massChangeVerdict(gPerDay, isCut, band, todayIso, kg) {
   if (gPerDay === null || gPerDay === undefined) return null;
   if (isBalanceGoal()) return band ? detectDrift(storedMassByDate(), band, todayIso) === null : null;
+  if (bodyMassGoal() === 'fat-loss' && isCut) return fatLossPaceVerdict(gPerDay, kg);
   return gPerDay === 0 ? null : (isCut ? gPerDay < 0 : gPerDay > 0);
 }
 
-// A day's balance: two-way off Fat loss; else at or past its desire (by sign without one).
+// A day's balance: two-way off Fat loss; else its desire, short of it by no more than the
+// intake tolerance (by sign without one).
 function balanceVerdict(balanceKcal, desiredKcal, isCut) {
   if (balanceKcal === null || balanceKcal === undefined) return null;
   if (intakeIsTarget()) return withinTwoWay(balanceKcal - (desiredKcal ?? 0));
-  if (desiredKcal !== null) return isCut ? balanceKcal <= desiredKcal : balanceKcal >= desiredKcal;
+  const tol = intakeToleranceKcal();
+  if (desiredKcal !== null) return isCut ? balanceKcal <= desiredKcal + tol : balanceKcal >= desiredKcal - tol;
   return isCut ? balanceKcal < 0 : balanceKcal > 0;
 }
 
-// TEF: two-way off Fat loss, in intake terms (TEF = f × intake); else more when cutting.
+// TEF: at or over its desire is always good, as food that costs more to digest. Under it, a miss on
+// a cut; off Fat loss only past the intake tolerance, in intake terms (TEF = f × intake).
 function tefVerdict(tefKcal, desiredKcal, isCut) {
   if (tefKcal === null || tefKcal === undefined) return null;
+  if (tefKcal >= desiredKcal) return true;
   if (intakeIsTarget()) return withinTwoWay((tefKcal - desiredKcal) / (1 - tefDivisor()));
-  return isCut ? tefKcal >= desiredKcal : tefKcal <= desiredKcal;
+  return !isCut;
 }
 
 // Caloric Intake's axis (health-chart-intake.js): headroom over the logged range, with a

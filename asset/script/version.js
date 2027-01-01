@@ -1,2 +1,2 @@
 // Written by script/version.cjs (post-commit hook); do not edit.
-const APP_VERSION = '11.18.0';
+const APP_VERSION = '11.19.0';

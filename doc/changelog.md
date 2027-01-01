@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.18.0** | feat(log): celebrate the rolling average, not one reading |
+| (this commit) | **11.19.0** | feat(home): judge body mass by pace and intake within its tolerance |
+| `6ccbd72` | **11.18.0** | feat(log): celebrate the rolling average, not one reading |
 | `007538d` | **11.17.0** | feat(home): draw progress in a calm blue |
 | `e8d7d49` | 11.16.1 | fix(style): make green, red, orange and muted text readable |
 | `849b9dc` | **11.16.0** | feat(home): say Today on the Log tile until the day is logged |

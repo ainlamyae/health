@@ -707,7 +707,7 @@ function intakeIsTarget() {
   return bodyMassGoal() !== 'fat-loss';
 }
 
-// ± kcal/day around a two-way target.
+// ± kcal/day around the desired intake.
 const INTAKE_TOLERANCE_KCAL_KEY = 'INTAKE_TOLERANCE_KCAL';
 const INTAKE_TOLERANCE_KCAL_DEFAULT = 150;
 
@@ -852,10 +852,11 @@ function getCalorieDesired(entries, massKg = planBodyMassKg(entries)) {
   };
 }
 
-// At-or-under a ceiling, at-or-over a floor, within ± tolerance of a target.
+// Under a ceiling, over a floor or around a target, each by no more than the tolerance.
 function withinCalorieDesired(kcal, desired) {
   if (desired.isTarget) return withinTwoWay(kcal - desired.kcal);
-  return desired.isMax ? kcal <= desired.kcal : kcal >= desired.kcal;
+  const tol = intakeToleranceKcal();
+  return desired.isMax ? kcal <= desired.kcal + tol : kcal >= desired.kcal - tol;
 }
 
 // Least squares; the intercept is for the Body Mass weekly trend, which evaluates the line.
@@ -1160,12 +1161,12 @@ function healthyJourneyProjection({ intakeKcal, bodyMassKg, heightCm, age, sex, 
 
 // The same trajectory from saved Setting, so it matches Tune while its boxes hold the
 // saved values. Null without a profile.
-function healthyProjectionFromSettings(entries, bodyMassKg, healthyKg) {
+function healthyProjectionFromSettings(entries, bodyMassKg, healthyKg, planKg = planBodyMassKg(entries)) {
   const { heightCm, age, sex, complete } = bmrProfileFromSettings();
   if (!complete) return null;
 
   return healthyJourneyProjection({
-    intakeKcal: getCalorieDesiredKcal(entries),
+    intakeKcal: getCalorieDesiredKcal(entries, planKg),
     bodyMassKg,
     heightCm,
     age,
@@ -1196,15 +1197,16 @@ function projectedBodyMassPoints(today, daysToHealthy, bodyMassAtDay, arrivalHea
   return projectedPoints;
 }
 
-function calcProjection(entries) {
+// As it stood on `asOf`, from that day's m̄ (`planKg`) and the readings up to it.
+function calcProjection(allEntries, asOf = localIso(), planKg = planBodyMassKg(allEntries)) {
+  const entries = asOf === localIso() ? allEntries : allEntries.filter((e) => e.date <= asOf);
   const bodyMassHealthy = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   // The figure only; also the intake level when nothing has been logged.
-  const calorieDesired = getCalorieDesiredKcal(entries);
+  const calorieDesired = getCalorieDesiredKcal(entries, planKg);
   const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayIso = isoFromDate(today);
+  const today = new Date(`${asOf}T00:00`);
+  const todayIso = asOf;
   const cutoffIso = isoFromDate(daysAfter(today, -PROJECTION_LOGGED_WINDOW_DAYS));
 
   const bodyMassEntries = bodyMassReadingsAscending(entries);
@@ -1215,9 +1217,9 @@ function calcProjection(entries) {
 
   const lastBodyMass = bodyMassEntries[bodyMassEntries.length - 1].amount;
   // m̄, as Tune uses, so the day count and ETA match it.
-  const planMass = planBodyMassKg(entries) ?? lastBodyMass;
+  const planMass = planKg ?? lastBodyMass;
 
-  const isDownward = bodyMassHealthyIsDownward(entries);
+  const isDownward = bodyMassHealthyIsDownward(entries, planKg);
   // Arriving is m̄ reaching the desired mass: m̄ already smooths out water days.
   const arrivalHealthy = bodyMassHealthy;
   // Past it is arrived too, not a plateau short of it.
@@ -1225,7 +1227,7 @@ function calcProjection(entries) {
 
   // The DESIRED plan wins whenever there's a profile — the same projection Tune prints, so
   // the forecast states the plan rather than recent behaviour (Calorie Balance shows that).
-  const healthyProjection = healthyProjectionFromSettings(entries, planMass, arrivalHealthy);
+  const healthyProjection = healthyProjectionFromSettings(entries, planMass, arrivalHealthy, planKg);
   if (healthyProjection !== null) {
     if (healthyProjection.status === 'reached') return { status: 'reached' };
 
