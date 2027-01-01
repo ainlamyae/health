@@ -48,6 +48,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 - **Range bars:** under each Total, on every device and every day, with nothing logged yet too: the Total over the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories (these need a body mass). The Total and its bar's figures are green when met, orange when partly met and red when missed; calories are purple when too low; carbohydrate is grey while under its band and red over it. Today, whatever is still short is blue.
 - **A past day** is judged by the [phase](plan.md) it was under, not today's.
 - **Summary:** the Summary card's rows worked out from the open form: m, m̄, Δm, BMI, TEI, TEF, AEE, SD, BMR, M, D, Δm′, ETA.
+  - **Marks:** the bars of Sleep, Consumption and Workout end in the same ones.
   - **Columns:** Name, Amount, Desire, Remain (Desire − Amount, blank once met), Unit and a mark: ✅ met, ⚠️ partly met or too low, ⏳ today and still short, ❌ missed.
   - **Δm′:** both Amount and Desire are D's in grams (÷ 7700 kcal/kg), so the row always reads as D does.
   - **No food logged:** TEI and TEF read 0, and D and Δm′ what the body burned so far, as on the Summary card; none has a colour or mark.
