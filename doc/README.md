@@ -21,7 +21,7 @@ Every Health doc, grouped by what you need: using a page, looking up a fact, or 
 | [Insight](guide/insight.md) | Six AI reads of your data, judged by your current goal and the phases before it |
 | [Activity](guide/activity.md) | Exercise plan as picture cards, with a rest timer, gym music and lock-screen controls |
 | [Meal](guide/meal.md) | Prepared meals, one card each, added to any day |
-| [Log](guide/log.md) | The daily log, its day form and the Micronutrient views |
+| [Log](guide/log.md) | The daily log, its day form with each line's figures beside it, and the Micronutrient views |
 | [Pantry](guide/pantry.md) | The ingredient catalogue, USDA lookup and label scan |
 | [Plan](guide/plan.md) | Your phases by start date, the plan's settings, and the arithmetic behind each desired figure |
 | [Today](guide/today.md) | The day's energy budget, macros, activity, sleep, progress and micronutrient gaps |
