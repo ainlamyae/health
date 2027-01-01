@@ -1856,10 +1856,19 @@
                     <input type="text" id="activity-rest" placeholder="e.g. 90 sec">
                 </label>
             </div>
-            <div class="form-row form-row-3">
-                <label>Load
-                    <input type="text" id="activity-weight" placeholder="e.g. 30kg">
+            <div class="form-row">
+                <label title="The weight you use now, logged with each day's line; days already logged keep theirs. Minus is help from the machine. Blank for none">Load
+                    <input type="text" id="activity-weight" placeholder="e.g. 110 lb, or -40 lb of help">
                 </label>
+                <label title="Each side: the number is one dumbbell, or the plates on one side. Total: all of it, as on a weight stack">Load Counts As
+                    <select id="activity-load-counts-as">
+                        <option value="">Auto — each side for dumbbells</option>
+                        <option value="Each side">Each side</option>
+                        <option value="Total">Total</option>
+                    </select>
+                </label>
+            </div>
+            <div class="form-row">
                 <label title="How long one rep or one step takes. Blank uses the pace on the Setting page. A sec or min activity carries its own time">Time per Unit
                     <input type="text" id="activity-unit-sec" placeholder="e.g. 3 sec">
                 </label>

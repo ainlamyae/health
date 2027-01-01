@@ -201,6 +201,7 @@ function activityGuessRowValues(guess) {
     '',
     '',
     '',
+    '',
   ];
 }
 
@@ -219,7 +220,7 @@ function makeSaveActivityGuessButton(guess) {
     onClick: async () => {
       try {
         if (!activityByName(guess.name)) {
-          await ensureActivityTimeColumn();
+          await ensureActivityColumns();
           await appendValues(ACTIVITIES_RANGE, [activityGuessRowValues(guess)], 'RAW');
         }
         await reloadActivitiesIntoPhysique(guess.name);

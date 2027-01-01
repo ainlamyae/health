@@ -2,14 +2,15 @@
 // one source for the plan table, the cards, METs, muscle groups and figures.
 //
 // Columns: Category · Group · Name · Unit · "Sets x Reps, Rest" · Image · MET ·
-// Muscle Group · Load (the sheet's Weight) · Weekly Desired · Time per Unit. Name is
+// Muscle Group · Load (the sheet's Weight) · Weekly Desired · Time per Unit · Load Counts As. Name is
 // the join key: it must match what the workout note lines carry.
 
 // Sheet row of the first catalogue entry; row 1 is the header.
 const ACTIVITY_FIRST_ROW = 2;
-const ACTIVITIES_RANGE = sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${ACTIVITY_FIRST_ROW}:K`);
-const ACTIVITY_COLUMN_COUNT = 11;
-const ACTIVITY_TIME_HEADER = 'Time per Unit';
+const ACTIVITIES_RANGE = sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${ACTIVITY_FIRST_ROW}:L`);
+const ACTIVITY_COLUMN_COUNT = 12;
+// The columns older sheets lack, by address.
+const ACTIVITY_ADDED_HEADERS = { K1: 'Time per Unit', L1: 'Load Counts As' };
 
 // Compendium 02054 general value, for a name the sheet doesn't price. Not
 // health-math.js's ACTIVITY_MET_FALLBACK, which is the daily activity's intensity.
@@ -87,7 +88,16 @@ function activityFromSheetRow(row, i) {
     weeklyDesired: activityCellNumber(row, 9),
     // Seconds one rep or step takes; null uses Setting's pace (activeSecondsForNoteLine).
     unitSec: activityCellNumber(row, 10),
+    // 'Each side', 'Total' or blank (loadIsEachSide).
+    loadCountsAs: activityCellText(row, 11),
   };
+}
+
+// Whether Load is one side's weight of two (a dumbbell in each hand, a bar's plates). Left blank, a
+// dumbbell's is.
+function loadIsEachSide(activity) {
+  if (!activity) return false;
+  return activity.loadCountsAs ? /^each/i.test(activity.loadCountsAs) : /dumbbell/i.test(`${activity.group} ${activity.name}`);
 }
 
 async function initActivities(forceRefresh = false) {
@@ -358,6 +368,7 @@ function openActivityForm(activity, duplicate = false) {
   setActivityField('image', activity?.image);
   setActivityField('muscle-group', activity?.muscleGroup);
   setActivityField('weight', activity?.weight);
+  setActivityField('load-counts-as', /^(each|total)/i.test(activity?.loadCountsAs ?? '') ? (loadIsEachSide(activity) ? 'Each side' : 'Total') : '');
   setActivityField('weekly-desired', activity?.weeklyDesired);
   setActivityField('unit-sec', Number.isFinite(activity?.unitSec) ? `${activity.unitSec} sec` : '');
   renderActivityImagePreview();
@@ -527,34 +538,37 @@ function readActivityFormFields() {
     activityFieldValue('weight'),
     weeklyDesired.value ?? '',
     unitSec.value ?? '',
+    activityFieldValue('load-counts-as'),
   ];
 
   return { ok: true, name, met: met.value, values };
 }
 
-// A sheet from before Time per Unit: widened to hold it (Sheets rejects writes past the
-// grid) and its header written, once per spreadsheet.
-let activityTimeColumnIn = null;
-async function ensureActivityTimeColumn() {
+// A sheet from before Time per Unit or Load Counts As: widened to hold them (Sheets rejects writes
+// past the grid) and their headers written, once per spreadsheet.
+let activityColumnsIn = null;
+async function ensureActivityColumns() {
   const spreadsheetId = getActiveSpreadsheetId();
-  if (activityTimeColumnIn === spreadsheetId) return;
+  if (activityColumnsIn === spreadsheetId) return;
   const metadata = await getSpreadsheetMetadata();
   const sheetId = findSheetId(metadata, CONFIG.SHEETS.ACTIVITIES);
   const { columnCount } = metadata.sheets.find((s) => s.properties.sheetId === sheetId).properties.gridProperties;
   if (columnCount < ACTIVITY_COLUMN_COUNT) {
     await batchUpdate([{ appendDimension: { sheetId, dimension: 'COLUMNS', length: ACTIVITY_COLUMN_COUNT - columnCount } }]);
   }
-  const header = sheetRange(CONFIG.SHEETS.ACTIVITIES, 'K1');
-  if (!(await getValues(header, VALUE_PARAMS)).values?.[0]?.[0]) await updateValues(header, [[ACTIVITY_TIME_HEADER]], 'RAW');
-  activityTimeColumnIn = spreadsheetId;
+  for (const [cell, title] of Object.entries(ACTIVITY_ADDED_HEADERS)) {
+    const header = sheetRange(CONFIG.SHEETS.ACTIVITIES, cell);
+    if (!(await getValues(header, VALUE_PARAMS)).values?.[0]?.[0]) await updateValues(header, [[title]], 'RAW');
+  }
+  activityColumnsIn = spreadsheetId;
 }
 
 // Writes `values` over editingActivityRow, or appends a new row. RAW: nothing is a
 // date or formula, so "3-4" or "-20 lbs" stays as typed.
 async function saveActivityFormFields(values) {
-  await ensureActivityTimeColumn();
+  await ensureActivityColumns();
   if (editingActivityRow !== null) {
-    await updateValues(sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${editingActivityRow}:K${editingActivityRow}`), [values], 'RAW');
+    await updateValues(sheetRange(CONFIG.SHEETS.ACTIVITIES, `A${editingActivityRow}:L${editingActivityRow}`), [values], 'RAW');
   } else {
     await appendValues(ACTIVITIES_RANGE, [values], 'RAW');
   }
