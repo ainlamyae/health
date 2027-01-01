@@ -32,7 +32,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
   - **Hover:** `Protein: 480 kcal (120 g)` per segment.
 - **Protein, Dietary Fiber, Fat and Carbohydrate Intake:** daily grams against a shaded desired band; grams on the right axis, kcal on the left.
 - **Physical Activity:** stacked minutes per activity type (Strength, Cardio, NEAT, …) with a graded burn dot per day.
-- **Sleep:** a floating bar from bed to wake per night on a clock axis (right), graded by hours ÷ desired sleep.
+- **Sleep:** a floating bar from bed to wake per night on a clock axis (right), graded by hours ÷ that day's desired sleep.
   - **Deprivation Effect dot** (left axis, kcal): green at a full night, through amber to full red at 60 kcal/day.
   - **L_p-Day Average Bed & Wake:** two smoothed clock-time lines.
 - **Protein Source Rotation:** one bar per Pantry Group: protein eaten in range, stacked by ingredient, with a red tick at its desired share.

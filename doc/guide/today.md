@@ -7,7 +7,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## At a glance
 
 - **Where:** on the home page (`/`), under the tiles.
-- **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Status, Consumption, Physical Activity and Sleep side by side; Micronutrient Gaps, full width, last.
+- **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Sleep, Consumption and Activity beside Summary; Micronutrient Gaps, full width, last.
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, orange when partly met or when body mass moves too slowly or too fast, blue when it is today's and can still be met, and plain when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Log tile shows a **Today** badge until today has a Physique row, every day of the week.
@@ -15,7 +15,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 ## What it shows
 
-- **Status:** today's whole energy budget, top to bottom; each row reads `today / desired unit`.
+- **Summary:** today's whole energy budget, top to bottom; each row reads `today / desired unit`.
 
 | Row | Meaning | Example |
 |---|---|---|
@@ -36,8 +36,8 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`; with no food logged, TEI, TEF and D have no colour.
 - **Row hovers:** each row's tooltip spells out its short label.
 - **Consumption:** the same bars as on the day's [Log](log.md) form, one to one: **Cal** (calories), **Pro** (protein), **DF** (dietary fiber), **Fat**, **Crb** (carbohydrate) and **TEF** (thermic effect of food), each against its desired figure or range (`53 / 112~154 g`), which is marked on the bar. Every bar ends a quarter past its maximum. Hover or tap a row for what is still to go.
-- **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
-- **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
+- **Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
+- **Sleep:** the Log form's three bars: **Window** (bed–wake over the desired one, `1:16-8:58 / 23:00-7:00`), **Duration** and **SD**, against [Setting → Sleep](setting.md#sleep).
 - **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
   - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ (`80 kg`) at the end of the fill, and a hollow diamond (◇) marks the latest reading. A reading past an end of the bar isn't drawn.
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
@@ -77,7 +77,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Physique tab:** Date, Body Mass, Derived, Bed, Wake, TEI, Protein, Dietary Fiber, Fat, Carbohydrate, TEF, Workout, Duration, AEE.
 - **Nutrition tab:** each ingredient's Micronutrients panel, for the Micronutrient Gaps card.
-- **Setting tab:** today's phase and the plan's settings (`TUNE_JSON`), the daily amounts saved by DRI (`DRI_MICRO_JSON`), and your supplements (`PROFILE_JSON`).
+- **Setting tab:** today's phase and the plan's settings (`PLAN_JSON`), the daily amounts saved by DRI (`DRI_MICRO_JSON`), and your supplements (`PROFILE_JSON`).
 - **Columns in full:** see [Data model](../reference/data-model.md).
 
 ## Code

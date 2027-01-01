@@ -81,7 +81,7 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 - **m̄:** the mean of body-mass readings over the L_p days ending at the newest reading before today.
 - **Start dates:** two phases can't start on one day; days before the first phase use the first.
 - **Saved values first:** τ, s and f open as saved. One never saved opens on your L_p-day logged average ending yesterday, else on its default.
-- **Shared by every phase:** the profile, the BMR and lean-mass choices, adaptation, TEF and DRI's rules. The rest is each phase's own.
+- **Shared by every phase:** the profile, sleep, the BMR and lean-mass choices, adaptation, TEF and DRI's rules. The rest is each phase's own.
 - **MET:** read from the Walk row of the Activity tab; the box is a what-if only and Save doesn't write it.
 - **Intake:** TEI = (BMR + AEE − D) ÷ (1 − f), since TEF is a share of the intake being solved for.
 - **Sleep:** sleeping s hours, short of the desired sleep, needs a bigger deficit for the same fat loss (γ % per hour short).
@@ -120,7 +120,8 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 ## Data
 
 - **Setting tab (written by Save):**
-  - `TUNE_JSON`: `goals`, your phases, each with its start date, goal, healthy body mass, rate, activity, sleep, pin and macro grams; `parameters`, the BMR and lean-mass choices, adaptation, TEF and the glycogen swing; and `macro_rules`, DRI's rules;
+  - `PLAN_JSON`: `goals`, your phases, each with its start date, goal, healthy body mass, rate, activity, pin and macro grams; `parameters`, the BMR and lean-mass choices, adaptation, TEF and the glycogen swing; and `macro_rules`, DRI's rules;
+  - `SLEEP_JSON`: s and γ, beside [Sleep](setting.md)'s times;
   - `PROFILE_JSON`: sex, birth date, height and girths.
 - **Physique tab:** body-mass history; 🔄 Update rewrites each day's Derived cell.
 - **Keys in full:** see [Configuration](../development/configuration.md) and [Data model](../reference/data-model.md).

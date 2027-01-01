@@ -7,7 +7,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 ## At a glance
 
 - **Address:** `/setting/`, opened from its tile or the sidebar.
-- **Five pages, by their icons:** 🎛️ [Plan](plan.md) (`/setting/plan/`), 🎯 [DRI](dri.md) (`/setting/dri/`), 💪 Activity (`/setting/activity/`), 🖥️ Display (`/setting/display/`) and 🤖 AI (`/setting/ai/`). The spreadsheet itself is renamed or switched from the account menu.
+- **Six pages, by their icons:** 🎛️ [Plan](plan.md) (`/setting/plan/`), 🎯 [DRI](dri.md) (`/setting/dri/`), 💪 Activity (`/setting/activity/`), 🌙 Sleep (`/setting/sleep/`), 🖥️ Display (`/setting/display/`) and 🤖 AI (`/setting/ai/`). The spreadsheet itself is renamed or switched from the account menu.
 - **Changes apply live:** a saved setting takes effect without a reload.
 - **New here:** fill in your sex, age and height in **Plan**, then your keys in **AI**.
 - **Plan and DRI** save most of the rest for you.
@@ -18,7 +18,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 - **AI:** the AI provider, the chosen one's API key and models, and the USDA key, with a link to get each key. Keys are hidden until 👁️.
 
 - **Activity:** every activity of the [Activity](activity.md) plan in one table, grouped by Category then Group.
-  - **Desired Activity:** the card on top: τ, MET, κ, ε and the AEE they give, as in force today. [Plan](plan.md) changes them; MET is the table's **Walk** row.
+  - **Desired Activity:** the card on top: [Plan](plan.md)'s τ, MET, κ and AEE, to change and save with 💾. τ and AEE follow each other. MET is saved to the table's **Walk** row; ε is a constant.
   - **Logging** is on the Activity page's cards, not here.
   - **Columns:** Category, Group, Activity, then Muscle Group, Load, Amount and Rest where any row uses them; a phone leaves out Category and Muscle Group. A line marks each change of Group.
   - **Amount:** sets × reps (`3 x 10`) or a single amount (`10000 step`, `30 min`).
@@ -26,7 +26,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
   - **Appearance:** Same as device (the default), Light or Dark; the paper follows it on this device too.
   - **Icons per Row:** Auto (the default) fits as many as the screen has room for; or a fixed number, 3 to 12. A screen too narrow for it shows as many as fit.
   - **Pages:** the home page's icons and the sidebar. Setting can move but always shows.
-  - **Home Cards:** Progress, Body Mass, Status, Consumption, Physical Activity, Sleep and Micronutrient Gaps.
+  - **Home Cards:** Progress, Body Mass, Sleep, Consumption, Activity, Summary and Micronutrient Gaps.
   - **Bottom Bar:** 📍 Today, which keeps its line in the sidebar.
   - **Hiding only tidies the screen:** a hidden page still opens by its address, and no data or figure changes.
 
@@ -34,14 +34,25 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 |---|---|---|
 | AI | `/setting/ai/` | `AI_JSON` |
 | Display | `/setting/display/` | `DISPLAY_JSON` |
-| Activity | `/setting/activity/` | None: the Activity tab |
-| Plan | `/setting/plan/` | `TUNE_JSON`, `PROFILE_JSON` |
-| DRI | `/setting/dri/` | `DRI_MICRO_JSON`, `TUNE_JSON`, `PROFILE_JSON` |
+| Activity | `/setting/activity/` | `PLAN_JSON`, and the Activity tab |
+| Sleep | `/setting/sleep/` | `SLEEP_JSON`, `WIDGET_DEFAULT_CITY` |
+| Plan | `/setting/plan/` | `PLAN_JSON`, `SLEEP_JSON` (s and γ), `PROFILE_JSON` |
+| DRI | `/setting/dri/` | `DRI_MICRO_JSON`, `PLAN_JSON`, `PROFILE_JSON` |
 
 - **Not shown:** Insight's saved answers (`INSIGHT_<MODE>_JSON`) stay in the sheet, for Insight; so does any row the app doesn't use, such as another app's in a shared sheet.
-- **Plan was Plan:** `/setting/tune/` leads to it, and its row is still `TUNE_JSON`.
+- **Plan's old name:** `/setting/tune/` leads to it, and a sheet's `TUNE_JSON` row is renamed `PLAN_JSON` at the next save.
 - **Old addresses:** `/setting/profile/`, `/setting/responses/` and `/setting/health/` open Setting.
 - **Secrets:** API keys are hidden; 👁️ shows one, 🙈 hides it.
+
+## Sleep
+
+- **Sleep Deprivation:** [Plan](plan.md)'s s and γ, to change and save here too, and the SD they give. A blank s is your desired sleep.
+- **Working Days and Days Off:** a bed and a wake time each; their hours follow.
+- **Working Week:** the days you work. A night counts for the day you wake up on, so Friday's into Saturday is a day off's.
+- **Local Days Off:** type your city and pick a suggestion, or 📍 finds it from your browser's location. Its province's public days off take the Days Off times. New Year's Day, Canada Day, Christmas Day and Boxing Day (Ontario) on a weekend also give the next free weekday. The city is the sheet's `WIDGET_DEFAULT_CITY`, which [Ledger](https://github.com/ainlamyae/ledger)'s weather and clock use too; with none saved it is Waterloo, ON.
+- **Tolerance:** minutes from the desired bed or wake time that are still green (30); up to twice that is orange, further is red.
+- **Desired hours:** the day's own, for Duration, SD and the Sleep chart; [Plan](plan.md) uses the week's average. With nothing saved they are 8.
+- **Saved on its own:** all of it but the city is one row, `SLEEP_JSON`, apart from the plan and its phases. It holds for every day, so saving new times recalculates SD for the logged days too.
 
 ## Actions
 
@@ -73,6 +84,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 |---|---|
 | `asset/script/setting.js` | The AI page's boxes, the form, default notes and hidden keys |
 | `asset/script/health-activity-catalogue.js` | The Activity page's table and form |
+| `asset/script/health-sleep.js` | The Sleep page, the schedule and the sleep bars |
 | `asset/script/display.js` | The Display page, and the home page's order and hidden items |
 | `asset/script/setting-group.js` | The JSON rows: which key goes where, and reading and writing them |
 

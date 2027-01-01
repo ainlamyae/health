@@ -69,7 +69,7 @@ Insight sends a chosen slice of your Health data to an AI model and shows its re
 
 - **Physique, Nutrition and Activity tabs:** the logged days, ingredients and exercises for the range.
 - **Setting tab:**
-  - read: `TUNE_JSON`, `PROFILE_JSON`, `DRI_MICRO_JSON` and `AI_JSON`;
+  - read: `PLAN_JSON`, `SLEEP_JSON`, `PROFILE_JSON`, `DRI_MICRO_JSON` and `AI_JSON`;
   - written: each mode's last answer and time (`INSIGHT_<MODE>_JSON`, with `LAST_RESULT` and `LAST_GENERATED_AT`).
 - **Columns and keys in full:** see [Data model](../reference/data-model.md) and [Configuration](../development/configuration.md).
 

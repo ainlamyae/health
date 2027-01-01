@@ -30,8 +30,12 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 | AEE | Activity Energy Expenditure (kcal) |
 
 - **Today's row:** tinted green.
-- **Log form:** three cards, always shown on every day: Day, Consumption and Workout.
-  - **Day:** Date, Body Mass, Bed, Wake; the sleep duration updates live as you type.
+- **Log form:** four cards, always shown on every day: Day, Sleep, Consumption and Workout.
+  - **Day:** Date and Body Mass.
+  - **Sleep:** Bed and Wake, then three bars that follow as you type, read against [Setting → Sleep](setting.md#sleep).
+    - **Window:** bed to wake over the desired window (the green band). Green when both are on time, orange a little off, red further.
+    - **Duration:** hours slept over the desired hours.
+    - **SD:** the Sleep Deprivation Effect; it needs a body mass and a profile.
   - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type. Beside each line: its Amount, Cal, Pro, DF, Fat, Crb, TEF and source.
     - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
   - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, Load, MET, Dur, Cal and source.
@@ -43,11 +47,11 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **Narrow screens:** figures wider than the space left scroll sideways; the names stay.
 - **Range bars:** under each Total, on every device and every day, with nothing logged yet too: the Total over the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories (these need a body mass). The Total and its bar's figures are green when met, orange when partly met and red when missed; calories are purple when too low; carbohydrate is grey while under its band and red over it. Today, whatever is still short is blue.
 - **A past day** is judged by the [phase](plan.md) it was under, not today's.
-- **Summary:** the Status card's rows worked out from the open form: m, m̄, Δm, BMI, TEI, TEF, AEE, SD, BMR, M, D, Δm′, ETA.
+- **Summary:** the Summary card's rows worked out from the open form: m, m̄, Δm, BMI, TEI, TEF, AEE, SD, BMR, M, D, Δm′, ETA.
   - **Columns:** Name, Amount, Desire, Remain (Desire − Amount, blank once met), Unit and a mark: ✅ met, ⚠️ partly met or too low, ⏳ today and still short, ❌ missed.
   - **Δm′:** both Amount and Desire are D's in grams (÷ 7700 kcal/kg), so the row always reads as D does.
-  - **No food logged:** TEI and TEF read 0, and D and Δm′ what the body burned so far, as on the Status card; none has a colour or mark.
-  - **ETA:** as it stood on that day: counted from its date, its rolling average m̄ and its phase. Today's is the Status card's.
+  - **No food logged:** TEI and TEF read 0, and D and Δm′ what the body burned so far, as on the Summary card; none has a colour or mark.
+  - **ETA:** as it stood on that day: counted from its date, its rolling average m̄ and its phase. Today's is the Summary card's.
 - **Micronutrient Gaps:** after the Summary, the nutrients this day falls short of, updated by Calculate; with nothing eaten, every minimum but what your supplements cover. The same rows as the home page's card, for one day.
 - **🧬 Micronutrient:** a day's real nutrient totals: Nutrient, Amount, Supp / day, Ideal / day, then the unit once.
 

@@ -67,7 +67,7 @@ An adjusted vitamin C, iron or zinc is held at its upper limit.
 | `kind` | `floor` (get enough), `ceiling` (stay under) or `reference` (shown, not flagged); EPA and DHA always count as `floor` |
 | `custom` | Which of `amount` and `max` you typed or cleared yourself |
 
-The rules, with your own LBM and TEI, and their gram bands go in `TUNE_JSON`, with today's phase, and the conditions, low threshold (`nutrient_gap_pct`) and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving Plan recalculates the four bands on these rules. Sex, age and height are shared with Plan.
+The rules, with your own LBM and TEI, and their gram bands go in `PLAN_JSON`, with today's phase, and the conditions, low threshold (`nutrient_gap_pct`) and supplements in `PROFILE_JSON`; Save writes every condition shown, at its default too. Saving Plan recalculates the four bands on these rules. Sex, age and height are shared with Plan.
 
 ## Sources
 
