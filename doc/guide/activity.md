@@ -32,7 +32,7 @@ Activity is your exercise plan, as picture cards or as one table, with quick log
 - **➕ Add:** opens a blank activity form.
 - **📝 Log (a group's page):** tap cards (or their corner tick) to pick them, then it saves them straight into today's Physique row, with an undo toast.
   - Needs a body mass on record; cards already logged today are green and can't be picked again.
-  - **Rest timer:** after logging one card (its first set done), the bottom bar counts the rest down (⏱️), beeps three times (at 2, at 1, then longer and higher at zero; an Android phone vibrates with each, an iPhone lets no website do so), waits out the next set (💪, sets × reps at the usual seconds per rep), then rests again, up to the last set. Tap it to stop.
+  - **Rest timer:** after logging one card (its first set done), the bottom bar counts the rest down (⏱️), beeps three times (at 2, at 1, then longer and higher at zero; an Android phone vibrates with each, an iPhone lets no website do so), waits out the next set (💪, sets × reps at the usual seconds per rep), then rests again, up to the last set. Tap it to stop; it asks first.
     - It follows you between the app's pages and keeps the screen on; a reload, Paper, Privacy or Copyright ends it.
     - Several cards logged together, or one with no sets or no rest, start none.
   - **🎵 Music:** on Activity and on a group's page, plays the songs of `asset/music/` in random order, each once before any repeats; ⏸️ pauses and 🎵 goes on where it stopped.

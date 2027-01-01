@@ -76,13 +76,18 @@ function restTone(hz, from, sec) {
   return tone;
 }
 
-// Tapped, or another activity logged: beeps still to come are dropped.
+// Stopped, or another activity logged: beeps still to come are dropped.
 function cancelRestTimer() {
   stopRestTimer();
   restCues.forEach(clearTimeout);
   navigator.vibrate?.(0);
   restTones.forEach((tone) => tone.stop());
   restTones = [];
+}
+
+// A tap asks first, as a delete does, so a slip of the finger doesn't end it.
+function confirmStopRestTimer() {
+  if (confirm(`Stop the countdown for ${restTimer.name}?`)) cancelRestTimer();
 }
 
 // One set's seconds, as Calculate counts them (activeSecondsForNoteLine).
@@ -184,7 +189,7 @@ function showRestTimer({ kind, set, endsAt }, now) {
     btn.id = 'rest-timer-btn';
     btn.className = 'btn rest-timer';
     btn.append(document.createElement('strong'), document.createElement('span'));
-    btn.addEventListener('click', cancelRestTimer);
+    btn.addEventListener('click', confirmStopRestTimer);
   }
   const bar = document.querySelector('.action-bar');
   if (bar && btn.parentElement !== bar) {

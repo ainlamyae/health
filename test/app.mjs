@@ -675,7 +675,7 @@ const GROUPS = {
     await t.eval(`(ahead += restTimer.phases[restTimer.at].endsAt - Date.now() + 500, true)`); await t.until(`!restTimer`);
     t.check('woken late, only the last beep sounds', await t.eval('toneCount === 1'));
     t.check('the last beeps, and the timer is gone', await t.eval(`beeps === 2 && !$('#rest-timer-btn')`));
-    t.check('a run has no timer, and a tap stops one', await t.eval(`(() => { startRestTimer({ name: 'Run', restSec: null, quantity: { minutes: 30 } }); const none = !restTimer; startRestTimer(activityByName('Plank')); const held = restTimer.phases[1].endsAt - restTimer.phases[0].endsAt === 45000; $('#rest-timer-btn').click(); return none && held && !restTimer && !$('#rest-timer-btn'); })()`));
+    t.check('a run has no timer, and a tap stops one only once confirmed', await t.eval(`(() => { startRestTimer({ name: 'Run', restSec: null, quantity: { minutes: 30 } }); const none = !restTimer; startRestTimer(activityByName('Plank')); const held = restTimer.phases[1].endsAt - restTimer.phases[0].endsAt === 45000; const kept = window.confirm; const asked = []; window.confirm = (text) => { asked.push(text); return asked.length > 1; }; try { $('#rest-timer-btn').click(); const runs = !!restTimer && shown('#rest-timer-btn'); $('#rest-timer-btn').click(); return none && held && runs && asked.length === 2 && /Plank/.test(asked[0]) && !restTimer && !$('#rest-timer-btn'); } finally { window.confirm = kept; } })()`));
     t.check('no script errors', !t.errors.length || console.log(t.errors));
   },
   async crumb(t) {
