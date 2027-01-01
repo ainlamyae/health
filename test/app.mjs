@@ -158,10 +158,25 @@ const GROUPS = {
     await t.open('meal/'); await t.loaded();
     t.check('a new user has no meals yet', await t.eval(`shown('#meal-empty') && $('#meal-date').value === localIso() && !document.querySelector('.meal-card')`));
     await t.click('#add-meal-btn'); await t.until(`shown('#physique-form')`);
-    t.check('➕ asks only for Consumption', await t.eval(`$('#physique-day-title').textContent === 'Meal' && location.pathname === '/meal/add/' && shown('#physique-consumption') && !['#physique-date', '#physique-body-mass', '#physique-bedtime', '#physique-workout', '#physique-derived', '#physique-micro-gaps'].some(shown)`));
+    t.check('➕ asks only for Consumption', await t.eval(`[...document.querySelectorAll('#physique-form > .card')].filter((e) => e.checkVisibility()).map((e) => e.querySelector('h3').textContent).join() === 'Consumption,Micronutrient' && location.pathname === '/meal/add/' && shown('#physique-consumption') && !['#physique-date', '#physique-body-mass', '#physique-bedtime', '#physique-workout', '#physique-derived', '#physique-micro-gaps'].some(shown)`));
     await t.set('#physique-consumption', '100g Chicken Breast\n50g Almond'); await calculate();
     const priced = await t.eval(total('#physique-calc-breakdown'));
     await t.shot('meal-form');
+    await t.phone(); await sleep(300); await t.shot('meal-form-phone');
+    t.check('the card fits a phone', await t.eval(`document.documentElement.scrollWidth <= innerWidth + 1 && (() => { const w = $('#meal-micro-card .table-responsive'); return w.scrollWidth <= w.clientWidth + 1; })()`));
+    await t.cdp('Emulation.clearDeviceMetricsOverride'); await sleep(200);
+    // Its Micronutrient card: the food alone, richest first.
+    const micro = await t.eval(`(() => { const kept = currentSettings, entries = ['Chicken Breast', 'Almond'].map((n) => findNutritionEntry(n)), old = entries.map((e) => e.micronutrients);
+      const panel = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).map(([k, [amount, unit]]) => [k, { amount, unit }])));
+      const read = () => { updatePhysiqueSleepDuration(); return { rows: [...$('#meal-micro-body').rows].map((r) => [r.cells[0].firstChild.textContent, r.querySelector('.nutrient-level-bar')?.title, r.cells[2]?.textContent, r.cells[3]?.textContent].join('|')), pct: [...document.querySelectorAll('#meal-micro-body .nutrient-level-bar')].map((b) => Number(b.style.getPropertyValue('--level-pct'))), missing: $('#meal-micro-missing').textContent, text: $('#meal-micro-card').textContent, tones: document.querySelectorAll('#meal-micro-card :is(.nutrient-gap, .nutrient-level-mild, .nutrient-level-severe)').length, sources: $('#meal-micro-body td').title }; };
+      try { currentSettings = { ...kept, DAILY_SUPPLEMENTS: JSON.stringify({ 'Zinc, Zn': { unit: 'mg', amount: 50 }, 'Vitamin C, total ascorbic acid': { unit: 'mg', amount: 500 } }) };
+        entries[0].micronutrients = panel({ 'Magnesium, Mg': [20, 'mg'], 'Zinc, Zn': [1, 'mg'], 'Alanine': [1, 'g'], 'Protein': [22, 'g'], 'Fiber, total dietary': [5, 'g'], 'Water': [60, 'g'], 'Total lipid (fat)': [4, 'g'] }); entries[1].micronutrients = panel({ 'Magnesium, Mg': [270, 'mg'], 'Vitamin E (alpha-tocopherol)': [25, 'mg'] }); const both = read(); const day = aggregateMicronutrientIntake(null, null, [parsePhysiqueBreakdown(physiqueField('breakdown').value)]).nutrients.find((n) => n.name === 'Zinc, Zn').total;
+        entries[0].micronutrients = ''; const one = read(); entries[1].micronutrients = ''; return { both, day, one, none: read() }; }
+      finally { currentSettings = kept; entries.forEach((e, i) => { e.micronutrients = old[i]; }); } })()`);
+    t.check('its Micronutrient card follows Consumption', await t.eval(`shown('#meal-micro-card') && $('#physique-calc-breakdown').nextElementSibling === $('#meal-micro-card') && !shown('#physique-micro-gaps-card')`));
+    t.check('it has the food\'s own nutrients, richest first, without the supplements', micro.both.rows.length === 3 && /^Vitamin E.*\|83% of a day's need\|12\.5\|mg$/.test(micro.both.rows[0]) && /^Magnesium.*\|155\|mg$/.test(micro.both.rows[1]) && /^Zinc.*\|1\|mg$/.test(micro.both.rows[2]) && micro.day > 50 && micro.both.pct.every((p, i, all) => !i || p <= all[i - 1]) || console.log(micro));
+    t.check('with no ideal, supplement or shortage', !/ideal|supp/i.test(micro.both.text) && micro.both.tones === 0 && micro.both.missing === '' || console.log(micro.both));
+    t.check('a food with no nutrients is named, and none at all says so', /: Chicken Breast$/.test(micro.one.missing) && micro.one.rows.length === 2 && /None of these foods/.test(micro.none.rows[0]) && !micro.none.missing || console.log(micro.one, micro.none));
     await t.click('#physique-form button[type="submit"]'); await t.until(`${rows}.length === 2`); await sleep(600);
     const meal = await t.eval(`${rows}[1]`);
     t.check('it is saved in the Physique tab with no date, mass, sleep or workout', await t.eval(`(() => { const p = allPhysiqueEntries[0]; return !p.date && p.bodyMass === null && !p.workout && p.caloriesIn > 300; })()`) || console.log(meal));
@@ -203,10 +218,10 @@ const GROUPS = {
     t.check('a day\'s form is whole again', await t.eval(`shown('#physique-date') && shown('#physique-derived') && !$('#physique-pattern-btn')`));
     await t.open('meal/1/'); await t.loaded(); await t.until(`shown('#physique-form')`);
     t.check('a meal\'s address opens it', await t.eval(`!shown('#physique-date') && $('#physique-consumption').value.includes('Almond')`));
-    await t.open('meal/'); await t.loaded(); await t.until(`!!document.querySelector('.meal-card')`);
-    await t.eval(`(${card(0, '[title="Micronutrient"]')}.click(), true)`); await sleep(900);
-    t.check('🧬 shows the meal\'s nutrients', await t.eval(`location.pathname === '/micronutrient/1/' && document.body.innerText.includes('Calcium')`) || console.log(await t.eval('location.pathname')));
+    await t.click('#physique-form-micro-btn'); await sleep(900);
+    t.check('its 🧬 shows every nutrient', await t.eval(`location.pathname === '/micronutrient/1/' && document.body.innerText.includes('Calcium')`) || console.log(await t.eval('location.pathname')));
     await t.phone(); await t.open('meal/'); await t.loaded(); await t.until(`!!document.querySelector('.meal-card')`);
+    t.check('a card has ✏️ and 🗑️, no 🧬', await t.eval(`!${card(0, '[title="Micronutrient"]')} && !!${card(0, '[title="Edit"]')} && !!${card(0, '[title="Delete"]')}`));
     t.check('it fits a phone', await t.eval(`document.documentElement.scrollWidth <= innerWidth`));
     await t.click('.meal-check'); await t.shot('meal-phone');
     await t.eval(`(${card(0, '[title="Delete"]')}.click(), true)`); await sleep(600);
@@ -1812,7 +1827,7 @@ const GROUPS = {
     t.check('Fat loss: body mass by pace: safe, flat, gaining, too fast, unknown', out.pace === 'true,true,caution,caution,caution,false,true,caution,null' && out.change === 'true,caution,false' || console.log(out));
     t.check('and green once the healthy mass is reached', out.there === 'true,true');
     await t.eval(`(openPhysiqueForm(null, { date: isoFromDate(daysAfter(new Date(), -3)) }), true)`); await sleep(600);
-    t.check('a past day\'s form shows Day, Sleep, Consumption and Workout, with nothing to open', await t.eval(`[...document.querySelectorAll('#physique-form > .card > h3')].map((e) => e.textContent).slice(0, 4).join() === 'Day,Sleep,Consumption,Workout' && ['#physique-body-mass', '#physique-consumption', '#physique-workout'].every((q) => shown(q)) && !$('#physique-form details')`)); await t.shot('log-past-day');
+    t.check('a past day\'s form shows Day, Sleep, Consumption and Workout, with nothing to open', await t.eval(`[...document.querySelectorAll('#physique-form > .card > h3')].filter((e) => e.checkVisibility()).map((e) => e.textContent).slice(0, 4).join() === 'Day,Sleep,Consumption,Workout' && ['#physique-body-mass', '#physique-consumption', '#physique-workout'].every((q) => shown(q)) && !$('#physique-form details')`)); await t.shot('log-past-day');
     const lines = (id, n) => t.eval(`(() => { const box = $('#physique-${id}'); const s = getComputedStyle(box); const line = parseFloat(s.lineHeight); return Math.abs(box.offsetHeight / line - ${n}) < .05 && box.scrollHeight <= box.clientHeight + 1 ? 'fits' : box.offsetHeight + '/' + line; })()`);
     const heights = `['date', 'body-mass', 'bedtime', 'wake-time'].map((id) => $('#physique-' + id).offsetHeight).join()`;
     const small = await t.eval(heights);
