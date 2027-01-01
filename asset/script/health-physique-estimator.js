@@ -738,7 +738,7 @@ function appendTableRow(tbody, className, cells) {
   return tr;
 }
 
-// A breakdown's rows and its Total, which uses the given `total` (calories, protein, tef),
+// A breakdown's rows and its Total, which uses the given `total` (calories, protein and any other it has),
 // not a re-sum of rounded rows. `lastCell(row)` adds a last column (none on a meal's card) and keeps
 // one row per line; a meal's card adds the same food up. Returns each row and the line it prices.
 function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
@@ -788,9 +788,7 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     amountCell(totalAmount),
     totalCell(total.calories),
     totalCell(total.protein),
-    totalCell(totals.fiber),
-    totalCell(totals.fat),
-    totalCell(totals.carbohydrate),
+    ...['fiber', 'fat', 'carbohydrate'].map((key) => totalCell(total[key] ?? totals[key])),
     total.tef ?? totals.tef ? macroCell(total.tef ?? totals.tef, 0) : makeCell(unmeasured),
     ...(lastCell ? [makeCell('')] : []),
   ]);
@@ -822,10 +820,10 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
   const tbody = document.getElementById(`${form}-calc-breakdown-body`);
   tbody.innerHTML = '';
 
-  // TEF's total is rounded once from the day's raw digestion cost (physiqueField),
-  // not re-summed from rows already rounded for display — else the two drift apart.
-  const tef = form === 'physique' ? physiqueFieldNumber('tef') : null;
-  const lineRows = appendBreakdownRows(tbody, breakdown, { calories: totalCalories, protein: totalProtein, tef },
+  // The day's own totals, which Save writes and the home page reads: re-summed from rows
+  // already rounded for display, the two would drift apart.
+  const dayTotals = form !== 'physique' ? {} : Object.fromEntries(OPTIONAL_TOTAL_KEYS.map((key) => [key, physiqueFieldNumber(key)]));
+  const lineRows = appendBreakdownRows(tbody, breakdown, { calories: totalCalories, protein: totalProtein, ...dayTotals },
     (row) => sourceCell(row, breakdown, totalCalories, totalProtein, form));
 
   // Keeps the Breakdown field in step with every redraw (e.g. after 💾); an empty one is left alone,

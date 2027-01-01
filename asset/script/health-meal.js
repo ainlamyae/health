@@ -68,6 +68,9 @@ function makeMealCard(meal, ticked) {
     const totals = breakdownTotals(breakdown);
     appendBreakdownRows(body, breakdown, {
       calories: meal.caloriesIn ?? totals.calories, protein: meal.proteinIn ?? totals.protein, tef: meal.tef,
+      fiber: meal.fiber,
+      fat: meal.fat,
+      carbohydrate: meal.carbohydrate,
     });
   } else {
     body.append(renderEmptyRow(head.querySelectorAll('th').length, 'Not calculated yet: open ✏️, then 🧮 and 💾.'));

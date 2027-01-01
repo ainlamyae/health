@@ -175,14 +175,15 @@ function updatePhysiqueDayFigures(sleepHours) {
   const maintenanceKcal = bmrShown !== undefined ? -Math.round(bmrShown + day.caloriesOut) : null;
   show('physique-maintenance', maintenanceKcal);
 
-  // The day's macros off its breakdown, floored as the home page's Consumption card does.
+  // The day's macros, off its totals (else its breakdown), floored as the home page's Consumption card does.
   const breakdown = parsePhysiqueBreakdown(document.getElementById('physique-breakdown').value);
   // This day's own Micronutrient Gaps, off the breakdown as it stands in the form.
   renderMicronutrientGaps(document.getElementById('physique-micro-gaps'), aggregateMicronutrientIntake(null, null, [breakdown], { openDay: true }), '');
   const macroG = {};
-  [['protein', 'protein'], ['fiber', 'fiber'], ['fat', 'fat'], ['carb', 'carbohydrate']].forEach(([id, key]) => {
+  [['protein', 'protein-in', 'protein'], ['fiber', 'fiber', 'fiber'], ['fat', 'fat', 'fat'], ['carb', 'carbohydrate', 'carbohydrate']].forEach(([id, field, key]) => {
     const rows = breakdown.filter((r) => Number.isFinite(r[key]));
-    if (rows.length) macroG[id] = Math.floor(rows.reduce((sum, r) => sum + r[key], 0));
+    const grams = physiqueFieldNumber(field) ?? (rows.length ? rows.reduce((sum, r) => sum + r[key], 0) : null);
+    if (grams !== null) macroG[id] = Math.floor(grams);
   });
 
   // Desire: the plan figure each row is read against (as setStatusEnergyTile pairs
