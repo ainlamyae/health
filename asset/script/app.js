@@ -348,6 +348,7 @@ async function loadDashboard(forceRefresh = false) {
   await afterOfflineLoad();
   // A Plan opened before the data arrived was seeded from nothing; reseed it.
   if (!document.getElementById('health-plan-panel').classList.contains('collapsed')) openFormulaPlayground();
+  renderSleepPagePlan();
   if (!document.getElementById('reference-intakes-panel').classList.contains('collapsed')) openReferenceIntakes();
   routerDataLoaded();
 }

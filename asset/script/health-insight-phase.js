@@ -28,7 +28,7 @@ function phaseDesiredFigures(phase, date) {
       protein: `${formatProteinDesiredBand(getProteinDesiredBandG(entries), '-')} g/day`,
       'dietary fiber': `${formatProteinDesiredBand(getFiberDesiredBandG(entries), '-')} g/day`,
       activity: `${Math.round(getActivityDesiredMin(massKg))} min/day`,
-      sleep: `${getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT)} hr/day`,
+      sleep: `${desiredSleepHours()} hr/day`,
       'healthy body mass': `${bodyMassHealthySettingKg()} kg`,
     };
   });

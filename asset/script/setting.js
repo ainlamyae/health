@@ -110,6 +110,7 @@ function renderSettingForms() {
   ['setting-ai', 'settings-save-btn'].forEach((id) => { document.getElementById(id).hidden = settingsSheetMissing; });
   if (!aiSettingsEdited) fillAiSettings();
   renderDisplayPage();
+  renderSleepPage();
 }
 
 async function saveSettingForms() {
@@ -128,6 +129,7 @@ function initSettingForms() {
   document.getElementById('setting-ai').addEventListener('input', () => { aiSettingsEdited = true; });
   onAsyncClick('settings-save-btn', saveSettingForms);
   initDisplayPage();
+  initSleepPage();
 }
 
 // --- Shared boxes -------------------------------------------------------------
@@ -471,6 +473,7 @@ const SETTING_DEFAULT_NOTES = {
   PROTEIN_DESIRED_G_PER_KG: 'Desired protein, g per kg of healthy body mass, e.g. 1.6-2; used until Dietary Reference Intakes saves a range',
   PROTEIN_DESIRED_G_PER_KG_MAX: 'The most protein, g per kg of healthy body mass; used until Dietary Reference Intakes saves a range',
   PROTEIN_DESIRED_G_PER_KG_MIN: 'The least protein, g per kg of healthy body mass; used until Dietary Reference Intakes saves a range',
+  WIDGET_DEFAULT_CITY: 'Your city: its public holidays are days off in Sleep, and Ledger shows its weather and time',
 };
 
 function settingDefaultNote(key) {
@@ -516,11 +519,9 @@ async function writeSettingValues(values, phaseEdit) {
     const plan = parsePlan(rows[PLAN_KEY]);
     // The desired list's macronutrients are today's: another phase's grams stay in that phase.
     if (phaseEdit && phaseToday(plan.goals).start !== (phaseEdit.start ?? phaseEdit.from)) delete rows[DRI_MICRO_KEY];
-    // Each day's Deprivation runs on its own phase's sleep.
-    if (sleepByPhase(plan.goals) !== sleepByPhase(parsePlan(saved[PLAN_KEY])?.goals ?? [{ sleep_desired_h: saved.SLEEP_DESIRED_HOURS }])) changedKeys.push('SLEEP_DESIRED_HOURS');
   }
   Object.entries(rows).forEach(([key, value]) => {
-    const existing = existingByKey.get(key);
+    const existing = existingByKey.get(key) ?? (key === PLAN_KEY ? existingByKey.get(OLD_PLAN_KEY) : undefined);
     const defaultNote = settingDefaultNote(key);
     if (existing) {
       updates.push({ range: settingRange(`A${existing.row}:C${existing.row}`), values: [[key, value, existing.notes || defaultNote]] });
@@ -537,12 +538,6 @@ async function writeSettingValues(values, phaseEdit) {
   await reloadSettingsAfterWrite(() => allSettingRows.filter((r) => writtenKeys.has(r.key)).map((r) => r.row));
   // Stored per-day BMR/Deprivation follow a changed profile or BMR setting.
   return recomputeStoredPhysiqueBmr(changedKeys);
-}
-
-// Which sleep the phases desire from when, to tell whether a save changed any day's.
-function sleepByPhase(phases) {
-  const spans = phases.map(({ start, sleep_desired_h: hours }) => [start, Number(hours ?? SLEEP_DESIRED_HOURS_DEFAULT)]);
-  return JSON.stringify(spans.filter(([, hours], i) => i === 0 || hours !== spans[i - 1][1]).map(([start, hours], i) => [i && start, hours])); // the first covers every day before it
 }
 
 // A row with a blank Notes cell gets its key's default note, once, on load.

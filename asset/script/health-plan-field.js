@@ -15,7 +15,7 @@ const FORMULA_FIELDS = [
   { key: ACTIVITY_MET_PREVIEW_KEY, inputId: 'formula-met', value: () => activityMet() },
   { key: 'ACTIVITY_DESIRED_MIN', inputId: 'formula-activity-min', fallback: () => ACTIVITY_DESIRED_MIN_DEFAULT },
   // Defaults to the desired sleep, so an untouched box adds no sleep penalty.
-  { key: 'PLAN_SLEEP_HOURS', inputId: 'formula-plan-sleep-hours', fallback: () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT) },
+  { key: 'PLAN_SLEEP_HOURS', inputId: 'formula-plan-sleep-hours', fallback: () => desiredSleepHours() },
   { key: SLEEP_DEPRIVATION_PCT_PER_HOUR_KEY, inputId: 'formula-sleep-deprivation-pct', fallback: () => SLEEP_DEPRIVATION_PCT_PER_HOUR_DEFAULT },
   // Unset: 1%/week of m̄.
   { key: 'WEEKLY_FAT_LOSS_KG', inputId: 'formula-weekly-loss', fallback: () => weeklyFatLossKgFromPct(WEEKLY_FAT_LOSS_PCT_DEFAULT, planBodyMassKg(physiqueAsHealthEntries()) ?? PLAN_PROFILE_DEFAULTS.smoothBodyMassKg) },

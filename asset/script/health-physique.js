@@ -753,7 +753,7 @@ function physiqueEnergyBalance(day, sleepHours, bmrFigures, { sleepOptional = fa
       day.caloriesOut ?? 0,
       tef,
       sleepHours,
-      withPhaseOf(day.date, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT)),
+      desiredSleepHoursOn(day.date),
     ),
   };
 }
@@ -966,7 +966,7 @@ async function fillPhysiqueMissingTef() {
 // Setting that change a stored BMR or Deprivation.
 const PHYSIQUE_BMR_SETTING_KEYS = ['HEIGHT_CM', 'BIRTH_DATE', 'SEX', BMR_FORMULA_KEY, BMR_BASIS_KEY,
   ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_CAP_KEY, BMR_CALIBRATION_PERIOD_COUNT_KEY,
-  BMR_CALIBRATION_PERIOD_DAYS_KEY, BMR_CAL_LIMIT_PCT_KEY, 'SLEEP_DESIRED_HOURS', TEF_PERCENT_KEY];
+  BMR_CALIBRATION_PERIOD_DAYS_KEY, BMR_CAL_LIMIT_PCT_KEY, 'SLEEP_DESIRED_HOURS', CITY_KEY, SLEEP_DEPRIVATION_PCT_PER_HOUR_KEY, TEF_PERCENT_KEY];
 
 // Rewrites every day's BMR, Mass and Deprivation in one request when a setting they
 // depend on changed. `force` skips that check (Calibrate's Update). Resolves to the

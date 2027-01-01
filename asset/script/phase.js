@@ -1,10 +1,12 @@
-// The phase history: Setting's TUNE_JSON row, { goals, parameters, macro_rules }, whose `goals` are
+// The phase history: Setting's PLAN_JSON row, { goals, parameters, macro_rules }, whose `goals` are
 // the phases (saved sheets have that name). A phase has its own goal, such as fat loss, and only
 // a start date: it runs until the next one starts; days before the first belong to the first.
 // setting-group.js spreads today's phase over the setting keys, so getSetting() reads today's
 // plan. Anything about another day runs in withPhaseOf(date, …).
 
-const PLAN_KEY = 'TUNE_JSON';
+const PLAN_KEY = 'PLAN_JSON';
+// What the row was called before; a save renames it in place (setting.js, writeSettingValues).
+const OLD_PLAN_KEY = 'TUNE_JSON';
 
 // The start of the phase a settings object holds. A symbol, so a copy keeps it and no key list shows it.
 const PHASE_IN_FORCE = Symbol('phase in force');
@@ -142,6 +144,8 @@ function editedPlanJson(values, saved, { from, start, add = false, remove = fals
   putSettingFields(phase, PHASE_FIELDS, values);
   putSettingFields(plan.parameters ??= {}, PARAMETER_FIELDS, values);
   putSettingFields(plan.macro_rules ??= {}, MACRO_RULE_FIELDS, values);
+  // Sleep has its own row (SLEEP_FIELDS).
+  [plan.parameters, ...plan.goals].forEach((part) => SLEEP_FIELDS.forEach(({ planPath }) => { delete part[planPath]; }));
   plan.goals = sortPhases(plan.goals);
   return JSON.stringify(plan);
 }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.nal.usda.gov; frame-src 'self' https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.nal.usda.gov https://geocoding-api.open-meteo.com https://api.bigdatacloud.net; frame-src 'self' https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- The app's one copy of its markup. Every page is a stub that builds itself from this
      file (asset/script/section-page.js), so it isn't a page to open by itself. -->
 <title>Health</title>
@@ -691,7 +691,7 @@
             </div>
         </div>
 
-        <!-- Pages of their own, at /setting/ai/, /setting/activity/, /setting/display/, /setting/plan/ and /setting/dri/. -->
+        <!-- Pages of their own, at /setting/ai/, /setting/activity/, /setting/sleep/, /setting/display/, /setting/plan/ and /setting/dri/. -->
         <div class="panel" id="setting-ai-panel" data-route="ai">
             <div class="panel-header">
                 <h2>AI</h2>
@@ -750,6 +750,67 @@
             </div>
 
             <div id="activity-plan-tables"></div>
+        </div>
+
+        <!-- When to sleep, which the Log's and the home page's Sleep cards are read against (health-sleep.js). -->
+        <div class="panel" id="setting-sleep-panel" data-route="sleep">
+            <div class="panel-header">
+                <h2>Sleep</h2>
+                <button type="button" id="sleep-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+            </div>
+
+            <div id="setting-sleep" hidden>
+                <!-- Plan's sleep rows, to change and save here too. -->
+                <div class="panel-section card">
+                    <h3>Sleep Deprivation</h3>
+                    <div class="formula-inputs">
+                        <label class="formula-row" title="The sleep the plan assumes you get. Less than desired needs a bigger deficit for the same fat loss. Blank: your desired sleep, the week's average"><span class="formula-sym">s</span><span class="formula-name">sleep length</span>
+                            <input type="text" id="sleep-plan-hours" inputmode="decimal"><span class="formula-unit">hr/day</span></label>
+                        <label class="formula-row" title="Fat-loss efficiency lost for each hour short of the desired sleep"><span class="formula-sym">γ</span><span class="formula-name">sleep deprivation rate</span>
+                            <input type="text" id="sleep-rate" inputmode="decimal"><span class="formula-unit">%/hr</span></label>
+                        <div class="formula-row" title="Worked out from s, γ and your desired sleep"><span class="formula-sym">SD</span><span class="formula-name">Sleep Deprivation Effect</span>
+                            <span class="formula-fixed" id="sleep-effect"></span><span class="formula-unit">kcal/day</span></div>
+                    </div>
+                </div>
+                <div class="panel-section card">
+                    <h3>Working Days</h3>
+                    <div class="formula-inputs">
+                        <label class="formula-row"><span class="formula-sym"></span><span class="formula-name">bed</span>
+                            <input type="time" id="sleep-work-bed"><span class="formula-unit"></span></label>
+                        <label class="formula-row"><span class="formula-sym"></span><span class="formula-name">wake</span>
+                            <input type="time" id="sleep-work-wake"><span class="formula-unit"></span></label>
+                        <div class="formula-row"><span class="formula-sym"></span><span class="formula-name">duration</span>
+                            <span class="formula-fixed" id="sleep-work-hours"></span><span class="formula-unit">hr</span></div>
+                    </div>
+                    <hr class="formula-divider">
+                    <h3>Days Off</h3>
+                    <div class="formula-inputs">
+                        <label class="formula-row"><span class="formula-sym"></span><span class="formula-name">bed</span>
+                            <input type="time" id="sleep-off-bed"><span class="formula-unit"></span></label>
+                        <label class="formula-row"><span class="formula-sym"></span><span class="formula-name">wake</span>
+                            <input type="time" id="sleep-off-wake"><span class="formula-unit"></span></label>
+                        <div class="formula-row"><span class="formula-sym"></span><span class="formula-name">duration</span>
+                            <span class="formula-fixed" id="sleep-off-hours"></span><span class="formula-unit">hr</span></div>
+                    </div>
+                    <hr class="formula-divider">
+                    <h3>Working Week</h3>
+                    <div class="display-theme" id="sleep-work-days" role="group" aria-label="Working days" title="A night counts for the day you wake up on: Friday's into Saturday is a day off's. Your city's public days off count too"></div>
+                    <hr class="formula-divider">
+                    <h3>Local Days Off</h3>
+                    <div class="formula-inputs">
+                        <label class="formula-row" title="Its province's public days off use the Days Off times. Ledger's weather and clock use this city too"><span class="formula-sym"></span><span class="formula-name">city</span>
+                            <input type="text" id="sleep-city" list="sleep-city-options" autocomplete="off" placeholder="Waterloo, ON"><span class="formula-unit"><button type="button" id="sleep-locate-btn" class="btn" title="Use my location" aria-label="Use my location">📍</button></span></label>
+                    </div>
+                    <datalist id="sleep-city-options"></datalist>
+                    <hr class="formula-divider">
+                    <h3>Tolerance</h3>
+                    <div class="formula-inputs">
+                        <label class="formula-row" title="How far from the desired bed and wake times is still green; up to twice that is orange, and further is red"><span class="formula-sym">±</span><span class="formula-name">on time within</span>
+                            <input type="text" id="sleep-tolerance" inputmode="numeric"><span class="formula-unit">min</span></label>
+                    </div>
+                </div>
+            </div>
+            <p id="sleep-status" class="status" hidden></p>
         </div>
 
         <!-- What shows and in what order (display.js), a line per item. -->
@@ -1587,7 +1648,8 @@
                     <option>PROTEIN_DESIRED_G_PER_KG_MIN</option>
                     <option>PROTEIN_DESIRED_G_PER_KG_MAX</option>
                     <option>PROFILE_JSON</option>
-                    <option>TUNE_JSON</option>
+                    <option>PLAN_JSON</option>
+                    <option>SLEEP_JSON</option>
                     <option>DRI_MICRO_JSON</option>
                     <option>AI_JSON</option>
                 </datalist>
@@ -2033,6 +2095,7 @@
 <script src="asset/script/health-chart-carb.js?v=health-74"></script>
 <script src="asset/script/health-chart-activity.js?v=health-74"></script>
 <script src="asset/script/health-chart-sleep.js?v=health-74"></script>
+<script src="asset/script/health-sleep.js?v=health-74"></script>
 <script src="asset/script/health-chart-projection.js?v=health-74"></script>
 <script src="asset/script/health-chart-energy-balance.js?v=health-74"></script>
 <script src="asset/script/health-chart-safe-pace.js?v=health-74"></script>

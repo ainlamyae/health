@@ -138,7 +138,7 @@ function calorieImpliedTrajectory(entries, bodyMassByDate, walkDates, startKg) {
       add(sleepHoursByDate, e.date, e.amount);
     }
   });
-  const sleepDesired = byPhaseDay(entries, walkDates, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
+  const sleepDesired = walkDates.map(desiredSleepHoursOn);
 
   const kgByDate = new Map();
   const balanceGPerDay = new Map();

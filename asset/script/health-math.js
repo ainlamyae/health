@@ -635,7 +635,7 @@ function calorieDesiredDetail(bodyMassKg, storedBmr = null, rateMassKg = null) {
   const rawDeficit = (weeklyFatLossKg * GENERIC_KCAL_PER_KG_FAT) / 7;
 
   // PLAN_SLEEP_HOURS defaults to the desired sleep, i.e. no adjustment.
-  const sleepDesiredHours = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesiredHours = desiredSleepHours();
   const planSleepHours = getSetting('PLAN_SLEEP_HOURS', sleepDesiredHours);
   const {
     deficitKcal: deficit, sleepDeprivationEffectKcal, factor, pctPerHour,
@@ -1224,7 +1224,7 @@ function calcProjection(allEntries, asOf = localIso(), planKg = planBodyMassKg(a
   const bodyMassHealthy = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   // The figure only; also the intake level when nothing has been logged.
   const calorieDesired = getCalorieDesiredKcal(entries, planKg);
-  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesired = desiredSleepHours();
 
   const today = new Date(`${asOf}T00:00`);
   const todayIso = asOf;

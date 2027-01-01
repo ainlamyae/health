@@ -1,9 +1,10 @@
 // The profile, the settings Plan, DRI and AI save, and Insight's answers, kept in the sheet as
 // a few JSON rows instead of one row each. The app still reads every setting by its own key: parseSettings() spreads the JSON
-// over the keys, and a save gathers the keys back into it. TUNE_JSON holds every phase (phase.js).
+// over the keys, and a save gathers the keys back into it. PLAN_JSON holds every phase (phase.js).
 
 const DRI_MICRO_KEY = 'DRI_MICRO_JSON';
 const AI_KEY = 'AI_JSON';
+const SLEEP_KEY = 'SLEEP_JSON';
 const PROFILE_KEY = 'PROFILE_JSON';
 const DESIRED_LIST_KEY = 'MICRONUTRIENT_DAILY_DESIRED_JSON';
 
@@ -19,8 +20,6 @@ const PHASE_FIELDS = [
   { key: 'CALORIE_DESIRED_FIXED_KCAL', path: 'intake_kcal', sym: 'TEI', name: 'pinned daily intake', unit: 'kcal/day', min: 1, max: 10000, title: 'Holds the desired daily intake at this number. Blank: worked out from your plan' },
   { key: 'ACTIVITY_DESIRED_MIN', path: 'activity_min', sym: 'τ', name: 'daily activity', unit: 'min/day', min: 0, max: 1440, fallback: () => ACTIVITY_DESIRED_MIN_DEFAULT, title: 'Desired minutes of walking a day' },
   { key: 'ACTIVITY_DESIRED_FIXED_KCAL', path: 'activity_kcal', sym: 'AEE', name: 'pinned daily activity', unit: 'kcal/day', min: 1, max: 10000, title: 'Holds the desired activity burn at this number. Blank: worked out from the minutes' },
-  { key: 'SLEEP_DESIRED_HOURS', path: 'sleep_desired_h', sym: 's_des', name: 'desired sleep', unit: 'h', min: 1, max: 24, fallback: () => SLEEP_DESIRED_HOURS_DEFAULT, title: 'The sleep line on the charts; less than this counts as sleep deprivation' },
-  { key: 'PLAN_SLEEP_HOURS', path: 'plan_sleep_h', sym: 's', name: 'sleep the plan assumes', unit: 'h', min: 0, max: 24, title: 'Less than your desired sleep raises the deficit needed. Blank: your desired sleep' },
   { key: 'INTAKE_TOLERANCE_KCAL', path: 'intake_tolerance_kcal', name: 'intake tolerance', unit: '± kcal/day', min: 1, max: 2000, fallback: () => INTAKE_TOLERANCE_KCAL_DEFAULT, title: 'How far past the desired intake still counts as on it' },
   { key: 'LEAN_GAIN_WEEKLY_PCT', path: 'lean_gain_weekly_pct', name: 'lean gain', unit: '%/week', min: 0.01, max: 5, fallback: () => LEAN_GAIN_WEEKLY_PCT_DEFAULT, title: 'Lean gain: how much body mass to add a week, as a share of it' },
   { key: 'RECOMPOSITION_MASS_KG', path: 'recomposition_mass_kg', name: 'recomposition body mass', unit: 'kg', min: 10, max: 500, title: 'Recomposition: the body mass to hold, your average when the phase was saved' },
@@ -43,7 +42,6 @@ const PARAMETER_FIELDS = [
   { key: 'BMR_CALIBRATION_PERIOD_DAYS', path: 'bmr_cal_period_days', sym: 'L_p', name: 'period length', unit: 'days', min: 1, max: 365, fallback: () => BMR_CALIBRATION_PERIOD_DAYS_DEFAULT, title: 'Days in each calibration period, and in the rolling average body mass' },
   { key: 'BMR_ADAPT_PCT_PER_WEEK', path: 'adaptation_pct_per_week', sym: 'λ', name: 'metabolic adaptation', unit: '%/week', min: 0, max: 100, fallback: () => ADAPT_PCT_PER_WEEK_DEFAULT, title: 'How much the adapted BMR falls each week of dieting' },
   { key: 'BMR_ADAPT_PCT_CAP', path: 'adaptation_pct_max', sym: 'λt_max', name: 'most adaptation', unit: '%', min: 0, max: 100, fallback: () => ADAPT_PCT_CAP_DEFAULT, title: 'The adapted BMR never falls more than this' },
-  { key: 'SLEEP_DEPRIVATION_PCT_PER_HOUR', path: 'sleep_deprivation_pct_per_h', sym: 'γ', name: 'sleep deprivation', unit: '%/h', min: 0, max: 100, fallback: () => SLEEP_DEPRIVATION_PCT_PER_HOUR_DEFAULT, title: 'Fat-loss efficiency lost for each hour short of your desired sleep' },
   { key: 'KCAL_PER_MET_KG_MIN', path: 'met_ml_o2_per_kg_min', sym: 'κ', name: 'oxygen per MET', unit: 'ml/kg/min', min: 0.1, max: 10, fallback: () => MET_ML_O2_PER_KG_MIN_DEFAULT, title: 'Turns an activity\'s MET into calories' },
   { key: 'TEF_PERCENT_OF_INTAKE', path: 'tef_pct', sym: 'f', name: 'thermic effect of food', unit: '% of TEI', min: 0, max: 90, fallback: () => TEF_PERCENT_DEFAULT, title: 'Share of the calories eaten that digestion uses, in the plan' },
   { key: 'TEF_PROTEIN_PERCENT', path: 'tef_protein_pct', name: 'thermic effect, protein', unit: '%', min: 0, max: 100, fallback: () => TEF_PROTEIN_SHARE_DEFAULT, title: 'Share of protein\'s calories that digestion uses, for each logged day' },
@@ -54,6 +52,20 @@ const PARAMETER_FIELDS = [
   { key: 'WORKOUT_REP_SEC', path: 'rep_seconds', name: 'time per rep', unit: 's', min: 0.1, max: 60, fallback: () => WORKOUT_REP_SEC_DEFAULT, title: 'Turns logged reps into active minutes' },
   { key: 'WORKOUT_STEPS_PER_MIN', path: 'steps_per_min', name: 'walking pace', unit: 'steps/min', min: 1, max: 300, fallback: () => WORKOUT_STEPS_PER_MIN_DEFAULT, title: 'Turns logged steps into active minutes' },
 ];
+
+// Sleep, for every day; `planPath` is where the plan's row had each before it had a row of its own.
+const SLEEP_FIELDS = [
+  { key: 'SLEEP_SCHEDULE', path: 'schedule', json: true, planPath: 'sleep' },
+  { key: 'SLEEP_DESIRED_HOURS', path: 'desired_h', planPath: 'sleep_desired_h' },
+  { key: 'PLAN_SLEEP_HOURS', path: 'sleep_length_h', planPath: 'plan_sleep_h' },
+  { key: 'SLEEP_DEPRIVATION_PCT_PER_HOUR', path: 'deprivation_pct_per_h', planPath: 'sleep_deprivation_pct_per_h' },
+];
+
+// The sleep saved in the plan's row, from today's phase and the parameters.
+function sleepFromPlan(plan) {
+  const old = { ...plan?.parameters, ...phaseToday(plan?.goals ?? []) };
+  return Object.fromEntries(SLEEP_FIELDS.map(({ path, planPath }) => [path, old[planPath]]));
+}
 
 // The rules behind the macronutrients' grams, for every phase.
 const MACRO_RULE_FIELDS = [
@@ -73,6 +85,10 @@ const SETTING_GROUPS = {
   [PLAN_KEY]: {
     note: 'Every phase with the date it starts, and what their plans run on, saved by Plan and Dietary Reference Intakes',
     fields: [...PHASE_FIELDS, ...PARAMETER_FIELDS, ...MACRO_RULE_FIELDS],
+  },
+  [SLEEP_KEY]: {
+    note: 'Bed and wake times on working days and days off, working days, tolerance, sleep length and deprivation rate, saved by Sleep',
+    fields: SLEEP_FIELDS,
   },
   // What stays the same from day to day. Body mass, sleep and the like are the Log's.
   [PROFILE_KEY]: {
@@ -189,10 +205,14 @@ function spreadDesiredList(settings) {
 // Spreads each JSON row over its keys. A key missing from the JSON is unset, whatever a row of
 // its own says.
 function expandSettingGroups(settings) {
+  // The plan's row by its old name, until the next save renames it.
+  if (isBlankSetting(settings[PLAN_KEY]) && settings[OLD_PLAN_KEY]) settings[PLAN_KEY] = settings[OLD_PLAN_KEY];
+  delete settings[OLD_PLAN_KEY];
   Object.entries(SETTING_GROUPS).forEach(([groupKey, { fields }]) => {
-    if (groupKey !== PLAN_KEY && groupKey !== DRI_MICRO_KEY) spreadSettingFields(settings, fields, parseJsonObject(settings[groupKey]));
+    if (![PLAN_KEY, DRI_MICRO_KEY, SLEEP_KEY].includes(groupKey)) spreadSettingFields(settings, fields, parseJsonObject(settings[groupKey]));
   });
   const plan = parsePlan(settings[PLAN_KEY]);
+  spreadSettingFields(settings, SLEEP_FIELDS, parseJsonObject(settings[SLEEP_KEY]) ?? sleepFromPlan(plan));
   spreadSettingFields(settings, PARAMETER_FIELDS, plan?.parameters);
   spreadSettingFields(settings, MACRO_RULE_FIELDS, plan?.macro_rules);
   delete settings[DESIRED_LIST_KEY];
@@ -226,11 +246,17 @@ function gatherSettingGroups(values, saved, phaseEdit = null) {
   const rows = Object.fromEntries(Object.entries(values).filter(([key]) => !SETTING_GROUP_OF_KEY[key]));
   const groups = new Set(Object.keys(values).map((key) => SETTING_GROUP_OF_KEY[key]).filter(Boolean));
   if (phaseEdit) groups.add(PLAN_KEY);
+  // Sleep leaves the plan's row for its own in one save.
+  if (isBlankSetting(saved[SLEEP_KEY]) && (groups.has(PLAN_KEY) || groups.has(SLEEP_KEY))) {
+    groups.add(SLEEP_KEY);
+    if (!isBlankSetting(saved[PLAN_KEY])) groups.add(PLAN_KEY);
+  }
   // Writing over a damaged one would lose the rest of it.
-  const damaged = SHARED_GROUPS.find((key) => groups.has(key) && !isBlankSetting(saved[key]) && !parseJsonObject(saved[key]));
+  const damaged = [...SHARED_GROUPS, SLEEP_KEY].find((key) => groups.has(key) && !isBlankSetting(saved[key]) && !parseJsonObject(saved[key]));
   if (damaged) throw new Error(damagedRow(damaged));
   groups.forEach((groupKey) => {
     rows[groupKey] = groupKey === PLAN_KEY ? editedPlanJson(values, saved, phaseEdit ?? {}) : settingGroupJson(groupKey, next) ?? '';
   });
+  if (!rows[SLEEP_KEY] && isBlankSetting(saved[SLEEP_KEY])) delete rows[SLEEP_KEY];
   return rows;
 }

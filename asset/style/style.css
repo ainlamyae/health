@@ -2971,7 +2971,7 @@ html.section-pages[data-page="hub"] .page-tiles {
     line-height: 1.2;
 }
 
-/* Plan's boxes and read-only figures: one compact 21px height. */
+/* The setting pages' boxes and read-only figures: one compact 21px height. */
 #health-plan-panel .formula-row input:not([type="checkbox"]),
 #health-plan-panel .formula-row select,
 #reference-intakes-panel .formula-row input,
@@ -2979,7 +2979,8 @@ html.section-pages[data-page="hub"] .page-tiles {
 #setting-ai .formula-row input,
 .setting-adder :is(input, select, .btn),
 #setting-ai .formula-row select,
-#health-plan-panel .formula-fixed {
+#health-plan-panel .formula-fixed,
+:is(#setting-sleep, #desired-activity-card) :is(.formula-row input, .formula-fixed) {
     height: 21px;
     min-height: 0;
 }
@@ -3009,7 +3010,7 @@ html.section-pages[data-page="hub"] .page-tiles {
     font-size: var(--input-font-size);
 }
 
-:is(#setting-ai, #reference-supplements) .btn {
+:is(#setting-ai, #setting-sleep, #reference-supplements) .btn {
     min-height: 0;
     height: 21px;
     padding: 0 var(--space-xs);
@@ -3088,19 +3089,45 @@ html.section-pages[data-page="hub"] .page-tiles {
 }
 
 /* The read-only figure has no border; its text is centred in the 21px box. */
-#health-plan-panel .formula-fixed {
+:is(#health-plan-panel, #setting-sleep, #desired-activity-card) .formula-fixed {
     display: flex;
     align-items: center;
 }
 
-/* Values to read, not boxes: as wide as they are, so a phone fits the row. */
+/* Setting → Sleep and Activity's top card: signs, names, boxes, units and days in the boxes' one size. */
+:is(#setting-sleep, #desired-activity-card) :is(.formula-sym, .formula-name, .formula-unit, .display-theme) {
+    font-size: var(--input-font-size);
+}
+
+:is(#setting-sleep, #desired-activity-card) .formula-fixed {
+    color: var(--color-text);
+}
+
 #desired-activity-card .formula-inputs {
     grid-template-columns: max-content minmax(0, max-content) max-content max-content;
     margin-bottom: 0;
 }
 
-#desired-activity-card .formula-fixed {
-    color: var(--color-text);
+/* The same columns in every card, so the boxes line up down the page. */
+#setting-sleep .formula-inputs {
+    grid-template-columns: 1.5rem 11rem 8.45rem max-content;
+    margin-bottom: 0;
+}
+
+/* The seven days on one line, a phone's too. */
+#sleep-work-days {
+    justify-content: space-between;
+    max-width: 26.5rem;
+    column-gap: 0;
+}
+
+#sleep-work-days label {
+    gap: var(--space-xs);
+}
+
+/* The clock glyph no taller than the line. */
+#setting-sleep input[type="time"]::-webkit-calendar-picker-indicator {
+    padding: 0;
 }
 
 .formula-fixed {
@@ -3125,6 +3152,10 @@ html.section-pages[data-page="hub"] .page-tiles {
     .formula-unit {
         font-size: var(--text-small);
         line-height: 1.2;
+    }
+
+    #setting-sleep .formula-inputs {
+        grid-template-columns: 1.5rem minmax(0, 1fr) 7rem 3.5rem;
     }
 
     /* DRI's names and units wrap, so every box is in sight. */

@@ -265,7 +265,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
 
   // Balance and Δm run on Plan's selected BMR basis (from today's stored Derived cell);
   // the plain BMR only gates whether there is one.
-  const sleepDesired = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesired = desiredSleepHoursOn(todayIso);
   const todayBmrFigures = bmrFiguresForDate(todayIso);
   const maintenanceKcal = pickBmrForBasis(todayBmrFigures, 'bmr');
   const bmrSelected = pickBmrForBasis(todayBmrFigures);

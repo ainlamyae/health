@@ -82,7 +82,7 @@ function energyBalanceDays(entries, labels) {
     (e) => e.amount,
     sumDailyValues,
   );
-  const sleepDesired = byPhaseDay(entries, labels, () => getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT));
+  const sleepDesired = labels.map(desiredSleepHoursOn);
 
   const detailByDate = new Map();
 

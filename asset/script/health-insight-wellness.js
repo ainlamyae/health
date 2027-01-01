@@ -223,7 +223,7 @@ function gatherPhaseMetrics(fromIso, toIso, previousDates) {
 
     avgSleepHours: current.avgSleepHours,
     prevAvgSleepHours: previous.avgSleepHours,
-    sleepDesired: getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT),
+    sleepDesired: desiredSleepHours(),
     sleepDaysLogged: current.sleepDaysLogged,
 
     // Days here are priced (Calculate-derived) days, which can trail caloriesDaysLogged.

@@ -311,12 +311,7 @@ function readPlanForm() {
     lbmKg: savedReferenceLbmKg() ?? readPlanLbm()?.lbmKg ?? null,
     einKcal: savedReferenceTeiKcal() ?? einKcal,
   });
-  Object.assign(overrides, macroBandSettings(bands, macroRules, goalMode));
-  const desiredPatch = Object.fromEntries(bands.filter((b) => b.values)
-    .map(({ nutrient, values }) => [nutrient, { amount: values.minG, max: values.maxG }]));
-  if (Object.keys(desiredPatch).length > 0) {
-    overrides.MICRONUTRIENT_DAILY_DESIRED_JSON = patchMicronutrientDailyDesiredAmounts(desiredPatch);
-  }
+  Object.assign(overrides, macroBandSettings(bands, macroRules, goalMode), macroDesiredList(bands));
 
   // Adaptation and girths: only boxes holding a number.
   [...ADAPT_FORMULA_FIELDS, ...NAVY_FORMULA_FIELDS].forEach((field) => {
@@ -338,6 +333,39 @@ function readPlanForm() {
   if (swing) overrides[GLYCOGEN_SWING_KEY] = swing.swingKg;
 
   return { overrides, start, goalMode, goalChanged, pinned, pctPinned, pctToPin, einKcal, activityPinned, activityKcalToPin, calibration };
+}
+
+// A box's number (sums allowed); null when it is blank or not one.
+function typedNumber(box) {
+  const raw = box.value.trim();
+  return raw === '' ? null : evaluateNumberExpression(raw);
+}
+
+// Some of the plan's values saved from another page (Setting → Sleep, Activity), with the
+// macronutrients' grams beside them when they move the desired intake, as Plan's own Save has them.
+function withMacroTargets(values, preview = {}) {
+  const entries = physiqueAsHealthEntries();
+  const bodyMassKg = planBodyMassKg(entries);
+  const kcalNow = getCalorieDesired(entries).kcal;
+  return withFormulaOverrides({ ...values, ...preview }, () => {
+    const { kcal } = getCalorieDesired(entries);
+    if (kcal === kcalNow || bodyMassKg === null || getSetting('PROTEIN_DESIRED_G_MIN', null) === null) return values;
+    const { heightCm, sex } = bmrProfileFromSettings();
+    const rules = savedMacroRules();
+    const bands = computeMacroBands({
+      rules, bodyMassKg,
+      lbmKg: savedReferenceLbmKg() ?? (heightCm === null ? null : bmrLeanBodyMassKg(bodyMassKg, heightCm, sex)),
+      einKcal: savedReferenceTeiKcal() ?? kcal,
+    });
+    return { ...values, ...macroBandSettings(bands, rules), ...macroDesiredList(bands) };
+  });
+}
+
+// The desired list with the bands' grams in it, as a setting to save.
+function macroDesiredList(bands) {
+  const patch = Object.fromEntries(bands.filter((b) => b.values)
+    .map(({ nutrient, values }) => [nutrient, { amount: values.minG, max: values.maxG }]));
+  return Object.keys(patch).length ? { MICRONUTRIENT_DAILY_DESIRED_JSON: patchMicronutrientDailyDesiredAmounts(patch) } : {};
 }
 
 async function saveFormulaSettings() {

@@ -605,7 +605,7 @@ function formulaDeficitTraceLine(sleepInfo) {
 // When D is solved from a given intake, short sleep doesn't enlarge it; it makes less of
 // it real fat loss. Returns that shortfall (kcal/day, set in the SD box) and its row.
 function reverseSleepDeprivation(deficit, preview) {
-  const sleepDesiredHours = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesiredHours = desiredSleepHours();
   const kcal = sleepDeprivationKcal(deficit, preview.PLAN_SLEEP_HOURS, sleepDesiredHours) ?? 0;
   setComputedField('formula-deprivation-effect', String(kcal));
   const rows = kcal > 0 ? [['SD', `|${Math.round(deficit)}| × (1 − η)  =  ${kcal} kcal/day of it not real fat loss`]] : [];
@@ -862,7 +862,7 @@ function solvePlanActivity(c) {
   // Δm is known either way, so the sleep adjustment runs forward, under the overlay so
   // a typed γ counts.
   const planSleepHours = preview.PLAN_SLEEP_HOURS;
-  const sleepDesiredHours = getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT);
+  const sleepDesiredHours = desiredSleepHours();
   const rawDeficit = (deltaM * GENERIC_KCAL_PER_KG_FAT) / 7;
   const { deficitKcal: deficit, sleepDeprivationEffectKcal, factor, pctPerHour } = withFormulaOverrides(
     preview, () => sleepAdjustedDeficitKcal(rawDeficit, planSleepHours, sleepDesiredHours),

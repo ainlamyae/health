@@ -61,8 +61,9 @@ function renderHealthSleepChart(entries) {
   // same gridline dates.
   const dates = healthCalorieChartDates(entries);
   // Each night's desired sleep and the plan's deficit, on its own phase.
-  const desired = byPhaseDay(entries, dates, (massKg) => ({
-    hours: getSetting('SLEEP_DESIRED_HOURS', SLEEP_DESIRED_HOURS_DEFAULT), deficitKcal: desiredBalanceKcal(massKg),
+  const deficits = byPhaseDay(entries, dates, desiredBalanceKcal);
+  const desired = dates.map((d, i) => ({
+    hours: desiredSleepHoursOn(d), window: withPhaseOf(d, () => desiredSleepWindow(d)), deficitKcal: deficits[i],
   }));
 
   // Only the longest entry with bed and wake times per date, so a separate nap doesn't
@@ -182,6 +183,8 @@ function renderHealthSleepChart(entries) {
                 `Wake: ${formatClockTime24(e.sleepWakeMin)}`,
                 `Duration: ${e.amount} hr`,
               ];
+              const { window: own, hours } = desired[item.dataIndex];
+              lines.push(`Desired: ${own ? `${clockRange(own)}, ` : ''}${hours} hr`);
               return lines;
             },
             afterBody: (items) => {
