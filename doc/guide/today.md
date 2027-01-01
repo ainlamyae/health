@@ -37,7 +37,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Row hovers:** each row's tooltip spells out its short label.
 - **Consumption:** the same bars as on the day's [Log](log.md) form, one to one: **Cal** (calories), **Pro** (protein), **DF** (dietary fiber), **Fat**, **Crb** (carbohydrate) and **TEF** (thermic effect of food), each against its desired figure or range (`53 / 112~154 g`), which is marked on the bar. Every bar ends a quarter past its maximum. Hover or tap a row for what is still to go.
 - **Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
-- **Sleep:** the Log form's three bars: **Window** (bed–wake over the desired one, `1:16-8:58 / 23:00-7:00`), **Duration** and **SD**, against [Setting → Sleep](setting.md#sleep).
+- **Sleep:** the Log form's three bars: **Window** (bed–wake over the desired one, in hours: `3-10.5 / 0.5-9.5` is 3:00-10:30 over 0:30-9:30; hover for the clock times), **Duration** and **SD**, against [Setting → Sleep](setting.md#sleep).
 - **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
   - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ (`80 kg`) at the end of the fill, and a hollow diamond (◇) marks the latest reading. A reading past an end of the bar isn't drawn.
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
