@@ -89,7 +89,7 @@ function renderHealthProjectionChart(entries) {
   const bodyMassHealthy = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const bodyMassByDate = bodyMassByDateMap(bodyMassEntries);
   const trendMap = computeBodyMassTrend(bodyMassByDate);
-  // m̄ as the Status card reads it: today's stored m_avg, else worked out.
+  // m̄ as the Summary card reads it: today's stored m_avg, else worked out.
   const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
   const clampPct = (v) => Math.max(0, Math.min(100, v));
   // The latest reading's diamond; past an end of the bar it isn't drawn.

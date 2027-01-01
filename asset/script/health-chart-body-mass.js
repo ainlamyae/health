@@ -206,7 +206,7 @@ function renderHealthBodyMassChart(entries) {
   const swingKg = lastTrendDate !== undefined ? glycogenSwingKg(byDate.get(lastTrendDate), heightCm, sex) : null;
 
   // Needs a full profile for BMR. Walked to the last plotted date, not the last reading,
-  // so it agrees with the Status card's Δm on days without a fresh reading.
+  // so it agrees with the Summary card's Δm on days without a fresh reading.
   let calorieTrendMap = new Map();
   let calorieDayBalanceGPerDay = new Map();
   if (haveProfile && byDate.size >= 1) {
@@ -380,7 +380,7 @@ function renderHealthBodyMassChart(entries) {
               return lines;
             },
             // The overlay lines' figures, one per line, all rates in g/day so they compare.
-            // The slope is the day's own balance, the Status card's Δm arithmetic.
+            // The slope is the day's own balance, the Summary card's Δm arithmetic.
             afterBody: (items) => {
               const i = items[0]?.dataIndex;
               if (i === undefined) return [];

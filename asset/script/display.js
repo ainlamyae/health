@@ -13,11 +13,11 @@ const DISPLAY_STORAGE_KEY = 'health_display';
 const HOME_CARDS = [
   { id: 'progress', name: 'Progress', wide: true },
   { id: 'mass', name: 'Body Mass', wide: true },
-  { id: 'status', name: 'Status' },
+  { id: 'sleep', name: 'Sleep' },
   // Its name before, kept so a saved order still finds it.
   { id: 'macronutrient', name: 'Consumption' },
-  { id: 'activity', name: 'Physical Activity' },
-  { id: 'sleep', name: 'Sleep' },
+  { id: 'activity', name: 'Activity' },
+  { id: 'status', name: 'Summary' },
   { id: 'gaps', name: 'Micronutrient Gaps', wide: true },
 ];
 
@@ -67,7 +67,7 @@ function orderHomeEntries(entries) {
 }
 
 // --- The home page's cards. Wide ones take a line; those between them share one in two
-// columns: Status (as tall as the rest together) beside the others, else turn about.
+// columns: Summary (as tall as the rest together) beside the others, else turn about.
 function layoutHomeCards() {
   const group = document.getElementById('health');
   const list = displayList('cards');

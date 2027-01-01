@@ -57,7 +57,7 @@ function setMaskedText(id, text) {
   document.getElementById(id).textContent = withCommas(text);
 }
 
-// A Status figure in its verdict's colour (verdictTone).
+// A Summary figure in its verdict's colour (verdictTone).
 function setStatusValue(id, text, good = null) {
   const el = document.getElementById(id);
   setMaskedText(id, text);

@@ -138,23 +138,12 @@
         </div>
 
         <div class="cards today-glance-cards">
-            <div class="card" data-card="status">
-                <h3>Status</h3>
-                <div class="widget-row" title="The latest body-mass reading, against the healthy body mass ± the glycogen swing"><span>m</span><span id="today-status-m-value">—</span></div>
-                <div class="widget-row" title="The L_p-day rolling average body mass, against the healthy body mass"><span>m̄</span><span id="today-status-mbar-value">—</span></div>
-                <div class="widget-row" title="Changed mass per day: the slope of the smoothed body-mass trend at the latest reading, as the Body Mass chart shows, against the plan's own daily rate"><span>Δm</span><span id="today-status-changed-mass-value">—</span></div>
-                <div class="widget-row widget-row-divider" title="BMI at the rolling average body mass, against BMI at the healthy body mass"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
-                <div class="widget-row"><span>TEI</span><span id="today-status-intake-value">—</span></div>
-                <div class="widget-row"><span>TEF</span><span id="today-status-digestion-value">—</span></div>
-                <div class="widget-row"><span>AEE</span><span id="today-status-activity-value">—</span></div>
-                <div class="widget-row widget-row-divider"><span>SD</span><span id="today-status-deprivation-value">—</span></div>
-                <div class="widget-row widget-row-divider" id="today-status-bmr-row"><span id="today-status-bmr-label">BMR</span><span id="today-status-bmr-value">—</span></div>
-                <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
-                <div class="widget-row"><span>D</span><span id="today-status-balance-value">—</span></div>
-                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale (that is Δm above)"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
-                <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
-            </div>
             <div class="today-glance-stack">
+                <div class="card" data-card="sleep">
+                    <h3>Sleep</h3>
+                    <!-- The Log form's Sleep bars (renderSleepBars, health-sleep.js). -->
+                    <div id="today-sleep" class="macro-bars"></div>
+                </div>
                 <div class="card" data-card="macronutrient">
                     <h3>Consumption</h3>
                     <!-- The same bars as the Log form's Consumption card (consumptionFigures). -->
@@ -168,16 +157,27 @@
                     </div>
                 </div>
                 <div class="card" data-card="activity">
-                    <h3>Physical Activity</h3>
+                    <h3>Activity</h3>
                     <div class="widget-row"><span>Cardio</span><span id="today-activity-cardio-value">—</span></div>
                     <div class="widget-row"><span>NEAT</span><span id="today-activity-neat-value">—</span></div>
                     <div class="widget-row"><span>Strength</span><span id="today-activity-strength-value">—</span></div>
                 </div>
-                <div class="card" data-card="sleep">
-                    <h3>Sleep</h3>
-                    <!-- The Log form's Sleep bars (renderSleepBars, health-sleep.js). -->
-                    <div id="today-sleep" class="macro-bars"></div>
-                </div>
+            </div>
+            <div class="card" data-card="status">
+                <h3>Summary</h3>
+                <div class="widget-row" title="The latest body-mass reading, against the healthy body mass ± the glycogen swing"><span>m</span><span id="today-status-m-value">—</span></div>
+                <div class="widget-row" title="The L_p-day rolling average body mass, against the healthy body mass"><span>m̄</span><span id="today-status-mbar-value">—</span></div>
+                <div class="widget-row" title="Changed mass per day: the slope of the smoothed body-mass trend at the latest reading, as the Body Mass chart shows, against the plan's own daily rate"><span>Δm</span><span id="today-status-changed-mass-value">—</span></div>
+                <div class="widget-row widget-row-divider" title="BMI at the rolling average body mass, against BMI at the healthy body mass"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
+                <div class="widget-row"><span>TEI</span><span id="today-status-intake-value">—</span></div>
+                <div class="widget-row"><span>TEF</span><span id="today-status-digestion-value">—</span></div>
+                <div class="widget-row"><span>AEE</span><span id="today-status-activity-value">—</span></div>
+                <div class="widget-row widget-row-divider"><span>SD</span><span id="today-status-deprivation-value">—</span></div>
+                <div class="widget-row widget-row-divider" id="today-status-bmr-row"><span id="today-status-bmr-label">BMR</span><span id="today-status-bmr-value">—</span></div>
+                <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
+                <div class="widget-row"><span>D</span><span id="today-status-balance-value">—</span></div>
+                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale (that is Δm above)"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
+                <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
             </div>
         </div>
 
@@ -1361,7 +1361,7 @@
                             <tr>
                                 <th>Period</th>
                                 <th title="Body mass (kg) — smoothed mass ending this period's last day, the mass this period's own equation BMR is evaluated at">m</th>
-                                <th title="Change in body mass over this period (this period's mass minus the previous one's) — negative means mass lost, same sign convention as the Status card's own Δm">Δm</th>
+                                <th title="Change in body mass over this period (this period's mass minus the previous one's) — negative means mass lost, same sign convention as the Summary card's own Δm">Δm</th>
                                 <th title="Δm × 7700 / period length — this period's mass change, as a daily fat-equivalent energy rate. MEASURED, independent of the equation">ΔM (kcal)</th>
                                 <th title="Average of the Daily table's own D over this period — what the CURRENT equation BMR implies happened, not independent of it">D</th>
                                 <th title="D minus ΔM — the gap between what the equation implies and what was actually measured. 0 means the equation already agrees with reality; the per-period figures here are what the final, recency-weighted Offset is built from">Offset</th>
@@ -1811,7 +1811,7 @@
                 <button type="button" id="physique-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
 
-            <!-- Status card labels, from this form's fields. -->
+            <!-- Summary card labels, from this form's fields. -->
             <div id="physique-derived" class="card">
                 <h3>Summary</h3>
                 <div class="table-responsive table-compact">
@@ -1832,10 +1832,10 @@
                             <tr class="physique-derived-group-end"><td>BMR_kat</td><td id="physique-bmr-kat"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_cal</td><td id="physique-bmr-cal"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_adp</td><td id="physique-bmr-adp"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Status card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
+                            <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Summary card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="This day's energy balance: TEI − maintenance − AEE − TEF + SD; Desire is the plan's own desired deficit"><td>D</td><td id="physique-balance"></td><td id="physique-balance-desire"></td><td id="physique-balance-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="The mass change Balance implies (D ÷ ~7700 kcal/kg) — not measured on the scale, that's Δm above; Desire is the plan's own weekly fat-loss rate in grams/day"><td>Δm′</td><td id="physique-mass-delta-prime"></td><td id="physique-mass-delta-prime-desire"></td><td id="physique-mass-delta-prime-remain"></td><td>g</td><td></td></tr>
-                            <tr title="Time to healthy mass as it stood on this day, from its own rolling average and phase; today's is the Status card's"><td>ETA</td><td id="physique-eta" colspan="4"></td><td></td></tr>
+                            <tr title="Time to healthy mass as it stood on this day, from its own rolling average and phase; today's is the Summary card's"><td>ETA</td><td id="physique-eta" colspan="4"></td><td></td></tr>
                         </tbody>
                     </table>
                 </div>

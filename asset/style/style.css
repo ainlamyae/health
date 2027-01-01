@@ -949,7 +949,7 @@ body {
     background: var(--bar-tone);
 }
 
-/* Ends a group of rows (e.g. Status's inputs before its outcomes). */
+/* Ends a group of rows (e.g. Summary's inputs before its outcomes). */
 .widget-row-divider {
     border-bottom: 1px solid var(--color-border);
     padding-bottom: var(--space-s);
@@ -1732,7 +1732,7 @@ th.sortable:hover {
     margin-top: var(--space-s);
 }
 
-/* Status alone, the other three stacked beside it as tall as Status. */
+/* Summary alone, the other three stacked beside it, as tall. */
 .today-glance-cards {
     grid-template-columns: 1fr 1fr;
     align-items: stretch;

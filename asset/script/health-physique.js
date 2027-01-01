@@ -128,7 +128,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   // A meal has no date, so no BMR.
   const bmr = isMeal ? {} : physiqueBmrForSave(day.date, day.bodyMass);
   // No Bed/Wake yet: SD = 0, so D and Δm′ still show.
-  // With nothing eaten, TEI, TEF, D and Δm′ count it as 0, as the Status card does, and aren't judged.
+  // With nothing eaten, TEI, TEF, D and Δm′ count it as 0, as the Summary card does, and aren't judged.
   const ate = day.caloriesIn !== null;
   const energy = physiqueEnergyBalance({ ...day, caloriesIn: day.caloriesIn ?? 0 }, sleepHours, bmr, { sleepOptional: true });
   el.textContent = energy ? `${energy.deprivationKcal}` : sleepHours === null ? '0' : '';
@@ -167,7 +167,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   show('physique-mass-bmi', mass.BMI);
 
   // Only the Plan's picked BMR row shows, named by its own key with its definition
-  // on hover, as the Status card's BMR row is; negative, as an expenditure.
+  // on hover, as the Summary card's BMR row is; negative, as an expenditure.
   const shownBmrKey = selectedBmrKey(bmr);
   BMR_JSON_ORDER.forEach((key) => {
     const id = `physique-bmr-${key.replace('BMR_', '')}`;
@@ -199,7 +199,7 @@ function updatePhysiqueDayFigures(sleepHours) {
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const healthEntries = physiqueAsHealthEntries();
   const planMassKg = phaseMassKg(healthEntries, day.date);
-  // As it stood on the form's day; today's is the Status card's.
+  // As it stood on the form's day; today's is the Summary card's.
   show('physique-eta', etaText(healthEntries, day.date));
   const calDesired = getCalorieDesired(healthEntries, planMassKg);
   const digDesired = physiqueTefKcal(calDesired.kcal);
@@ -253,7 +253,7 @@ function updatePhysiqueDayFigures(sleepHours) {
     show(`physique-${id}-remain`, remains ? Math.round((desire - amount) * scale) / scale : null);
   });
 
-  // Amount green/red by the Status and Consumption cards' rules (health-chart.js).
+  // Amount green/red by the Summary and Consumption cards' rules (health-chart.js).
   const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
   const teiGood = day.caloriesIn !== null ? intakeVerdict(day.caloriesIn, calDesired.kcal, day.date) : null;
   const balanceGood = ate && energy ? balanceOnDay(balanceVerdict(balance, balanceDesired, downward), teiGood, day.date) : null;
@@ -746,7 +746,7 @@ function physiqueTefKcal(intakeKcal) {
   return Math.round(intakeKcal * (1 - tefDivisor()));
 }
 
-// A day's energy balance (the Status card's dailyEnergyBalanceKcal). Null without
+// A day's energy balance (the Summary card's dailyEnergyBalanceKcal). Null without
 // BMR, TEI or sleep; sleepOptional counts no Bed/Wake as SD = 0.
 function physiqueEnergyBalance(day, sleepHours, bmrFigures, { sleepOptional = false } = {}) {
   const maintenance = pickBmrForBasis(bmrFigures);
