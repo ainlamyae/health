@@ -51,7 +51,7 @@ Every tab of the Google Sheet behind Health, column by column.
 | R | AEE | Number | kcal |
 
 - **Derived keys:** `BMR_mif`, `BMR_kat`, `BMR_cal`, `BMR_adp` (kcal) and `m`, `BMI`, `m_avg`, `m_d` (kg, kg/m², kg, kg/day).
-- **When Derived is written:** on every save, for blank cells on load, and for every day when a setting it depends on changes or Tune's 🔄 Update runs.
+- **When Derived is written:** on every save, for blank cells on load, and for every day when a setting it depends on changes or Plan's 🔄 Update runs.
 - **`BMR_cal` kept:** a re-save keeps a day's stored value; only a settings change rewrites it.
 - **Breakdown items:** `{name, amount, calories, protein, fiber, fat, carbohydrate, tef, source, noteLine, newRow}`, in Pantry's column order.
 - **Item amount:** grams (`"62g"`) when the food's Pantry row gives a weight; `"×N"` only when it doesn't.
@@ -119,7 +119,7 @@ Every tab of the Google Sheet behind Health, column by column.
 | `AI_JSON` | `provider`; `groq` and `openrouter`, each with `api_key` and `models`; `usda` with `api_key` |
 | `DRI_MICRO_JSON` | The daily amount of each vitamin, mineral and other nutrient |
 | `DISPLAY_JSON` | The [Display](../guide/setting.md) layout and theme |
-| `INSIGHT_<MODE>_JSON` | That mode's last answer and its time |
+| `INSIGHT_<MODE>_JSON` | That mode's last answer and its time; an `INSIGHT_PROTEIN_JSON` from before is kept and not read |
 
 ```json
 {

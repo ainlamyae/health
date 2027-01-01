@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.35.2 | docs(guide): describe Plan, Setting's Activity page and the new grades |
+| (this commit) | 11.35.3 | docs(reference): update the formulas, design system and conventions |
+| `f7c4438` | 11.35.2 | docs(guide): describe Plan, Setting's Activity page and the new grades |
 | `e9e443b` | 11.35.1 | test: cover the new pages, icons, bars and intake grades |
 | `f19f65c` | **11.35.0** | feat(ui): give Activity's groups and Insight's modes home-style icons |
 | `995943c` | **11.34.0** | feat(activity): always show cards, and edit the plan in Setting |

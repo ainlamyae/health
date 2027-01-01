@@ -10,13 +10,13 @@ The one name, unit and format each thing uses everywhere in Health.
 - **Goal words:** the body-mass goal is **healthy**; every other goal is **desired**; no other word for a goal.
 - **Hover format:** `label (definition): number unit`, with a sign on negatives only.
 - **Dates:** stored and typed as `YYYY-MM-DD`; shown as `YY-MM-DD` in tables and on chart axes.
-- **Thousands:** separated by commas in Food insight (`27,000g`).
+- **Thousands:** separated by commas wherever a figure is shown (`1,824 kcal`): cards, tables, chart axes and hovers, messages (`withCommas`, ui-helper.js). Plain in boxes you type in, the sheet and AI prompts.
 - **Units:** standard symbols only (`g`, `mg`, `µg`, `IU`, `kcal`).
 
 ## Wording
 
 - **Body mass:** the body has body mass, in text, labels, keys and ids.
-- **Phase:** a dated entry in Tune; its **Goal** is Fat loss, Maintenance, Lean gain or Recomposition.
+- **Phase:** a dated entry in Plan; its **Goal** is Fat loss, Maintenance, Lean gain or Recomposition.
 - **Healthy:** the body-mass goal (`body_mass_healthy_kg`, Healthy Body Mass, healthy BMI band).
 - **Desired:** every other goal (desired intake, desired sleep, `SLEEP_DESIRED_HOURS`, Weekly Desired).
 - **Load:** an exercise's dumbbell or machine load; the Activity tab's header can stay `Weight`.
@@ -52,8 +52,8 @@ The one name, unit and format each thing uses everywhere in Health.
 | `BMR_cal` | Calibrated BMR |
 | `BMR_adp` | Adapted BMR by t |
 
-- **Same five names:** in the Log form, Status card, Tune, Derived cell and every hover.
-- **One shown:** where only one BMR appears (Status, Caloric Intake, Calorie Balance), it is the one selected in Tune.
+- **Same five names:** in the Log form, Status card, Plan, Derived cell and every hover.
+- **One shown:** where only one BMR appears (Status, Caloric Intake, Calorie Balance), it is the one selected in Plan.
 
 ## Units
 

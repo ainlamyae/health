@@ -6,10 +6,10 @@ Every formula the app computes, with its constants, defaults and source file.
 
 ## At a glance
 
-- **One source of truth:** Tune, the charts, the tiles and the AI Plan prompt all call the same functions in `health-math.js` and `health-chart.js`.
+- **One source of truth:** Setting → Plan, the charts, the tiles and Insight's Plan prompt all call the same functions in `health-math.js` and `health-chart.js`.
 - **Plan figures use m̄:** the L_p-day average body mass, never a single reading.
 - **Maintenance is BMR + activity:** no lifestyle multiplier; TEF divides the intake rather than adding to it.
-- **Setting override defaults:** every key below falls back to its default when unset. The sheet keeps Tune's and DRI's in JSON rows (see [Setting](../guide/setting.md)).
+- **Setting override defaults:** every key below falls back to its default when unset. The sheet keeps Plan's and DRI's in JSON rows (see [Setting](../guide/setting.md)).
 - **Population constants:** literature values, not personal parameters; none is read from `Setting` unless marked.
 
 ## Symbols
@@ -20,11 +20,11 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 |---|---|---|---|
 | m | Body mass, kg | Physique Body Mass | — |
 | m̄ | L_p-day mean body mass, ending before today, to 0.1 kg | — | — |
-| h | Height, cm | `HEIGHT_CM` | 170 in Tune |
-| a | Age, whole years from birth date | `BIRTH_DATE` | 35 in Tune |
+| h | Height, cm | `HEIGHT_CM` | 170 in Plan |
+| a | Age, whole years from birth date | `BIRTH_DATE` | 35 in Plan |
 | σ | Mifflin sex term: +5 ♂, −161 ♀ | `SEX` | — |
 | m_des | Healthy body mass, kg | `BODY_MASS_HEALTHY_KG` | 70 |
-| Δm | Desired weekly fat loss, kg/week (negative = bulk) | `WEEKLY_FAT_LOSS_KG` | 1% of m̄ in Tune |
+| Δm | Desired weekly fat loss, kg/week (negative = bulk) | `WEEKLY_FAT_LOSS_KG` | 1% of m̄ in Plan |
 | Δm% | Desired weekly loss as % of body mass (pin) | `WEEKLY_FAT_LOSS_PCT` | blank |
 | goal | Fat loss, Maintenance, Lean gain or Recomposition | `BODY_MASS_GOAL_MODE` | `fat-loss` |
 | tol | Intake tolerance, kcal/day | `INTAKE_TOLERANCE_KCAL` | 150 |
@@ -43,7 +43,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | λ | Metabolic adaptation per week, % | `BMR_ADAPT_PCT_PER_WEEK` | 1 |
 | λt_max | Adaptation cap, % | `BMR_ADAPT_PCT_CAP` | 12 |
 | n_p | Calibration periods | `BMR_CALIBRATION_PERIOD_COUNT` | 4 |
-| low | A finished day is too low when under TEI by more than this, % | `INTAKE_LOW_PCT` | 25 |
+| low | A day is too low or too high when past TEI by more than this, % | `INTAKE_LOW_PCT` | 30 |
 | lim | Calibration limit, % | `BMR_CAL_LIMIT_PCT` | 10 |
 | L_p | Period length, days (also every average and trend window) | `BMR_CALIBRATION_PERIOD_DAYS` | 7 |
 
@@ -77,7 +77,10 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 - **Grade:** each day gets r, the share of the desired change it made (1 = desired, 0 = none, below 0 = wrong way).
 - **Lift:** a day grades at most one step below its L_p-day average's grade, so one off day reads as a dip, not red.
-- **Too low:** a finished day whose intake is more than low % under its desired intake is purple, in place of its grade, on Calorie Balance, the heatmap and Caloric Intake. Today is never too low.
+- **Intake:** not graded by r. off = abs(intake ÷ desired intake − 1): dark green at 0, blending to light green at low %; past it purple when under (blue today), red when over. The same on Daily Progress, Caloric Intake, Log, Home and Insight.
+- **Calorie Balance:** takes the intake's purple, red or blue when that is past the limit, its own grade otherwise.
+- **In progress:** today's grade under Desired met is blue.
+- **Figures:** Log and Home show the grades as text: green from Desired met, orange for Near and Short, red for Missed.
 - **Blend:** bar and dot colours blend between grade colours along r rather than jumping.
 
 | Grade | r from | Colour token |
@@ -90,9 +93,8 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 | Chart | r |
 |---|---|
-| Calorie Balance, heatmap | balance ÷ D; with no D, green toward / red away by sign |
-| Caloric Intake | (intake − M) ÷ D, with M = desired intake − D; with no D, cap ÷ intake (floor: intake ÷ floor) |
-| Physical Activity | burn ÷ desired burn; no body mass is violet and unscored |
+| Calorie Balance | balance ÷ D; with no D, green toward / red away by sign |
+| Physical Activity | burn ÷ desired burn; no body mass is grey and unscored |
 | Sleep | hours slept ÷ s_des |
 | Sleep Deprivation dot | green at 0 kcal, blending to Missed at 60 kcal |
 
@@ -104,13 +106,13 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | Macro | DRI rule | Defaults | Under band | Over band |
 |---|---|---|---|---|
 | Protein | P = p × LBM; on Lean gain P = p × m̄ | p_min 1.8, p_max 2.2 g/kg LBM; Lean gain 1.6, 2.2 g/kg; flat 100 g | Red | Dark green |
-| Fiber | F_min = b_min × TEI/1000, F_max = max(b_max × m̄, F_min) | 17 g/1000 kcal, 0.5 g/kg; flat 30 g | Red | Red |
+| Fiber | F_min = b_min × TEI/1000, F_max = max(b_max × m̄, F_min) | 17 g/1000 kcal, 0.5 g/kg; flat 30 g | Red | Light green |
 | Fat | G = (k/100 × TEI) / 9 | 20–35% of TEI; flat 65 g | Red | Light green |
 | Carbohydrate | C = (q/100 × TEI) / 4 | 30–50% of TEI; flat 275 g | Grey (unscored) | Red |
 
 - **Protein fallbacks:** absolute band first, then `PROTEIN_DESIRED_G_PER_KG` (or its `_MIN`/`_MAX`) × `BODY_MASS_HEALTHY_KG` (else latest m), then flat `PROTEIN_DESIRED_G`.
 - **Lean mass only here:** the protein band is the one figure scaled to LBM rather than total mass, except on Lean gain (Iraki et al. 2019).
-- **Frozen grams:** a saved gram band moves only when DRI or Tune is saved again.
+- **Frozen grams:** a saved gram band moves only when DRI or Plan is saved again.
 
 ## Body
 
@@ -133,7 +135,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 | Figure | Formula | Used by |
 |---|---|---|
-| m̄ | mean of daily means over the L_p days ending at the newest reading before today | Every plan figure, Tune, Status |
+| m̄ | mean of daily means over the L_p days ending at the newest reading before today | Every plan figure, Plan, Status |
 | EMA | ema(i) = α·v(i) + (1 − α)·ema(i−1), α = 2/(L_p + 1) | L_p-Day Average on every dated chart |
 | Body Mass L_p-Day Trend | EMA over L_p days, restarted after a gap over 14 days | Body Mass, Safe Pace |
 | Trend slope | ema(i) − ema(i − L_p) | Body Mass hover, in g/day |
@@ -157,7 +159,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | BMR_adp | BMR × (1 − λt) | — |
 | BMR_cal | BMR + calibration offset | See Calibration |
 | AEE desired | MET_walk × m × τ × κ/ε | `activityDesiredKcal` |
-| τ from a typed AEE | AEE ÷ (MET × m̄ × κ/ε), to 0.1 min | Tune's paired boxes |
+| τ from a typed AEE | AEE ÷ (MET × m̄ × κ/ε), to 0.1 min | Plan's paired boxes |
 | AEE pinned | `ACTIVITY_DESIRED_FIXED_KCAL`; minutes = kcal ÷ (MET × m × κ/ε) | Tile, chart, Insight only |
 
 | `BMR_BASIS` | BMR used for every deficit |
@@ -267,7 +269,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 - **Primary path:** needs h, sex and (Mifflin) birth date; it states the plan, not recent behaviour.
 - **Sleep:** enters only through s in D; nightly sleep doesn't move the curve.
-- **Same numbers as Tune:** the chart and Tune call one projection, so day counts can't differ.
+- **Same numbers as Plan:** the chart and Plan call one projection, so day counts can't differ.
 
 - **Arrival:** m̄ reaching m_des itself; m̄ already smooths out water and glycogen days.
 - **Journey:** a pinned intake runs the constant-intake curve; a held Δm (the deficit pinned) the straight line; a pinned Δm% the proportional curve.
@@ -330,18 +332,18 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | Row | Figure | Green when |
 |---|---|---|
 | m, BMI | m̄ and its BMI | Fat loss: losing at a safe pace (see Δm), or at m_des; else on the side of m_des the plan heads to |
-| BMR | BMR at m̄, the one selected in Tune | — |
-| TEI | Intake vs the desired intake | Under a ceiling or over a floor, ± tol; uncoloured with no food logged |
+| BMR | BMR at m̄, the one selected in Plan | — |
+| TEI | Intake vs the desired intake | Within low % of it; uncoloured with no food logged |
 | TEF | desired intake × f | At or over it; under it, red on a cut, else only past tol |
-| AEE | Σ entry burn | At or over the desired burn |
-| SD | Sleep Deprivation Effect | 0 |
+| AEE | Σ entry burn | At least 85% of the desired burn |
+| SD | Sleep Deprivation Effect | 0; orange, then red, above it |
 | D | TEI − BMR − AEE − TEF + SD | On the desired side of −Δm·ρ/7, ± tol |
 | Δm | Slope of the smoothed body-mass trend | Fat loss: at least 30% of −Δm/7 and at most 1.1% of m̄ a week; orange when flatter or faster, red when gaining. Else the goal's way |
 | Δm′ | D / ρ | On the desired side of −Δm/7 |
 
 - **Macros:** Protein, Fiber, Fat and Carb tiles use the day's stored Physique figures and the bands above.
 - **Activity:** Cardio, NEAT and Strength split the day's entries by the Activity tab's Category; unscored.
-- **Sleep:** Duration is green at or over s_des, red under it.
+- **Sleep:** Duration is green from 85% of s_des, orange from 30%, red under that.
 
 ## Sleep chart axis
 
@@ -405,7 +407,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 ## Related
 
-- [Tune](../guide/tune.md): the plan's settings and the arithmetic behind them.
+- [Plan](../guide/plan.md): the plan's settings and the arithmetic behind them.
 - [DRI](../guide/dri.md): the macro rules, and every other nutrient's daily amount.
 - [Chart](../guide/chart.md): every Health chart on one range, with desired grades.
 - [Today](../guide/today.md): the day's energy budget, macros, activity, sleep and progress.

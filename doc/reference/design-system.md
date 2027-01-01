@@ -55,8 +55,8 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Glass:** the floating layer only: sidebar, bottom bars, account menu and wide-screen dialogs.
 - **Glass tokens:** `--glass-bg`, `--glass-bg-strong`, `--glass-blur`, `--glass-border`, `--glass-highlight`.
 - **Phone bars:** lighter glass (40% surface, 12px blur); every glass turns solid without blur support or with reduced transparency.
-- **Home tiles:** a home screen icon: an emoji on a square tinted 16% with `--tile-tint`, its name under it; as many a row as fit, or the number picked on Display (`.icon-tile`).
-- **Other tiles** (Insight's modes, Activity's groups): glass capsules over a wash of `--tile-tint`; lift on hover, shrink while pressed.
+- **Tiles** (the home page's, Setting's, Insight's modes and Activity's groups): a home screen icon: an emoji, or a small drawing where none fits, on a rounded square tinted 16% with `--tile-tint`, its name under it; as many a row as fit, or the number picked on Display (`.icon-tile`).
+  - They lift on hover and shrink while pressed.
 
 | Tile kind | `--tile-tint` | Opens |
 |---|---|---|
@@ -71,21 +71,32 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 |---|---|---|
 | `--chart-good` | `--color-income` | Desired met, within band |
 | `--chart-good-high` | `#166534` | Beat desired, protein over band |
-| `--chart-good-light` | `#4ADE80` | Fat over band |
+| `--chart-good-light` | `#4ADE80` | Fat and fiber over band; an intake near its limit |
 | `--chart-near` | `#A3E635` | Near desired |
 | `--chart-warn` | `#F59E0B` | Short of desired, Gaining zone |
 | `--chart-yellow` | `#EAB308` | Recomposition phase on Home's Body Mass card |
 | `--chart-bad` | `--color-danger` | Missed desired, Too Fast zone |
 | `--chart-orange` | `#D97706` | Accent series |
 | `--chart-neutral` | `#9CA3AF` | Unscored (grey) |
-| `--chart-blue` | `--color-primary` | Accent series |
-| `--chart-purple` | `--color-other` | Unscored activity with no body mass |
+| `--chart-blue` | `--color-primary` | In progress: today, still short; accent series |
+| `--chart-purple` | `--color-other` | Too low: ate far under the desired intake |
 | `--chart-cyan` | `#0891B2` | Every desired mark on Health charts |
 | `--chart-indigo` | `#6366F1` | Accent series |
 
 - **Series hues:** `seriesColor` spreads categories evenly around the colour wheel at 65% saturation, 55% lightness.
 - **Lookup:** scripts read tokens through `chartColor` and `seriesColor` (`chart-base.js`), so dark mode needs no chart code.
-- **Meaning:** green met, red missed, grey not scored either way.
+- **Meaning:** the same on every chart, bar and figure of a day:
+
+| Colour | Text class | Meaning |
+|---|---|---|
+| Green | `.income` | Met |
+| Orange | `.caution` | Partly met, or worth a look |
+| Red | `.expense` | Missed, or too high |
+| Purple | `.too-low` | Ate too little: over the low % under the desired intake, on a finished day |
+| Blue | `.still-short` | Today, not there yet |
+| Grey | `.neutral` | Not scored |
+
+- **One rule each:** `intakeGrade` judges every intake, `shareVerdict` every amount to reach, `macroBands` the macros, and `verdictOnDay` turns today's misses blue (`health-chart.js`).
 
 ## Typography
 
@@ -95,12 +106,13 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--text-body` | 13px | Body text, breadcrumb, sidebar links, status lines |
 | `--text-title` | 1.1rem | Every heading (`h1`–`h4`), emoji buttons |
 | `--text-display` | 1.4rem | Landing title |
-| `--input-font-size` | 13px, as body text (16px on touch) | Every input, select and textarea |
+| `--input-font-size` | 13px, as body text, on every device | Every input, select and textarea |
 
-- **Family:** `system-ui` for pages, fields, Tune's formulas and charts.
+- **Family:** `system-ui` for pages, fields, Plan's formulas and charts.
+- **Digits:** tabular (`tabular-nums`) on every page, field and button, so a 1 is as wide as an 8. Chart text is drawn on a canvas, which has no such setting.
 - **Weight:** 600 for bold; 400 otherwise.
 - **Line height:** 1.2 for text and controls, 1.5 for paragraphs.
-- **No zoom on iPhone:** 16px touch fields stop Safari zooming; pinch-zoom still works.
+- **No zoom on iPhone:** `maximum-scale=1.0` in every app page's viewport stops Safari zooming into a field; pinch-zoom still works.
 
 ## Spacing and effects
 
@@ -134,7 +146,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
 - **Dashed line:** 1px dashed above a Desire or Ideal/day row.
 - **Level bar (`.nutrient-level-bar`):** 6px, square, full at 100% of the ideal; gray, orange when low, red under half.
-- **Range bar (`.macro-bar`):** the same bar with the desired range shaded behind it, 3px taller each side; blue while short, green in the range, red past a cap.
+- **Range bar (`.macro-bar`):** the same bar with the desired range shaded behind it, 3px taller each side; in its figure's colour: blue while today is short, green in the range, red past a cap.
 - **Compact:** `.table-compact` drops row lines, keeping the line under the header.
 - **Row buttons:** ✏️ 📋 🧬 🗑️ always stay side by side on one line.
 
@@ -213,9 +225,8 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | ≤ 820px | Phone layout: stacked cards, dropped columns (e.g. Muscle Group) |
 | ≤ 800px | Narrower form-page gutter |
 | ≤ 640px | Tap (not hover) opens nutrient sources |
-| ≤ 560px | Tune keeps each formula row on one line, tightened |
+| ≤ 560px | Plan keeps each formula row on one line, tightened |
 | ≤ 420px | Cards one per row; one field per line |
-| Touch | 16px fields |
 
 ## Stacking order
 
@@ -225,6 +236,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Header | 10 |
 | Dropdowns | 20–21 |
 | Modals | 100 |
+| Paper, Privacy or Copyright over the app | 105 |
 | Toasts, phone suggestion lists, chart hovers | 110 |
 | Confetti, warning pulse | 120 |
 
