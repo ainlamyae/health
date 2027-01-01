@@ -1987,8 +1987,9 @@ const GROUPS = {
       await says(`${goal}: a loss reads as one`, goal, [75, 70.4, 69.8], /^-0\.6 kg in 28 days \| 0\.2 kg below/);
       await says(`${goal}: its own words before any reading`, goal, null, /^— in 28 days \| — from centre \| — weeks in range$/);
     }
-    await says('maintenance: the band\'s ends under the bar', 'maintenance', [75, 70.1, 70.4], /^70 - (\d(\.\d)?) kg min \| 2 of the last 8 weeks in range \| 70 \+ \1 kg max$/);
-    await says('maintenance: its own words before any reading', 'maintenance', null, /^— min \| — weeks in range \| — max$/);
+    await says('maintenance: the band\'s ends under the bar', 'maintenance', [75, 70.1, 70.4], /^70 - (\d(\.\d)?) kg min \| (?:—|\d+ days?) in this phase \| 70 \+ \1 kg max$/);
+    await says('maintenance: its own words before any reading', 'maintenance', null, /^— min \| (?:—|\d+ days?) in this phase \| — max$/);
+    t.check('maintenance: the days of today\'s phase, today\'s too', await t.eval(`(() => { const kept = currentSettings; currentSettings = { ...kept, [PHASE_IN_FORCE]: '', PLAN_JSON: JSON.stringify({ goals: [{ start: isoFromDate(daysAfter(new Date(), -40)), goal: 'fat-loss' }, { start: isoFromDate(daysAfter(new Date(), -3)), goal: 'maintenance' }] }) }; try { renderHealthProjectionChart([]); return $('#body-mass-progress-meter-phase').textContent === '4 days'; } finally { currentSettings = kept; } })()`));
     // Readings on the last days too, so m̄ has a spread to show.
     const dashes = (goal, kg) => t.eval(`(() => {
       currentSettings = { ...currentSettings, BODY_MASS_GOAL_MODE: '${goal}' };
@@ -2006,7 +2007,7 @@ const GROUPS = {
     t.check('maintenance: a dot at m̄ and a dash each side at the standard deviation', near(spread.dot, spread.m) && spread.sd > 0 && spread.at.length === 4 && near(spread.at[2], spread.m - spread.sd) && near(spread.at[3], spread.m + spread.sd) || console.log(spread));
     t.check('maintenance: an arrowhead\'s tip on the lowest and the highest reading', near(spread.at[0], 70.2) && near(spread.at[1], 71.2) || console.log(spread));
     t.check('maintenance: the bubble has only m̄, a diamond on the latest reading', await t.eval(`(() => { const r = $('#body-mass-progress-meter-today').getBoundingClientRect(); const w = $('.body-mass-progress-meter-track').getBoundingClientRect(); const band = maintenanceBand(71); const kg = band.lowKg + ((r.left + r.width / 2 - w.left) / w.width) * 2 * band.swingKg; return shown('#body-mass-progress-meter-today') && Math.abs(kg - 71) < 0.03 && /^[\\d.]+ kg$/.test($('#body-mass-progress-meter-callout').textContent); })()`));
-    t.check('maintenance: one bar, its weeks in range at the middle', await t.eval(`!shown('#time-progress-meter') && (() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; return Math.abs(mid($('#body-mass-progress-meter-held').parentElement) - mid($('.body-mass-progress-meter-track'))) < 6; })()`));
+    t.check('maintenance: one bar, the days of its phase at the middle', await t.eval(`!shown('#time-progress-meter') && (() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; return Math.abs(mid($('#body-mass-progress-meter-phase').parentElement) - mid($('.body-mass-progress-meter-track'))) < 6; })()`));
     const lean = () => t.eval(`(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }; const b = $('#body-mass-progress-meter-callout').getBoundingClientRect(); const w = $('.body-mass-progress-meter-track').getBoundingClientRect(); return { off: mid($('#body-mass-progress-meter-callout')) - mid($('#body-mass-progress-meter-fill')), inside: b.left >= w.left - 1 && b.right <= w.right + 1 }; })()`);
     await sleep(500); const middle = await lean();
     t.check('its bubble is centred on the dot', Math.abs(middle.off) < 1 && middle.inside || console.log(middle));

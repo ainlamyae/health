@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.3.4 | docs: bring the README and the development notes up to date |
+| (this commit) | **13.4.0** | feat(home): show the days in the phase on the Maintenance bar |
+| `adc7271` | 13.3.4 | docs: bring the README and the development notes up to date |
 | `6a969f0` | 13.3.3 | docs(reference): add the sleep row, the city and the Sleep page |
 | `205d7e5` | 13.3.2 | docs(guide): explain Setting → Sleep and the new home cards |
 | `7e0d434` | 13.3.1 | test: cover sleep, the home cards and the desired activity |
