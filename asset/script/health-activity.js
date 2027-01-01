@@ -39,7 +39,7 @@ function repriceWorkoutDay(day, workoutText, bodyMassKg) {
   const { text } = combineWorkoutText(workoutText);
   const { minutes, calories, perLine } = estimateWorkoutActivity(text, bodyMassKg);
   day.workout = [...perLine].sort((a, b) => b.calories - a.calories)
-    .map((line) => `${line.quantity} ${line.name}`)
+    .map((line) => workoutLineText(line.quantity, line.name, line.load))
     .concat(unparsedWorkoutLines(workoutText)).join('\n');
   day.duration = minutes;
   day.caloriesOut = calories;
@@ -65,7 +65,7 @@ function applyWorkoutLines(lines) {
 
 // A group page's 📝: the same appended lines, priced and saved straight to today's
 // row. Undo writes the day back (or empties a row this created).
-async function quickLogWorkoutLines(lines) {
+async function quickLogWorkoutLines(lines, note = '') {
   const today = todaysPhysiqueDay();
   const day = today
     ? physiqueDayCopy(today)
@@ -84,7 +84,7 @@ async function quickLogWorkoutLines(lines) {
   const before = today ?? { ...day, workout: '', duration: null, caloriesOut: null };
   const row = today?.row ?? todaysPhysiqueDay()?.row;
   const what = lines.length === 1 ? lines[0].replace(/^\S+\s+/, '') : `${lines.length} activities`;
-  showUndoToast(`${what} logged to today.`, () => {
+  showUndoToast(`${what} logged to today.${note}`, () => {
     if (row) restorePhysiqueSnapshots([{ row, values: physiqueDayCopy(before) }]);
   });
 }
@@ -96,6 +96,14 @@ function loggedWorkoutQuantities() {
   parseWorkoutNoteLines(todaysLoggedWorkoutText())
     .forEach((line) => byName.set(activityByName(line.name)?.name ?? line.name, workoutNoteQuantityForLine(line)));
   return byName;
+}
+
+// Whether `activity` is in today's workout at its Load. A new Load can be logged beside the old one;
+// a line with none, from before loads were kept, counts as this one.
+function isLoggedToday({ name, weight }) {
+  const load = parseActivityLoad(weight);
+  return parseWorkoutNoteLines(todaysLoggedWorkoutText()).some((line) => (
+    line.name.toLowerCase() === name.toLowerCase() && (!line.load || !load || loadText(line.load) === loadText(load))));
 }
 
 function initWorkoutPlan() {

@@ -408,6 +408,11 @@ function workoutNoteQuantityForForm(unit, amount) {
   return amount.trim().replace(REPS_SEPARATOR_PATTERN, 'x');
 }
 
+// An activity's line for today, at the Load it has now; the day keeps it when Load changes.
+function plannedWorkoutLine({ unit, amount, name, weight }) {
+  return workoutLineText(workoutNoteQuantityForForm(unit, amount), name, parseActivityLoad(weight));
+}
+
 // The form's Log button: logs what's typed as one line of today's workout,
 // saved to the catalogue or not.
 function logActivityFromForm() {
@@ -418,12 +423,13 @@ function logActivityFromForm() {
     return;
   }
 
-  if (loggedWorkoutQuantities().has(name)) {
+  const weight = activityFieldValue('weight');
+  if (isLoggedToday({ name, weight })) {
     showToast(`"${name}" is already in today's workout — edit that line from the Log page to change it.`);
     return;
   }
 
-  const line = `${workoutNoteQuantityForForm(activityFieldValue('unit'), amount)} ${name}`;
+  const line = plannedWorkoutLine({ unit: activityFieldValue('unit'), amount, name, weight });
   // Set before the close, so this form hands its history entry to the day's.
   routeRecordEdit('log', todayPhysiqueRouteStep());
   closeActivityForm();
@@ -611,11 +617,11 @@ function pluralCount(count, noun) {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
-// A note line rebuilt under a new name, keeping its quantity; null if it doesn't parse.
+// A note line rebuilt under a new name, keeping its quantity and load; null if it doesn't parse.
 function renamedWorkoutLine(line, newName) {
   const [parsed] = parseWorkoutNoteLines(line);
   if (!parsed) return null;
-  return `${workoutNoteQuantityForLine(parsed)} ${newName}`;
+  return workoutLineText(workoutNoteQuantityForLine(parsed), newName, parsed.load);
 }
 
 async function updateActivityAndPropagate() {
@@ -858,8 +864,7 @@ function renderInstructionList() {
 
     const list = document.createElement('ul');
     list.className = 'instruction-activities';
-    const logged = loggedWorkoutQuantities();
-    rows.forEach((activity) => list.appendChild(makeInstructionCard(activity, logged.has(activity.name))));
+    rows.forEach((activity) => list.appendChild(makeInstructionCard(activity, isLoggedToday(activity))));
     body.append(list);
   });
   updateGuideLogButton();
@@ -881,11 +886,12 @@ async function logGuideTicks() {
   const activities = [...document.querySelectorAll(GUIDE_TICKED_SELECTOR)]
     .map((box) => activityByName(box.dataset.name))
     .filter(Boolean);
-  const lines = activities.map((a) => `${workoutNoteQuantityForForm(a.unit, a.amount)} ${a.name}`);
+  const lines = activities.map(plannedWorkoutLine);
+  const unread = activities.filter((a) => a.weight && !parseActivityLoad(a.weight) && !/^0\b/.test(a.weight)).map((a) => a.weight);
   if (!lines.length) return;
   prepareRestBeep();
   try {
-    await withButtonBusy(btn, () => quickLogWorkoutLines(lines));
+    await withButtonBusy(btn, () => quickLogWorkoutLines(lines, unread.length ? ` ⚠️ Load not read, so not kept: ${unread.join(', ')}.` : ''));
     if (activities.length === 1) startRestTimer(activities[0]);
   } catch (err) {
     showToast(`Not logged: ${err.message}`, true);

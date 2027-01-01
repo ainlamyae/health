@@ -23,11 +23,11 @@ const LINE_CARDS = {
     body: 'physique-activity-breakdown-body',
     key: (line) => {
       const [parsed] = parseWorkoutNoteLines(line);
-      return parsed ? workoutLineKey(workoutNoteQuantityForLine(parsed), parsed.name) : null;
+      return parsed ? workoutLineKey(workoutNoteQuantityForLine(parsed), parsed.name, parsed.load) : null;
     },
   },
 };
-const workoutLineKey = (quantity, name) => `${quantity} ${name}`.toLowerCase();
+const workoutLineKey = (...line) => workoutLineText(...line).toLowerCase();
 
 // The priced rows as last drawn: { tr, line, name }.
 const lineCardRows = { consumption: [], workout: [] };
@@ -140,7 +140,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
   tbody.innerHTML = '';
 
   const lineRows = perLine.map((line) => ({
-    line: workoutLineKey(line.quantity, line.name),
+    line: workoutLineKey(line.quantity, line.name, line.load),
     tr: appendTableRow(tbody, '', [
       makeCell(titleCaseIngredientName(line.name)),
       makeCell(line.quantity),
@@ -360,7 +360,7 @@ async function estimateConsumptionIncrementally(consumption, savedBreakdownRaw) 
 // The quantity field each parsed workout line type sums.
 const WORKOUT_QUANTITY_FIELD = { reps: 'reps', duration: 'minutes', steps: 'steps', hold: 'seconds' };
 
-// Same exercise and quantity type sum ("30x" and "10min" don't); unparsed lines stay.
+// Same exercise, load and quantity type sum ("30x" and "10min" don't); unparsed lines stay.
 function combineWorkoutText(text) {
   const rawLines = nonEmptyLines(text);
   if (!rawLines.length) return { text, combinedCount: 0 };
@@ -369,7 +369,7 @@ function combineWorkoutText(text) {
   let unmergeable = 0;
   rawLines.forEach((raw) => {
     const [parsed] = parseWorkoutNoteLines(raw);
-    const key = parsed ? `${parsed.name.toLowerCase()}|${parsed.type}` : `unmergeable-${unmergeable++}`;
+    const key = parsed ? `${parsed.name.toLowerCase()}|${parsed.type}|${loadText(parsed.load)}` : `unmergeable-${unmergeable++}`;
     const existing = groups.get(key);
     if (!existing) {
       groups.set(key, { parsed, raw });
@@ -381,13 +381,13 @@ function combineWorkoutText(text) {
   });
   const combinedCount = rawLines.length - groups.size;
 
-  const rebuilt = [...groups.values()].map((g) => (g.parsed ? `${workoutNoteQuantityForLine(g.parsed)} ${g.parsed.name}` : g.raw));
+  const rebuilt = [...groups.values()].map((g) => (g.parsed ? workoutLineText(workoutNoteQuantityForLine(g.parsed), g.parsed.name, g.parsed.load) : g.raw));
   return { text: rebuilt.join('\n'), combinedCount };
 }
 
-// The Workout rewritten as priced lines ("30x Push Up"), then any unread line as typed.
+// The Workout rewritten as priced lines ("30x Leg Press @+110lb"), then any unread line as typed.
 function rebuiltWorkoutText(sortedPerLine, typedWorkout) {
-  const priced = sortedPerLine.map((line) => `${line.quantity} ${titleCaseIngredientName(line.name)}`);
+  const priced = sortedPerLine.map((line) => workoutLineText(line.quantity, titleCaseIngredientName(line.name), line.load));
   return [...priced, ...unparsedWorkoutLines(typedWorkout)].join('\n');
 }
 
@@ -607,8 +607,8 @@ function rankSuggestionNames(names, query) {
 }
 
 // One text box's dropdown. currentLine() gives the caret line's {nameStart,
-// query}; suggest(query) the names to offer. Accepting replaces only the name.
-function createLineAutocomplete({ fieldId, field = () => physiqueField(fieldId), listId, currentLine, suggest }) {
+// query}; suggest(query) the names to offer. Accepting replaces only the name, with complete(name).
+function createLineAutocomplete({ fieldId, field = () => physiqueField(fieldId), listId, currentLine, suggest, complete = (name) => name }) {
   let matches = [];
   let activeIndex = -1;
   const list = () => document.getElementById(listId);
@@ -642,7 +642,8 @@ function createLineAutocomplete({ fieldId, field = () => physiqueField(fieldId),
     position();
   }
 
-  function apply(name) {
+  function apply(picked) {
+    const name = complete(picked);
     const input = field();
     const { nameStart } = currentLine();
     const before = input.value.slice(0, nameStart);
@@ -725,6 +726,11 @@ const workoutAutocomplete = createLineAutocomplete({
   // A name can repeat on the sheet; it is offered once.
   suggest: (query) => [...new Set(rankSuggestionNames(allActivities.map((a) => String(a.name || '').trim()), query))]
     .slice(0, SUGGESTION_LIMIT),
+  // With its Load now, on today only: a past day may have had another.
+  complete: (name) => {
+    const load = physiqueField('date').value === localIso() ? parseActivityLoad(activityByName(name)?.weight) : null;
+    return load ? `${name} @${loadText(load)}` : name;
+  },
 });
 
 function setupConsumptionAutocomplete() {

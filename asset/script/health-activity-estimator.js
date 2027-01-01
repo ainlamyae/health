@@ -1,6 +1,7 @@
 // Duration and calorie burn behind Physique's 🧮 Calculate, for the Workout side.
 // Reads the Activity Plan's note lines, one per row: "Nx Name" (total reps),
-// "Nsec Name" (a hold), "Nmin Name" (a duration) or "Nstep Name" (steps).
+// "Nsec Name" (a hold), "Nmin Name" (a duration) or "Nstep Name" (steps), each with the
+// load it was done at, if it has one: "30x Leg Press @+110lb", "24x Assisted Pull Up @-40lb".
 // METs come from the Activity sheet (exerciseMet, health-activity-catalogue.js).
 
 // Seconds per rep: a brisk lifting tempo, for an exercise with no Time per Unit of its
@@ -32,15 +33,57 @@ const NOTE_LINE_PARSERS = [
   [HOLD_NOTE_LINE_PATTERN, (m) => ({ type: 'hold', seconds: Number(m[1]), name: m[2].trim() })],
 ];
 
-// Lines matching no shape (blank, or an old day header) are skipped.
+// --- Load -----------------------------------------------------------------
+//
+// { value, unit, estimated }: minus is help from the machine, and "~" marks one filled in later
+// from memory. In the unit it was typed in. No load is null, never 0.
+const LOAD_NUMBER = String.raw`([+\-−–]?)\s*(\d+(?:\.\d+)?)\s*(lbs?|kgs?)?`;
+const LINE_LOAD_PATTERN = new RegExp(String.raw`\s*@\s*(~?)\s*${LOAD_NUMBER}\s*$`, 'i');
+// The Activity sheet's Load cell: "45 lbs", "-20 lbs", "20kg each". A range or words alone isn't one load.
+const CELL_LOAD_PATTERN = new RegExp(String.raw`^${LOAD_NUMBER}(?:\s+[a-z ]+)?$`, 'i');
+
+function makeLoad(sign, number, unit, estimated = false) {
+  const value = Number(number) * (/[-−–]/.test(sign) ? -1 : 1);
+  return value ? { value, unit: unit ? unit.toLowerCase().slice(0, 2) : defaultLoadUnit(), estimated } : null;
+}
+
+// For a number typed with no unit: the one most of the Activity sheet's loads are in.
+function defaultLoadUnit() {
+  const kg = allActivities.filter((a) => /\dkgs?\b/i.test(a.weight.replace(/\s/g, ''))).length;
+  const lb = allActivities.filter((a) => /\dlbs?\b/i.test(a.weight.replace(/\s/g, ''))).length;
+  return kg > lb ? 'kg' : 'lb';
+}
+
+function parseActivityLoad(cell) {
+  const match = CELL_LOAD_PATTERN.exec((cell ?? '').trim());
+  return match ? makeLoad(match[1], match[2], match[3]) : null;
+}
+
+// "+110lb", "-40lb", "~+90lb"; '' for no load.
+function loadText(load) {
+  return load ? `${load.estimated ? '~' : ''}${load.value > 0 ? '+' : ''}${load.value}${load.unit}` : '';
+}
+
+// A Workout line as the app writes it.
+function workoutLineText(quantity, name, load) {
+  return `${quantity} ${name}${load ? ` @${loadText(load)}` : ''}`;
+}
+
+// Lines matching no shape (blank, or an old day header) are skipped, and so is an @ that
+// isn't a load, rather than taken as part of the name.
 function parseWorkoutNoteLines(notes) {
   return notes
     .split('\n')
     .map((raw) => {
       const line = raw.trim();
+      const at = LINE_LOAD_PATTERN.exec(line);
+      const exercise = at ? line.slice(0, at.index) : line;
       for (const [pattern, build] of NOTE_LINE_PARSERS) {
-        const match = pattern.exec(line);
-        if (match) return build(match);
+        const match = pattern.exec(exercise);
+        if (!match) continue;
+        const parsed = build(match);
+        if (parsed.name.includes('@') && !activityByName(parsed.name)) return null;
+        return { ...parsed, load: at ? makeLoad(at[2], at[3], at[4], Boolean(at[1])) : null };
       }
       return null;
     })
@@ -170,6 +213,7 @@ function estimateWorkoutActivity(notes, bodyMassKg) {
       guess,
       // The note's own token ("30x", "135sec").
       quantity: workoutNoteQuantityForLine(line),
+      load: line.load,
       met,
       seconds: activeSeconds,
       calories: lineKcal,
