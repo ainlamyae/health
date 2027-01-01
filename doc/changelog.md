@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 11.26.3 | fix(activity): ask before a tap stops the rest countdown |
+| (this commit) | 11.26.4 | chore(cache): raise the file version to 70 |
+| `c1475fb` | 11.26.3 | fix(activity): ask before a tap stops the rest countdown |
 | `0756543` | 11.26.2 | docs: describe the new bars, targets and icon rows in the README |
 | `d78bea8` | 11.26.1 | test: cover the verdicts, nutrient bars, targets and icon rows |
 | `449cdca` | **11.26.0** | feat(log): compare every day with its own targets |
