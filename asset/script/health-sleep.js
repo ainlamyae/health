@@ -170,15 +170,18 @@ function sleepWindowVerdict(offMinutes, toleranceMin) {
   return worst <= toleranceMin ? true : worst <= 2 * toleranceMin ? 'caution' : false;
 }
 
-// "3:00-10:30": no zero before the hour, to keep the bars' figures short.
+// "3:00-10:30", with no zero before the hour.
 const clockRange = ({ bed, wake }) => [bed, wake].map((minutes) => formatClockTime24(minutes).replace(/^0/, '')).join('-');
+
+// The same in hours, "3-10.5", to keep the bar's figures short; its hover has the clock times.
+const hourRange = ({ bed, wake }) => [bed, wake].map((minutes) => roundPlaces(minutes / 60, 1) % 24).join('-');
 
 // Bed to wake over the desired window, on one clock line with an hour to spare at each side.
 function sleepWindowBar(slept, desired) {
   const bar = Object.assign(document.createElement('span'), { className: 'macro-bar' });
   const spans = [];
   let tone = null;
-  let title = 'Bed to wake';
+  let title = slept ? `Bed to wake ${clockRange(slept)}` : 'Bed to wake';
   // In minutes from the desired bedtime, so midnight is no break.
   const zero = desired?.bed ?? slept?.bed ?? 0;
   const span = ({ bed, wake }) => {
@@ -198,12 +201,12 @@ function sleepWindowBar(slept, desired) {
     const off = ['bed', 'wake'].map((end) => clockDifference(slept[end], desired[end]));
     tone = verdictTone(sleepWindowVerdict(off, desired.toleranceMin));
     const words = (minutes) => (minutes ? `${Math.abs(minutes)} min ${minutes > 0 ? 'late' : 'early'}` : 'on time');
-    title = `Bed ${words(off[0])}, wake ${words(off[1])}`;
+    title += `: bed ${words(off[0])}, wake ${words(off[1])}`;
   }
   if (desired) title += `. Desired on ${desired.holiday ?? `a ${SLEEP_DAY_NAMES[desired.kind]}`}: ${clockRange(desired)}, ± ${desired.toleranceMin} min`;
   else title += '. Set your desired times in Setting → Sleep';
   bar.dataset.tone = tone ?? 'under';
-  return barRow({ name: 'Window', title, bar, tone, value: [slept ? clockRange(slept) : '—', desired && clockRange(desired)].filter(Boolean).join(' / ') });
+  return barRow({ name: 'Window', title, bar, tone, value: [slept ? hourRange(slept) : '—', desired && hourRange(desired)].filter(Boolean).join(' / ') });
 }
 
 // A night's Window, Duration and Sleep Deprivation Effect, each over what is desired of it: the same
