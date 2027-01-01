@@ -709,46 +709,48 @@
         <div class="panel" id="setting-activity-panel" data-route="activity">
             <div class="panel-header">
                 <h2>Activity</h2>
+                <button type="button" id="desired-activity-save-btn" class="btn btn-icon panel-header-btn" title="Save the desired activity" aria-label="Save">💾</button>
                 <button type="button" id="setting-add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
             </div>
 
-            <!-- Plan's activity rows as they are in force; Plan changes them (renderDesiredActivity). -->
+            <!-- Plan's activity rows, to change and save here too (renderDesiredActivity). -->
             <div class="panel-section card" id="desired-activity-card">
                 <h3>Desired Activity</h3>
                 <div class="formula-inputs">
-                    <div class="formula-row">
+                    <label class="formula-row">
                         <span class="formula-sym">τ</span>
                         <span class="formula-name">desired walking activity</span>
-                        <span class="formula-fixed" id="desired-activity-min"></span>
+                        <input type="text" id="desired-activity-min" inputmode="decimal">
                         <span class="formula-unit">min/day</span>
-                    </div>
-                    <div class="formula-row" title="The Walk row's MET, in the table below">
+                    </label>
+                    <label class="formula-row" title="The Walk row's MET, in the table below">
                         <span class="formula-sym">MET</span>
                         <span class="formula-name">walking activity intensity</span>
-                        <span class="formula-fixed" id="desired-activity-met"></span>
+                        <input type="text" id="desired-activity-met" inputmode="decimal">
                         <span class="formula-unit">MET</span>
-                    </div>
-                    <div class="formula-row">
+                    </label>
+                    <label class="formula-row">
                         <span class="formula-sym">κ</span>
                         <span class="formula-name">oxygen uptake per MET</span>
-                        <span class="formula-fixed" id="desired-activity-o2"></span>
+                        <input type="text" id="desired-activity-o2" inputmode="decimal">
                         <span class="formula-unit">mL O₂/kg/min</span>
-                    </div>
+                    </label>
                     <div class="formula-row">
                         <span class="formula-sym">ε</span>
                         <span class="formula-name">oxygen energy yield</span>
                         <span class="formula-fixed" id="desired-activity-yield"></span>
                         <span class="formula-unit">mL O₂/kcal</span>
                     </div>
-                    <div class="formula-row" title="AEE = MET × m̄ × τ × κ / ε, at your average body mass">
+                    <label class="formula-row" title="AEE = MET × m̄ × τ × κ / ε, at your average body mass">
                         <span class="formula-sym">AEE</span>
                         <span class="formula-name">daily desired activity energy expenditure</span>
-                        <span class="formula-fixed" id="desired-activity-kcal"></span>
+                        <input type="text" id="desired-activity-kcal" inputmode="decimal">
                         <span class="formula-unit">kcal/day</span>
-                    </div>
+                    </label>
                 </div>
             </div>
 
+            <p id="desired-activity-status" class="status" hidden></p>
             <div id="activity-plan-tables"></div>
         </div>
 

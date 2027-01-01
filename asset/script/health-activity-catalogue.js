@@ -115,6 +115,7 @@ async function initActivities(forceRefresh = false) {
       openActivityForm(activity, Boolean(sub));
       return activity.name;
     });
+    initDesiredActivity();
     registerPageShow('activity', (panel) => { if (panel.id === 'setting-activity-panel') renderDesiredActivity(); });
     document.getElementById('activity-cancel-btn').addEventListener('click', closeActivityForm);
     document.getElementById('activity-log-btn').addEventListener('click', logActivityFromForm);
@@ -303,21 +304,84 @@ function sortActivitiesByRotation(activities) {
 function noActivitiesHint() {
   const empty = document.createElement('p');
   empty.className = 'hint';
-  empty.textContent = `No activities yet — click ➕ below, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired, ${ACTIVITY_TIME_HEADER}).`;
+  empty.textContent = `No activities yet — click ➕ below, or add rows to the "${CONFIG.SHEETS.ACTIVITIES}" tab directly (Category, Group, Name, Unit, "Sets x Reps, Rest", Image, MET, Muscle Group, Weight, Weekly Desired, ${Object.values(ACTIVITY_ADDED_HEADERS).join(', ')}).`;
   return empty;
 }
 
-// Setting → Activity's first card: the activity part of the plan in force, as Plan has it.
+// --- Desired Activity -----------------------------------------------------
+//
+// Setting → Activity's first card: the activity part of today's plan, the same values as Plan's.
+// MET is the Walk row's, so 💾 writes it there.
+
+// Typed and not saved: a refresh leaves the boxes alone.
+let desiredActivityEdited = false;
+// Which of τ and AEE was typed last; the other follows it, as on Plan.
+let desiredActivityKnown = 'min';
+
+const desiredActivityBox = (id) => document.getElementById(`desired-activity-${id}`);
+const desiredActivityNumber = (id) => typedNumber(desiredActivityBox(id));
+
 function renderDesiredActivity() {
+  if (desiredActivityEdited) return;
+  desiredActivityKnown = 'min';
+  desiredActivityBox('min').value = roundPlaces(activityDesiredMin(), 1);
+  desiredActivityBox('met').value = activityMet();
+  desiredActivityBox('o2').value = metMlO2PerKgMin();
+  desiredActivityBox('yield').textContent = ML_O2_PER_KCAL;
+  syncDesiredActivityPair();
+}
+
+// τ and AEE from each other, at the MET and κ typed and the average body mass.
+function syncDesiredActivityPair() {
   const bodyMassKg = planBodyMassKg(physiqueAsHealthEntries());
-  Object.entries({
-    min: roundPlaces(activityDesiredMin(), 1),
-    met: activityMet(),
-    o2: metMlO2PerKgMin(),
-    yield: ML_O2_PER_KCAL,
-    kcal: bodyMassKg === null ? '—' : Math.round(activityDesiredKcal(bodyMassKg)),
-  }).forEach(([id, value]) => {
-    document.getElementById(`desired-activity-${id}`).textContent = withCommas(String(value));
+  const perMin = desiredActivityNumber('met') * (bodyMassKg ?? 0) * desiredActivityNumber('o2') / ML_O2_PER_KCAL;
+  desiredActivityBox('kcal').readOnly = bodyMassKg === null;
+  const [known, other, figure] = desiredActivityKnown === 'kcal'
+    ? ['kcal', 'min', (kcal) => roundPlaces(kcal / perMin, 1)] : ['min', 'kcal', (minutes) => Math.round(minutes * perMin)];
+  const typed = desiredActivityNumber(known);
+  desiredActivityBox(other).value = typed !== null && perMin > 0 ? figure(typed) : '';
+}
+
+async function saveDesiredActivity() {
+  clearFieldError('desired-activity-status');
+  try {
+    const [minutes, met, o2] = ['min', 'met', 'o2'].map(desiredActivityNumber);
+    if (minutes === null || minutes < 0 || minutes > 1440) throw new Error('τ must be from 0 to 1,440 minutes a day.');
+    if (!(met > 0 && met <= 30)) throw new Error('MET must be above 0 and at most 30.');
+    if (!(o2 >= 0.1 && o2 <= 10)) throw new Error('κ must be from 0.1 to 10.');
+    if (offlineNow() || usingOfflineCopy()) throw new Error('This change needs a connection.');
+
+    const values = {};
+    if (minutes !== roundPlaces(activityDesiredMin(), 1)) values.ACTIVITY_DESIRED_MIN = minutes;
+    if (o2 !== metMlO2PerKgMin()) values.KCAL_PER_MET_KG_MIN = o2;
+    const metChanged = met !== activityMet();
+    const walk = activityByName('Walk');
+    if (metChanged && !walk) throw new Error('MET is the Walk activity\'s: add one named Walk to the table first.');
+    // A burn pinned on Plan is the one typed here.
+    const preview = { [ACTIVITY_MET_PREVIEW_KEY]: met };
+    const kcal = desiredActivityNumber('kcal');
+    if (pinnedActivityDesiredKcal() !== null && kcal !== null && (metChanged || Object.keys(values).length)) values[ACTIVITY_DESIRED_PIN_KEY] = kcal;
+    const toSave = withMacroTargets(values, preview);
+
+    if (metChanged) await updateValues(sheetRange(CONFIG.SHEETS.ACTIVITIES, `G${walk.row}`), [[met]], 'RAW');
+    if (Object.keys(toSave).length) await saveSettingValues(toSave);
+    desiredActivityEdited = false;
+    if (metChanged) await initActivities(true);
+    renderDesiredActivity();
+    renderHealthCharts(physiqueAsHealthEntries());
+    showToast('Saved');
+  } catch (err) {
+    showFieldError('desired-activity-status', err.message);
+  }
+}
+
+function initDesiredActivity() {
+  onAsyncClick('desired-activity-save-btn', saveDesiredActivity);
+  document.getElementById('desired-activity-card').addEventListener('input', ({ target }) => {
+    desiredActivityEdited = true;
+    if (target === desiredActivityBox('kcal')) desiredActivityKnown = 'kcal';
+    else if (target === desiredActivityBox('min')) desiredActivityKnown = 'min';
+    syncDesiredActivityPair();
   });
 }
 
