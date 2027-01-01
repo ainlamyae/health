@@ -40,14 +40,14 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 |---|---|
 | `structure` | Page folders, `404.html` and `app.html` match the page list |
 | `signedout` | The signed-out home page, tiles and footer |
-| `newuser` | Creating a sheet, logging a day, Food insight |
+| `newuser` | Creating a sheet, logging a day line by line, Home's Consumption card against the Log's, Food insight |
 | `pages` | Every address opens its page |
 | `phone` | Phone layout |
 | `paper` | The paper: sections, tables, sample day |
 | `crumb` | Breadcrumb and sidebar |
 | `reference` | DRI |
 | `stale` | Pages after an update |
-| `heatmap` | Daily Progress |
+| `heatmap` | Daily Progress, and Caloric Intake's legend |
 | `layout` | Page width, no needless scrollbar, the Rotation cards' range |
 | `menu` | Account menu, Setting tabs, light and dark |
 | `plain` | Paper, Privacy and Copyright: their bars and moves; the licence |

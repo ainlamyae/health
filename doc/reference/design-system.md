@@ -32,6 +32,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--color-surface` | `#FFFFFF` | `#1C1C1E` | Cards, fields, buttons |
 | `--color-border` | `#C6C6C8` | `#38383A` | Every line and border |
 | `--color-error-bg` | `#FEF2F2` | `#422006` | Error box background |
+| `--color-pending-bg` | `#FFF3B0` | `#574A00` | A Log line typed since Calculate |
 
 ## Text colours
 
@@ -144,9 +145,10 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **In a card past 820px:** the table fills the card; only data columns grow, button and checkbox columns stay tight.
 - **Cells:** 2.5px side padding, so columns sit 5px apart in every table at every width.
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
-- **Dashed line:** 1px dashed above a Desire or Ideal/day row.
+- **Dashed line:** 1px dashed above an Ideal/day row.
 - **Level bar (`.nutrient-level-bar`):** 6px, square, full at 100% of the ideal; gray, orange when low, red under half.
-- **Range bar (`.macro-bar`):** the same bar with the desired range shaded behind it, 3px taller each side; in its figure's colour: blue while today is short, green in the range, red past a cap.
+- **Range bar (`.macro-bar`):** the same bar with the desired range shaded behind it, 3px taller each side; in its figure's colour: blue while today is short, green in the range, red past a cap. Every row of them is drawn by `rangeBar`.
+- **Line sheet (`.line-sheet`):** a text box with each line's figures level beside it, both sides in 22px lines; a line not priced yet is `--color-pending-bg` across both (`syncLineCard`).
 - **Compact:** `.table-compact` drops row lines, keeping the line under the header.
 - **Row buttons:** ✏️ 📋 🧬 🗑️ always stay side by side on one line.
 
