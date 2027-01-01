@@ -24,15 +24,16 @@ In the home page's own order, each page's sub-pages after it:
 | **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
 | **Chart** | Every logged day against the phase it was under: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
-| **Insight** | An AI read of your data in seven modes: Plan, Wellness, Food, Micronutrient, Activity, Protein, Pattern; each knows your current goal and the phases before it ([details](doc/guide/insight.md)) |
-| **Activity** | Your exercise plan, as picture cards for each group or as one table, with a rest timer that ends in three beeps, with vibration on Android, and asks before a tap stops it, and gym music in random order, with its controls and the countdown on the phone's lock screen ([details](doc/guide/activity.md)) |
+| **Insight** | An AI read of your data in six modes: Plan, Wellness, Food, Micronutrient, Activity, Pattern; each knows your current goal and the phases before it ([details](doc/guide/insight.md)) |
+| **Activity** | Your exercise plan, as an icon per group and a picture card per exercise, with a rest timer that ends in three beeps, with vibration on Android, and asks before a tap stops it, and gym music in random order that plays on from page to page, with its controls and the countdown on the phone's lock screen ([details](doc/guide/activity.md)) |
 | **Pantry** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
 | **Meal** | Your prepared meals, one card each, added to any day |
 | **Log** | The daily record: one row per day for body mass, sleep, food and workout; Calculate prices them into calories, macros and burn, each against that day's own targets ([details](doc/guide/log.md)) |
 | **Today** | Today's log: body mass, sleep, food and workout |
-| **Setting** | Four pages: Tune, DRI, Display and AI |
-| **Tune** | The plan in phases, each kept with the date it starts and its goal (fat loss, maintenance, lean gain, recomposition), and the arithmetic behind each figure ([details](doc/guide/tune.md)) |
+| **Setting** | Five pages: Plan, DRI, Activity, Display and AI ([details](doc/guide/setting.md)) |
+| **Plan** | The plan in phases, each kept with the date it starts and its goal (fat loss, maintenance, lean gain, recomposition), and the arithmetic behind each figure ([details](doc/guide/plan.md)) |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](doc/guide/dri.md)) |
+| **Activity** (in Setting) | Your whole exercise plan in one table, to add, edit, duplicate or delete, under the plan's desired activity ([details](doc/guide/setting.md)) |
 | **Display** | Light, dark or the device's own; which pages, home cards and bottom-bar buttons show, and in what order; how many icons a row ([details](doc/guide/setting.md)) |
 | **AI** | The AI provider and your API keys |
 
@@ -45,7 +46,7 @@ This model is provided for educational and informational purposes only and is no
 ## Using it
 
 1. Press the glowing 🔑 to sign in with Google, then **Create my Health sheet**. It makes one spreadsheet in your Drive with four tabs (Physique, Nutrition, Activity, Setting), starter foods and starter exercises. The app can open only that file.
-2. In **Setting**, enter your keys in **AI** (🤖, step 4) and save; in **Tune** (🎛️), fill in your sex, age and height and choose a plan; in **DRI** (🎯), check your daily amounts and Save.
+2. In **Setting**, enter your keys in **AI** (🤖, step 4) and save; in **Plan** (🎛️), fill in your sex, age and height and choose a plan; in **DRI** (🎯), check your daily amounts and Save.
 3. **Today** logs the day. Foods and exercises already in your tables need nothing else.
 4. Optional: add your own Groq or OpenRouter key in **Setting → AI** for foods not in your table, photo scan and Insight, and a USDA key for micronutrients.
 
@@ -68,11 +69,11 @@ The footer's version comes from the commit messages: `feat!:` (or a `BREAKING CH
 
 Own scripts and stylesheets are linked with a version (`?v=health-71`), so a browser can't mix in older files. Change it everywhere at once: `git ls-files -z '*.html' | xargs -0 sed -i 's/?v=health-[0-9]*"/?v=health-71"/'`, with the next number.
 
-- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`log/`, `setting/tune/`, …) are stubs that build themselves from it (`asset/script/section-page.js`); `404.html` does the same for a row's address.
-- `asset/script/` — `auth`, `drive`, `sheet`, `gate`: Google sign-in and the spreadsheet; `route`: the one list of pages; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `health-*`: the features (`health-reference-*` is [DRI](doc/guide/dri.md)).
+- `app.html` — the app's one copy of its markup. `index.html` and every page folder (`log/`, `setting/plan/`, …) are stubs that build themselves from it (`asset/script/section-page.js`); `404.html` does the same for a row's address.
+- `asset/script/` — `auth`, `drive`, `sheet`, `gate`: Google sign-in and the spreadsheet; `route`: the one list of pages; `router`, `page-nav`, `side-nav`: addresses, tiles and sidebar; `plain-frame`: Paper, Privacy and Copyright over the running app; `health-*`: the features (`health-tune*` is [Plan](doc/guide/plan.md), `health-reference-*` is [DRI](doc/guide/dri.md)).
 - `asset/style/style.css` — the look, shared by the app and the paper.
 - `asset/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
-- `asset/image/activity/` — the exercises' movement guides; they belong to their owners.
+- `asset/image/` — the home-screen icon and the drawn dumbbell; `activity/` holds the exercises' movement guides, which belong to their owners.
 - `asset/music/` — gym songs, public domain (CC0); sources in its `CREDIT.md`.
 - `script/` — the local server, the version stamper, and `page.cjs`, which writes the page folders from `route` and the song list from `asset/music/` (`node script/page.cjs`).
 - `test/` — the browser tests.
