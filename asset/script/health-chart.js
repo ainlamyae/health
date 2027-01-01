@@ -120,23 +120,8 @@ function renderTodayGlanceCards(entries) {
 
   setStatusEnergyTile(entries, calories, activityKcal, tefKcalToday, sleepHours);
 
-  // Whole grams, floored so the readout never claims a gram not fully there; the colour
-  // stays on the true value. Overshooting these bands still counts as a hit.
-  const floorG = (g) => (g !== null ? Math.floor(g) : null);
-  [
-    ['today-protein', protein, getProteinDesiredBandG(entries), withinProteinBand],
-    ['today-fiber', fiber, getFiberDesiredBandG(entries), withinFiberBand],
-    ['today-fat', fat, getFatDesiredBandG(entries), withinFatBand],
-  ].forEach(([idPrefix, g, band, within]) => {
-    const good = g !== null && (within(g, band) || g > band.max);
-    setTodayGlanceTile(idPrefix, floorG(g), formatProteinDesiredBand(band), 'g', good ? 'income' : 'expense');
-  });
-  // Carbohydrate under its floor is unscored (neutral), as on its chart.
-  const carbBand = getCarbDesiredBandG(entries);
-  const carbInBand = carb !== null && withinCarbBand(carb, carbBand);
-  const carbOverBand = carb !== null && carb > carbBand.max;
-  const carbTone = carbInBand ? 'income' : (carb !== null && !carbOverBand ? 'neutral' : 'expense');
-  setTodayGlanceTile('today-carb', floorG(carb), formatProteinDesiredBand(carbBand), 'g', carbTone);
+  const grams = { protein, fiber, fat, carb };
+  Object.entries(macroBands(entries, grams)).forEach(([key, { band, tone }]) => setMacroBar(key, grams[key], band, tone));
 
   setTodayGlanceTile('today-sleep-duration', sleepHours, sleepDesired, 'hr', sleepHours !== null && sleepHours >= sleepDesired ? 'income' : 'expense');
   const windowText = sleepBedMin !== null && sleepWakeMin !== null
@@ -336,6 +321,32 @@ function etaText(entries, asOf = localIso()) {
   if (projection?.status !== 'ok') return '—';
   const days = projection.daysToHealthy;
   return `${days} ${days === 1 ? 'day' : 'days'} (${shortYearDate(isoFromDate(projection.etaDate))})`;
+}
+
+const MACRO_BAR_NAMES = { protein: 'Protein', fiber: 'Dietary fiber', fat: 'Fat', carb: 'Carbohydrate' };
+// Each bar ends this far past its range's maximum, so the four maximums line up.
+const MACRO_BAR_HEADROOM = 1.25;
+
+// One macro's bar: the day's grams over its desired range. Blue while under it, since the day isn't
+// over; then the verdict's colour. Whole grams, floored so it never claims a gram not fully there.
+function setMacroBar(key, grams, band, tone) {
+  const under = grams === null || grams < band.min;
+  const shown = grams === null ? null : Math.floor(grams);
+  const value = document.getElementById(`today-${key}-value`);
+  value.textContent = `${shown ?? '—'} / ${formatProteinDesiredBand(band)} g`;
+  value.classList.remove('income', 'expense');
+  if (!under) value.classList.add(tone);
+
+  const row = document.getElementById(`today-${key}`);
+  const bar = row.querySelector('.macro-bar');
+  const full = (band.max || 1) * MACRO_BAR_HEADROOM;
+  const pct = (g) => `${Math.min(100, (g / full) * 100).toFixed(1)}%`;
+  bar.dataset.tone = under ? 'under' : tone;
+  Object.entries({ '--fill': pct(grams ?? 0), '--from': pct(band.min), '--to': pct(band.max) })
+    .forEach(([name, at]) => bar.style.setProperty(name, at));
+  const left = under ? `${Math.ceil(band.min - (grams ?? 0))} g to the range`
+    : grams <= band.max || band.max === band.min ? 'in the range' : `${Math.ceil(grams - band.max)} g over the range`;
+  row.title = `${MACRO_BAR_NAMES[key]}: ${shown ?? 0} of ${formatProteinDesiredBand(band)} g, ${left}`;
 }
 
 // `desired` is a number or a preformatted band string. `tone`: 'income', 'expense' or 'neutral'.
@@ -642,6 +653,19 @@ function balanceVerdict(balanceKcal, desiredKcal, isCut) {
   const tol = intakeToleranceKcal();
   if (desiredKcal !== null) return isCut ? balanceKcal <= desiredKcal + tol : balanceKcal >= desiredKcal - tol;
   return isCut ? balanceKcal < 0 : balanceKcal > 0;
+}
+
+// Each macro's desired band and the colour of `grams` ({ protein, fiber, fat, carb }) against it, as the
+// Macronutrient card has them: over the band is still met, but for carbohydrate, which is a cap
+// and only grey while under. No colour where there is no amount.
+function macroBands(entries, grams) {
+  const bands = { protein: getProteinDesiredBandG, fiber: getFiberDesiredBandG, fat: getFatDesiredBandG, carb: getCarbDesiredBandG };
+  return Object.fromEntries(Object.entries(bands).map(([key, bandOf]) => {
+    const band = bandOf(entries);
+    const g = grams[key] ?? null;
+    const met = g !== null && (key === 'carb' ? withinDesiredBand(g, band) : g >= band.min);
+    return [key, { band, tone: g === null ? null : met ? 'income' : key === 'carb' && g < band.min ? 'neutral' : 'expense' }];
+  }));
 }
 
 // TEF: at or over its desire is always good, as food that costs more to digest. Under it, a miss on

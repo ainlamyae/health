@@ -134,6 +134,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
 - **Dashed line:** 1px dashed above a Desire or Ideal/day row.
 - **Level bar (`.nutrient-level-bar`):** 6px, square, full at 100% of the ideal; gray, orange when low, red under half.
+- **Range bar (`.macro-bar`):** the same bar with the desired range shaded behind it, 3px taller each side; blue while short, green in the range, red past a cap.
 - **Compact:** `.table-compact` drops row lines, keeping the line under the header.
 - **Row buttons:** ✏️ 📋 🧬 🗑️ always stay side by side on one line.
 

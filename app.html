@@ -157,10 +157,13 @@
             <div class="today-glance-stack">
                 <div class="card" data-card="macronutrient">
                     <h3>Macronutrient</h3>
-                    <div class="widget-row"><span>Pro</span><span id="today-protein-value">—</span></div>
-                    <div class="widget-row"><span>DF</span><span id="today-fiber-value">—</span></div>
-                    <div class="widget-row"><span>Fat</span><span id="today-fat-value">—</span></div>
-                    <div class="widget-row"><span>Crb</span><span id="today-carb-value">—</span></div>
+                    <!-- Grams on a bar with the desired range marked (setMacroBar). -->
+                    <div class="macro-bars">
+                        <div class="widget-row macro-row" id="today-protein"><span>Pro</span><span class="macro-bar"></span><span id="today-protein-value">—</span></div>
+                        <div class="widget-row macro-row" id="today-fiber"><span>DF</span><span class="macro-bar"></span><span id="today-fiber-value">—</span></div>
+                        <div class="widget-row macro-row" id="today-fat"><span>Fat</span><span class="macro-bar"></span><span id="today-fat-value">—</span></div>
+                        <div class="widget-row macro-row" id="today-carb"><span>Crb</span><span class="macro-bar"></span><span id="today-carb-value">—</span></div>
+                    </div>
                 </div>
                 <div class="card" data-card="activity">
                     <h3>Physical Activity</h3>

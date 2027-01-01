@@ -35,7 +35,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`; with no food logged, TEI, TEF and D have no colour.
 - **Row hovers:** each row's tooltip spells out its short label.
-- **Macronutrient:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`).
+- **Macronutrient:** **Pro** (protein), **DF** (dietary fiber), **Fat** and **Crb** (carbohydrate), each as grams against its desired band (`53 / 112~154 g`), on a bar with the band marked. Every bar ends a quarter past its band's maximum. Hover or tap a row for the grams still to go.
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
 - **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
@@ -66,8 +66,8 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **TEF:** green at or over the desired figure, whatever the goal: food that costs more to digest is no miss. Under it, red on a cut; on Maintenance and Recomposition only past the intake tolerance.
   - **AEE and Sleep Duration:** green at or over the desired figure.
 - **Macro bands:**
-  - **Pro, DF and Fat:** red under the floor, green in the band, still green over the ceiling.
-  - **Crb:** muted under the floor, green in the band, red over the ceiling.
+  - **On the card:** blue under the floor, as the day isn't over; green in the band. Over the ceiling, Pro, DF and Fat stay green and Crb turns red.
+  - **On a day's [Log](log.md) form:** Pro, DF and Fat are red under the floor, and Crb is muted.
 - **BMR:** read from today's stored Physique row (or the latest earlier one); a BMR not yet known falls back to the plain equation.
 - **ETA:** "arrival" means the rolling average m̄ reaching the healthy body mass; m̄ already smooths out water-heavy days.
 - **Formulas:** see [Health formulas](../reference/health-formula.md).
