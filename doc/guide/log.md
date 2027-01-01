@@ -34,7 +34,8 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **Day:** Date, Body Mass, Bed, Wake; the sleep duration updates live as you type.
   - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type. Beside each line: its Amount, Cal, Pro, DF, Fat, Crb, TEF and source.
     - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
-  - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, MET, Dur, Cal and source.
+  - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, Load, MET, Dur, Cal and source.
+    - **Load:** typed after the name, `30x Leg Press @110 lb`; 🧮 Calculate tidies it to `@+110lb`. Minus is help from the machine, `~` an estimate (`@~+90lb`), none is no load. Picking a suggested name on today's form adds its Load. Hover for its meaning.
     - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
 - **Line by line:** the text box is on the left and each line's figures are level with it on the right, with one empty line to add the next.
   - **Yellow:** a line added or edited since 🧮 Calculate shows `—` until the next one. The Total is yellow while it doesn't add up what is typed, after a line is removed too. Typing a line back as it was brings its figures back. A Workout line Calculate can't read stays yellow.
@@ -62,7 +63,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **One click:** it repeats until the text stops changing, so a second click changes nothing.
   - **Consumption:** merges duplicate lines, sorts by calories (highest first) and capitalizes names; uncombined lines stay as written.
   - **Merged lines:** their priced rows are summed, never looked up again (`50g Rice` twice → one `100g Rice` row at both rows' kcal).
-  - **Workout:** merges lines for the same exercise and unit, sorts by burn and title-cases names; a line it can't read stays as typed and is named in the toast.
+  - **Workout:** merges lines for the same exercise, load and unit, sorts by burn and title-cases names; a line it can't read stays as typed and is named in the toast.
   - **Known foods:** when every line is a typed weight or count of a food in Pantry, no AI key is needed.
   - **Unknown foods:** priced from USDA, else by the AI; unknown exercises get an AI-estimated MET.
   - **Emptied Consumption:** clears the Breakdown and the totals it wrote; totals typed without a Breakdown stay.
