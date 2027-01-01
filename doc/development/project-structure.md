@@ -91,6 +91,7 @@ Every folder and file in the repository, one line each.
 | `health-chart-carb.js` | Carbohydrate chart |
 | `health-chart-activity.js` | Physical Activity chart |
 | `health-chart-sleep.js` | Sleep chart |
+| `health-sleep.js` | The sleep schedule, its bars and Setting → Sleep |
 | `health-chart-projection.js` | State Trend & Forecast chart, progress meters, forecast notes |
 | `health-chart-energy-balance.js` | Energy Balance chart |
 | `health-chart-safe-pace.js` | Safe Pace chart: weekly loss and deficit against their limits |

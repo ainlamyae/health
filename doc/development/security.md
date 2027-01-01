@@ -8,7 +8,7 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 
 - **Own data, own sheet:** each user's data lives in their own Google spreadsheet; there is no backend and no password store.
 - **Narrowest scope:** `drive.file` reaches only files the app created or the user picked.
-- **Opt-in services:** AI and USDA run only with the user's own keys, and only on a click.
+- **Opt-in services:** AI and USDA run only with the user's own keys, and only on a click. The city look-ups run only in Setting → Sleep.
 - **Strict CSP:** every page refuses inline scripts and unknown hosts.
 - **On the device:** each open tab keeps a copy of the sheet until it closes or you sign out; anything longer needs [Works offline](../guide/offline.md) on, and turning that off or signing out removes it. Neither copy holds API keys. The Display layout is kept too, until signing out.
 - **Pinned libraries:** every CDN file has an exact version and an integrity hash.
@@ -39,6 +39,8 @@ What Health can reach, what leaves the browser, and how the pages guard against 
 | AI: Plan Insight | **Send to AI** | Plan settings (height, age, sex, body mass, desired activity, fat-loss rate, protein rule) and averages |
 | AI: Pattern Insight | **Send to AI** | Profile and period averages over Plan's L_p days |
 | USDA | Pantry lookup or Calculate fallback | The ingredient name |
+| Open-Meteo | Typing a city in Setting → Sleep that isn't in the app's list | The letters typed |
+| BigDataCloud | 📍 in Setting → Sleep, once the browser allows it | The location's latitude and longitude |
 
 ## Content-Security-Policy
 
@@ -50,7 +52,7 @@ GitHub Pages can't send headers, so every page (`app.html`, each stub, `404.html
 | `script-src` | `'self'`, `accounts.google.com/gsi/client`, `apis.google.com`, `cdn.jsdelivr.net/npm/`; `404.html` adds one `sha256-` hash |
 | `style-src` | `'self'`, `'unsafe-inline'` (inline `style` attributes from the app and Google sign-in), `accounts.google.com/gsi/style` |
 | `img-src` | `'self'`, `data:`, `blob:`, any `https:` (Activity images are URLs from the sheet) |
-| `connect-src` | `'self'`, Sheets, `www.googleapis.com`, Google sign-in, jsDelivr, Groq, OpenRouter, USDA |
+| `connect-src` | `'self'`, Sheets, `www.googleapis.com`, Google sign-in, jsDelivr, Groq, OpenRouter, USDA, Open-Meteo and BigDataCloud (the city in Setting → Sleep) |
 | `frame-src` | `'self'` (Paper, Privacy and Copyright over the app), Google sign-in, `docs.google.com`, `drive.google.com` (Picker) |
 | `object-src` | `'none'` |
 | `base-uri`, `form-action` | `'self'` |

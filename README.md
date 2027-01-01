@@ -20,7 +20,7 @@ In the home page's own order, each page's sub-pages after it:
 
 | Page | What it holds |
 |---|---|
-| **Health** | Today's energy budget, calories, macros and TEF on bars with their desired ranges, activity and sleep, progress toward the healthy body mass, and micronutrient gaps ([details](doc/guide/today.md)) |
+| **Health** | Last night's sleep, today's calories, macros and TEF on bars with their desired ranges, activity, the day's summary, progress toward the healthy body mass, and micronutrient gaps ([details](doc/guide/today.md)) |
 | **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
 | **Chart** | Every logged day against the phase it was under: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
@@ -30,7 +30,7 @@ In the home page's own order, each page's sub-pages after it:
 | **Meal** | Your prepared meals, one card each, added to any day |
 | **Log** | The daily record: one row per day for body mass, sleep, food and workout; each food or exercise you type has its figures beside it, yellow until Calculate prices it, and bars set the day against its own targets ([details](doc/guide/log.md)) |
 | **Today** | Today's log: body mass, sleep, food and workout |
-| **Setting** | Five pages: Plan, DRI, Activity, Display and AI ([details](doc/guide/setting.md)) |
+| **Setting** | Six pages: Plan, DRI, Activity, Sleep, Display and AI ([details](doc/guide/setting.md)) |
 | **Plan** | The plan in phases, each kept with the date it starts and its goal (fat loss, maintenance, lean gain, recomposition), and the arithmetic behind each figure ([details](doc/guide/plan.md)) |
 | **DRI** | Dietary Reference Intakes: the least and the most of each nutrient you need a day, by age, sex, body and conditions, each yours to change ([details](doc/guide/dri.md)) |
 | **Activity** (in Setting) | Your whole exercise plan in one table, to add, edit, duplicate or delete, under the plan's desired activity ([details](doc/guide/setting.md)) |

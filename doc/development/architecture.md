@@ -51,7 +51,7 @@ flowchart TD
 
 ## Pages
 
-- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/log/`), and Setting (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/plan/`, `/setting/dri/`, `/setting/activity/`, `/setting/display/`, `/setting/ai/`.
+- **Two sections:** Health, whose home is the app root and whose pages sit right under it (`/log/`), and Setting (`/setting/`), whose first block is its own page (`data-solo`) with the others under it: `/setting/plan/`, `/setting/dri/`, `/setting/activity/`, `/setting/sleep/`, `/setting/display/`, `/setting/ai/`.
 - **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ. `script/page.cjs` writes them from the page list, `route.js`.
 - **Loader:** `section-page.js` fetches `app.html`, replays its head, body and scripts into the stub, and hides the other section.
 - **Hidden, not removed:** the rest stays in the DOM, so every renderer finds its elements.

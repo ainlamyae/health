@@ -22,6 +22,8 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 
 - **Plan and nutrients:** each key's symbol and default are in [Health formulas](../reference/health-formula.md#symbols); DRI's are in [DRI](../guide/dri.md#what-it-saves).
 - **Profile (`PROFILE_JSON`):** `sex`, `birth_date`, `height_cm`, `neck_cm`, `waist_cm`, `hip_cm`, `diet`, `smoking`, `life_stage`, `menstruation`, `nutrient_gap_pct`, `supplements`.
+- **Sleep (`SLEEP_JSON`):** `schedule`, `sleep_length_h`, `deprivation_pct_per_h`, `desired_h`; each is defined in the [Data model](../reference/data-model.md#sleep_json).
+- **City (`WIDGET_DEFAULT_CITY`):** a row of its own, shared with Ledger, e.g. `Waterloo, ON`; its province's public holidays are days off.
 - **Services (`AI_JSON`):**
 
 | Field | Default | Meaning |
@@ -32,7 +34,7 @@ Every place Health reads configuration from: `config.js`, the `Setting` tab, and
 | `usda.api_key` | — | USDA FoodData Central lookups |
 
 - **Masking:** `AI_JSON`, and any key ending `API_KEY`, `_TOKEN` or `_SECRET`, is masked in Setting, with a per-row reveal.
-- **JSON rows:** the profile, Plan, DRI, AI and Insight settings live in a few JSON rows; the code reads each by its own key, such as `HEIGHT_CM` (`setting-group.js`).
+- **JSON rows:** the profile, Plan, sleep, DRI, AI and Insight settings live in a few JSON rows; the code reads each by its own key, such as `HEIGHT_CM` (`setting-group.js`).
 - **A new key:** add it to its group in `SETTING_GROUPS` (`setting-group.js`), or give it a note in `SETTING_DEFAULT_NOTES` (`setting.js`) and check which Setting tab claims it (`SETTING_TABS`).
 
 ## Browser storage
