@@ -17,6 +17,9 @@ Activity is your exercise plan, as picture cards, with quick logging into today'
 - **Cards:** one icon per Group, like the home page's: 🏊 Cardio, 🧲 Pull, 🫸 Push, 🚶 NEAT, a dumbbell for Dumbbell, 🦵 Leg, 🧗 Bodyweight, and 💪 for any other name. The Group with the most sessions still owed in Activity Rotation's range comes first; Groups with no Weekly Desired come last, then **Other**, the exercises with no Group.
 - **Group page** (`/activity/<group>/`): one card per exercise.
   - **Card:** the name, then `Load · 3 x 10 · 90 sec rest`, then its figure with the muscle worked marked in red.
+  - **Trend:** under that, a line of the last 3 months and the change from its first day to its last: `+4kg in 6 weeks` (green), `same for 6 weeks` (grey), `-2kg in 3 weeks` (orange).
+    - It is the heaviest Load of each day; less help from a machine is a gain (`15lb less help in 2 months`). An activity without a Load has its reps, steps or time instead, each week's days averaged once they span two weeks; under 5% of change reads `about the same for 3 months`.
+    - It shows from two days with something to compare; a day logged with no Load doesn't count for an activity that has one.
   - **Logged today:** a card already in today's Workout is green, until its Load changes; the marks survive a reload and clear at midnight.
   - **Figure:** an animated loop or a start-and-finish still; an activity with no image keeps an empty box.
 
@@ -72,7 +75,7 @@ Activity is your exercise plan, as picture cards, with quick logging into today'
 
 | File | Role |
 |---|---|
-| `asset/script/health-activity-catalogue.js` | Cards, activity form, Setting's table |
+| `asset/script/health-activity-catalogue.js` | Cards and their trend (`activityTrend`), activity form, Setting's table |
 | `asset/script/health-activity.js` | Log, from the activity form and from a group's page (`applyWorkoutLines`, `quickLogWorkoutLines`) |
 | `asset/script/rest-timer.js` | Rest timer: countdown and beeps |
 | `asset/script/gym-music.js` | Gym music |
