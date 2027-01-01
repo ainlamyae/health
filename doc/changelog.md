@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.8.4 | docs(guide): describe the trend on the exercise cards |
+| (this commit) | 13.8.5 | docs(guide): describe a meal's micronutrient card |
+| `45d2e7f` | 13.8.4 | docs(guide): describe the trend on the exercise cards |
 | `bfd6519` | 13.8.3 | test(meal): cover the micronutrient card and the hidden Day card |
 | `fb75629` | 13.8.2 | test(activity): cover the trend on the exercise cards |
 | `271e423` | 13.8.1 | test(home): expect Sleep first among the home cards |
