@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.27.0** | feat(home): count weeks in range instead of a daily streak |
+| (this commit) | 11.27.1 | chore(cache): raise the file version to 71 |
+| `5b5df85` | **11.27.0** | feat(home): count weeks in range instead of a daily streak |
 | `baeed8a` | 11.26.5 | docs: note that the rest timer asks before it stops |
 | `68bb296` | 11.26.4 | chore(cache): raise the file version to 70 |
 | `c1475fb` | 11.26.3 | fix(activity): ask before a tap stops the rest countdown |
