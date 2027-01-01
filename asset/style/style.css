@@ -209,6 +209,12 @@ html {
     text-size-adjust: 100%;
 }
 
+/* Every digit as wide as the next, so figures line up and don't shift as they change. Fields and
+   buttons are named because the browser's own font for them resets it. */
+:where(html, button, input, select, textarea) {
+    font-variant-numeric: tabular-nums;
+}
+
 /* One heading size and one bold weight. */
 h1,
 h2,
@@ -1439,7 +1445,6 @@ th.sortable:hover {
     place-items: center;
     font-size: calc(var(--cell, 11px) * 0.6);
     line-height: 1;
-    font-variant-numeric: tabular-nums;
 }
 
 /* Health Chart's copy: the largest square cells that fit its width, up to 23px, scrolling
@@ -2952,7 +2957,6 @@ html.section-pages[data-page="hub"] .page-tiles,
 }
 
 .formula-fixed {
-    font-variant-numeric: tabular-nums;
     font-size: var(--input-font-size);
     padding: 0 var(--space-s);
     line-height: 1.2;
@@ -3672,7 +3676,6 @@ html[data-action-bar] .action-bar .modal-close {
 html[data-action-bar] .action-bar .rest-timer {
     flex-direction: column;
     min-width: 5rem;
-    font-variant-numeric: tabular-nums;
 }
 
 .rest-timer strong {
