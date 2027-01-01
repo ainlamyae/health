@@ -200,24 +200,31 @@ function renderFoodInsightPreview(rows, from, to) {
     ...foodMacroCells(totals),
   ]));
 
-  tbody.appendChild(foodTableRow('insight-food-average-row', [
+  const averageRow = foodTableRow('insight-food-average-row', [
     makeCell('Avg/day', `Averaged over ${daysLogged} day${daysLogged === 1 ? '' : 's'} logged in this range, not the range's calendar length`),
     makeCell(''),
     makeCell(daysLogged > 0 ? formatThousands(totalCalories / daysLogged) : '—'),
     makeCell(daysLogged > 0 ? formatThousands(totalProtein / daysLogged, 1) : '—'),
     ...foodMacroCells(perDay),
-  ]));
+  ]);
+  tbody.appendChild(averageRow);
 
   // What this body aims for: Tune's calories and DRI's bands (until saved, the
   // FDA Daily Value for fat/carbohydrate). TEF has no desired figure.
   const healthEntries = physiqueAsHealthEntries();
   // On the phase in force on the range's last day.
-  const { calorieDesired, proteinBand, fiberBand, dailyDesired } = withPhaseOf(to, () => ({
+  const { calorieDesired, proteinBand, fiberBand, dailyDesired, tones } = withPhaseOf(to, () => ({
     calorieDesired: getCalorieDesired(healthEntries, phaseMassKg(healthEntries, to)),
     proteinBand: getProteinDesiredBandG(healthEntries),
     fiberBand: getFiberDesiredBandG(healthEntries),
     dailyDesired: nutrientDailyDesired(),
+    // The average's colours, as a day's Total has them on Log.
+    tones: daysLogged > 0 ? [
+      verdictTone(withinCalorieDesired(totalCalories / daysLogged, getCalorieDesired(healthEntries, phaseMassKg(healthEntries, to)))),
+      ...Object.values(macroBands(healthEntries, { protein: totalProtein / daysLogged, fiber: perDay.fiber, fat: perDay.fat, carb: perDay.carbohydrate })).map(({ tone }) => tone),
+    ] : [],
   }));
+  tones.forEach((tone, i) => { if (tone) averageRow.cells[2 + i].classList.add(tone); });
 
   tbody.appendChild(foodTableRow('insight-food-ideal-row', [
     makeCell('Ideal/day', `${calorieDesired.full} desired calories, protein, fiber, fat and carbohydrate bands — from Tune and Dietary Reference Intakes, not this range's data`),

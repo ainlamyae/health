@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **11.23.0** | feat(home): show macronutrients on bars with their desired range |
+| (this commit) | **11.24.0** | feat(insight): colour the average row of the Food table |
+| `25f0c0e` | **11.23.0** | feat(home): show macronutrients on bars with their desired range |
 | `ca15ae0` | **11.22.0** | feat(micronutrient): show each nutrient on a bar against its ideal |
 | `9350421` | **11.21.0** | feat(dri): set the share of a minimum below which a nutrient is low |
 | `1d991cd` | **11.20.0** | feat(chart): mark a finished day eaten too low |
