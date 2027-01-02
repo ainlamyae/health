@@ -263,13 +263,8 @@ function updatePhysiqueDayFigures(sleepHours) {
   // The same verdicts on the two cards' Totals and bars.
   paintBreakdownDesire('physique-calc-breakdown-body', consumptionFigures(healthEntries, day.date, { kcal: day.caloriesIn, grams: macroG, tefKcal })
     .map((figure, i) => ({ ...figure, column: 2 + i })));
-  const activeMin = physiqueFieldNumber('activity-duration') || 0;
-  const desiredMin = Math.round(getActivityDesiredMin(actMassKg));
-  const exactly = (n) => ({ min: n, max: n });
-  paintBreakdownDesire('physique-activity-breakdown-body', [
-    { column: 4, name: 'Dur', title: 'Active minutes', band: exactly(desiredMin), tone: verdictTone(verdictOnDay(shareVerdict(activeMin, desiredMin), day.date)), unit: 'min' },
-    { column: 5, name: 'Cal', title: 'Calories burned', band: actDesiredKcal !== null ? exactly(actDesiredKcal) : null, tone: verdictTone(aeeGood), unit: 'kcal' },
-  ]);
+  paintBreakdownDesire('physique-activity-breakdown-body', activityFigures(day.date, actMassKg, { minutes: physiqueFieldNumber('activity-duration') || 0, kcal: day.caloriesOut })
+    .map((figure, i) => ({ ...figure, column: 4 + i })));
 
   const short = ate && known(deltaMassPrimeG) && known(desiredGPerDay)
     && rateDir(desiredGPerDay) * (deltaMassPrimeG - desiredGPerDay) < 0;

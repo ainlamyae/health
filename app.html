@@ -178,9 +178,11 @@
             <div class="today-glance-stack">
                 <div class="card" data-card="activity">
                     <h3>Activity</h3>
-                    <div class="widget-row"><span>Cardio</span><span id="today-activity-cardio-value">—</span></div>
-                    <div class="widget-row"><span>NEAT</span><span id="today-activity-neat-value">—</span></div>
-                    <div class="widget-row"><span>Strength</span><span id="today-activity-strength-value">—</span></div>
+                    <!-- The same bars as the Log form's Workout card (activityFigures). -->
+                    <div class="macro-bars" id="today-activity">
+                        <div class="widget-row macro-row"><span>τ</span><span class="macro-bar"></span><span>—</span></div>
+                        <div class="widget-row macro-row"><span>AEE</span><span class="macro-bar"></span><span>—</span></div>
+                    </div>
                 </div>
                 <div class="card" data-card="status">
                     <h3>Estimation</h3>

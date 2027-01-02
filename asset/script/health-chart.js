@@ -103,18 +103,11 @@ function renderTodayGlanceCards(entries) {
     ? Math.round(activityEntriesToday.reduce((sum, e) => sum + activityEntryKcal(e, bodyMassKg), 0))
     : null;
 
-  // The Physical Activity chart's buckets, by description prefix ("Strength" or "Strength
-  // Training"). Informational only, so uncoloured.
-  ['cardio', 'neat', 'strength'].forEach((prefix) => {
-    const matches = activityEntriesToday.filter((e) => e.description?.toLowerCase().startsWith(prefix));
-    let text = '0 min (0 kcal)';
-    if (matches.length) {
-      const mins = Math.round(matches.reduce((sum, e) => sum + toActivityMinutes(e.amount, e.unit), 0));
-      const kcal = Math.round(matches.reduce((sum, e) => sum + activityEntryKcal(e, bodyMassKg), 0));
-      text = `${mins} min (${kcal > 0 ? '-' : ''}${kcal} kcal)`;
-    }
-    setMaskedText(`today-activity-${prefix}-value`, text);
-  });
+  const activeMin = Math.round(activityEntriesToday.reduce((sum, e) => sum + toActivityMinutes(e.amount, e.unit), 0));
+  document.getElementById('today-activity').replaceChildren(
+    ...activityFigures(localIso(), bodyMassKg, { minutes: activeMin, kcal: activityKcal ?? 0 })
+      .filter((figure) => figure.band).map((figure) => rangeBar({ ...figure, text: String(figure.amount) })),
+  );
 
   const deprivationKcal = setStatusEnergyTile(entries, calories, activityKcal, tefKcalToday, sleepHours);
 
@@ -309,6 +302,22 @@ function consumptionFigures(entries, date, { kcal, grams, tefKcal }) {
     macro('fat', 'Fat', 'Fat'),
     { ...macro('carb', 'Crb', 'Carbohydrate'), divider: true },
     { name: 'TEF', title: 'Thermic effect of food', amount: tefKcal, band: exactly(tefDesired), tone: verdictTone(verdictOnDay(tefVerdict(tefKcal, tefDesired, bodyMassHealthyIsDownward(entries, planMassKg)), date)), unit: 'kcal' },
+  ];
+}
+
+// The same for what a day's activity came to: its minutes, then its burn. Without a body mass the
+// burn has no desired figure, so no `band`.
+function activityFigures(date, massKg, { minutes, kcal }) {
+  const desiredMin = Math.round(getActivityDesiredMin(massKg));
+  const desiredKcal = massKg !== null ? Math.round(getActivityDesiredKcal(massKg)) : null;
+  const figure = (name, title, amount, desired, unit) => ({
+    name, title, amount, unit,
+    band: desired !== null ? { min: desired, max: desired } : null,
+    tone: desired !== null ? verdictTone(verdictOnDay(shareVerdict(amount, desired), date)) : null,
+  });
+  return [
+    figure('τ', 'Active minutes', minutes, desiredMin, 'min'),
+    figure('AEE', 'Activity energy expenditure', kcal, desiredKcal, 'kcal'),
   ];
 }
 
