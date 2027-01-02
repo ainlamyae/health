@@ -184,12 +184,13 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | D_bmr% | (BMR − TEI) / BMR × 100 |
 
 - **Today's figure:** evaluated at m̄; the per-day chart line uses each day's carried-forward body mass and stored BMR.
+- **Signs on screen:** on the Plan page, Δm, Δm%, D and D_bmr% show there, and in the AI's copy of the plan, as changes: − a loss or deficit, + a gain or surplus. BMR, M, AEE and TEF show as − across the app, energy leaving the body; the sheet keeps them positive. The settings and the formulas in this section count a loss and a burn as positive.
 - **Goal:** sets Δm and how intake is graded; a past day uses the goal in force that day, with its own stored m_avg.
 
 | Goal | Δm | Intake |
 |---|---|---|
 | Fat loss | Δm or Δm%; must be > 0 | Ceiling or floor (Direction) |
-| Maintenance, Recomposition | Δm_bal when typed; else 200 kcal/day × clamp((m̄ − c) / ΔM_gly, −1, 1), as kg; c = m_des or m_rec; past days at their stored m_avg | Target ± tol |
+| Maintenance, Recomposition | Δm_bal when typed (Maintenance ignores a loss while m̄ < m_des); else 200 kcal/day × clamp((m̄ − c) / ΔM_gly, −1, 1), as kg; c = m_des or m_rec; past days at their stored m_avg | Target ± tol |
 | Lean gain | −g_lean % of m̄ | Target ± tol |
 
 - **Maintenance band:** c ± ΔM_gly, ±2–2.6% of body mass, inside the <3% that defines weight maintenance (Stevens et al. 2006). The 200 kcal edge correction exceeds tol, so a steady bias within tol settles inside the band.

@@ -32,7 +32,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--color-surface` | `#FFFFFF` | `#1C1C1E` | Cards, fields, buttons |
 | `--color-border` | `#C6C6C8` | `#38383A` | Every line and border |
 | `--color-error-bg` | `#FEF2F2` | `#422006` | Error box background |
-| `--color-pending-bg` | `#FFF3B0` | `#574A00` | A Log line typed since Calculate |
+| `--color-pending-bg` | `#FFF3B0` | `#574A00` | A field or Log line changed and not saved |
 
 ## Text colours
 
@@ -75,7 +75,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--chart-good-light` | `#4ADE80` | Fat and fiber over band; an intake near its limit |
 | `--chart-near` | `#A3E635` | Near desired |
 | `--chart-warn` | `#F59E0B` | Short of desired, Gaining zone |
-| `--chart-yellow` | `#EAB308` | Recomposition phase on Home's Body Mass card |
+| `--chart-yellow` | `#EAB308` | Recomposition phase on Home's Progress card |
 | `--chart-bad` | `--color-danger` | Missed desired, Too Fast zone |
 | `--chart-orange` | `#D97706` | Accent series |
 | `--chart-neutral` | `#9CA3AF` | Unscored (grey) |
@@ -148,7 +148,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Dashed line:** 1px dashed above an Ideal/day row.
 - **Level bar (`.nutrient-level-bar`):** 6px, square, full at 100% of the ideal; gray, orange when low, red under half.
 - **Range bar (`.macro-bar`):** the same bar with the desired range shaded behind it, 3px taller each side; in its figure's colour: blue while today is short, green in the range, red past a cap. Every row of them is drawn by `rangeBar`.
-- **Line sheet (`.line-sheet`):** a text box with each line's figures level beside it, both sides in 22px lines; a line not priced yet is `--color-pending-bg` across both (`syncLineCard`).
+- **Line sheet (`.line-sheet`):** a text box with each line's figures level beside it, both sides in 22px lines; a line not saved or not priced yet is `--color-pending-bg` across both (`syncLineCard`).
 - **Compact:** `.table-compact` drops row lines, keeping the line under the header.
 - **Row buttons:** ✏️ 📋 🧬 🗑️ always stay side by side on one line.
 

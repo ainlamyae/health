@@ -52,7 +52,7 @@ Every address in Health, with the breadcrumb step that names it. Addresses are u
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Setting | Page | `/setting/` | Tile |
+| Setting | Page | `/setting/` | ⚙️ in the breadcrumb, sidebar |
 | Plan | Page | `/setting/plan/` | 🎛️ |
 | Dietary Reference Intakes | Page | `/setting/dri/` | 🎯 |
 | Activity | Page | `/setting/activity/` | 💪 |
