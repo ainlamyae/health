@@ -1390,17 +1390,30 @@ function openPhysiqueMicronutrients(p, routed = false) {
 // The Micronutrient page (/micronutrient/): the same table over a picked
 // range, with a per-day average beside each total.
 let micronutrientsRangeSlug = '1w';
+// The one day picked in the date box, in place of a range; today's is 1d.
+let micronutrientsDate = null;
 // Health Chart's ranges with 1d (today alone) in front.
 const MICRONUTRIENTS_RANGES = [{ slug: '1d', label: '1d' }, ...HEALTH_RANGES];
 
 function renderMicronutrientsRange() {
-  renderRangeButtons('micronutrients-range', MICRONUTRIENTS_RANGES, micronutrientsRangeSlug, (slug) => {
+  const today = localIso();
+  renderRangeButtons('micronutrients-range', MICRONUTRIENTS_RANGES, micronutrientsDate ? null : micronutrientsRangeSlug, (slug) => {
+    micronutrientsDate = null;
     micronutrientsRangeSlug = slug;
     renderMicronutrientsRange();
   });
-  const { from, to } = micronutrientsRangeSlug === '1d'
-    ? { from: localIso(), to: localIso() }
-    : healthRangeDates(micronutrientsRangeSlug);
+  const day = micronutrientsDate ?? (micronutrientsRangeSlug === '1d' ? today : null);
+  const dateInput = document.getElementById('micronutrients-date');
+  dateInput.max = today;
+  // Blank on a longer range. Setting it again would interrupt a date being typed.
+  if (dateInput.value !== (day ?? '')) dateInput.value = day ?? '';
+  dateInput.onchange = () => {
+    if (!dateInput.value) return;
+    micronutrientsDate = dateInput.value === localIso() ? null : dateInput.value;
+    if (!micronutrientsDate) micronutrientsRangeSlug = '1d';
+    renderMicronutrientsRange();
+  };
+  const { from, to } = day ? { from: day, to: day } : healthRangeDates(micronutrientsRangeSlug);
   const { nutrients } = aggregateMicronutrientIntake(from, to);
   renderPhysiqueNutrientRows('micronutrients-body', nutrients, 'perDay', 6, 'No day in this range has 🧬 Micronutrients pulled.');
 }

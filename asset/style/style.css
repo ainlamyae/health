@@ -2180,7 +2180,8 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 /* One height for every single-line control. */
 .app-form input:not([type="checkbox"]):not([type="radio"]),
 .app-form select,
-.filters input:not([type="checkbox"]):not([type="radio"]) {
+.filters input:not([type="checkbox"]):not([type="radio"]),
+.panel-range input[type="date"] {
     height: 30px;
     line-height: 1.2;
     /* An intrinsic minimum could only make a field overflow. */
@@ -2231,6 +2232,11 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 
 .body-mass-projection-wrap {
     margin-top: var(--space-s);
+}
+
+/* The Micronutrient range's buttons share its date box's row. */
+#micronutrients-range {
+    display: contents;
 }
 
 /* Range rows, cards and card grids: one gap below only. */
