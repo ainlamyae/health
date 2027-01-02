@@ -17,7 +17,7 @@ Meal is a library of prepared food: each card is a set of foods to add to a day 
   - **Food alone:** your daily supplements aren't in it, and nothing is marked low, since a meal isn't a day.
   - **Hover or tap a name** for the amount from each food. Foods with no 🧬 Micronutrients pulled are named under the table.
   - **Not listed:** the macros, which Consumption has, with sugars and water, and nutrients with no daily amount to compare with; 🧬 lists them all.
-- **Number:** the meal's place among the meals in the sheet, on its card, in the breadcrumb and in its address; deleting one renumbers those after it.
+- **Number:** the meal's place among the meals in the sheet, in the breadcrumb and in its address; deleting one renumbers those after it.
 
 ## Actions
 

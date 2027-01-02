@@ -56,7 +56,6 @@ function updateMealLogButton() {
 function makeMealCard(meal, ticked) {
   const card = document.createElement('div');
   card.className = 'card meal-card';
-  const number = mealNumber(meal);
 
   const table = document.createElement('table');
   const head = document.querySelector('#physique-calc-breakdown thead').cloneNode(true);
@@ -92,7 +91,7 @@ function makeMealCard(meal, ticked) {
   tick.dataset.meal = editMeal.step(meal).slug;
   tick.checked = ticked.has(tick.dataset.meal);
   tick.title = 'Tick to log with 📝';
-  tick.setAttribute('aria-label', `Log meal ${number}`);
+  tick.setAttribute('aria-label', `Log meal ${mealNumber(meal)}`);
   tick.addEventListener('change', updateMealLogButton);
   actions.append(tick);
   // The whole card toggles its tick, as an activity's does.
@@ -101,7 +100,7 @@ function makeMealCard(meal, ticked) {
     tick.checked = !tick.checked;
     updateMealLogButton();
   });
-  card.append(Object.assign(document.createElement('h3'), { textContent: number }), box, actions);
+  card.append(box, actions);
   return card;
 }
 
