@@ -422,7 +422,7 @@ const GROUPS = {
     // The home card against the saved day's own: names, figures, colours, hovers and bars.
     const consumption = (card) => `[...document.querySelectorAll('${card} .macro-row')].map((r) => [r.textContent, r.children[2].className, r.title, r.children[1].dataset.tone, r.children[1].style.cssText].join(' ; ')).join(' | ')`;
     const [homeBars, logBars] = [await t.eval(consumption('#today-consumption')), await t.eval(consumption('#physique-calc-breakdown'))];
-    t.check('the home page\'s Consumption card is the Log\'s, one to one', homeBars === logBars && homeBars.split(' | ').length === 6 && /^Cal[\d,]+ \/ [\d,]+ kcal/.test(homeBars) && await t.eval(`$('[data-card="macronutrient"] h3').textContent === 'Consumption'`) || console.log(homeBars, '\n', logBars));
+    t.check('the home page\'s Consumption card is the Log\'s, one to one', homeBars === logBars && homeBars.split(' | ').length === 6 && /^TEI[\d,]+ \/ [\d,]+ kcal/.test(homeBars) && await t.eval(`$('[data-card="macronutrient"] h3').textContent === 'Consumption'`) || console.log(homeBars, '\n', logBars));
     t.check('the six bars share their ends', await t.eval(`new Set([...document.querySelectorAll('[data-card="macronutrient"] .macro-bar')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) + '-' + Math.round(r.right); })).size === 1`));
     t.check('and D and Δm′ are the burn so far, unjudged too', await t.eval(`(() => { openPhysiqueForm(null, { date: isoFromDate(daysAfter(new Date(), 1)) }); const kcal = (id) => Number($('#physique-' + id).textContent.replaceAll(',', '')); const cell = (id) => $('#physique-' + id); return kcal('balance') < 0 && kcal('balance') === kcal('maintenance') && kcal('mass-delta-prime') < 0 && ['balance', 'mass-delta-prime'].every((id) => !/income|expense|caution/.test(cell(id).className) && !cell(id).parentElement.lastElementChild.textContent) || console.log(kcal('balance'), kcal('maintenance')); })()`));
     t.check('and its Micronutrient Gaps list what is still missing', await t.eval(`(() => { const rows = [...document.querySelectorAll('#physique-micro-gaps .gap-row')].map((r) => r.textContent); return rows.length > 5 && rows.some((r) => /^Calcium ?0 \\//.test(r)) && !rows.some((r) => /^Biotin/.test(r)) || console.log(rows); })()`));
@@ -536,7 +536,7 @@ const GROUPS = {
     await t.shot('phone-tap-text');
     await t.click('#today-status-eta-value'); // in place: a scroll closes it too
     t.check('a second tap closes it', await t.eval(`${tapBox} === ''`));
-    await tap('#today-status-eta-value'); await tap('#today-status-intake-value');
+    await tap('#today-status-eta-value'); await tap('[data-card="status"] h3');
     t.check('and so does a tap elsewhere', await t.eval(`${tapBox} === ''`));
     await t.eval(`(document.documentElement.dataset.theme = 'dark', true)`); await sleep(300);
     await t.shot('phone-icons-dark');
@@ -1507,8 +1507,8 @@ const GROUPS = {
     const arrival = oldEta.match(/^(\d+) days? \((.+)\)$/);
     t.check('a day\'s ETA is its own: counted from its date, under its phase', arrival && Number(arrival[1]) > 0 && await t.eval(`shortYearDate(isoFromDate(daysAfter(new Date('${d20}T00:00'), ${arrival[1]}))) === '${arrival[2]}'`) || console.log(oldEta));
     await t.open(''); await t.loaded(); await t.until(`$('#today-status-eta-value').textContent !== '—'`);
-    t.check('and today\'s is the Summary card\'s', /band/.test(todayEta) && await t.eval(`$('#today-status-eta-value').textContent`) === todayEta || console.log(todayEta));
-    t.check('Log judges a day by its own phase', /72 ± /.test(oldDay) && /-670/.test(oldDay) && /80 ± /.test(newDay) && !/-670/.test(newDay) || console.log(oldDay, newDay));
+    t.check('and today\'s is the Estimation card\'s', /band/.test(todayEta) && await t.eval(`$('#today-status-eta-value').textContent`) === todayEta || console.log(todayEta));
+    t.check('Log judges a day by its own phase', / \/ 72 kg/.test(oldDay) && /-670/.test(oldDay) && / \/ 80 kg/.test(newDay) && !/-670/.test(newDay) || console.log(oldDay, newDay));
     // Insight: every mode sends the current goal, and an earlier phase the range reaches into.
     const insight = (mode, from) => t.eval(`(() => { const mode = INSIGHT_MODES['${mode}'], ctx = { from: '${from}', to: '${today}', question: '' }; const data = mode.gather(ctx.from, ctx.to); return insightSystemPrompt(mode, data) + '\\n=====\\n' + insightUserMessage(mode, data, ctx); })()`);
     const modes = await t.eval(`Object.keys(INSIGHT_MODES)`);
@@ -1854,7 +1854,7 @@ const GROUPS = {
     await t.eval(`(physiqueField('consumption').value = '100g rice\\n100g rice', true)`);
     await t.eval(`(() => { const box = $('#physique-consumption'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); return document.execCommand('insertText', false, '\\n50g egg\\n60g okra'); })()`); grown.push(await lines('consumption', 5));
     t.check('Consumption and Workout are as tall as their text and one line, filled or typed', grown.every((g) => g === 'fits') || console.log(grown));
-    t.check('no food logged: TEI, TEF and D have no colour', await t.eval(`['intake', 'digestion', 'balance'].every((id) => !/income|expense|caution/.test($('#today-status-' + id + '-value').className))`));
+    t.check('no food logged: D has no colour', await t.eval(`!/income|expense|caution/.test($('#today-status-balance-value').className)`));
     t.check('TEF over its desire is green under every goal', await t.eval(`(() => { const kept = bodyMassGoal; try { return ['fat-loss', 'maintenance', 'lean-gain'].map((goal) => { bodyMassGoal = () => goal; return [tefVerdict(252, 213, true), tefVerdict(252, 213, false), tefVerdict(100, 213, true)].join(); }).join('|'); } finally { bodyMassGoal = kept; } })()`) === 'true,true,false|true,true,false|true,true,false');
     t.check('a finished day over 30% under its intake is too low; today and a day without food never are', await t.eval(`(() => { const ago = (n) => isoFromDate(daysAfter(new Date(), -n)); return [intakeIsTooLow(1399, 2000, ago(1)), intakeIsTooLow(1400, 2000, ago(1)), intakeIsTooLow(300, 2000, ago(0)), intakeIsTooLow(undefined, 2000, ago(1))].join(); })()`) === 'true,false,false,false');
     const graded = await t.eval(`(() => { const ago = (n) => isoFromDate(daysAfter(new Date(), -n)); const dates = [3, 2, 1, 0].map(ago); const kept = calorieDesiredSeries; calorieDesiredSeries = () => dates.map(() => ({ kcal: 2000 }));
@@ -1915,8 +1915,8 @@ const GROUPS = {
     await sleep(200); await t.shot('body-mass-phases');
     await spark([82, 81, 81.5, 80, 79, 78.2], 60);
     t.check('no home card has a popup text of its own', await t.eval(`!$('#health [data-card][title]')`));
-    t.check('Body Mass is right under Progress, as tall, and above Summary', await t.eval(`${box('mass')}.top > ${box('progress')}.bottom && ${box('mass')}.top - ${box('progress')}.bottom < 20 && Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1 && ${box('status')}.top > ${box('mass')}.bottom`));
-    t.check('Summary is on the right, the other three beside it', await t.eval(`${box('sleep')}.right < ${box('status')}.left && ${box('sleep')}.top === ${box('status')}.top && ${box('macronutrient')}.top > ${box('sleep')}.bottom && ${box('gaps')}.top > ${box('status')}.bottom`));
+    t.check('Body Mass is right under Progress, as tall, and above Estimation', await t.eval(`${box('mass')}.top > ${box('progress')}.bottom && ${box('mass')}.top - ${box('progress')}.bottom < 20 && Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1 && ${box('status')}.top > ${box('mass')}.bottom`));
+    t.check('Activity is right of Sleep and above Estimation, Consumption beside them', await t.eval(`${box('sleep')}.right < ${box('activity')}.left && ${box('sleep')}.top === ${box('activity')}.top && ${box('status')}.left === ${box('activity')}.left && ${box('status')}.top > ${box('activity')}.bottom && ${box('macronutrient')}.top > ${box('sleep')}.bottom && ${box('gaps')}.top > ${box('status')}.bottom`));
     await t.eval(`($('#body-mass-projection-eta').innerHTML = 'a<br>b<br>c', true)`);
     await t.until(`Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1`);
     t.check('and it follows Progress when that grows', await t.eval(`${box('progress')}.height > 180`));
@@ -2086,7 +2086,7 @@ const GROUPS = {
       const labels = [...document.querySelectorAll('.mass-band-labels > span')].filter((e) => e.textContent);
       const rows = [...document.querySelectorAll('.mass-band-labels')].map((row) => [...row.children].filter((e) => e.textContent).map(box));
       const [range, below, above] = [...document.querySelectorAll('.mass-band-range')].map(part);
-      return { head: text('latest-label') + ' ' + text('latest') + ' | ' + text('average'), red: $('#mass-band-average').classList.contains('danger'), labels: labels.map((e) => e.textContent).join(' | '),
+      return { head: text('latest-label') + ' ' + text('latest') + ' | ' + text('average'), bmi: text('bmi'), bmiWant: days.length && getSetting('HEIGHT_CM', null) ? computeBmi(smoothedBodyMassKg(days), getSetting('HEIGHT_CM', null)) + ' kg/m²' : '—', red: $('#mass-band-average').classList.contains('danger'), labels: labels.map((e) => e.textContent).join(' | '),
         sd: bodyMassSdKg(days), m: smoothedBodyMassKg(days), band: days.length ? (({ lowKg, highKg }) => ({ lowKg, highKg }))(maintenanceBand(days.at(-1).amount)) : null, range, below, above,
         inside: labels.every((e) => box(e).left >= track.left - 1 && box(e).right <= track.right + 1), apart: rows.every((row) => row.every((r, i) => !i || r.left >= row[i - 1].right + 2)), old: shown('#body-mass-progress-meter-callout') };
     })()`);
@@ -2094,6 +2094,7 @@ const GROUPS = {
     for (const goal of ['maintenance', 'recomposition']) {
       const got = await bar(goal, [70.2, 71, 70.4, 71.2, 70.6, 70.5]), { lowKg, highKg } = got.band, pct = (kg) => (kg - lowKg) / (highKg - lowKg) * 100, r = (v) => Math.round(v * 10) / 10;
       t.check(`${goal}: today and the average ± its spread`, got.head === `Today 70.5 kg | ${got.m} ± ${got.sd} kg` && got.sd > 0 && !got.red && !got.old || console.log(got));
+      t.check(`${goal}: the BMI of the average`, got.bmi === got.bmiWant && got.bmi !== '—' || console.log(got));
       t.check(`${goal}: the bar's numbers are the window's lowest and highest, the band and the desired mass`, got.labels === `70.2 | 71.2 | min ${r(lowKg)} | 70 | ${r(highKg)} max` || console.log(got));
       t.check(`${goal}: the solid part runs between those readings`, near(got.range[0], pct(70.2)) && near(got.range[1], pct(71.2)) && !got.below && !got.above && got.inside && got.apart || console.log(got));
     }
@@ -2113,7 +2114,7 @@ const GROUPS = {
     t.check('an average outside is red, with nothing green', fits[5].red && fits[5].above && !fits[5].range && !fits[5].below || console.log(fits[5]));
     const late = await bar('maintenance', [70.5, 70.9], 2), none = await bar('maintenance', []);
     t.check('without a reading today it says which day the latest is', /^Latest, \d+ \w+ 70\.9 kg \|/.test(late.head) || console.log(late));
-    t.check('before any reading it has dashes, not errors', none.head === 'Today — | —' && none.inside && none.apart || console.log(none));
+    t.check('before any reading it has dashes, not errors', none.head === 'Today — | —' && none.bmi === '—' && none.inside && none.apart || console.log(none));
     await bar('lean-gain', [70, 70.5]); t.check('the other goals keep their own bar', await t.eval(`!shown('#mass-band') && shown('#body-mass-progress-meter-callout') || !shown('#mass-band')`));
     t.check('weeks in range: one bad day keeps its week, a bad or unweighed week is not in, and earlier goals are left out', await t.eval(`(() => {
       const day = (ago) => isoFromDate(daysAfter(new Date(), -ago)); const today = day(0); const band = { contains: (kg) => kg >= 68 && kg <= 72 };
