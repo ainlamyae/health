@@ -211,7 +211,8 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Grades:** Beat desired, Desired met, Near desired, Short of desired, Missed desired; bands use Within/Over/Under desired.
 - **Desired marks:** cyan on every Health chart.
 - **Trend line:** one solid neutral curve with monotone interpolation, so it can't overshoot the data.
-- **Health x axis:** 8 evenly spaced gridlines, first and last date on the edges.
+- **Style:** after Wealthsimple: no grid lines but zero's.
+- **Health x axis:** 2 to 4 flat dates, as the width allows, first and last on the edges.
 - **Health y axes:** one fixed width on every dated chart so plot areas line up.
 - **Hovers:** drawn over the page, beside the pointer and kept on screen; format in [Conventions](convention.md).
 - **Flush:** every chart sits directly under its card heading.

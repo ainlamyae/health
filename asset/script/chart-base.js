@@ -6,6 +6,10 @@ function applyChartTheme() {
   // The page's own font, not Chart.js's Helvetica/Arial.
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
+  // No grid or axis lines.
+  Chart.defaults.scale.grid.display = false;
+  Chart.defaults.scale.border.display = false;
+
   // Tooltips drawn over the page, so a tall one isn't cut at the canvas.
   Chart.defaults.plugins.tooltip.enabled = false;
   Chart.defaults.plugins.tooltip.external = htmlTooltip;
@@ -205,6 +209,9 @@ function emaSlopePerSpan(series, span = 7) {
     ? series[i] - series[i - span]
     : null));
 }
+
+// Only the line at zero, in the tick-label colour.
+const zeroLineGrid = () => ({ display: true, drawTicks: false, color: (ctx) => (ctx.tick.value === 0 ? Chart.defaults.color : 'transparent') });
 
 // The trend line, in the reference-mark neutral; `monotone` stops overshoot.
 function trendLineDataset(label, series, extra = {}) {
@@ -425,23 +432,21 @@ function evenlySpacedIndices(length, maxTicks = 7) {
   return [...new Set(Array.from({ length: maxTicks }, (_, i) => Math.round((i * (length - 1)) / (maxTicks - 1))))];
 }
 
-// Dated charts: this many gridlines, the first and last on the window's ends.
-const DATED_X_GRIDLINES = 8;
-
-function datedTickIndices(dates) {
-  return evenlySpacedIndices(dates.length, DATED_X_GRIDLINES);
+// Dated charts: as many flat dates as the axis has room for, 2 to 4, the first and last on the window's ends.
+function datedTickIndices(dates, axis) {
+  return evenlySpacedIndices(dates.length, Math.max(2, Math.min(4, Math.floor(axis.width / 90))));
 }
 
-// The x scale for every dated category-axis chart: angled YY-MM-DD ticks.
+// The x scale for every dated category-axis chart.
 function datedCategoryXScale(dates) {
   return {
     afterBuildTicks: (axis) => {
-      axis.ticks = datedTickIndices(dates).map((i) => ({ value: i }));
+      axis.ticks = datedTickIndices(dates, axis).map((i) => ({ value: i }));
     },
-    // First and last dates on the plot's edges; gridlines through each date.
+    // First and last dates on the plot's edges.
     offset: false,
     grid: { offset: false },
     // autoSkip off, or it would thin the ticks set above.
-    ticks: { maxRotation: 45, minRotation: 45, autoSkip: false, callback: shortDateTickCallback },
+    ticks: { maxRotation: 0, minRotation: 0, align: 'inner', autoSkip: false, callback: shortDateTickCallback },
   };
 }

@@ -402,9 +402,9 @@ function renderHealthProjectionChart(entries) {
       max: dayOffset(axisToDate),
       // Same tick dates as the category axes; autoSkip off so they aren't thinned.
       afterBuildTicks: (axis) => {
-        axis.ticks = datedTickIndices(axisDates).map((i) => ({ value: dayOffset(axisDates[i]) }));
+        axis.ticks = datedTickIndices(axisDates, axis).map((i) => ({ value: dayOffset(axisDates[i]) }));
       },
-      ticks: { maxRotation: 45, minRotation: 45, autoSkip: false, callback: offsetToDateLabel },
+      ticks: { maxRotation: 0, minRotation: 0, align: 'inner', autoSkip: false, callback: offsetToDateLabel },
     },
     y: {
       min: yMin,

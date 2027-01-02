@@ -239,8 +239,8 @@ function renderHealthEnergyBalanceChart(entries) {
           min: yMin,
           max: yMax,
           afterFit: fixDatedYAxisWidth,
-          // Zero takes the tick-label colour, since the chart is read against it.
-          grid: { color: (ctx) => (ctx.tick.value === 0 ? Chart.defaults.color : Chart.defaults.borderColor) },
+          // The chart is read against zero.
+          grid: zeroLineGrid(),
           // autoSkip off, or Chart.js drops "crowded" ticks and the spacing goes uneven.
           ticks: { stepSize: ENERGY_BALANCE_TICK_KCAL, autoSkip: false, callback: unitTick('kcal') },
         },

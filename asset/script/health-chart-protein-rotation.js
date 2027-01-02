@@ -101,12 +101,11 @@ function renderRotationBars(holder, canvasId, { labels, datasets, actualData, de
         tooltip: { callbacks: tooltip },
       },
       scales: {
-        // Fixed 45° so the axis doesn't change angle as the range does.
         x: {
           ...(stacked && { stacked: true }),
           beginAtZero: true,
           max: maxValue,
-          ticks: { callback: unitTick(unit, 1), maxRotation: 45, minRotation: 45 },
+          ticks: { callback: unitTick(unit, 1), maxRotation: 0, maxTicksLimit: 5 },
         },
         y: { afterFit: fixTrendYAxisWidth, ticks: { autoSkip: false, callback: trendYAxisCategoryTick } },
       },

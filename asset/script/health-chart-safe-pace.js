@@ -185,7 +185,7 @@ function renderHealthSafePaceChart(entries) {
           max: yMax,
           position: 'left',
           afterFit: fixDatedYAxisWidth,
-          grid: { color: (c) => (c.tick.value === 0 ? Chart.defaults.color : Chart.defaults.borderColor) },
+          grid: zeroLineGrid(),
           ticks: { stepSize: step, autoSkip: false, callback: unitTick('%', decimals) },
         },
         // A fixed linear rescale of y, so both ceilings share one line.

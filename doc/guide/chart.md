@@ -73,7 +73,7 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 - **SD:** added to the balance, never subtracted, since a short night shrinks a deficit and grows a surplus.
 - **Trend:** an exponential moving average over L_p days, run on the full history then cropped to the range.
   - It restarts after a gap of more than 14 days without a reading.
-- **Shared dates:** every dated chart uses one date list and eight evenly spaced gridlines, so dates line up down the page.
+- **Shared dates:** every dated chart uses one date list and the same evenly spaced dates, so they line up down the page.
 - **Rotation shares:** each ingredient's Protein % is scaled so the tracked ones add to 100 %, then taken of the top of the protein band.
 - **Sessions:** a day counts as a session for every Activity Group its Workout touches.
 - **Hovers:** every line reads `label (definition): number unit`, with a sign only on negatives.
