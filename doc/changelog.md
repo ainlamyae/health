@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.10.11 | chore(cache): raise the file version to 81 |
+| (this commit) | 13.10.12 | fix(plan): name each figure by what its abbreviation stands for |
+| `ed98fdc` | 13.10.11 | chore(cache): raise the file version to 81 |
 | `e2513e2` | 13.10.10 | docs: bring the README and the test list up to date |
 | `c7c7888` | 13.10.9 | docs: define the days in the band in the guide and the reference |
 | `f40b01d` | 13.10.8 | test(progress): check that the card has one text size |

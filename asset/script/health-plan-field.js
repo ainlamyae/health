@@ -1,4 +1,4 @@
-// Plan: the desired daily intake as an editable formula that recomputes as you type
+// Plan: the total energy intake as an editable formula that recomputes as you type
 // and can save its inputs to Setting. "Solve for" picks the one unknown; the rest are
 // typed. It runs the charts' own functions under a settings overlay, so the preview
 // can't drift from what saving produces.
@@ -259,7 +259,7 @@ Sleep Deprivation Effect — the part of D that only makes up for short sleep
     SD    =  D  −  Δm × ρ / 7
 Thermic effect of food — a share of the very intake being solved for
     TEF   =  f × TEI
-Desired daily intake — TEF folded in by solving, not by adding
+Total energy intake — TEF folded in by solving, not by adding
     TEI   =  BMR  +  AEE  +  TEF  −  D    =    (BMR  +  AEE  −  D) / (1 − f)
 Exponential decay toward m∞ when TEI is pinned, not linear loss
     m(t)  =  m∞  +  (m − m∞) × e^(−B×(1 − f)×t/ρ)
@@ -407,7 +407,7 @@ function readFormulaInputs() {
   const daysIsTyped = !computed.includes('formula-days');
 
   const einKcal = einIsTyped ? formulaNumber('formula-ein') : null;
-  if (einIsTyped && einKcal === null) invalid.push('TEI (desired daily intake)');
+  if (einIsTyped && einKcal === null) invalid.push('TEI (total energy intake)');
 
   const days = daysIsTyped ? formulaNumber('formula-days') : null;
   if (daysIsTyped && days === null) invalid.push('t (days)');

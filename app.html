@@ -742,7 +742,7 @@
                     </label>
                     <label class="formula-row" title="The Walk row's MET, in the table below">
                         <span class="formula-sym">MET</span>
-                        <span class="formula-name">walking activity intensity</span>
+                        <span class="formula-name">metabolic equivalent of task</span>
                         <input type="text" id="desired-activity-met" inputmode="decimal">
                         <span class="formula-unit">MET</span>
                     </label>
@@ -760,7 +760,7 @@
                     </div>
                     <label class="formula-row" title="AEE = MET × m̄ × τ × κ / ε, at your average body mass">
                         <span class="formula-sym">AEE</span>
-                        <span class="formula-name">daily desired activity energy expenditure</span>
+                        <span class="formula-name">activity energy expenditure</span>
                         <input type="text" id="desired-activity-kcal" inputmode="decimal">
                         <span class="formula-unit">kcal/day</span>
                     </label>
@@ -884,7 +884,7 @@
                                 <tr>
                                     <th>Start</th>
                                     <th>Goal</th>
-                                    <th title="Desired daily intake, kcal">TEI</th>
+                                    <th title="Total energy intake, kcal">TEI</th>
                                     <th><button type="button" id="phase-add-btn" class="btn row-action-btn" title="Add a phase, from a copy of today's" aria-label="Add">➕</button></th>
                                 </tr>
                             </thead>
@@ -977,7 +977,7 @@
                         </label>
                         <label title="Holds this daily intake. Maintenance falls as you get lighter, so the deficit shrinks and fat loss decelerates — the constant-intake journey the forecast above solves for.">
                             <input type="radio" name="formula-pin-mode" value="intake">
-                            Pin desired daily intake
+                            Pin total energy intake
                         </label>
                         <label title="Holds the fat loss at a percentage of your body mass, so the kilograms per week shrink as you do and every body-mass reading recalculates the intake. The gentlest of the three, and the only one with no plateau to fall short of — a constant share of a falling mass always reaches it.">
                             <input type="radio" name="formula-pin-mode" value="pct">
@@ -1180,9 +1180,9 @@
                             <input type="text" id="formula-activity-min" inputmode="decimal">
                             <span class="formula-unit">min/day</span>
                         </label>
-                        <label class="formula-row">
+                        <label class="formula-row" title="How hard the walking is">
                             <span class="formula-sym">MET</span>
-                            <span class="formula-name">walking activity intensity</span>
+                            <span class="formula-name">metabolic equivalent of task</span>
                             <input type="text" id="formula-met" inputmode="decimal">
                             <!-- Symbol as unit, so the row fits a phone. -->
                             <span class="formula-unit">MET</span>
@@ -1202,7 +1202,7 @@
                         </div>
                         <label class="formula-row" title="Activity energy expenditure at that desired activity: AEE = MET × m̄ × τ × κ / ε. Type it here or as minutes above; the other follows.">
                             <span class="formula-sym">AEE</span>
-                            <span class="formula-name">daily desired activity energy expenditure</span>
+                            <span class="formula-name">activity energy expenditure</span>
                             <input type="text" id="formula-activity-kcal" inputmode="decimal">
                             <span class="formula-unit">kcal/day</span>
                         </label>
@@ -1266,7 +1266,7 @@
                         </label>
                         <label class="formula-row" title="What that share comes to in calories: TEF = f × TEI. Type it here or as a share above; the other follows.">
                             <span class="formula-sym">TEF</span>
-                            <span class="formula-name">energy spent digesting that intake</span>
+                            <span class="formula-name">thermic effect of food</span>
                             <input type="text" id="formula-tef" inputmode="decimal">
                             <span class="formula-unit">kcal/day</span>
                         </label>
@@ -1281,7 +1281,7 @@
                         </label>
                         <label class="formula-row">
                             <span class="formula-sym">TEI</span>
-                            <span class="formula-name">desired daily intake</span>
+                            <span class="formula-name">total energy intake</span>
                             <input type="text" id="formula-ein" inputmode="decimal">
                             <span class="formula-unit">kcal</span>
                         </label>
@@ -1488,9 +1488,9 @@
                             <input type="text" id="reference-lbm" inputmode="decimal">
                             <span class="formula-unit">kg</span>
                         </label>
-                        <label class="formula-row" title="The desired daily intake saved in Plan, for this sex, height, age and body mass. Type your own to use it here, without changing the plan; clear the box to bring the plan's back">
+                        <label class="formula-row" title="The total energy intake saved in Plan, for this sex, height, age and body mass. Type your own to use it here, without changing the plan; clear the box to bring the plan's back">
                             <span class="formula-sym">TEI</span>
-                            <span class="formula-name">desired daily intake</span>
+                            <span class="formula-name">total energy intake</span>
                             <input type="text" id="reference-tei" inputmode="decimal">
                             <span class="formula-unit">kcal/day</span>
                         </label>

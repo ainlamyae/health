@@ -1,5 +1,5 @@
 // The DRI page's protein, fiber, fat and carbohydrate: a daily band each, from lean body
-// mass, body mass and the desired daily intake. Plan's Save runs them too, on the rules
+// mass, body mass and the total energy intake. Plan's Save runs them too, on the rules
 // saved here, so the grams follow a changed plan.
 
 const MACRO_FORMULA_FIELDS = [
