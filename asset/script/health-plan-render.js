@@ -320,22 +320,26 @@ function renderNavyFields() {
 // anything reads τ. To 0.1 min, so the burn comes back as typed; blank when it can't be worked out.
 function syncActivityMinFromKcal() {
   if (!activityKcalIsTyped()) return;
-  const kcal = formulaNumber('formula-activity-kcal');
+  // A burn only leaves the body, so it counts the same typed without its −.
+  const typedKcal = formulaNumber('formula-activity-kcal');
+  const kcal = typedKcal === null ? null : Math.abs(typedKcal);
   const perMin = formulaNumber('formula-met') * formulaBodyMassKg() * formulaNumber('formula-met-o2') / ML_O2_PER_KCAL;
-  const minutes = kcal !== null && kcal >= 0 && perMin > 0 ? String(Math.round((kcal / perMin) * 10) / 10) : '';
+  const minutes = kcal !== null && perMin > 0 ? String(Math.round((kcal / perMin) * 10) / 10) : '';
   setComputedField('formula-activity-min', minutes);
 }
 
-// A typed TEF → f. Where Eᵢₙ is typed too, f = TEF / Eᵢₙ. Else Eᵢₙ = net + TEF, net being
-// BMR + AEE − D, so f = TEF / (net + TEF); an adapted BMR moves with f, so it is worked out until
+// A typed TEF → f, TEF here the burn without its −. Where Eᵢₙ is typed too, f = TEF / Eᵢₙ. Else Eᵢₙ = net + TEF, net being
+// BMR + activity − deficit, so f = TEF / (net + TEF); an adapted BMR moves with f, so it is worked out until
 // it settles. To 0.01%, so TEF comes back as typed; blank when no f up to its limit gives it.
 function syncTefPctFromKcal() {
   if (!tefKcalIsTyped()) return;
-  const tefKcal = formulaNumber('formula-tef');
+  // As with AEE, the same typed without its −.
+  const typedKcal = formulaNumber('formula-tef');
+  const tefKcal = typedKcal === null ? null : Math.abs(typedKcal);
   const { preview, bodyMassKg, einKcal } = readFormulaInputs();
   const einIsTyped = !computedIdsForMode(currentSolveFor()).includes('formula-ein');
   let pct = null;
-  if (tefKcal !== null && tefKcal >= 0) {
+  if (tefKcal !== null) {
     for (let i = 0; i < 20; i += 1) {
       const detail = einIsTyped ? null : withFormulaOverrides({ ...preview, ...(pct === null ? {} : { [TEF_PERCENT_KEY]: pct }) }, () => calorieDesiredDetail(bodyMassKg));
       const intakeKcal = einIsTyped ? einKcal : detail && detail.bmr + detail.activityKcal - detail.deficit + tefKcal;
@@ -385,13 +389,13 @@ function syncWeeklyLossFromPct() {
     const gainKg = formulaNumber('formula-weekly-loss');
     const massKg = formulaBodyMassKg();
     const pct = gainKg === null || !(massKg > 0) ? '' : Math.round((gainKg / massKg) * 100000) / 1000;
-    document.getElementById('formula-weekly-loss-pct').value = String(pct);
+    document.getElementById('formula-weekly-loss-pct').value = pct === '' ? '' : signedText(pct);
     return;
   }
   if (!weeklyLossPctIsTyped()) return;
   const kg = weeklyFatLossKgFromPct(formulaNumber('formula-weekly-loss-pct'), formulaBodyMassKg());
   if (kg === null && !isBalancePlanGoal()) return;
-  document.getElementById('formula-weekly-loss').value = String(kg ?? '');
+  document.getElementById('formula-weekly-loss').value = signedText(kg);
 }
 
 // Whether t is measured along a proportional journey: when the % is held (FIXED_PCT or a %
@@ -426,17 +430,17 @@ function formulaProjection(args, weeklyPct, weeklyKg = null) {
 function formulaDaysRow(proj, { bodyMassKg, healthyKg, weeklyPct, bRounded, eqRounded }) {
   if (proj.status !== 'ok') return [];
   if (proj.journey === 'pct') {
-    return [['t', `7 × ln(${bodyMassKg} / ${healthyKg}) / −ln(1 − ${weeklyPct}/100)  =  ${Math.round(proj.days)} days`]];
+    return [['t', `7 × ln(${bodyMassKg} / ${healthyKg}) / −ln(1 + ${mathText(-weeklyPct)}/100)  =  ${Math.round(proj.days)} days`]];
   }
   if (proj.journey === 'kg') {
-    return [['t', `7 × (${bodyMassKg} − ${healthyKg}) / ${proj.weeklyKg}  =  ${Math.round(proj.days)} days`]];
+    return [['t', `7 × (${healthyKg} − ${bodyMassKg}) / ${mathText(-proj.weeklyKg)}  =  ${Math.round(proj.days)} days`]];
   }
   const oneMinusF = Math.round(proj.tefDivisor * 1000) / 1000;
   return [['t', `(7700 / (${bRounded} × ${oneMinusF})) × ln[(${bodyMassKg} − ${eqRounded}) / (${healthyKg} − ${eqRounded})]  =  ${Math.round(proj.days)} days`]];
 }
 
 // The 0.5–1%/week band's verdict on a rate. Only `over` warns: slow is fine, and a
-// negative rate is a deliberate lean bulk.
+// negative rate (a gain) is a deliberate lean bulk.
 function weeklyLossPctVerdict(pct) {
   if (pct > WEEKLY_FAT_LOSS_PCT_CEILING) {
     return { text: `above the ${WEEKLY_FAT_LOSS_PCT_CEILING}%/week ceiling`, over: true };
@@ -453,32 +457,32 @@ function weeklyLossPctVerdict(pct) {
 const LEAN_GAIN_PCT_FLOOR = 0.25;
 const LEAN_GAIN_PCT_CEILING = 0.5;
 
-// Off Fat loss: a gain as positive figures on Lean gain; else + a loss, − a gain, with the goal's
-// own correction in gray while both boxes are blank.
+// Off Fat loss: the goal's own correction shows in gray while both of a balance goal's boxes are blank.
 function renderGoalRateFields(weeklyLossKg, bodyMassKg) {
   const pctEl = document.getElementById('formula-weekly-loss-pct');
   if (planGoal() === 'lean-gain') {
     const pct = formulaNumber('formula-weekly-loss-pct');
-    const gainKg = Math.abs(weeklyLossKg);
+    const gainKg = -weeklyLossKg;
     const over = pct > LEAN_GAIN_PCT_CEILING;
-    if (weeklyLossKnownField === 'pct') setComputedField('formula-weekly-loss', String(gainKg));
+    if (weeklyLossKnownField === 'pct') setComputedField('formula-weekly-loss', signedText(gainKg));
     pctEl.classList.toggle('formula-pct-over', over);
     const verdict = over ? 'above' : pct < LEAN_GAIN_PCT_FLOOR ? 'under' : 'in';
-    return [['Δm', `${pct}% × ${bodyMassKg}  =  ${gainKg} kg/week gained — ${verdict} the ${LEAN_GAIN_PCT_FLOOR}–${LEAN_GAIN_PCT_CEILING}%/week band`]];
+    return [['Δm', `${pct}% × ${bodyMassKg}  =  ${signedText(gainKg)} kg/week — ${verdict} the ${LEAN_GAIN_PCT_FLOOR}–${LEAN_GAIN_PCT_CEILING}%/week band`]];
   }
-  const pct = weeklyFatLossPct(weeklyLossKg, bodyMassKg);
+  const changeKg = flipSign(weeklyLossKg);
+  const pct = flipSign(weeklyFatLossPct(weeklyLossKg, bodyMassKg));
   const kgEl = document.getElementById('formula-weekly-loss');
-  kgEl.placeholder = String(weeklyLossKg);
-  pctEl.placeholder = String(pct);
-  if (!weeklyLossPctIsTyped()) setComputedField('formula-weekly-loss-pct', kgEl.value.trim() ? String(pct) : '');
+  kgEl.placeholder = signedText(changeKg);
+  pctEl.placeholder = signedText(pct);
+  if (!weeklyLossPctIsTyped()) setComputedField('formula-weekly-loss-pct', kgEl.value.trim() ? signedText(pct) : '');
   pctEl.classList.remove('formula-pct-over');
-  return [['Δm%', `100 × ${weeklyLossKg} / ${bodyMassKg}  =  ${pct} %/week`]];
+  return [['Δm%', `100 × ${mathText(changeKg)} / ${bodyMassKg}  =  ${mathText(pct)} %/week`]];
 }
 
 // The Δm% box (coloured by its verdict) and its row.
 function renderWeeklyLossPctField() {
   const bodyMassKg = formulaBodyMassKg();
-  const weeklyLossKg = formulaNumber('formula-weekly-loss');
+  const weeklyLossKg = formulaLossKg();
   const derivedPct = weeklyFatLossPct(weeklyLossKg, bodyMassKg);
   const pctIsTyped = weeklyLossPctIsTyped();
   const pct = weeklyLossPctInPlay(weeklyLossKg, bodyMassKg);
@@ -490,22 +494,22 @@ function renderWeeklyLossPctField() {
     return [];
   }
 
-  if (!pctIsTyped) setComputedField('formula-weekly-loss-pct', String(pct));
+  if (!pctIsTyped) setComputedField('formula-weekly-loss-pct', signedText(flipSign(pct)));
   const verdict = weeklyLossPctVerdict(pct);
   pctEl.classList.toggle('formula-pct-over', verdict.over);
 
   // Traced from the kilograms whichever box was typed, since the sheet runs on them.
   if (derivedPct === null) return [];
-  return [['Δm%', `100 × ${weeklyLossKg} / ${bodyMassKg}  =  ${derivedPct} %/week — ${verdict.text}`]];
+  return [['Δm%', `100 × ${mathText(flipSign(weeklyLossKg))} / ${bodyMassKg}  =  ${mathText(flipSign(derivedPct))} %/week — ${verdict.text}`]];
 }
 
 // One equation's BMR row, substituted.
 function formulaBmrRow(bmr, { bodyMassKg, heightCm, age, sex, formula }) {
   if (formula === 'katch') {
-    return ['BMR_kat', `370 + 21.6 × ${bmrLeanBodyMassKg(bodyMassKg, heightCm, sex)}  =  ${Math.round(bmr)} kcal/day — Katch-McArdle, from lean mass`];
+    return ['BMR_kat', `−(370 + 21.6 × ${bmrLeanBodyMassKg(bodyMassKg, heightCm, sex)})  =  −${Math.round(bmr)} kcal/day — Katch-McArdle, from lean mass`];
   }
   const sigma = sex === 'male' ? '+ 5' : '− 161';
-  return ['BMR_mif', `10 × ${bodyMassKg} + 6.25 × ${heightCm} − 5 × ${age} ${sigma}  =  ${Math.round(bmr)} kcal/day — Mifflin-St Jeor`];
+  return ['BMR_mif', `−(10 × ${bodyMassKg} + 6.25 × ${heightCm} − 5 × ${age} ${sigma})  =  −${Math.round(bmr)} kcal/day — Mifflin-St Jeor`];
 }
 
 // Both BMR lines: the active equation first, then the other one (Mifflin needs an age).
@@ -545,7 +549,7 @@ function formulaAffineRows(coefficients, { heightCm, age, sex, met, tau, kappa }
 
 // The TEI row from a plan: the plain sum, divided by (1 − f) when there's a thermic share.
 function formulaEinRow({ coefficients: { tefDivisor: divisor }, bmr, activityKcal, deficit, intakeKcal }) {
-  const sum = `${Math.round(bmr)} + ${Math.round(activityKcal)} ${deficit < 0 ? '+' : '−'} ${Math.abs(Math.round(deficit))}`;
+  const sum = `${mathText(flipSign(Math.round(deficit)))} − (−${Math.round(bmr)}) − (${mathText(flipSign(Math.round(activityKcal)))})`;
   const shown = divisor === 1 ? sum : `(${sum}) / ${roundTo3(divisor)}`;
   return ['TEI', `${shown}  =  ${Math.round(intakeKcal)} kcal/day`];
 }
@@ -558,7 +562,7 @@ function readAdaptationInputs() {
   };
 }
 
-// TEF = f × Eᵢₙ, read off the boxes (Eᵢₙ already holds this render's value).
+// The burn f × Eᵢₙ, read off the boxes (Eᵢₙ already holds this render's value).
 function readTefFormula() {
   const einKcal = formulaNumber('formula-ein');
   const tefPct = formulaNumber('formula-tef-pct');
@@ -568,11 +572,11 @@ function readTefFormula() {
 
 function renderTefField() {
   const tef = readTefFormula();
-  if (!tefKcalIsTyped()) setComputedFields(['formula-tef'], tef && [tef.tefKcal]);
+  if (!tefKcalIsTyped()) setComputedFields(['formula-tef'], tef && [signedText(flipSign(tef.tefKcal))]);
   // No row at f = 0.
   if (tef === null || tef.tefKcal <= 0) return [];
   const { einKcal, tefPct, tefKcal } = tef;
-  return [['TEF', `${tefPct}% × ${einKcal}  =  ${tefKcal} kcal/day`]];
+  return [['TEF', `−${tefPct}% × ${einKcal}  =  ${mathText(flipSign(tefKcal))} kcal/day`]];
 }
 
 // The SD box and its η/SD rows when D is built forward from a rate. `sleepInfo` is
@@ -584,22 +588,22 @@ function renderSleepDeprivationField(sleepInfo) {
     return [];
   }
   const { rawDeficit, sleepDeprivationEffectKcal, factor, pctPerHour, planSleepHours, sleepDesiredHours } = sleepInfo;
-  setComputedField('formula-deprivation-effect', String(sleepDeprivationEffectKcal));
+  setComputedField('formula-deprivation-effect', signedText(sleepDeprivationEffectKcal));
   // No rows when sleep costs nothing.
   if (sleepDeprivationEffectKcal <= 0) return [];
   const factorRounded = roundTo3(factor);
   return [
     ['η', `1 − (${pctPerHour}/100) × max(0, ${sleepDesiredHours} − ${planSleepHours})  =  ${factorRounded}`],
-    ['SD', `${Math.round(rawDeficit)} / ${factorRounded} − ${Math.round(rawDeficit)}  =  ${sleepDeprivationEffectKcal} kcal/day`],
+    ['SD', `|−${Math.round(rawDeficit)}| / ${factorRounded} − |−${Math.round(rawDeficit)}|  =  ${signedText(sleepDeprivationEffectKcal)} kcal/day`],
   ];
 }
 
 // The D line from a rate, divided by η when short sleep costs something.
 function formulaDeficitTraceLine(sleepInfo) {
-  if (planGoal() === 'lean-gain') return `${Math.abs(sleepInfo.weeklyFatLossKg)} × 7700 / 7  =  ${Math.abs(Math.round(sleepInfo.deficit))} kcal/day surplus`;
-  const raw = `${sleepInfo.weeklyFatLossKg} × 7700 / 7`;
-  if (sleepInfo.sleepDeprivationEffectKcal <= 0) return `${raw}  =  ${Math.round(sleepInfo.deficit)} kcal/day`;
-  return `(${raw}) / ${roundTo3(sleepInfo.factor)}  =  ${Math.round(sleepInfo.deficit)} kcal/day`;
+  const balance = mathText(flipSign(Math.round(sleepInfo.deficit)));
+  const raw = `${mathText(flipSign(sleepInfo.weeklyFatLossKg))} × 7700 / 7`;
+  if (sleepInfo.sleepDeprivationEffectKcal <= 0) return `${raw}  =  ${balance} kcal/day`;
+  return `(${raw}) / ${roundTo3(sleepInfo.factor)}  =  ${balance} kcal/day`;
 }
 
 // When D is solved from a given intake, short sleep doesn't enlarge it; it makes less of
@@ -607,14 +611,14 @@ function formulaDeficitTraceLine(sleepInfo) {
 function reverseSleepDeprivation(deficit, preview) {
   const sleepDesiredHours = desiredSleepHours();
   const kcal = sleepDeprivationKcal(deficit, preview.PLAN_SLEEP_HOURS, sleepDesiredHours) ?? 0;
-  setComputedField('formula-deprivation-effect', String(kcal));
-  const rows = kcal > 0 ? [['SD', `|${Math.round(deficit)}| × (1 − η)  =  ${kcal} kcal/day of it not real fat loss`]] : [];
+  setComputedField('formula-deprivation-effect', signedText(kcal));
+  const rows = kcal > 0 ? [['SD', `|${mathText(flipSign(Math.round(deficit)))}| × (1 − η)  =  ${signedText(kcal)} kcal/day of it not real fat loss`]] : [];
   return { kcal, rows };
 }
 
 // The AEE row.
 function formulaActivityRow({ met, bodyMassKg, kappa }, tau, activityKcal) {
-  return ['AEE', `${met} × ${bodyMassKg} × ${tau} × ${kappa} / 200  =  ${Math.round(activityKcal)} kcal/day`];
+  return ['AEE', `−${met} × ${bodyMassKg} × ${tau} × ${kappa} / 200  =  ${mathText(flipSign(Math.round(activityKcal)))} kcal/day`];
 }
 
 // B and m∞ = (TEI − A) / B as the trace prints them.
@@ -641,10 +645,10 @@ function renderDeficitVsBmrField(plan) {
 
   const { bmr, intakeKcal } = plan;
   const pct = deficitVsBmrPct(bmr, intakeKcal);
-  setComputedField('formula-deficit-bmr-pct', String(pct));
+  setComputedField('formula-deficit-bmr-pct', signedText(flipSign(pct)));
   el.classList.toggle('formula-pct-over', pct > DEFICIT_VS_BMR_PCT_CEILING);
 
-  return [['D_bmr%', `(${Math.round(bmr)} − ${Math.round(intakeKcal)}) / ${Math.round(bmr)} × 100  =  ${pct} %`]];
+  return [['D_bmr%', `(${Math.round(intakeKcal)} + (−${Math.round(bmr)})) / |−${Math.round(bmr)}| × 100  =  ${mathText(flipSign(pct))} %`]];
 }
 
 // BMR_cal clamped as Physique stores it, so Plan and Health agree. Null without a calibration.
@@ -670,9 +674,9 @@ function renderCorrectionFields(plan) {
   const rows = [];
 
   // Boxes only; the modes print their rows.
-  if (!activityKcalIsTyped()) setComputedField('formula-activity-kcal', String(Math.round(activityKcal)));
-  setComputedField('formula-maintenance', String(Math.round(bmr + activityKcal)));
-  setComputedField('formula-deficit', String(Math.round(planGoal() === 'lean-gain' ? -deficit : deficit)));
+  if (!activityKcalIsTyped()) setComputedField('formula-activity-kcal', signedText(flipSign(Math.round(activityKcal))));
+  setComputedField('formula-maintenance', outText(Math.round(bmr + activityKcal)));
+  setComputedField('formula-deficit', signedText(flipSign(Math.round(deficit))));
 
   if (pctPerWeek === null || pctCap === null || bmr === null) {
     setComputedFields([bmrEl, plateauEl], null);
@@ -683,11 +687,11 @@ function renderCorrectionFields(plan) {
   const fraction = planGoal() === 'fat-loss' ? adaptationFraction(atCap ? Infinity : days, pctPerWeek, pctCap) : 0;
   const adaptedBmr = bmr * (1 - fraction);
   const lostPct = Math.round(fraction * 1000) / 10;
-  setComputedField(bmrEl, String(Math.round(adaptedBmr)));
+  setComputedField(bmrEl, outText(Math.round(adaptedBmr)));
 
   // Only Fat loss travels to a mass, adapting on the way.
   if (planGoal() !== 'fat-loss') return rows;
-  rows.push(['BMR_adp', `${Math.round(bmr)} × (1 − ${lostPct}/100)  =  ${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
+  rows.push(['BMR_adp', `−${Math.round(bmr)} × (1 − ${lostPct}/100)  =  −${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
 
   // A proportional or straight-line journey has no plateau, so no overshoot.
   if (journey === 'pct' || journey === 'kg') {
@@ -766,11 +770,11 @@ function renderFormulaPreviewOnLeanChoice() {
   // Both equations' boxes, whichever is active (Mifflin needs an age).
   const equations = { BMR_kat: Math.round(bmrKcal(bodyMassKg, heightCm, age, sex, 'katch')) };
   if (age !== null) equations.BMR_mif = Math.round(bmrKcal(bodyMassKg, heightCm, age, sex, 'mifflin'));
-  setComputedField('formula-bmr-mifflin', String(equations.BMR_mif ?? '—'));
-  setComputedField('formula-bmr-katch', String(equations.BMR_kat));
+  setComputedField('formula-bmr-mifflin', outText(equations.BMR_mif ?? '—'));
+  setComputedField('formula-bmr-katch', outText(equations.BMR_kat));
   // BMR_cal over n_p × L_p.
   const calibration = planBmrCalibration();
-  setComputedField('formula-bmr-cal', String(planClampedBmrCal(bmr, calibration, equations) ?? '—'));
+  setComputedField('formula-bmr-cal', outText(planClampedBmrCal(bmr, calibration, equations) ?? '—'));
   renderBmrCalibrationWeeks(calibration ? calibration.result.weeks : [], 'formula-cal-weeks-body');
   renderBmrCalibrationSubstituted(calibration ? calibration.result : { ok: false }, 'formula-cal-substituted');
 

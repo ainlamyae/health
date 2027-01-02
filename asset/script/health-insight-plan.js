@@ -156,8 +156,11 @@ function planSubstitutedLines(p) {
   const proportional = p.projection.journey === 'pct';
   const straightLine = p.projection.journey === 'kg';
 
-  // In Plan's order.
+  // In Plan's order, with its signs: − a loss, deficit or burn, + a gain or surplus.
   const lines = [];
+  const dm = mathText(flipSign(p.weeklyFatLossKg));
+  const balance = mathText(flipSign(p.deficitKcal));
+  const aee = mathText(flipSign(p.activityKcal));
 
   const lbmTerms = p.lbmNavyBfPct !== null
     ? `${p.bodyMassKg} × (1 − ${p.lbmNavyBfPct}/100), U.S. Navy`
@@ -165,22 +168,22 @@ function planSubstitutedLines(p) {
   lines.push(`LBM: ${lbmTerms} = ${p.lbmKg} kg (${p.leanPercent}% of body mass)`);
 
   // The plan runs on whichever BMR PLAN INPUTS names.
-  if (p.mifflinBmr !== null) lines.push(`BMR_mif (Mifflin-St Jeor): 10 × ${p.bodyMassKg} + 6.25 × ${p.heightCm} − 5 × ${p.age} ${sigma} = ${p.mifflinBmr} kcal/day`);
-  lines.push(`BMR_kat (Katch-McArdle, from lean mass): 370 + 21.6 × ${p.lbmKg} = ${p.katchBmr} kcal/day`);
-  if (p.calibratedBmr !== null) lines.push(`BMR_cal (calibrated — back-solved from logged intake/activity/body-mass change): ${p.calibratedBmr} kcal/day`);
+  if (p.mifflinBmr !== null) lines.push(`BMR_mif (Mifflin-St Jeor): −(10 × ${p.bodyMassKg} + 6.25 × ${p.heightCm} − 5 × ${p.age} ${sigma}) = −${p.mifflinBmr} kcal/day`);
+  lines.push(`BMR_kat (Katch-McArdle, from lean mass): −(370 + 21.6 × ${p.lbmKg}) = −${p.katchBmr} kcal/day`);
+  if (p.calibratedBmr !== null) lines.push(`BMR_cal (calibrated — back-solved from logged intake/activity/body-mass change): −${p.calibratedBmr} kcal/day`);
 
-  lines.push(`Ea (AEE): ${p.met} × ${p.bodyMassKg} × ${p.tau} × ${p.kappa} / 200 = ${p.activityKcal} kcal/day`);
+  lines.push(`Ea (AEE, negative as it leaves the body): −${p.met} × ${p.bodyMassKg} × ${p.tau} × ${p.kappa} / 200 = ${aee} kcal/day`);
 
   lines.push(p.sleepDeprivationEffectKcal > 0
-    ? `D: (${p.weeklyFatLossKg} × 7700 / 7) / eta = ${p.rawDeficitKcal} / eta = ${p.deficitKcal} kcal/day — eta is the Sleep Efficiency Factor for ${p.planSleepHours}h assumed sleep against ${p.sleepDesiredHours}h desired sleep, so short sleep adds ${p.sleepDeprivationEffectKcal} kcal/day (SD) to the raw rate`
-    : `D: ${p.weeklyFatLossKg} × 7700 / 7 = ${p.deficitKcal} kcal/day`);
+    ? `D: (${dm} × 7700 / 7) / eta = ${mathText(flipSign(p.rawDeficitKcal))} / eta = ${balance} kcal/day — eta is the Sleep Efficiency Factor for ${p.planSleepHours}h assumed sleep against ${p.sleepDesiredHours}h desired sleep, so short sleep adds ${p.sleepDeprivationEffectKcal} kcal/day (SD) to the deficit`
+    : `D: ${dm} × 7700 / 7 = ${balance} kcal/day`);
 
   lines.push(p.tefPercent > 0
-    ? `Ein (TEI): (${p.bmr} + ${p.activityKcal} − ${p.deficitKcal}) / (1 − ${p.tefPercent}/100) = ${p.intakeKcal} kcal/day`
-    : `Ein (TEI): ${p.bmr} + ${p.activityKcal} − ${p.deficitKcal} = ${p.intakeKcal} kcal/day`);
+    ? `Ein (TEI): (${balance} − (−${p.bmr}) − (${aee})) / (1 − ${p.tefPercent}/100) = ${p.intakeKcal} kcal/day`
+    : `Ein (TEI): ${balance} − (−${p.bmr}) − (${aee}) = ${p.intakeKcal} kcal/day`);
 
-  lines.push(`TEF: ${p.tefPercent}% × ${p.intakeKcal} = ${p.tefKcal} kcal/day`);
-  lines.push(`dm (Δm): ${p.deficitKcal} × 7 / 7700 = ${p.weeklyFatLossKg} kg/week`);
+  lines.push(`TEF (negative as it leaves the body): −${p.tefPercent}% × ${p.intakeKcal} = ${mathText(flipSign(p.tefKcal))} kcal/day`);
+  lines.push(`dm (Δm): ${mathText(flipSign(p.rawDeficitKcal))} × 7 / 7700 = ${dm} kg/week`);
 
   lines.push(katch
     ? `A: 370 + 21.6 × (lean-mass terms in h)${byF} = ${p.a} kcal/day`
@@ -197,9 +200,9 @@ function planSubstitutedLines(p) {
   if (!fatLoss) {
     lines.push('t: none — this goal has no arrival date');
   } else if (p.projection.status === 'ok' && proportional) {
-    lines.push(`t: 7 × ln(${p.bodyMassKg} / ${p.healthyKg}) / −ln(1 − ${p.pinnedPct}/100) = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: a constant share of a falling mass always reaches the healthy body mass)`);
+    lines.push(`t: 7 × ln(${p.bodyMassKg} / ${p.healthyKg}) / −ln(1 + ${mathText(-p.pinnedPct)}/100) = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: a constant share of a falling mass always reaches the healthy body mass)`);
   } else if (p.projection.status === 'ok' && straightLine) {
-    lines.push(`t: 7 × (${p.bodyMassKg} − ${p.healthyKg}) / ${p.projection.weeklyKg} = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: the intake is recalculated at every reading, so the weekly kg holds all the way)`);
+    lines.push(`t: 7 × (${p.healthyKg} − ${p.bodyMassKg}) / ${mathText(-p.projection.weeklyKg)} = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: the intake is recalculated at every reading, so the weekly kg holds all the way)`);
   } else if (p.projection.status === 'ok') {
     lines.push(`t: (7700 / (${p.b} × ${Math.round(p.projection.tefDivisor * 1000) / 1000})) × ln[(${p.bodyMassKg} − ${p.equilibriumKg}) / (${p.healthyKg} − ${p.equilibriumKg})] = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso}`);
   } else if (p.projection.status === 'unreachable' && (proportional || straightLine)) {
@@ -211,13 +214,13 @@ function planSubstitutedLines(p) {
   }
 
   if (p.bmiDes !== null) lines.push(`BMI_des: ${p.healthyKg} / (${hM})² = ${p.bmiDes} kg/m²`);
-  lines.push(`dm%: 100 × ${p.weeklyFatLossKg} / ${p.bodyMassKg} = ${p.weeklyFatLossPct} %/week`);
-  if (p.deficitVsBmrPct !== null) lines.push(`D_bmr%: (${p.bmr} − ${p.intakeKcal}) / ${p.bmr} × 100 = ${p.deficitVsBmrPct} %`);
+  lines.push(`dm%: 100 × ${dm} / ${p.bodyMassKg} = ${mathText(flipSign(p.weeklyFatLossPct))} %/week`);
+  if (p.deficitVsBmrPct !== null) lines.push(`D_bmr%: (${p.intakeKcal} + (−${p.bmr})) / |−${p.bmr}| × 100 = ${mathText(flipSign(p.deficitVsBmrPct))} %`);
 
   // Adaptation: reported, not planned with; m_inf is the optimistic figure.
   if (p.adaptPct > 0) {
     const whenNote = p.projection.status === 'ok' ? ' by the arrival date' : ' at the adaptation ceiling';
-    lines.push(`BMR_adp: ${p.bmr} × (1 − ${p.adaptPct}/100) = ${p.adaptedBmr} kcal/day${whenNote}`);
+    lines.push(`BMR_adp: −${p.bmr} × (1 − ${p.adaptPct}/100) = −${p.adaptedBmr} kcal/day${whenNote}`);
     if (fatLoss && p.adaptedPlateau !== null) {
       lines.push(`m_inf_adp: adapted plateau ${p.adaptedPlateau} kg — ${Math.round((p.adaptedPlateau - p.equilibriumKg) * 10) / 10} kg above m_inf, the usual overshoot. Refeeds and diet breaks push it back toward the un-adapted figure.`);
     }
@@ -262,10 +265,10 @@ function planInputLines(p) {
     `MET (assumed activity intensity): ${p.met}`,
     `tau (desired daily activity): ${p.tau} min/day`,
     `kappa (oxygen uptake per MET): ${p.kappa} mL O2/kg/min`,
-    `dm (desired weekly ${p.goal === 'fat-loss' ? 'fat loss' : 'change, positive a loss and negative a gain'}): ${p.weeklyFatLossKg} kg/week, i.e. ${p.weeklyFatLossPct}% of current body mass per week`,
+    `dm (desired weekly change, negative a loss and positive a gain): ${mathText(flipSign(p.weeklyFatLossKg))} kg/week, i.e. ${mathText(flipSign(p.weeklyFatLossPct))}% of current body mass per week`,
     `s (sleep length the plan assumes) vs. desired sleep: ${p.planSleepHours}h vs. ${p.sleepDesiredHours}h${p.sleepDeprivationEffectKcal > 0 ? ` — short of desired sleep, so the deficit above is inflated by ${p.sleepDeprivationEffectKcal} kcal/day to compensate` : ' — at or above desired sleep, no deficit adjustment'}`,
     `p_min - p_max (protein per kg of ${p.proteinUnit}): ${p.proteinPerKgMin} - ${p.proteinPerKgMax} g/kg/day`,
-    `BMR equation in force: ${p.formula === 'katch' ? 'Katch-McArdle, BMR = 370 + 21.6 x LBM' : 'Mifflin-St Jeor, BMR = 10m + 6.25h - 5a + sigma'}`,
+    `BMR equation in force: ${p.formula === 'katch' ? 'Katch-McArdle, BMR = -(370 + 21.6 x LBM)' : 'Mifflin-St Jeor, BMR = -(10m + 6.25h - 5a + sigma)'}`,
     `f (thermic effect of food): ${p.tefPercent}% of intake${p.tefPercent > 0 ? '' : ' (not counted in this plan)'}`,
     'rho (fat energy density): 7700 kcal/kg (population constant)',
     'epsilon (oxygen energy yield): 200 mL O2/kcal (population constant)',
@@ -306,6 +309,8 @@ function formatPlanInsightPrompt(data) {
 const PLAN_INSIGHT_SYSTEM_PROMPT = `You are a supportive personal health coach reviewing a body-mass plan someone built for themselves, and the self-tracked logging that shows how they are actually doing against it. You are not a doctor — do not give medical diagnoses or prescribe treatment.
 
 You'll be given three things: THE PLAN (the published formulas the app uses — a BMR equation, either Mifflin-St Jeor or Katch-McArdle from lean mass, whichever PLAN INPUTS says is in force; the ACSM activity equation; an optional thermic-effect-of-food correction; an exponential body-mass decay model; and the Boer lean-body-mass equation. Body mass throughout is a 7-day rolling average, not a single body-mass reading), PLAN INPUTS (the person's own numbers fed into them, plus which figure they hold fixed as body mass falls), WHAT THOSE INPUTS PRODUCE (the same arithmetic substituted, ending in a total energy intake Ein, a plateau body mass m_inf, an estimated number of days t to the healthy body mass, and a daily protein band P_min-P_max scaled to lean mass, or to body mass on Lean gain), and RECENT LOGGING (their recent averages versus their desired figures and the preceding period, and their measured body-mass trajectory).
+
+Signs in THE PLAN: BMR, M, AEE and TEF are negative because they are energy leaving the body; a loss or deficit is negative and a gain or surplus positive. Compare an intake with the size of BMR, not its sign.
 
 Your job is to judge whether this plan is FEASIBLE and SAFE for this person, and whether their logging shows it being followed. Reason about the actual numbers you were given — quote them.
 

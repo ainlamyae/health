@@ -223,6 +223,13 @@ function formatThousands(value, places = 0) {
   return value.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places });
 }
 
+// Energy leaving the body (BMR, M, AEE, TEF) as it reads everywhere: "320" → "-320". The sheet and the
+// arithmetic keep it positive. 0 and "—" stay as they are.
+function outText(text) {
+  const shown = String(text);
+  return /[1-9]/.test(shown) ? `-${shown}` : shown;
+}
+
 // Text for the screen with its numbers' thousands separated: "1824 kcal" → "1,824 kcal". A date,
 // a code (E1420), a source's year ("Helms 2014, g/kg", "2020–2025") and a number in a name
 // ("1000 Island") stay as they are. Never for a field, a saved

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.23.0** | feat(micronutrient): pick a single day in the Range card |
+| (this commit) | 13.23.1 | fix(plan): sign the changes and the energy figures |
+| `827907e` | **13.23.0** | feat(micronutrient): pick a single day in the Range card |
 | `2c5aae5` | **13.22.0** | feat(form): mark unsaved fields in yellow |
 | `e142eaf` | **13.21.0** | feat(display): list every button of the bottom bars |
 | `4d3861c` | **13.20.0** | feat(home): merge Body Mass into the Progress card |

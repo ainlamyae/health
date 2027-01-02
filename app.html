@@ -1135,7 +1135,7 @@
                             <input type="text" id="formula-cal-limit" inputmode="decimal">
                             <span class="formula-unit">%</span>
                         </label>
-                        <label class="formula-row" title="BMR (whichever equation is active below) plus the offset Calibrate measures over the n_p × L_p days ending yesterday — recalculated live from your logged data, and saved with Save. Blank when that window doesn't have enough logged to measure.">
+                        <label class="formula-row" title="BMR (whichever equation is active below) less the offset Calibrate measures over the n_p × L_p days ending yesterday — recalculated live from your logged data, and saved with Save. Blank when that window doesn't have enough logged to measure.">
                             <span class="formula-sym">BMR_cal</span>
                             <span class="formula-name">calibrated basal metabolic rate</span>
                             <input type="text" id="formula-bmr-cal" inputmode="decimal" readonly>
@@ -1196,7 +1196,7 @@
                             <span class="formula-fixed">200</span>
                             <span class="formula-unit">mL O₂/kcal</span>
                         </div>
-                        <label class="formula-row" title="Activity energy expenditure at that desired activity: AEE = MET × m̄ × τ × κ / ε. Type it here or as minutes above; the other follows.">
+                        <label class="formula-row" title="Activity energy expenditure at that desired activity, − as it leaves the body: AEE = −MET × m̄ × τ × κ / ε. Type it here or as minutes above; the other follows.">
                             <span class="formula-sym">AEE</span>
                             <span class="formula-name">activity energy expenditure</span>
                             <input type="text" id="formula-activity-kcal" inputmode="decimal">
@@ -1226,15 +1226,15 @@
                         <!-- End of the sleep block. -->
                         <hr class="formula-divider">
                         <!-- Pace in %; either box follows the other. -->
-                        <label class="formula-row" title="A weekly loss of 0.5–1% of body mass is the usual sustainable range, and 1% the ceiling — above it, more of what comes off is lean mass. Type a percentage and Δm below follows it; type kilograms there and this follows instead.">
+                        <label class="formula-row" title="− is a loss, + a gain. A weekly loss of 0.5–1% of body mass is the usual sustainable range, and 1% the ceiling — above it, more of what comes off is lean mass. Type a percentage and Δm below follows it; type kilograms there and this follows instead.">
                             <span class="formula-sym">Δm%</span>
-                            <span class="formula-name">weekly fat loss, as a share of body mass</span>
+                            <span class="formula-name">weekly change, as a share of body mass</span>
                             <input type="text" id="formula-weekly-loss-pct" inputmode="decimal">
                             <span class="formula-unit">%/week</span>
                         </label>
                         <label class="formula-row">
                             <span class="formula-sym">Δm</span>
-                            <span class="formula-name">weekly fat loss</span>
+                            <span class="formula-name">weekly change</span>
                             <input type="text" id="formula-weekly-loss" inputmode="decimal">
                             <span class="formula-unit">kg/week</span>
                         </label>
@@ -1245,22 +1245,22 @@
                             <span class="formula-unit">kcal/kg</span>
                         </div>
                         <!-- Deficit, derived from the rate. -->
-                        <label class="formula-row" title="The daily energy shortfall your desired weekly fat loss implies: D = Δm × ρ / 7. This is what comes off maintenance to give the desired intake — not calories burned by activity, which is AEE.">
+                        <label class="formula-row" title="The daily energy balance your desired weekly change takes: D = Δm × ρ / 7, − a deficit and + a surplus. On top of what maintenance burns, it gives the desired intake — not calories burned by activity, which is AEE.">
                             <span class="formula-sym">D</span>
-                            <span class="formula-name">daily energy deficit</span>
+                            <span class="formula-name">daily energy balance</span>
                             <input type="text" id="formula-deficit" inputmode="decimal" readonly>
                             <span class="formula-unit">kcal/day</span>
                         </label>
                         <!-- End of the rate block. -->
                         <hr class="formula-divider">
-                        <!-- TEI solved: (BMR + AEE − D)/(1 − f). -->
+                        <!-- TEI solved: (D − BMR − AEE)/(1 − f). -->
                         <label class="formula-row" title="The thermic effect of food: the share of what you eat that is spent digesting it — about 10% on a mixed diet, higher on protein. It is part of expenditure, so counting it RAISES the intake that produces the same deficit. Left at 0 by default, which is the arithmetic this app has always used; type 10 and save to include it.">
                             <span class="formula-sym">f</span>
                             <span class="formula-name">thermic effect of food, as a share of TEI</span>
                             <input type="text" id="formula-tef-pct" inputmode="decimal">
                             <span class="formula-unit">% of TEI</span>
                         </label>
-                        <label class="formula-row" title="What that share comes to in calories: TEF = f × TEI. Type it here or as a share above; the other follows.">
+                        <label class="formula-row" title="What that share comes to in calories, − as it leaves the body: TEF = −f × TEI. Type it here or as a share above; the other follows.">
                             <span class="formula-sym">TEF</span>
                             <span class="formula-name">thermic effect of food</span>
                             <input type="text" id="formula-tef" inputmode="decimal">
@@ -1269,7 +1269,7 @@
                         <!-- End of the TEF pair. -->
                         <hr class="formula-divider">
                         <!-- Maintenance: BMR + AEE = M. -->
-                        <label class="formula-row" title="Maintenance: BMR + the activity energy expenditure AEE that hitting τ minutes at MET produces. The intake that would hold your body mass still — the deficit D is measured down from this, and TEI is what's left.">
+                        <label class="formula-row" title="Maintenance: BMR + AEE, − as both leave the body, AEE being what τ minutes at MET burn. Eating this much would hold your body mass still; D on top of it, and TEF, give TEI.">
                             <span class="formula-sym">M</span>
                             <span class="formula-name">maintenance at m̄ — BMR + AEE</span>
                             <input type="text" id="formula-maintenance" inputmode="decimal" readonly>
@@ -1288,9 +1288,9 @@
                             <span class="formula-unit">%</span>
                         </label>
                         <!-- Cut severity; red past DEFICIT_VS_BMR_PCT_CEILING. -->
-                        <label class="formula-row" data-goal="fat-loss" title="How far intake sits below resting rate: (BMR − TEI) / BMR × 100. A negative figure means TEI is above BMR — a surplus, not a deficit. Not editable: it is derived from BMR and TEI above.">
+                        <label class="formula-row" data-goal="fat-loss" title="How far intake sits below resting rate: (TEI + BMR) / |BMR| × 100. − means TEI is under what BMR burns, + over it. Not editable: it is derived from BMR and TEI above.">
                             <span class="formula-sym">D_bmr%</span>
-                            <span class="formula-name">daily deficit, as a share of BMR</span>
+                            <span class="formula-name">daily intake against BMR</span>
                             <input type="text" id="formula-deficit-bmr-pct" inputmode="decimal" readonly>
                             <span class="formula-unit">%</span>
                         </label>

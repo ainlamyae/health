@@ -122,7 +122,7 @@ function loadRateFields() {
   const field = FORMULA_FIELDS.find(({ key }) => key === 'WEEKLY_FAT_LOSS_KG');
   // A balance goal's Δm is blank until one is typed; its own correction then shows in gray.
   const box = document.getElementById(field.inputId);
-  box.value = isBalancePlanGoal() ? getSetting(BALANCE_RATE_KEY, '') : formulaFieldValue(field);
+  box.value = isBalancePlanGoal() ? signedText(flipSign(getSetting(BALANCE_RATE_KEY, null))) : formulaFieldValue(field);
   box.placeholder = '';
   const pctBox = document.getElementById('formula-weekly-loss-pct');
   pctBox.placeholder = '';
@@ -130,36 +130,31 @@ function loadRateFields() {
     weeklyLossKnownField = 'kg';
     return;
   }
-  const pct = goal === 'lean-gain' ? leanGainWeeklyPct() : pinnedWeeklyFatLossPct();
-  if (pct !== null) pctBox.value = pct;
+  const pct = goal === 'lean-gain' ? leanGainWeeklyPct() : flipSign(pinnedWeeklyFatLossPct());
+  if (pct !== null) pctBox.value = signedText(pct);
   if (goal === 'lean-gain') weeklyLossKnownField = 'pct';
   // Calories computes Eᵢₙ from Δm, so a pinned intake sets the Δm that gives it back.
   const pinnedEin = pinnedCalorieDesiredKcal();
   if (pinnedEin !== null && currentSolveFor() === 'EIN' && goal === 'fat-loss') seedLossFromIntake(pinnedEin);
 }
 
-// The rate rows in the goal's words: Δm%, Δm, D.
-const GOAL_RATE_NAMES = {
-  'fat-loss': ['weekly fat loss, as a share of body mass', 'weekly fat loss', 'daily energy deficit'],
-  'lean-gain': ['weekly gain, as a share of body mass', 'weekly gain', 'daily energy surplus'],
-  balance: ['weekly loss, as a share of body mass', 'weekly loss (− is a gain)', 'daily energy deficit (− is a surplus)'],
-};
+// The rate rows' hints by goal: Δm%, Δm, D.
 const GOAL_RATE_TITLES = {
   'lean-gain': [
     'How fast to gain. 0.25–0.5% of body mass a week suits novice to intermediate lifters (Iraki et al. 2019); faster adds mostly fat. Needs resistance training.',
     'How fast to gain, in kilograms: type it here or as a % above; the other follows. The scale counts lean and fat mass together.',
-    'What the gain takes above maintenance: D = Δm × ρ / 7. An estimate: ρ is fat\'s energy density, and lean tissue holds less.',
+    'The surplus the gain takes above maintenance: D = Δm × ρ / 7. An estimate: ρ is fat\'s energy density, and lean tissue holds less.',
   ],
   balance: [
-    'How fast you want to change, as a share of body mass: 0 holds, above 0 loses, below 0 gains. Type it here or in kilograms below; the other follows.',
-    'How fast you want to change: 0 holds, above 0 loses, below 0 gains. It stays as typed. Blank: the gray figure, which eases back to the target body mass.',
-    'What Δm takes off maintenance: D = Δm × ρ / 7.',
+    'How fast you want to change, as a share of body mass: 0 holds, − loses, + gains. Type it here or in kilograms below; the other follows.',
+    'How fast you want to change: 0 holds, − loses, + gains. Maintenance takes no loss below the healthy body mass. Blank: the gray figure, which eases back to the target body mass.',
+    'What Δm adds to maintenance, or takes off it: D = Δm × ρ / 7.',
   ],
 };
 const GOAL_RATE_IDS = ['formula-weekly-loss-pct', 'formula-weekly-loss', 'formula-deficit'];
 let fatLossRateTitles = null;
 
-// Shows only what the picked goal uses, in its own words.
+// Shows only what the picked goal uses.
 function applyGoal() {
   const goal = planGoal();
   document.querySelectorAll('#health-plan-panel [data-goal]').forEach((el) => { el.hidden = el.dataset.goal !== goal; });
@@ -168,11 +163,8 @@ function applyGoal() {
   document.querySelectorAll('#health-plan-panel [data-adaptation]').forEach((el) => { el.hidden = !adapts; });
   const rows = GOAL_RATE_IDS.map((id) => document.getElementById(id).closest('.formula-row'));
   fatLossRateTitles ??= rows.map((row) => row.title);
-  const kind = GOAL_RATE_NAMES[goal] ? goal : 'balance';
-  rows.forEach((row, i) => {
-    row.querySelector('.formula-name').textContent = GOAL_RATE_NAMES[kind][i];
-    row.title = (GOAL_RATE_TITLES[kind] ?? fatLossRateTitles)[i];
-  });
+  const titles = goal === 'fat-loss' ? fatLossRateTitles : GOAL_RATE_TITLES[goal] ?? GOAL_RATE_TITLES.balance;
+  rows.forEach((row, i) => { row.title = titles[i]; });
 }
 
 // The Δm whose plan is `einKcal`, from the boxes as loaded: the deficit it leaves, over a kilogram's.
@@ -183,7 +175,7 @@ function seedLossFromIntake(einKcal) {
   );
   if (perKg === null) return;
   const kg = (perKg.bmr + perKg.activityKcal - einKcal * perKg.tefDivisor) / perKg.deficit;
-  if (Number.isFinite(kg)) document.getElementById('formula-weekly-loss').value = String(Math.round(kg * 10000) / 10000);
+  if (Number.isFinite(kg)) document.getElementById('formula-weekly-loss').value = signedText(flipSign(Math.round(kg * 10000) / 10000));
 }
 
 // What Solve for was at the last save. A sheet without it: the % when that is what's pinned.
@@ -287,7 +279,7 @@ function readPlanForm() {
     showFieldError('formula-status', "Can't pin a daily intake while TEI has no value — fill the other inputs in first, or pin the deficit instead.");
     return null;
   }
-  const pctToPin = formulaNumber('formula-weekly-loss-pct');
+  const pctToPin = formulaLossPct();
   const goalChanged = goalMode !== bodyMassGoal();
   if (pctPinned && pctToPin === null) {
     showFieldError('formula-status', "Can't pin a fat-loss percentage while Δm% has no value — it needs a body mass and a weekly rate, or pin the deficit instead.");
@@ -304,7 +296,7 @@ function readPlanForm() {
     // A surplus is Lean gain's job; under Fat loss it would turn the cap into a floor.
     const lossInForce = pctPinned ? pctToPin : overrides.WEEKLY_FAT_LOSS_KG;
     if (lossInForce != null && lossInForce <= 0) {
-      showFieldError('formula-status', 'Fat loss needs a weekly fat loss above 0 — pick Lean gain for a surplus.');
+      showFieldError('formula-status', 'Fat loss needs a weekly change below 0, with its − sign — pick Lean gain for a surplus.');
       return null;
     }
   }
@@ -416,9 +408,9 @@ async function saveFormulaSettings() {
     const tefSaved = formulaNumber('formula-tef-pct');
     const notes = [
       pinned ? `Intake pinned at ${einKcal} kcal` : null,
-      pctPinned && !pinned ? `Fat loss pinned at ${pctToPin}%/week` : null,
+      pctPinned && !pinned ? `Weekly change pinned at ${mathText(-pctToPin)}%/week` : null,
       goalChanged ? `Goal: ${BODY_MASS_GOAL_LABELS[goalMode]}` : null,
-      activityPinned ? `Activity pinned at ${activityKcalToPin} kcal/day` : null,
+      activityPinned ? `Activity pinned at ${mathText(flipSign(activityKcalToPin))} kcal/day` : null,
       `BMR: ${currentBmrFormula() === 'katch' ? 'Katch-McArdle' : 'Mifflin-St Jeor'}`,
       tefSaved ? `TEF ${tefSaved}%` : null,
       !calibration ? null : calibration.result.ok

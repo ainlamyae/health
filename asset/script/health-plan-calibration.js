@@ -227,14 +227,15 @@ function renderBmrCalibrationSubstituted(result, elId) {
   el.innerHTML = '';
   if (!result.ok) return;
 
-  const offsetSign = result.offsetKcal >= 0 ? '+' : '−';
+  // BMR reads as −, so what was burned beyond it takes it lower.
+  const offsetSign = result.offsetKcal >= 0 ? '−' : '+';
   const limited = result.bmrCal === result.measuredBmr ? ''
-    : `, limited to ${result.bmrCal} (${result.bmrCal < result.measuredBmr ? 'the higher of BMR_mif and BMR_kat, plus the limit' : 'the lower of BMR_mif and BMR_kat, less the limit'})`;
+    : `, limited to −${result.bmrCal} (${result.bmrCal < result.measuredBmr ? 'the larger of BMR_mif and BMR_kat, plus the limit' : 'the smaller of BMR_mif and BMR_kat, less the limit'})`;
   appendLabelledRows(el, [
     ['D', `${Math.round(result.deficitActual)} kcal/day — equation-implied`],
     ['ΔM', `${Math.round(result.deltaMActual)} kcal/day — measured, from mass change`],
     ['Offset', `D − ΔM = ${withExplicitSign(result.offsetKcal)} kcal/day`],
-    ['BMR_cal', `${result.equationBmrNow} ${offsetSign} ${Math.abs(result.offsetKcal)} = ${result.measuredBmr} kcal/day${limited}`],
+    ['BMR_cal', `−${result.equationBmrNow} ${offsetSign} ${Math.abs(result.offsetKcal)} = −${result.measuredBmr} kcal/day${limited}`],
   ]);
 }
 

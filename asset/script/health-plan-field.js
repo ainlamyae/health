@@ -18,7 +18,7 @@ const FORMULA_FIELDS = [
   { key: 'PLAN_SLEEP_HOURS', inputId: 'formula-plan-sleep-hours', fallback: () => desiredSleepHours() },
   { key: SLEEP_DEPRIVATION_PCT_PER_HOUR_KEY, inputId: 'formula-sleep-deprivation-pct', fallback: () => SLEEP_DEPRIVATION_PCT_PER_HOUR_DEFAULT },
   // Unset: 1%/week of m̄.
-  { key: 'WEEKLY_FAT_LOSS_KG', inputId: 'formula-weekly-loss', fallback: () => weeklyFatLossKgFromPct(WEEKLY_FAT_LOSS_PCT_DEFAULT, planBodyMassKg(physiqueAsHealthEntries()) ?? PLAN_PROFILE_DEFAULTS.smoothBodyMassKg) },
+  { key: 'WEEKLY_FAT_LOSS_KG', inputId: 'formula-weekly-loss', isLoss: true, fallback: () => weeklyFatLossKgFromPct(WEEKLY_FAT_LOSS_PCT_DEFAULT, planBodyMassKg(physiqueAsHealthEntries()) ?? PLAN_PROFILE_DEFAULTS.smoothBodyMassKg) },
   { key: 'BODY_MASS_HEALTHY_KG', inputId: 'formula-healthy', fallback: () => BODY_MASS_HEALTHY_KG_DEFAULT },
   // f divides the whole intake identity, so a blank one does block Eᵢₙ.
   { key: TEF_PERCENT_KEY, inputId: 'formula-tef-pct', fallback: () => TEF_PERCENT_DEFAULT },
@@ -159,7 +159,7 @@ function formulaBodyMassKg() {
 // journey all read it, so they can't disagree.
 function weeklyLossPctInPlay(weeklyLossKg, bodyMassKg) {
   return weeklyLossPctIsTyped()
-    ? formulaNumber('formula-weekly-loss-pct')
+    ? formulaLossPct()
     : weeklyFatLossPct(weeklyLossKg, bodyMassKg);
 }
 
@@ -223,16 +223,18 @@ Lean body mass — Boer (1984)
     LBM_boer =  0.252×m  +  0.473×h  −  48.3      (♀)
 Lean body mass in force — whichever Plan Choices picks
     LBM   =  LBM_boer  or  LBM_navy
-Basal metabolic rate by Katch-McArdle (1996), from lean mass instead of age/sex
-    BMR_kat =  370  +  21.6×LBM
+Basal metabolic rate by Katch-McArdle (1996), from lean mass instead of age/sex; −, as it leaves the body
+    BMR_kat =  −(370  +  21.6×LBM)
 Basal metabolic rate by Mifflin-St Jeor (1990)
-    BMR_mif =  10×m  +  6.25×h  −  5×a  +  σ
+    BMR_mif =  −(10×m  +  6.25×h  −  5×a  +  σ)
 Calibrated basal metabolic rate — offset measured over n_p periods of L_p days, ending yesterday
-    D_i     =  TEI − BMR − AEE − TEF + SD,  averaged over period i
+    D_i     =  TEI + BMR + AEE + TEF + SD,  averaged over period i
     ΔM_i    =  (m̄_end,i − m̄_start,i) × ρ / L_p
     w_i     =  0.1 + 0.9 × i / (n_p − 1),  oldest period 0.1 → newest 1.0
-    BMR_cal =  BMR  +  Σ w_i × (D_i − ΔM_i) / Σ w_i,  from (1 − lim) × min(BMR_mif, BMR_kat) to (1 + lim) × max(BMR_mif, BMR_kat)
-Maintenance is affine in body mass — M(m) = A + B×m
+    BMR_cal =  BMR  −  Σ w_i × (D_i − ΔM_i) / Σ w_i,  its size from (1 − lim) × the smaller of BMR_mif and BMR_kat to (1 + lim) × the larger
+Maintenance at the desired activity
+    M     =  BMR  +  AEE
+The TEI that holds a body mass is affine in it — A + B×m
     A     =  (6.25×h  −  5×a  +  σ) / (1 − f)           under Mifflin
     B     =  (10  +  MET × τ × κ / ε) / (1 − f)         under Mifflin
     A     =  (370  +  21.6×(c_h×h + c_0)) / (1 − f)     under Katch
@@ -243,33 +245,33 @@ Body mass at which TEI becomes maintenance
 Metabolic adaptation — BMR sags faster than the lost mass alone predicts
     BMR_adp(t) = BMR × (1 − λt),  λt capped at λt_max ≈ 10–15% by week 10–12;  t from the start of the Fat loss phase, λt = 0 in the others
     m∞_adp =  (TEI − A_adp) / B_adp,  the BMR half of A and B scaled by (1 − λt)
-Activity energy expenditure at the desired daily activity — ACSM metabolic equation
-    AEE   =  MET × m × τ × κ / ε
+Activity energy expenditure at the desired daily activity, − as it leaves the body — ACSM metabolic equation
+    AEE   =  −MET × m × τ × κ / ε
 Sleep efficiency — from sleep length s and sleep deprivation rate γ, per hour below the desired sleep s_des
     η     =  1 − (γ/100) × max(0, s_des − s)
-Weekly fat loss as a share of body mass — 0.5–1%/week band
+Weekly change as a share of body mass, − a loss and + a gain — Fat loss: −0.5 to −1%/week
     Δm%   =  100 × Δm / m
-Daily energy deficit implied by the desired weekly fat loss, short sleep needs more of it
-    D     =  (Δm × ρ / 7) / η
-Off Fat loss the goal sets D; a negative D is a surplus
-    D     =  −(Δm%/100 × m̄) × ρ / 7                         Lean gain, 0.25–0.5%/week (Iraki et al. 2019)
-    D     =  Δm × ρ / 7                                       Maintenance and Recomposition, Δm as typed
-    D     =  200 × clamp((m̄ − c) / ΔM_gly, −1, 1)           with Δm blank:  Maintenance, c = m_des;  Recomposition, c = m̄ when it was picked
+Daily energy balance the weekly change takes, − a deficit and + a surplus; short sleep needs a bigger deficit
+    D     =  (Δm × ρ / 7) / η                                 Fat loss
+Off Fat loss the goal sets D
+    D     =  (Δm%/100 × m̄) × ρ / 7                          Lean gain, +0.25 to +0.5%/week (Iraki et al. 2019)
+    D     =  Δm × ρ / 7                                       Maintenance and Recomposition, Δm as typed (no loss on Maintenance while m̄ < m_des)
+    D     =  200 × clamp((c − m̄) / ΔM_gly, −1, 1)           with Δm blank:  Maintenance, c = m_des;  Recomposition, c = m̄ when it was picked
 Sleep Deprivation Effect — the part of D that only makes up for short sleep
-    SD    =  D  −  Δm × ρ / 7
-Thermic effect of food — a share of the very intake being solved for
-    TEF   =  f × TEI
+    SD    =  |D|  −  |Δm| × ρ / 7
+Thermic effect of food, − as it leaves the body — a share of the very intake being solved for
+    TEF   =  −f × TEI
 Total energy intake — TEF folded in by solving, not by adding
-    TEI   =  BMR  +  AEE  +  TEF  −  D    =    (BMR  +  AEE  −  D) / (1 − f)
+    TEI   =  D  −  BMR  −  AEE  −  TEF    =    (D  −  BMR  −  AEE) / (1 − f)
 Exponential decay toward m∞ when TEI is pinned, not linear loss
     m(t)  =  m∞  +  (m − m∞) × e^(−B×(1 − f)×t/ρ)
     t     =  (ρ / (B × (1 − f))) × ln[ (m − m∞) / (m_des − m∞) ]
 Proportional journey instead, when Δm% is what's held — no plateau, so no m∞
-    m(t)  =  m × (1 − Δm%/100)^(t/7)
-    t     =  7 × ln(m / m_des) / −ln(1 − Δm%/100)
+    m(t)  =  m × (1 + Δm%/100)^(t/7)
+    t     =  7 × ln(m / m_des) / −ln(1 + Δm%/100)
 Straight line instead, when the deficit (Δm in kg) is what's held — TEI follows m, so no m∞
-    m(t)  =  m − Δm × t/7
-    t     =  7 × (m − m_des) / Δm
+    m(t)  =  m + Δm × t/7
+    t     =  7 × (m_des − m) / Δm
 Skeletal muscle mass — the fraction of LBM that actually stores glycogen
     m_musc =  s × LBM
 Glycogen store, from muscle mass
@@ -284,7 +286,8 @@ function currentLbmFormula() {
 // `value` is for fields whose source isn't a Setting key (MET).
 function formulaFieldValue(field) {
   if (field.value) return field.value();
-  return getSetting(field.key, null) ?? field.fallback();
+  const value = getSetting(field.key, null) ?? field.fallback();
+  return field.isLoss ? signedText(flipSign(value)) : value;
 }
 
 // Runs fn with Plan's edits laid over `currentSettings`, so the preview uses the real functions.
@@ -303,6 +306,16 @@ function formulaNumber(inputId) {
   const num = Number(raw);
   return (raw === '' || Number.isNaN(num)) ? null : num;
 }
+
+// Plan shows every change with its sign, − a loss or deficit and + a gain or surplus, as the log and
+// charts do, and BMR, M, AEE and TEF as −, energy leaving the body. The settings and the arithmetic count a loss and a
+// burn as positive, so these turn them at the boxes.
+const flipSign = (n) => (n === null ? null : -n || 0);
+// For a box, which has to read it back; `mathText` is for a line of text.
+const signedText = (n) => (n === null ? '' : `${n > 0 ? '+' : ''}${n}`);
+const mathText = (n) => String(n).replace('-', '−');
+const formulaLossKg = () => flipSign(formulaNumber('formula-weekly-loss'));
+const formulaLossPct = () => flipSign(formulaNumber('formula-weekly-loss-pct'));
 
 // The limit box's setting, to preview or save; empty while the box isn't 0–100.
 function planBmrCalLimit() {
@@ -364,7 +377,7 @@ function readFormulaInputs() {
   FORMULA_FIELDS.forEach((field) => {
     // The other goals' rates have their own settings.
     if (goal !== 'fat-loss' && field.key === 'WEEKLY_FAT_LOSS_KG') return;
-    const num = formulaNumber(field.inputId);
+    const num = field.isLoss ? formulaLossKg() : formulaNumber(field.inputId);
     if (num === null) invalid.push(field.key);
     else overrides[field.key] = num;
   });
@@ -372,8 +385,8 @@ function readFormulaInputs() {
   // Blank boxes leave a balance goal to its own correction.
   if (isBalancePlanGoal()) {
     const typedId = weeklyLossPctIsTyped() ? 'formula-weekly-loss-pct' : 'formula-weekly-loss';
-    if (formulaNumber(typedId) === null && document.getElementById(typedId).value.trim()) invalid.push('Δm% or Δm (weekly loss)');
-    else overrides[BALANCE_RATE_KEY] = formulaNumber('formula-weekly-loss') ?? '';
+    if (formulaNumber(typedId) === null && document.getElementById(typedId).value.trim()) invalid.push('Δm% or Δm (weekly change)');
+    else overrides[BALANCE_RATE_KEY] = formulaLossKg() ?? '';
   }
 
   const bodyMassKg = formulaBodyMassKg();
@@ -418,7 +431,7 @@ function readFormulaInputs() {
 
   // Only FIXED_PCT types the %, so only there is a blank one missing.
   if (mode === 'FIXED_PCT' && formulaNumber('formula-weekly-loss-pct') === null) {
-    invalid.push('Δm% (weekly fat loss, % of body mass)');
+    invalid.push('Δm% (weekly change, % of body mass)');
   }
 
   return { mode, overrides, preview, bodyMassKg, heightCm, age, sex, formula, einKcal, days, invalid };
