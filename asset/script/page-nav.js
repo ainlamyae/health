@@ -56,6 +56,8 @@ function fillHubBar(section, bar) {
     setEntryLink(link, section, entry);
     link.title = entry.label;
     link.setAttribute('aria-label', entry.label);
+    link.dataset.bar = entry.key;
+    applyBarButtons([link]);
     bar.appendChild(link);
   });
 }

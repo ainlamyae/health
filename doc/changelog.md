@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.20.0** | feat(home): merge Body Mass into the Progress card |
+| (this commit) | **13.21.0** | feat(display): list every button of the bottom bars |
+| `4d3861c` | **13.20.0** | feat(home): merge Body Mass into the Progress card |
 | `a2b3dad` | **13.19.0** | feat(display): order the icons among the home page's cards |
 | `11cc011` | **13.18.0** | feat(nav): move Setting to the breadcrumb's right end |
 | `168a483` | 13.17.10 | fix(serve): keep the browser from storing local files |

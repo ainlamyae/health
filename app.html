@@ -350,8 +350,8 @@
         <div class="panel" data-route="meal">
             <div class="panel-header">
                 <h2>Meal</h2>
-                <button id="add-meal-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a meal: its foods, without a date" aria-label="Add">➕</button>
-                <button id="log-meal-btn" class="btn btn-icon panel-header-btn" title="Tick meals to log them" aria-label="Log ticked" disabled>📝</button>
+                <button id="add-meal-btn" data-bar="add" data-route="add" class="btn btn-icon panel-header-btn" title="Add a meal: its foods, without a date" aria-label="Add">➕</button>
+                <button id="log-meal-btn" data-bar="log" class="btn btn-icon panel-header-btn" title="Tick meals to log them" aria-label="Log ticked" disabled>📝</button>
             </div>
 
             <div class="panel-section card">
@@ -367,8 +367,8 @@
         <div class="panel" data-route="log">
             <div class="panel-header">
                 <h2>Log</h2>
-                <button id="today-physique-btn" class="btn btn-icon panel-header-btn" title="Open today's entry, or start one if today isn't logged yet" aria-label="Today">📍</button>
-                <button id="add-physique-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Log a day's body mass, consumption and workout" aria-label="Add">➕</button>
+                <button id="today-physique-btn" data-bar="today" class="btn btn-icon panel-header-btn" title="Open today's entry, or start one if today isn't logged yet" aria-label="Today">📍</button>
+                <button id="add-physique-btn" data-bar="add" data-route="add" class="btn btn-icon panel-header-btn" title="Log a day's body mass, consumption and workout" aria-label="Add">➕</button>
             </div>
 
             <div class="panel-section card">
@@ -405,7 +405,7 @@
 
             <div class="panel-actions" id="physique-bulk-actions" hidden>
                 <span id="physique-bulk-summary"></span>
-                <button id="physique-bulk-calc-btn" class="btn btn-icon" title="Calculate the selected days, and tidy their Consumption (combine duplicate lines, sort by calories, capitalize names)" aria-label="Calculate">🧮</button>
+                <button id="physique-bulk-calc-btn" data-bar="calculate" class="btn btn-icon" title="Calculate the selected days, and tidy their Consumption (combine duplicate lines, sort by calories, capitalize names)" aria-label="Calculate">🧮</button>
                 <button type="button" class="btn modal-close page-action-close" title="Clear selection" aria-label="Clear selection">❌</button>
             </div>
         </div>
@@ -413,8 +413,8 @@
         <div class="panel" data-route="pantry">
             <div class="panel-header">
                 <h2>Pantry</h2>
-                <button type="button" id="log-nutrition-btn" class="btn btn-icon panel-header-btn" title="Log the ticked ingredients as today's Consumption" aria-label="Log">📝</button>
-                <button id="add-nutrition-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an ingredient to the catalogue" aria-label="Add">➕</button>
+                <button type="button" id="log-nutrition-btn" data-bar="log" class="btn btn-icon panel-header-btn" title="Log the ticked ingredients as today's Consumption" aria-label="Log">📝</button>
+                <button id="add-nutrition-btn" data-bar="add" data-route="add" class="btn btn-icon panel-header-btn" title="Add an ingredient to the catalogue" aria-label="Add">➕</button>
             </div>
 
             <div class="panel-section card">
@@ -450,9 +450,9 @@
 
             <div class="panel-actions" id="nutrition-bulk-actions" hidden>
                 <span id="nutrition-bulk-summary"></span>
-                <button id="nutrition-bulk-merge-btn" class="btn btn-icon" title="Merge Selected" aria-label="Merge Selected">🔗</button>
-                <button id="nutrition-bulk-capitalize-btn" class="btn btn-icon" title="Capitalize Names: each word of every selected ingredient's Name (skipping minor joining words like 'and' unless one leads the name) — local only, no AI, never touches any other field" aria-label="Capitalize Names">🔠</button>
-                <button id="nutrition-pull-micros-btn" class="btn btn-icon" title="Look up each selected ingredient's top USDA FoodData Central match and fill Calories, Protein and the full Micronutrients panel from it, scaled to each row's own Amount — never touches Amount or Verified" aria-label="Complete">🧲</button>
+                <button id="nutrition-bulk-merge-btn" data-bar="merge" class="btn btn-icon" title="Merge Selected" aria-label="Merge Selected">🔗</button>
+                <button id="nutrition-bulk-capitalize-btn" data-bar="capitalize" class="btn btn-icon" title="Capitalize Names: each word of every selected ingredient's Name (skipping minor joining words like 'and' unless one leads the name) — local only, no AI, never touches any other field" aria-label="Capitalize Names">🔠</button>
+                <button id="nutrition-pull-micros-btn" data-bar="complete" class="btn btn-icon" title="Look up each selected ingredient's top USDA FoodData Central match and fill Calories, Protein and the full Micronutrients panel from it, scaled to each row's own Amount — never touches Amount or Verified" aria-label="Complete">🧲</button>
                 <button type="button" class="btn modal-close page-action-close" title="Clear selection" aria-label="Clear selection">❌</button>
             </div>
             <p id="nutrition-pull-status" class="status" hidden></p>
@@ -479,7 +479,7 @@
             <div class="panel-header">
                 <h2>Activity</h2>
                 <!-- Short labels; tooltips hold the full wording. -->
-                <button type="button" id="add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
+                <button type="button" id="add-activity-btn" data-bar="add" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
             </div>
 
             <!-- Built from the Activity tab (health-activity-catalogue.js); Setting → Activity has it as a table. -->
@@ -675,7 +675,7 @@
             </div>
 
             <div class="panel-actions" data-page-actions>
-                <button type="button" id="insight-generate-btn" class="btn btn-icon" disabled title="Send to AI (load a data set first)" aria-label="Send to AI">🤖</button>
+                <button type="button" id="insight-generate-btn" data-bar="ai" class="btn btn-icon" disabled title="Send to AI (load a data set first)" aria-label="Send to AI">🤖</button>
                 <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
             </div>
 
@@ -697,7 +697,7 @@
             <div class="panel-header">
                 <h2>Setting</h2>
                 <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
-                <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
+                <button id="add-setting-btn" data-bar="add" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
             </div>
         </div>
 
@@ -705,7 +705,7 @@
         <div class="panel" id="setting-ai-panel" data-route="ai">
             <div class="panel-header">
                 <h2>AI</h2>
-                <button type="button" id="settings-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+                <button type="button" id="settings-save-btn" data-bar="save" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
             <!-- A box per saved value (setting.js). -->
@@ -719,8 +719,8 @@
         <div class="panel" id="setting-activity-panel" data-route="activity">
             <div class="panel-header">
                 <h2>Activity</h2>
-                <button type="button" id="desired-activity-save-btn" class="btn btn-icon panel-header-btn" title="Save the desired activity" aria-label="Save">💾</button>
-                <button type="button" id="setting-add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
+                <button type="button" id="desired-activity-save-btn" data-bar="save" class="btn btn-icon panel-header-btn" title="Save the desired activity" aria-label="Save">💾</button>
+                <button type="button" id="setting-add-activity-btn" data-bar="add" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
             </div>
 
             <!-- Plan's activity rows, to change and save here too (renderDesiredActivity). -->
@@ -768,7 +768,7 @@
         <div class="panel" id="setting-sleep-panel" data-route="sleep">
             <div class="panel-header">
                 <h2>Sleep</h2>
-                <button type="button" id="sleep-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+                <button type="button" id="sleep-save-btn" data-bar="save" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
             <div id="setting-sleep" hidden>
@@ -829,8 +829,8 @@
         <div class="panel" id="setting-display-panel" data-route="display">
             <div class="panel-header">
                 <h2>Display</h2>
-                <button type="button" id="display-reset-btn" class="btn btn-icon panel-header-btn" title="Back to the app's own layout; 💾 saves it" aria-label="Reset" hidden>♻️</button>
-                <button type="button" id="display-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+                <button type="button" id="display-reset-btn" data-bar="reset" class="btn btn-icon panel-header-btn" title="Back to the app's own layout; 💾 saves it" aria-label="Reset" hidden>♻️</button>
+                <button type="button" id="display-save-btn" data-bar="save" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
             <div id="setting-display" hidden>
@@ -1390,9 +1390,9 @@
                 <p id="formula-status" class="status" hidden></p>
 
                 <div class="panel-actions" data-page-actions>
-                    <button type="button" id="formula-reset-btn" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
-                    <button type="button" id="formula-update-btn" class="btn btn-icon" title="Save this n_p / L_p and recompute, for every day in the Physique sheet, BMR_cal (and every stored BMR figure) and the Derived column's m_avg over L_p (with its BMI and m_d)" aria-label="Update">🔄</button>
-                    <button type="button" id="formula-save-btn" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                    <button type="button" id="formula-reset-btn" data-bar="reset" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
+                    <button type="button" id="formula-update-btn" data-bar="update" class="btn btn-icon" title="Save this n_p / L_p and recompute, for every day in the Physique sheet, BMR_cal (and every stored BMR figure) and the Derived column's m_avg over L_p (with its BMI and m_d)" aria-label="Update">🔄</button>
+                    <button type="button" id="formula-save-btn" data-bar="save" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                     <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
                 </div>
             </div>
@@ -1619,8 +1619,8 @@
                 <p id="reference-status" class="status" hidden></p>
 
                 <div class="panel-actions" data-page-actions>
-                    <button type="button" id="reference-reset-btn" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
-                    <button type="button" id="reference-save-btn" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                    <button type="button" id="reference-reset-btn" data-bar="reset" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
+                    <button type="button" id="reference-save-btn" data-bar="save" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                     <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
                 </div>
             </div>
@@ -1677,7 +1677,7 @@
             <p id="setting-form-error" class="status" hidden></p>
 
             <div class="modal-actions">
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="submit" data-bar="save" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="setting-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
         </form>
@@ -1839,10 +1839,10 @@
             <div class="modal-actions">
                 <!-- No `capture`: iOS Camera switch can reload and lose the listener. -->
                 <input type="file" id="physique-scan-input" accept="image/*" hidden>
-                <button type="button" id="physique-scan-btn" class="btn btn-icon" title="Take a photo of your meal — AI identifies foods and estimates portions, then pre-fills Consumption" aria-label="Scan">📷</button>
-                <button type="button" id="physique-form-micro-btn" class="btn btn-icon" title="Show this day's real, measured nutrient totals from its pulled 🧬 Micronutrients — needs the day already saved" aria-label="Micronutrients">🧬</button>
-                <button type="button" id="physique-calc-btn" class="btn btn-icon" title="Calculate" aria-label="Calculate">🧮</button>
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="physique-scan-btn" data-bar="scan" class="btn btn-icon" title="Take a photo of your meal — AI identifies foods and estimates portions, then pre-fills Consumption" aria-label="Scan">📷</button>
+                <button type="button" id="physique-form-micro-btn" data-bar="micronutrients" class="btn btn-icon" title="Show this day's real, measured nutrient totals from its pulled 🧬 Micronutrients — needs the day already saved" aria-label="Micronutrients">🧬</button>
+                <button type="button" id="physique-calc-btn" data-bar="calculate" class="btn btn-icon" title="Calculate" aria-label="Calculate">🧮</button>
+                <button type="submit" data-bar="save" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="physique-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
 
@@ -1908,7 +1908,7 @@
         <div class="instruction-body" id="instruction-body"></div>
 
         <div class="modal-actions">
-            <button type="button" id="guide-log-btn" class="btn btn-icon" title="Tick activities to log them" aria-label="Log ticked" disabled>📝</button>
+            <button type="button" id="guide-log-btn" data-bar="log" class="btn btn-icon" title="Tick activities to log them" aria-label="Log ticked" disabled>📝</button>
             <button type="button" id="activity-instruction-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
         </div>
     </div>
@@ -1983,9 +1983,9 @@
             <p id="activity-form-error" class="status" hidden></p>
 
             <div class="modal-actions">
-                <button type="button" id="activity-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every logged day whose Workout mentions this activity's OLD name, rename those lines (if the name changed) and reprice that day's Duration and Calories Out at the new MET" aria-label="Update">🔄</button>
-                <button type="button" id="activity-log-btn" class="btn btn-icon" title="Log this activity as today's workout" aria-label="Log">📝</button>
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="activity-update-btn" data-bar="update" class="btn btn-icon" hidden title="Save these changes, then find every logged day whose Workout mentions this activity's OLD name, rename those lines (if the name changed) and reprice that day's Duration and Calories Out at the new MET" aria-label="Update">🔄</button>
+                <button type="button" id="activity-log-btn" data-bar="log" class="btn btn-icon" title="Log this activity as today's workout" aria-label="Log">📝</button>
+                <button type="submit" data-bar="save" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="activity-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
         </form>
@@ -2065,13 +2065,13 @@
             <div class="modal-actions">
                 <!-- No `capture`: see physique-scan-input. -->
                 <input type="file" id="nutrition-scan-input" accept="image/*" hidden>
-                <button type="button" id="nutrition-scan-btn" class="btn btn-icon" title="Take a photo of the product's Nutrition Facts label — AI reads it and fills the values below (ticked rows are kept as typed)" aria-label="Scan">📷</button>
-                <button type="button" id="nutrition-pull-micros-single-btn" class="btn btn-icon" title="List the typed Name's top 10 USDA FoodData Central matches (branded foods too) and fill Calories, Protein and the full Micronutrients panel from the one you pick, scaled to Amount — Amount itself must already carry a real gram figure, and is never touched" aria-label="Complete">🧲</button>
-                <button type="button" id="nutrition-normalize-btn" class="btn btn-icon" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrient by the same factor — the gram rescale needs Amount to already carry a real gram figure" aria-label="Norm">📏</button>
-                <button type="button" id="nutrition-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every logged day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated" aria-label="Update">🔄</button>
-                <button type="button" id="nutrition-swap-btn" class="btn btn-icon" hidden title="Swap for another ingredient, saved or not: every logged day that logged this gets the amount with the same calories" aria-label="Swap">🔀</button>
-                <button type="button" id="nutrition-log-btn" class="btn btn-icon" title="Log this ingredient as today's Consumption" aria-label="Log">📝</button>
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="nutrition-scan-btn" data-bar="scan" class="btn btn-icon" title="Take a photo of the product's Nutrition Facts label — AI reads it and fills the values below (ticked rows are kept as typed)" aria-label="Scan">📷</button>
+                <button type="button" id="nutrition-pull-micros-single-btn" data-bar="complete" class="btn btn-icon" title="List the typed Name's top 10 USDA FoodData Central matches (branded foods too) and fill Calories, Protein and the full Micronutrients panel from the one you pick, scaled to Amount — Amount itself must already carry a real gram figure, and is never touched" aria-label="Complete">🧲</button>
+                <button type="button" id="nutrition-normalize-btn" data-bar="norm" class="btn btn-icon" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrient by the same factor — the gram rescale needs Amount to already carry a real gram figure" aria-label="Norm">📏</button>
+                <button type="button" id="nutrition-update-btn" data-bar="update" class="btn btn-icon" hidden title="Save these changes, then find every logged day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated" aria-label="Update">🔄</button>
+                <button type="button" id="nutrition-swap-btn" data-bar="swap" class="btn btn-icon" hidden title="Swap for another ingredient, saved or not: every logged day that logged this gets the amount with the same calories" aria-label="Swap">🔀</button>
+                <button type="button" id="nutrition-log-btn" data-bar="log" class="btn btn-icon" title="Log this ingredient as today's Consumption" aria-label="Log">📝</button>
+                <button type="submit" data-bar="save" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="nutrition-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
         </form>

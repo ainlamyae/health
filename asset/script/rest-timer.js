@@ -188,6 +188,8 @@ function showRestTimer({ kind, set, endsAt }, now) {
     btn.type = 'button';
     btn.id = 'rest-timer-btn';
     btn.className = 'btn rest-timer';
+    btn.dataset.bar = 'timer';
+    applyBarButtons([btn]);
     btn.append(document.createElement('strong'), document.createElement('span'));
     btn.addEventListener('click', confirmStopRestTimer);
   }

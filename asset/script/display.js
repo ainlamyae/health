@@ -26,8 +26,31 @@ const HOME_CARDS = [
 const homePages = (onBar) => APP_SECTIONS.health.pages.filter((page) => page.route !== 'settings' && (page.tile === false) === onBar)
   .map((page) => ({ id: page.route, name: page.name, icon: page.icon }));
 
+// The buttons of every bottom bar, by what they do: `data-bar` in app.html. The same one holds on
+// each page and form that has it. ❌ isn't listed: it keeps the right end.
+const BAR_BUTTONS = [
+  ...homePages(true),
+  { id: 'music', name: 'Music', icon: '🎵' },
+  { id: 'scan', name: 'Scan', icon: '📷' },
+  { id: 'micronutrients', name: 'Micronutrients', icon: '🧬' },
+  { id: 'complete', name: 'Complete', icon: '🧲' },
+  { id: 'calculate', name: 'Calculate', icon: '🧮' },
+  { id: 'norm', name: 'Norm', icon: '📏' },
+  { id: 'merge', name: 'Merge Selected', icon: '🔗' },
+  { id: 'capitalize', name: 'Capitalize Names', icon: '🔠' },
+  { id: 'ai', name: 'Send to AI', icon: '🤖' },
+  { id: 'reset', name: 'Reset', icon: '♻️' },
+  { id: 'update', name: 'Update', icon: '🔄' },
+  { id: 'swap', name: 'Swap', icon: '🔀' },
+  { id: 'add', name: 'Add', icon: '➕' },
+  { id: 'log', name: 'Log', icon: '📝' },
+  // Always shown: nothing else stops the timer, or saves.
+  { id: 'timer', name: 'Rest Timer', icon: '⏱️', locked: true },
+  { id: 'save', name: 'Save', icon: '💾', locked: true },
+];
+
 // Each list the page offers, in the app's own order.
-const DISPLAY_LISTS = { pages: homePages(false), cards: HOME_CARDS, bar: homePages(true) };
+const DISPLAY_LISTS = { pages: homePages(false), cards: HOME_CARDS, bar: BAR_BUTTONS };
 
 let displayText = '';
 try { displayText = localStorage.getItem(DISPLAY_STORAGE_KEY) ?? ''; } catch (e) {}
@@ -62,9 +85,9 @@ function applyIconRow() {
 applyIconRow();
 
 // Home's pages and shortcuts in the user's order, each entry with `hidden`, then Setting
-// (sectionEntries).
+// (sectionEntries). The bar's other buttons aren't pages, whatever their names (Log).
 function orderHomeEntries(entries) {
-  return [...[...displayList('pages'), ...displayList('bar')]
+  return [...[...displayList('pages'), ...displayList('bar').filter(({ id }) => homePages(true).some((page) => page.id === id))]
     .map(({ id, hidden }) => ({ ...entries.find((entry) => entry.key === id), hidden })), entries.find(({ key }) => key === 'settings')];
 }
 
@@ -109,6 +132,20 @@ function layoutHomeCards() {
   grids.forEach((grid) => grid.remove());
 }
 
+// Hides and orders the bottom bars' buttons: `buttons`, or all there are. Each bar keeps its own
+// order until the list's is changed. Those made by a script (music, the timer, the home page's) ask
+// for it as they are made.
+function applyBarButtons(buttons = document.querySelectorAll('[data-bar]')) {
+  const list = displayList('bar');
+  const moved = list.map(({ id }) => id).join() !== BAR_BUTTONS.map(({ id }) => id).join();
+  buttons.forEach((button) => {
+    const at = list.findIndex(({ id }) => id === button.dataset.bar);
+    button.classList.toggle('bar-hidden', list[at].hidden);
+    button.style.setProperty('--bar-order', moved ? at + 1 : '');
+  });
+}
+applyBarButtons();
+
 // Shows the layout in `text`, and keeps it on the device for the next load.
 function applyDisplay(text) {
   const next = parseJsonObject(text) ? text : '';
@@ -124,6 +161,7 @@ function applyDisplay(text) {
   if (document.documentElement.dataset.theme !== was) redrawForTheme();
   layoutHomeCards();
   refreshPageNav();
+  applyBarButtons();
 }
 
 // The layout the settings just read hold. A failed first read has none at all: it says nothing.

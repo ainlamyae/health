@@ -4000,6 +4000,19 @@ html[data-action-bar] .action-bar .modal-close {
     font-size: var(--text-display);
 }
 
+/* The user's own choice and order of the buttons (applyBarButtons, display.js); ❌ stays last. */
+html[data-action-bar] .action-bar [data-bar] {
+    order: var(--bar-order, 0);
+}
+
+html[data-action-bar] .action-bar .bar-hidden {
+    display: none;
+}
+
+html[data-action-bar] .action-bar .modal-close {
+    order: 99;
+}
+
 /* The rest timer (rest-timer.js): the seconds left over the set they lead to. */
 html[data-action-bar] .action-bar .rest-timer {
     flex-direction: column;

@@ -157,8 +157,10 @@ function placeMusicButton() {
     btn.type = 'button';
     btn.id = 'gym-music-btn';
     btn.className = 'btn btn-icon gym-music';
+    btn.dataset.bar = 'music';
     btn.addEventListener('click', toggleGymMusic);
   }
+  applyBarButtons([btn]);
   if (btn.parentElement !== bar) {
     const before = bar.querySelector(':scope > .rest-timer, :scope > .modal-close');
     if (before) before.before(btn);
