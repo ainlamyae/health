@@ -52,8 +52,8 @@ The one name, unit and format each thing uses everywhere in Health.
 | `BMR_cal` | Calibrated BMR |
 | `BMR_adp` | Adapted BMR by t |
 
-- **Same five names:** in the Log form, Summary card, Plan, Derived cell and every hover.
-- **One shown:** where only one BMR appears (Summary, Caloric Intake, Calorie Balance), it is the one selected in Plan.
+- **Same five names:** in the Log form, Estimation card, Plan, Derived cell and every hover.
+- **One shown:** where only one BMR appears (Estimation, Caloric Intake, Calorie Balance), it is the one selected in Plan.
 
 ## Units
 

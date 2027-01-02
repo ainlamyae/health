@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.16.3 | docs(guide): describe the new home cards and the Log's Day card |
+| (this commit) | 13.16.4 | docs(reference): list which card holds each of the day's figures |
+| `e1ff648` | 13.16.3 | docs(guide): describe the new home cards and the Log's Day card |
 | `521a609` | 13.16.2 | test(log): cover the Day card's figures and the Estimation card |
 | `cffa628` | 13.16.1 | test(home): cover the Estimation card, the card layout and BMI |
 | `c98cddd` | **13.16.0** | feat(log): show the average, its change and BMI in the Day card |

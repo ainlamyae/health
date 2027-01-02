@@ -135,7 +135,7 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 
 | Figure | Formula | Used by |
 |---|---|---|
-| m̄ | mean of daily means over the L_p days ending at the newest reading before today | Every plan figure, Plan, Summary |
+| m̄ | mean of daily means over the L_p days ending at the newest reading before today | Every plan figure, Plan, Log |
 | EMA | ema(i) = α·v(i) + (1 − α)·ema(i−1), α = 2/(L_p + 1) | L_p-Day Average on every dated chart |
 | Body Mass L_p-Day Trend | EMA over L_p days, restarted after a gap over 14 days | Body Mass, Safe Pace |
 | Trend slope | ema(i) − ema(i − L_p) | Body Mass hover, in g/day |
@@ -328,7 +328,9 @@ Each key is the name the code reads a setting by; the sheet keeps it in a [JSON 
 | To go | abs(m̄ − m_des) kg, shown with ± ΔM_gly |
 | Time bar % | days elapsed / (days elapsed + t) × 100 |
 
-## Today's Summary card
+## Day figures
+
+BMR, M, D, Δm′ and ETA are in the Estimation card, on the home page and in the Log form. m̄, Δm and BMI are in the Log form's Day card. TEI, TEF, AEE and SD are the Consumption, Workout and Sleep bars.
 
 | Row | Figure | Green when |
 |---|---|---|
