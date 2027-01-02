@@ -92,6 +92,7 @@ function renderHealthIntakeChart(entries) {
     data: dates.map((d) => kcalByMacro[m].get(d) ?? 0),
     backgroundColor: macroColors[m],
     stack: 'macros',
+    borderSkipped: 'start',
     hidden: hidden.has(label),
     order: 2,
   }));

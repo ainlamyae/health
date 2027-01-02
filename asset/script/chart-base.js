@@ -6,9 +6,11 @@ function applyChartTheme() {
   // The page's own font, not Chart.js's Helvetica/Arial.
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
-  // No grid or axis lines.
+  // No grid or axis lines, and rounded bars.
   Chart.defaults.scale.grid.display = false;
   Chart.defaults.scale.border.display = false;
+  Object.assign(Chart.defaults.elements.bar, { borderRadius: 6, borderSkipped: 'middle' });
+  Object.assign(Chart.defaults.elements.arc, { borderWidth: 2, borderColor: chartColor('--color-surface'), borderRadius: 4 });
 
   // Tooltips drawn over the page, so a tall one isn't cut at the canvas.
   Chart.defaults.plugins.tooltip.enabled = false;

@@ -90,6 +90,7 @@ function renderHealthActivityChart(entries) {
     data: dates.map((date) => -(byDescription.get(d).get(date) || 0)),
     backgroundColor: descriptionColors[i],
     stack: 'activity',
+    borderSkipped: 'start',
     order: 2,
     hidden: hidden.has(shortActivityLabel(d)),
   }));
