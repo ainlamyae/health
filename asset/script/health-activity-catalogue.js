@@ -329,6 +329,8 @@ function renderDesiredActivity() {
   desiredActivityBox('o2').value = metMlO2PerKgMin();
   desiredActivityBox('yield').textContent = ML_O2_PER_KCAL;
   syncDesiredActivityPair();
+  // AEE is saved as its τ, so it is only changed with it.
+  markSaved('desired-activity-card', { exempt: (field) => field === desiredActivityBox('kcal') && !fieldChanged('desired-activity-card', desiredActivityBox('min')) });
 }
 
 // τ and AEE from each other, at the MET and κ typed and the average body mass.
@@ -441,6 +443,7 @@ function openActivityForm(activity, duplicate = false) {
   renderActivityDatalist('activity-group-options', 'group');
   renderActivityDatalist('activity-muscle-group-options', 'muscleGroup');
 
+  markSaved('activity-form', duplicate ? { values: {} } : {});
   updateActivityLogButtonLabel();
   clearFieldError('activity-form-error');
   document.getElementById('activity-modal').hidden = false;

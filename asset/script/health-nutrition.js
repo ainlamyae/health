@@ -639,6 +639,8 @@ function openNutritionForm(entry, onSaved = null) {
 
   renderNutritionMicroRows(entry ? parseMicronutrients(entry.micronutrients) : null, locked);
 
+  // A food from the log that has no row yet is all unsaved.
+  markSaved('nutrition-form', entry && !entry.row ? { values: {} } : {});
   updateNutritionFormLogButtonLabel();
   clearFieldError('nutrition-form-error');
   document.getElementById('nutrition-modal').hidden = false;
@@ -722,6 +724,7 @@ function renderNutritionMicroRows(panel, locked) {
     const lock = document.createElement('input');
     lock.type = 'checkbox';
     lock.dataset.lockName = name;
+    lock.dataset.field = `lock ${name}`;
     lock.checked = locked.has(name);
     const nameSpan = document.createElement('span');
     nameSpan.className = 'formula-name';
@@ -730,6 +733,7 @@ function renderNutritionMicroRows(panel, locked) {
     const value = document.createElement('input');
     value.type = 'text';
     value.dataset.microName = name;
+    value.dataset.field = name;
     value.dataset.unit = panel[name].unit;
     value.value = panel[name].amount;
     const unit = document.createElement('span');
@@ -1133,6 +1137,7 @@ async function scanNutritionLabel(e) {
     console.error('[Scan Label]', err);
     showFieldError('nutrition-form-error', `Scan failed: ${err.message}`);
   } finally {
+    checkUnsavedSoon();
     btn.disabled = false;
     Motion.iconSettle(btn);
   }

@@ -189,7 +189,7 @@ const nutrientLabel = (name) => nutrientChoices().find((choice) => choice.name =
 
 function supplementRow(name, unit, amount) {
   const input = settingFormInput(amount, {});
-  Object.assign(input.dataset, { supplement: name, unit });
+  Object.assign(input.dataset, { supplement: name, unit, field: `supplement ${name}` });
   const remove = makeRowActionButton({ emoji: '🗑️', title: `Delete ${nutrientLabel(name)}`, onClick: () => deleteSupplement(row, name) });
   const row = settingFormRow({ name: nutrientLabel(name), unit: [unit, remove], title: 'Taken every day beside your food' }, input);
   return row;
@@ -291,6 +291,7 @@ function secretKeyRow(key, name, title, saved) {
   const input = settingFormInput(saved[key], {});
   Object.assign(input, { type: 'password', inputMode: 'text', autocomplete: 'off', spellcheck: false });
   input.dataset.key = key;
+  input.dataset.field = key;
   const reveal = Object.assign(document.createElement('button'), { type: 'button', className: 'btn' });
   const show = (shown) => {
     input.type = shown ? 'text' : 'password';
@@ -326,7 +327,7 @@ function fillAiSettings() {
       ...[['text', 'Reads what you type, and writes Insight\'s answers'], ['vision', 'Reads your photos']].map(([role, title]) => {
         const input = settingFormInput(models[role], {});
         Object.assign(input, { inputMode: 'text', spellcheck: false });
-        Object.assign(input.dataset, { models: modelsSetting, role });
+        Object.assign(input.dataset, { models: modelsSetting, role, field: `${modelsSetting} ${role}` });
         return settingFormRow({ name: `${role[0].toUpperCase()}${role.slice(1)} model`, title: `${title}. The model's id, as ${name} lists it` }, input);
       }),
     ];
@@ -338,6 +339,7 @@ function fillAiSettings() {
     secretKeyRow('USDA_FDC_API_KEY', 'USDA API key', 'For each food\'s calories, protein, vitamins and minerals', saved),
   );
   showAiProviderRows();
+  markSaved('setting-ai');
 }
 
 // The AI boxes that differ from the sheet.
@@ -367,6 +369,7 @@ function openSettingForm(setting) {
   document.getElementById('setting-value').value = setting ? setting.value : '';
   document.getElementById('setting-notes').value = setting ? setting.notes : '';
 
+  markSaved('setting-form');
   clearFieldError('setting-form-error');
   document.getElementById('setting-modal').hidden = false;
 }

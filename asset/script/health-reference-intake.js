@@ -171,6 +171,15 @@ function openReferenceIntakes() {
   });
   fillReferenceSupplements();
   renderReferenceIntakes();
+  markReferenceSaved();
+}
+
+// 💾 doesn't write the body mass, nor an LBM or TEI that is the calculated one.
+function markReferenceSaved() {
+  markSaved('reference-intakes-panel', {
+    exempt: ({ id }) => ['reference-body-mass', 'reference-supplement-unit'].includes(id)
+      || REFERENCE_TYPED_FIELDS.some((field) => field.id === id && !referenceTyped.has(id) && field.saved() === null),
+  });
 }
 
 // The boxes as a profile, or { error } saying what is missing.
@@ -297,6 +306,7 @@ function renderReferenceRow(row, saved) {
     const inForce = () => { const value = referenceRowInForce(row)[end]; return value === null ? '' : String(value); };
     Object.assign(input, { type: 'text', inputMode: 'decimal', value: inForce(), readOnly: !!row.fixed });
     input.dataset.end = end;
+    input.dataset.field = `${row.name} ${end}`;
     input.setAttribute('aria-label', `${row.label}, ${label}, ${row.unit}`);
     input.addEventListener('input', () => {
       const text = input.value.trim();
@@ -356,6 +366,8 @@ function renderReferenceIntakes() {
     ...result.sections.flatMap((s) => s.rows).filter((row) => row.working).map((row) => [row.label, row.working]),
     ...[...macros.notes, ...result.notes].map((note) => ['Note', note]),
   ]);
+  // The table's boxes are new ones.
+  syncUnsaved();
 }
 
 // The saved list with this profile's amounts laid over it. A nutrient without an amount here
@@ -428,6 +440,7 @@ async function saveReferenceIntakes() {
     renderHealthCharts(physiqueAsHealthEntries());
     fillReferenceSupplements();
     renderReferenceIntakes();
+    markReferenceSaved();
     const count = all.flatMap((s) => s.rows).filter((row) => referenceRowInForce(row).amount !== null).length;
     showToast(`Saved — ${count} desired daily amounts · ${group.label}`);
   } catch (err) {

@@ -1477,9 +1477,16 @@ function openPhysiqueForm(entry, { duplicate = false, meal = false, date: newDat
   renderPhysiqueBreakdown(openedBreakdown, entry ? entry.caloriesIn : 0, entry ? entry.proteinIn : 0);
   refreshPhysiqueActivityBreakdown();
   updatePhysiqueSleepDuration();
+  markPhysiqueSaved(duplicate ? {} : null);
 
   clearFieldError('physique-form-error');
   document.getElementById('physique-modal').hidden = false;
+}
+
+// Consumption and Workout are yellow by the line (syncLineCard), not as a box.
+function markPhysiqueSaved(values) {
+  markSaved('physique-form', { values, exempt: (field) => Object.keys(LINE_CARDS).some((id) => field === physiqueField(id)) || field.matches('.line-ruler') });
+  Object.keys(LINE_CARDS).forEach(syncLineCard);
 }
 
 function closePhysiqueForm() {
@@ -1537,6 +1544,7 @@ function mergePhysiqueEntryIntoForm(saved) {
 
   editingPhysiqueRow = saved.row;
   physiqueFormBase = physiqueDayFields(saved);
+  markPhysiqueSaved(Object.fromEntries(PHYSIQUE_FIELDS.map(({ id, key }) => [`physique-${id}`, saved[key]])));
   clearFieldError('physique-form-error');
   showToast('↩︎ Merged — Save again.');
 }

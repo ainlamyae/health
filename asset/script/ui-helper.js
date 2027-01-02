@@ -52,6 +52,7 @@ async function withButtonBusy(btn, run) {
   try {
     return await run();
   } finally {
+    checkUnsavedSoon();
     delete btn.dataset.busy;
     btn.removeAttribute('aria-busy');
     if (isIcon) Motion.iconSettle(btn);
@@ -78,6 +79,58 @@ function onFormSubmit(formId, handler) {
     form.querySelector('.status.status-ok')?.setAttribute('hidden', '');
   });
 }
+
+// --- Unsaved fields ---------------------------------------------------------
+//
+// A field whose value is not the one in the sheet is yellow (.field-pending) until 💾, or until it
+// is typed back. Each page and form calls markSaved() once it is filled; nothing else is needed:
+// every edit, click and finished button is followed by a check.
+
+// Root id -> { saved: field key -> value, exempt }.
+const savedFields = new Map();
+
+const isTickBox = (field) => field.type === 'checkbox' || field.type === 'radio';
+const fieldKey = (field) => field.id || field.dataset.field || `${field.name}=${field.value}`;
+const fieldValue = (field) => (isTickBox(field) ? String(field.checked) : field.value.trim());
+const rootFields = (rootId) => [...document.getElementById(rootId).querySelectorAll('input:not([type="file"], [type="search"]), select, textarea')];
+
+// The fields of `rootId` as they stand are what the sheet has; `values` (by field key) when it has
+// something else, such as {} for a filled form with no row yet. `exempt`: fields 💾 doesn't write.
+function markSaved(rootId, { exempt = () => false, values = null } = {}) {
+  const saved = new Map(values ? Object.entries(values).map(([key, value]) => [key, String(value ?? '').trim()])
+    : rootFields(rootId).map((field) => [fieldKey(field), fieldValue(field)]));
+  savedFields.set(rootId, { saved, exempt });
+  syncUnsaved();
+}
+
+const savedFieldValue = (rootId, key) => savedFields.get(rootId)?.saved.get(key) ?? '';
+
+// "22" and "22.0" are one figure.
+const sameFieldValue = (a, b) => a === b || (a !== '' && b !== '' && Number(a) === Number(b));
+
+// Differs from the sheet, computed or not. `dataset.saved` (setting.js) is a box's own saved value.
+function fieldChanged(rootId, field) {
+  const blank = isTickBox(field) ? 'false' : '';
+  return !sameFieldValue(fieldValue(field), (field.dataset.saved ?? savedFieldValue(rootId, fieldKey(field))) || blank);
+}
+
+function syncUnsaved() {
+  savedFields.forEach(({ exempt }, rootId) => rootFields(rootId).forEach((field) => {
+    // Of a radio group, only the new pick.
+    const pending = !field.readOnly && !field.disabled && !field.matches('.formula-field-computed')
+      && !(field.type === 'radio' && !field.checked) && fieldChanged(rootId, field) && !exempt(field);
+    // A tick box has no background of its own: its line has.
+    const shown = isTickBox(field) ? field.closest('label') ?? field : field;
+    shown.classList.toggle('field-pending', pending);
+  }));
+}
+
+// After the handlers of what just happened have run.
+let unsavedCheck = null;
+function checkUnsavedSoon() {
+  unsavedCheck ??= setTimeout(() => { unsavedCheck = null; syncUnsaved(); });
+}
+['input', 'change', 'click', 'keydown'].forEach((type) => document.addEventListener(type, checkUnsavedSoon, true));
 
 // Standard unit symbols for USDA's upper-case ones ("G" -> "g", "UG" or "ΜG" -> "µg").
 const STANDARD_UNITS = { g: 'g', mg: 'mg', ug: 'µg', 'µg': 'µg', 'μg': 'µg', mcg: 'µg', kcal: 'kcal', kj: 'kJ', iu: 'IU', mg_ate: 'mg α-TE' };

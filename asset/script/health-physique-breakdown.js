@@ -45,9 +45,10 @@ function clearLineCard(id) {
   setLineRows(id, []);
 }
 
-// Puts each row beside its line. A line with no row, new or edited since Calculate, is yellow with
-// no figures; so is a Total that no longer adds up what is typed. The mirror behind the box has a
-// line for each of its lines, which carries the yellow.
+// Puts each row beside its line. A line that isn't in the sheet is yellow until 💾, as any field is
+// (syncUnsaved, ui-helper.js), and so is one with no row, new or edited since Calculate, which has
+// no figures. The Total is yellow with them, and after a line is removed. The mirror behind the box
+// has a line for each of its lines, which carries the yellow.
 function syncLineCard(id) {
   const box = physiqueField(id);
   const { body, key } = LINE_CARDS[id];
@@ -56,6 +57,7 @@ function syncLineCard(id) {
   const mirror = card.querySelector('.line-mirror');
   const columns = card.querySelectorAll('thead th').length;
   const unused = [...lineCardRows[id]];
+  const inSheet = nonEmptyLines(savedFieldValue('physique-form', `physique-${id}`));
   let stale = false;
 
   // And one empty line, to add the next.
@@ -69,15 +71,23 @@ function syncLineCard(id) {
     // An old day's row may have no line of its own, so its name has to do.
     const at = lineKey === null ? -1 : unused.findIndex((row) => (
       row.line ? row.line === lineKey : row.name === extractIngredientName(line).toLowerCase()));
-    const pending = Boolean(line) && at < 0;
-    if (pending && lineKey !== null) stale = true;
+    const unpriced = Boolean(line) && at < 0;
+    if (unpriced && lineKey !== null) stale = true;
+    const saved = inSheet.indexOf(line);
+    if (saved >= 0) inSheet.splice(saved, 1);
+    const unsaved = Boolean(line) && saved < 0;
+    if (unsaved && lineKey !== null) stale = true;
     mirror.children[i].textContent = text;
-    mirror.children[i].classList.toggle('line-pending', pending);
-    if (at >= 0) return unused.splice(at, 1)[0].tr;
+    mirror.children[i].classList.toggle('line-pending', unpriced || unsaved);
+    if (at >= 0) {
+      const [{ tr: priced }] = unused.splice(at, 1);
+      priced.classList.toggle('line-pending', unsaved);
+      return priced;
+    }
 
     const tr = document.createElement('tr');
-    tr.append(...Array.from({ length: columns }, (_, c) => makeCell(pending && c && c < columns - 1 ? '—' : '')));
-    if (pending) {
+    tr.append(...Array.from({ length: columns }, (_, c) => makeCell(unpriced && c && c < columns - 1 ? '—' : '')));
+    if (unpriced) {
       tr.className = 'line-pending';
       tr.title = 'Not calculated yet — press 🧮';
     }
@@ -85,8 +95,8 @@ function syncLineCard(id) {
   });
 
   const total = tbody.querySelector('.calc-breakdown-total');
-  // A row whose line is gone is still in the Total.
-  stale = Boolean(total) && (stale || unused.length > 0);
+  // A row whose line is gone is still in the Total; a saved line that is gone, in the sheet's.
+  stale = Boolean(total) && (stale || unused.length > 0 || inSheet.length > 0);
   const totalLabel = card.querySelector('.line-total');
   totalLabel.hidden = !total;
   [total, totalLabel].forEach((el) => el?.classList.toggle('line-pending', stale));
@@ -1031,6 +1041,7 @@ async function calculatePhysiqueDay() {
   try {
     await calculatePhysiqueSides(consumption, workout, messages);
   } finally {
+    checkUnsavedSoon();
     btn.disabled = false;
     Motion.iconSettle(btn);
   }

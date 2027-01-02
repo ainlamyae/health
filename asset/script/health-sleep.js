@@ -303,6 +303,7 @@ async function completeCity() {
     city = parseCity(found.find((text) => parseCity(text).city.toLowerCase() === typed.toLowerCase()) ?? typed);
   }
   if (box.value.trim() === typed) box.value = cityText(city);
+  checkUnsavedSoon();
 }
 
 // 📍: the browser's location, as its city (BigDataCloud). Asked for only here.
@@ -338,6 +339,7 @@ function fillSleepPage() {
   withFormulaOverrides(savedSettings(), () => { fillSleepPagePlan(); sleepPageBox('city').value = cityText(savedCity()); });
   suggestCities();
   renderSleepPageHours();
+  markSaved('setting-sleep');
 }
 
 // Each pattern's hours and the plan's SD, as they are typed.

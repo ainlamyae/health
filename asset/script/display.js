@@ -197,7 +197,7 @@ function fillDisplayList(name, items) {
     row.dataset.id = item.id;
     const label = document.createElement('label');
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !item.hidden, disabled: Boolean(item.locked) });
-    box.addEventListener('change', () => { item.hidden = !box.checked; displayEdited = true; });
+    box.addEventListener('change', () => { item.hidden = !box.checked; displayEdited = true; syncDisplayRows(name); });
     label.append(box, `${item.icon ? `${item.icon} ` : ''}${item.name}`);
     row.append(
       label,
@@ -206,6 +206,26 @@ function fillDisplayList(name, items) {
     );
     return row;
   }));
+  syncDisplayRows(name);
+}
+
+const displayRows = (name) => [...document.getElementById(`display-${name}`).children]
+  .map((row) => ({ row, id: row.dataset.id, shown: row.querySelector('input').checked }));
+let savedDisplayRows = {};
+
+// A line moved or ticked since the last save is yellow, as any unsaved field is.
+function syncDisplayRows(name) {
+  const saved = savedDisplayRows[name];
+  if (!saved) return;
+  displayRows(name).forEach(({ row, id, shown }, i) => {
+    row.classList.toggle('field-pending', saved[i].id !== id || saved.find((item) => item.id === id).shown !== shown);
+  });
+}
+
+function markDisplaySaved() {
+  savedDisplayRows = Object.fromEntries(Object.keys(DISPLAY_LISTS).map((name) => [name, displayRows(name)]));
+  Object.keys(DISPLAY_LISTS).forEach(syncDisplayRows);
+  markSaved('setting-display', { exempt: (field) => Boolean(field.closest('.display-list')) });
 }
 
 const themeBoxes = () => [...document.querySelectorAll('input[name="display-theme"]')];
@@ -238,7 +258,9 @@ function readDisplayPage() {
 function renderDisplayPage() {
   ['setting-display', 'display-reset-btn', 'display-save-btn'].forEach((id) => { document.getElementById(id).hidden = settingsSheetMissing; });
   // From the rows just read: currentSettings may not have them yet.
-  if (!displayEdited) fillDisplayPage(savedSettings()[DISPLAY_KEY] ?? '');
+  if (displayEdited) return;
+  fillDisplayPage(savedSettings()[DISPLAY_KEY] ?? '');
+  markDisplaySaved();
 }
 
 async function saveDisplayPage() {
@@ -246,6 +268,7 @@ async function saveDisplayPage() {
   try {
     await saveSettingValues({ [DISPLAY_KEY]: readDisplayPage() });
     displayEdited = false;
+    markDisplaySaved();
     applySavedDisplay();
     showToast('Saved');
   } catch (err) {

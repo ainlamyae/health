@@ -1394,7 +1394,10 @@ td:has(.btn) {
     transition: background-color .25s ease;
 }
 
-/* Typed since Calculate, so not priced yet. */
+/* Not in the sheet yet: a field or a Log line changed since 💾 (syncUnsaved, ui-helper.js), or a
+   line not priced yet. */
+.field-pending,
+:is(input, select, textarea).field-pending,
 .line-pending,
 .line-sheet tr.line-pending > td {
     background-color: var(--color-pending-bg);

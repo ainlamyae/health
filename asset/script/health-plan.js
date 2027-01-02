@@ -206,6 +206,26 @@ function openFormulaPlayground() {
 function loadPlanForm() {
   withPlanPhase(fillPlanForm);
   renderPhaseHistory();
+  markPlanSaved();
+}
+
+// Boxes only tried out here: 💾 leaves the reading and its average to the log, and MET to Activity.
+const PLAN_TRIAL_IDS = ['formula-body-mass', 'formula-body-mass-smooth', 'formula-met'];
+// A second unit of a saved box, which it only changes with.
+const PLAN_UNIT_OF = {
+  'formula-healthy-bmi': 'formula-healthy', 'formula-activity-kcal': 'formula-activity-min', 'formula-tef': 'formula-tef-pct',
+};
+
+function markPlanSaved() {
+  const changed = (id) => fieldChanged('health-plan-panel', document.getElementById(id));
+  markSaved('health-plan-panel', {
+    exempt: ({ id }) => {
+      if (PLAN_TRIAL_IDS.includes(id)) return true;
+      const rate = weeklyLossPctIsTyped() ? 'formula-weekly-loss-pct' : 'formula-weekly-loss';
+      const savedAs = ['formula-weekly-loss-pct', 'formula-weekly-loss'].includes(id) ? rate : PLAN_UNIT_OF[id];
+      return Boolean(savedAs) && !changed(savedAs);
+    },
+  });
 }
 
 function fillPlanForm() {
@@ -390,6 +410,7 @@ async function saveFormulaSettings() {
     applySolveForMode(currentSolveFor());
     renderFormulaPreview();
     renderPhaseHistory();
+    markPlanSaved();
     statusEl.classList.add('status-ok');
     // One short line of what is set here; the macronutrients are DRI's.
     const tefSaved = formulaNumber('formula-tef-pct');
