@@ -2264,6 +2264,30 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
 .body-mass-projection-wrap.page-rotation-card,
 #instruction-groups-card,
 .panel-header + .card {
+/* Every Range row is one line: close together, and on a phone the buttons take only the room that
+   is left. */
+.pagination.panel-range {
+    flex-wrap: nowrap;
+    gap: var(--space-s);
+}
+
+@media (max-width: 640px) {
+    .pagination.panel-range {
+        gap: 3px;
+    }
+
+    .panel-range > input[type="date"] {
+        flex: none;
+        padding-inline: 4px;
+    }
+
+    .panel-range .btn {
+        flex: 1 1 auto;
+        max-width: 2.6rem;
+        padding: 0;
+    }
+}
+
     margin: 0 0 var(--space-s);
 }
 
