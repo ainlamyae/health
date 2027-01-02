@@ -375,7 +375,7 @@ function consumptionFigures(entries, date, { kcal, grams, tefKcal }) {
   const exactly = (n) => ({ min: n, max: n });
   const macro = (key, name, title) => ({ name, title, amount: grams[key] ?? null, ...macros[key], unit: 'g' });
   return [
-    { name: 'Cal', title: 'Calories', amount: kcal, band: exactly(Math.round(kcalDesired)), tone: kcal === null ? null : intakeVerdict(kcal, kcalDesired, date), unit: 'kcal' },
+    { name: 'TEI', title: 'Total energy intake', amount: kcal, band: exactly(Math.round(kcalDesired)), tone: kcal === null ? null : intakeVerdict(kcal, kcalDesired, date), unit: 'kcal' },
     macro('protein', 'Pro', 'Protein'),
     macro('fiber', 'DF', 'Dietary fiber'),
     macro('fat', 'Fat', 'Fat'),
