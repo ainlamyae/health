@@ -172,6 +172,8 @@ async function keepAppFiles() {
   const files = [...page.querySelectorAll('script[src], link[rel="stylesheet"]'), ...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')]
     .map((el) => at(el.getAttribute('src') || el.getAttribute('href')))
     .concat(at('asset/script/section-page.js') + new URL(document.querySelector('script[src*="section-page.js"]').src).search)
+    // Inter, on a device that shows it (style.css).
+    .concat([...document.fonts].some(({ family, status }) => /Inter/.test(family) && status === 'loaded') ? at('asset/font/inter.woff2') : [])
     .filter((url) => url.startsWith(at('.')) || url.startsWith('https://cdn.jsdelivr.net/'));
   await Promise.all(files.map(async (url) => {
     // A file's address changes with its version (?v=).

@@ -583,6 +583,8 @@ function bootDashboard() {
   Motion.heartbeat(() => dashboardDataLoaded && Boolean(getAccessToken()) && navigator.onLine && !offlineModeOn());
   setupKeyboardShortcuts();
   applyChartTheme();
+  // A canvas keeps the font it was drawn with, so charts drawn before Inter arrived are drawn again.
+  document.fonts?.addEventListener('loadingdone', () => { if (dashboardDataLoaded) redrawHealthCharts(); });
 
   document.getElementById('footer-year').textContent = new Date().getFullYear();
   // Stamped by script/version.cjs (post-commit hook).

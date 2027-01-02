@@ -25,6 +25,7 @@ Every folder and file in the repository, one line each.
 | `asset/style/style.css` | All styling |
 | `asset/data/starter.json` | The tabs, foods, exercises and settings a new sheet starts with |
 | `asset/image/` | Touch icon; `activity/` has one figure per movement |
+| `asset/font/` | Inter (`inter.woff2`), its licence (`OFL.txt`) and what was changed in it (`README.md`) |
 | `asset/music/` | Gym songs, `gym-music-01.mp3` and on (CC0), `CREDIT.md`, and `list.json` (file, title, artist) written by `script/page.cjs` |
 | `sw.js` | Service worker, only while **Works offline** is on |
 | `favicon.svg`, `manifest.json` | Icon and web app manifest |

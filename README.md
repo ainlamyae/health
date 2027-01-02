@@ -74,6 +74,7 @@ Own scripts and stylesheets are linked with a version (`?v=health-84`), so a bro
 - `asset/style/style.css` — the look, shared by the app and the paper.
 - `asset/data/starter.json` — the tabs, foods and exercises a new sheet starts with.
 - `asset/image/` — the home-screen icon and the drawn dumbbell; `activity/` holds the exercises' movement guides, which belong to their owners.
+- `asset/font/` — Inter, shown where Apple's own font isn't (SIL Open Font License, `OFL.txt`).
 - `asset/music/` — gym songs, public domain (CC0); sources in its `CREDIT.md`.
 - `script/` — the local server, the version stamper, and `page.cjs`, which writes the page folders from `route` and the song list from `asset/music/` (`node script/page.cjs`).
 - `test/` — the browser tests.

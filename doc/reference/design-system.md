@@ -109,7 +109,7 @@ Health's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--text-display` | 1.4rem | Landing title |
 | `--input-font-size` | 13px, as body text, on every device | Every input, select and textarea |
 
-- **Family:** `system-ui` for pages, fields, Plan's formulas and charts.
+- **Family:** Apple's own font (`-apple-system`) on its devices, Inter elsewhere, for pages, fields, Plan's formulas, charts and the paper.
 - **Digits:** tabular (`tabular-nums`) on every page, field and button, so a 1 is as wide as an 8. Chart text is drawn on a canvas, which has no such setting.
 - **Weight:** 600 for bold; 400 otherwise.
 - **Line height:** 1.2 for text and controls, 1.5 for paragraphs.

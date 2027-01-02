@@ -1,3 +1,12 @@
+/* Apple's own font on its devices; elsewhere Inter, which is drawn much like it. Inter's 1 of a fixed
+   width has a foot, unlike Apple's, so this copy is without it (asset/font/README.md). */
+@font-face {
+    font-family: Inter;
+    src: url("../font/inter.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -268,7 +277,7 @@ strong {
 }
 
 body {
-    font-family: system-ui, sans-serif;
+    font-family: -apple-system, Inter, system-ui, sans-serif;
     background: var(--color-bg);
     color: var(--color-text);
     display: flex;
