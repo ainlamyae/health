@@ -2503,6 +2503,11 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     pointer-events: none;
 }
 
+/* No reading yet: no bubble. */
+.body-mass-progress-meter-callout:empty {
+    display: none;
+}
+
 .body-mass-progress-meter-callout::after {
     content: '';
     position: absolute;

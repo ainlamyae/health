@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.23.11 | fix(home): show sample rows in Micronutrient Gaps before sign-in |
+| (this commit) | 13.23.12 | fix(home): hide the Progress bubble without a reading |
+| `0ae188c` | 13.23.11 | fix(home): show sample rows in Micronutrient Gaps before sign-in |
 | `ce8ddf5` | 13.23.10 | fix(home): show the Sleep card's rows before sign-in |
 | `6c3238c` | 13.23.9 | chore(cache): raise the file version to 85 |
 | `b1c08cd` | 13.23.8 | docs(reference): define the signs shown on screen |
