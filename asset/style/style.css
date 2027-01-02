@@ -1377,6 +1377,11 @@ td:has(.btn) {
 }
 
 @media (max-width: 640px) {
+    /* Room for the figures, so they needn't scroll. */
+    .line-sheet {
+        grid-template-columns: minmax(6.5rem, 1fr) minmax(0, auto);
+    }
+
     .line-sheet :is(th, td) {
         padding: 0 2px;
     }
