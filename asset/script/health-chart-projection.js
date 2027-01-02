@@ -19,7 +19,9 @@ function renderMassBand(entries) {
   const last = entries.filter((e) => e.category === 'Body Mass' && e.amount !== null)
     .sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   const band = maintenanceBand(last?.amount ?? null);
-  const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
+  const stored = storedMassAsOf(todayIso);
+  const mBar = stored?.m_avg ?? planBodyMassKg(entries);
+  const heightCm = getSetting('HEIGHT_CM', null);
   const sdKg = bodyMassSdKg(entries);
   const average = $id('-average');
 
@@ -27,6 +29,10 @@ function renderMassBand(entries) {
   $id('-latest').textContent = last ? `${round1(last.amount)} kg` : '—';
   average.textContent = Number.isFinite(mBar) ? `${round1(mBar)}${sdKg === null ? '' : ` ± ${sdKg}`} kg` : '—';
   average.classList.toggle('danger', band !== null && Number.isFinite(mBar) && !band.contains(mBar));
+  // The BMI of the rolling average.
+  const bmi = stored?.BMI ?? (Number.isFinite(mBar) && heightCm !== null ? computeBmi(mBar, heightCm) : null);
+  $id('-bmi').textContent = bmi === null ? '—' : `${bmi} kg/m²`;
+  $id('-bmi-row').title = `BMI at the rolling average${band && heightCm !== null ? `; ${computeBmi(band.centreKg, heightCm)} kg/m² at the healthy body mass` : ''}`;
   const inBand = band ? daysInBand(storedMassByDate(), band, todayIso) : 0;
   const daysText = document.getElementById('progress-band-days');
   daysText.textContent = band && Number.isFinite(mBar) ? (inBand ? `${inBand} ${inBand === 1 ? 'day' : 'days'} in band` : 'out of band') : '';
