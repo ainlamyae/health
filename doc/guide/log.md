@@ -25,9 +25,9 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 | SD | Sleep Deprivation Effect (kcal) |
 | TEI | Total Energy Intake (kcal) |
 | Pro, DF, Fat, Crb | Protein, dietary fiber, fat, carbohydrate (g) |
-| TEF | Thermic effect of food (kcal) |
+| TEF | Thermic effect of food (kcal), − as it leaves the body |
 | τ | Active minutes |
-| AEE | Activity Energy Expenditure (kcal) |
+| AEE | Activity Energy Expenditure (kcal), − as it leaves the body |
 
 - **Today's row:** tinted green.
 - **Log form:** four cards, always shown on every day: Day, Sleep, Consumption and Workout.
@@ -42,7 +42,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
     - **Load:** typed after the name, `30x Leg Press @110 lb`; 🧮 Calculate tidies it to `@+110lb`. Minus is help from the machine, `~` an estimate (`@~+90lb`), none is no load. Picking a suggested name on today's form adds its Load. Hover for its meaning.
     - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
 - **Line by line:** the text box is on the left and each line's figures are level with it on the right, with one empty line to add the next.
-  - **Yellow:** a line added or edited since 🧮 Calculate shows `—` until the next one. The Total is yellow while it doesn't add up what is typed, after a line is removed too. Typing a line back as it was brings its figures back. A Workout line Calculate can't read stays yellow.
+  - **Yellow:** a line not saved yet, as any changed field is, until 💾. One added or edited since 🧮 Calculate also shows `—` until the next one. The Total is yellow with them, and after a line is removed. Typing a line back as it was clears it and brings its figures back. A Workout line Calculate can't read stays yellow.
   - **Long names:** wrap in full, and the row grows with them.
   - **Narrow screens:** figures wider than the space left scroll sideways; the names stay.
 - **Range bars:** under each Total, on every device and every day, with nothing logged yet too: the Total over the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories (these need a body mass). The Total and its bar's figures are green when met, orange when partly met and red when missed; calories are purple when too low; carbohydrate is grey while under its band and red over it. Today, whatever is still short is blue.

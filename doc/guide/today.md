@@ -7,7 +7,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 ## At a glance
 
 - **Where:** on the home page (`/`), under the tiles.
-- **Cards** (their order and which show are yours to pick on [Display](setting.md)): Progress, then Body Mass, full width under the icons; Sleep and Consumption on the left, Activity and Estimation on the right; Micronutrient Gaps, full width, last.
+- **Cards** (their order and which show are yours to pick on [Display](setting.md)): the icons, then Progress, with the body mass, both full width; Sleep and Consumption on the left, Activity and Estimation on the right; Micronutrient Gaps, full width, last.
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, orange when partly met or when body mass moves too slowly or too fast, blue when it is today's and can still be met, and plain when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Log tile shows a **Today** badge until today has a Physique row, every day of the week.
@@ -28,9 +28,10 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`; with no food logged, D has no colour.
 - **Row hovers:** each row's tooltip spells out its short label.
 - **Consumption:** the same bars as on the day's [Log](log.md) form, one to one: **TEI** (total energy intake), **Pro** (protein), **DF** (dietary fiber), **Fat**, **Crb** (carbohydrate) and **TEF** (thermic effect of food), each against its desired figure or range (`53 / 112~154 g`), which is marked on the bar. Every bar ends a quarter past its maximum. Hover or tap a row for what is still to go.
-- **Activity:** the Log form's two Workout bars: **τ** (active minutes) and **AEE** (activity energy expenditure), each against its desired figure (`71 / 63 min`). AEE needs a body mass. [Chart](chart.md) has the minutes by type.
+- **Activity:** the Log form's two Workout bars: **τ** (active minutes) and **AEE** (activity energy expenditure), each against its desired figure (`71 / 63 min`). AEE and TEF are energy leaving the body, so they read as − (`-320 / -355 kcal`). AEE needs a body mass. [Chart](chart.md) has the minutes by type.
 - **Sleep:** the Log form's three bars: **Window** (bed–wake over the desired one, in hours: `3-10.5 / 0.5-9.5` is 3:00-10:30 over 0:30-9:30; hover for the clock times), **Length** and **SD**, against [Setting → Sleep](setting.md#sleep).
-- **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
+- **Progress:** titled with today's goal, `Progress (Maintenance)`; the body mass on top, then two bars from the first body-mass reading, one on Maintenance and Lean gain.
+  - **Body mass:** the last year's readings as a line, a dot on the latest, and the healthy body mass dashed, one line for each phase, broken on the day the next phase starts and coloured by its goal: Fat loss blue, Maintenance green, Recomposition yellow, Lean gain purple; no axes or figures. The full chart is on [Chart](chart.md).
   - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ (`80 kg`) at the end of the fill, and a hollow diamond (◇) marks the latest reading. A reading past an end of the bar isn't drawn.
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
   - **Fill colour:** blue on Fat loss, however far the goal; a wrong-direction bar is red. Lean gain's dot goes from green on the target rate to red at its ends.
@@ -43,7 +44,6 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **Recomposition:** the same bar around the mass it holds. Under it, **weeks in range** counts, of the last 8 weeks ending today, those whose average m̄ sat inside the band, so one day outside doesn't undo a week; the lower bar fills with them. Weeks before this goal began aren't counted, and a week without a reading isn't in range.
   - **Drift:** on both, a **drift** warning replaces the flat-trend one.
   - **Lean gain:** no target mass, so the dot shows the measured rate (m̄'s change over 28 days, %/week) on 0 to 2× the **target rate**; no time bar.
-- **Body Mass:** the last year's readings as a line, a dot on the latest, and the healthy body mass dashed, one line for each phase, broken on the day the next phase starts and coloured by its goal: Fat loss blue, Maintenance green, Recomposition yellow, Lean gain purple; no axes or figures. As tall as Progress. The full chart is on [Chart](chart.md).
 - **Micronutrient Gaps (Week):** every nutrient whose last-week average (supplements included) is low (orange) or very low (red), furthest short first, with the Micronutrient page's bar, full at the ideal.
   - **One day's own gaps:** the same card is on each day's Log form.
   - Shown as `average / ideal unit` (`0.006 / 1.6 g`), largest shortfall first, in two columns (one on a phone).

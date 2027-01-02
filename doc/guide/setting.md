@@ -6,9 +6,10 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 
 ## At a glance
 
-- **Address:** `/setting/`, opened from its tile or the sidebar.
+- **Address:** `/setting/`, opened from ⚙️ at the top right of every page, or the sidebar.
 - **Six pages, by their icons:** 🎛️ [Plan](plan.md) (`/setting/plan/`), 🎯 [DRI](dri.md) (`/setting/dri/`), 💪 Activity (`/setting/activity/`), 🌙 Sleep (`/setting/sleep/`), 🖥️ Display (`/setting/display/`) and 🤖 AI (`/setting/ai/`). The spreadsheet itself is renamed or switched from the account menu.
 - **Changes apply live:** a saved setting takes effect without a reload.
+- **Yellow:** a field changed and not saved yet, here and in every form of the app; 💾, or typing it back, clears it.
 - **New here:** fill in your sex, age and height in **Plan**, then your keys in **AI**.
 - **Plan and DRI** save most of the rest for you.
 
@@ -25,9 +26,9 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 - **Display:** light or dark, and what the home page shows, in what order. Tick to show, ↑ and ↓ to move.
   - **Appearance:** Same as device (the default), Light or Dark; the paper follows it on this device too.
   - **Icons per Row:** Auto (the default) fits as many as the screen has room for; or a fixed number, 3 to 12. A screen too narrow for it shows as many as fit.
-  - **Pages:** the home page's icons and the sidebar. Setting can move but always shows.
-  - **Home Cards:** Progress, Body Mass, Sleep, Consumption, Activity, Estimation and Micronutrient Gaps.
-  - **Bottom Bar:** 📍 Today, which keeps its line in the sidebar.
+  - **Pages:** the home page's icons and the sidebar.
+  - **Home Cards:** Icons, Progress, Sleep, Consumption, Activity, Estimation and Micronutrient Gaps.
+  - **Bottom Bar:** the buttons of every page's and form's bar, by what they do: 📍 Today, 🎵 Music, 📷 Scan, 🧬 Micronutrients, 🧲 Complete, 🧮 Calculate and the rest. A hidden or moved one is so wherever it appears. ⏱️ Rest Timer and 💾 Save move but always show, and ❌ keeps the right end. Today keeps its line in the sidebar.
   - **Hiding only tidies the screen:** a hidden page still opens by its address, and no data or figure changes.
 
 | Page | Address | Keys |

@@ -17,13 +17,13 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 ### Home tiles
 
 - **Look:** home screen icons, as many a row as the screen fits, or the number picked on [Display](setting.md). Setting opens with a card of them too, for Plan, Dietary Reference Intakes, Activity, Display and AI; so do Insight, for its modes, and Activity, for its groups.
-- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Meal, Log, Setting (`route.js`), until changed on [Display](setting.md). The sidebar uses the same, each main page's own pages under it, one level only, as the breadcrumb and the address have them: Plan to Pattern under Insight; Add and Today under Log; Add under Activity, Pantry and Meal; Plan, Dietary Reference Intakes, Activity, Display and AI under Setting.
+- **Order:** Paper, Chart, Micronutrient, Insight, Activity, Pantry, Meal, Log (`route.js`), until changed on [Display](setting.md). The sidebar uses the same and ends with Setting, each main page's own pages under it, one level only, as the breadcrumb and the address have them: Plan to Pattern under Insight; Add and Today under Log; Add under Activity, Pantry and Meal; Plan, Dietary Reference Intakes, Activity, Display and AI under Setting.
 - **Colour says what it opens:**
 
 | Colour | Opens | Tiles |
 |---|---|---|
 | Gray | A sheet's rows | Activity (in Setting too) and its groups, Pantry, Meal, Log |
-| Green | A form | Setting |
+| Green | A form | Plan in Setting |
 | Orange | Charts and reading | Chart, Micronutrient, Paper |
 | Purple | An AI read | Insight and its mode tiles; AI in Setting |
 
@@ -35,6 +35,7 @@ How you move around Health: the home page and its tiles, the sidebar and bottom 
 
 - **Sidebar (wide screens):** every page, by the breadcrumb's levels; the current one is white on blue.
   - **Hide it:** the button at its top, the app icon in the breadcrumb, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
+- **Setting:** ⚙️ at the right of the breadcrumb, opposite the app icon, on every page outside Setting.
 - **App icon in the breadcrumb:** on a narrower screen it goes to the home page.
 - **Breadcrumb:** stays at the top while the page scrolls under it, fading from solid at the screen's edge to see-through, the footer's reverse.
 - **Bottom bar:** your avatar (or 🔑 sign-in) at the left opens the account menu.

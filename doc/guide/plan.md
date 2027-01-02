@@ -32,9 +32,9 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 
 | Goal | Rate (Δm%, Δm, D) | Solve for | Pins on fat loss, arrival date |
 |---|---|---|---|
-| Fat loss | Weekly fat loss and its deficit, typed | All four | Shown |
+| Fat loss | Weekly change, below 0, and its deficit, typed | All four | Shown |
 | Lean gain | Weekly gain, typed (0.25% by default), and its surplus | Calories, Activity | Hidden |
-| Maintenance | Weekly change and its deficit, typed; blank uses the gray figure, a correction toward m_des | Calories, Activity | Hidden |
+| Maintenance | Weekly change and its deficit, typed, but no loss while m̄ is under m_des; blank uses the gray figure, a correction toward m_des | Calories, Activity | Hidden |
 | Recomposition | The same; blank corrects toward m̄ when it was picked | Calories, Activity | Hidden |
 
 - **Variables:** one row per symbol (symbol, name, box, unit), in the order the algebra runs.
@@ -83,8 +83,9 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 - **Saved values first:** τ, s and f open as saved. One never saved opens on your L_p-day logged average ending yesterday, else on its default.
 - **Shared by every phase:** the profile, sleep, the BMR and lean-mass choices, adaptation, TEF and DRI's rules. The rest is each phase's own.
 - **MET:** read from the Walk row of the Activity tab; the box is a what-if only and Save doesn't write it.
-- **Intake:** TEI = (BMR + AEE − D) ÷ (1 − f), since TEF is a share of the intake being solved for.
+- **Intake:** TEI = (D − BMR − AEE) ÷ (1 − f), since TEF is a share of the intake being solved for.
 - **Sleep:** sleeping s hours, short of the desired sleep, needs a bigger deficit for the same fat loss (γ % per hour short).
+- **Signs:** every change is signed, − a loss or deficit and + a gain or surplus: Δm%, Δm, D and D_bmr%. BMR, M, AEE and TEF are −, as they leave the body; AEE and TEF typed without the sign count the same. The whole app shows them so; the sheet keeps them positive. SD is always +.
 - **Pins:**
   - **Deficit:** holds kg per week; the intake falls as you get lighter.
   - **Daily intake:** holds TEI; the deficit shrinks and loss slows.
@@ -98,8 +99,8 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 | Box | Red when |
 |---|---|
 | BMI_des | Outside 20–25 |
-| Δm% | Above 1 %/week on Fat loss, 0.5 %/week on Lean gain |
-| D_bmr% | Above 20 % |
+| Δm% | Faster than −1 %/week on Fat loss, +0.5 %/week on Lean gain |
+| D_bmr% | Under −20 % |
 | C_waist | 102 cm or more (men), 88 cm or more (women) |
 | WHtR | 0.5 or more |
 | WHR | 0.90 or more (men), 0.85 or more (women) |

@@ -24,7 +24,7 @@ Pantry is your ingredient catalogue: the foods Log's Calculate prices Consumptio
 | Cal | Calories (kcal) |
 | Pro | Protein (g) |
 | DF, Fat, Carb | Dietary fiber, fat, carbohydrate (g): your typed figure, else from the micronutrient panel |
-| TEF | Thermic effect of food (kcal): typed, else estimated from the macros |
+| TEF | Thermic effect of food (kcal), − as it leaves the body: typed, else estimated from the macros |
 | % | Protein %: its share of your desired protein, for Protein Source Rotation |
 | Eaten | Total grams over every logged day through today; `×N` for servings of a food whose Amount has no weight |
 
