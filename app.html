@@ -197,7 +197,15 @@
 
         <div class="card micro-gaps-card" data-card="gaps">
             <h3>Micronutrient Gaps (Week)</h3>
-            <div id="today-micro-gaps" class="micro-gaps-rows"><div class="widget-row"><span>—</span></div></div>
+            <!-- Some of the nutrients it can list, until the week is loaded (renderTodayMicronutrientGaps). -->
+            <div id="today-micro-gaps" class="micro-gaps-rows">
+                <div class="widget-row gap-row"><span>Vitamin D (D2 + D3)</span><div class="nutrient-level"><span class="nutrient-level-bar"></span></div><span>—</span></div>
+                <div class="widget-row gap-row"><span>Calcium, Ca</span><div class="nutrient-level"><span class="nutrient-level-bar"></span></div><span>—</span></div>
+                <div class="widget-row gap-row"><span>Iron, Fe</span><div class="nutrient-level"><span class="nutrient-level-bar"></span></div><span>—</span></div>
+                <div class="widget-row gap-row"><span>Potassium, K</span><div class="nutrient-level"><span class="nutrient-level-bar"></span></div><span>—</span></div>
+                <div class="widget-row gap-row"><span>Magnesium, Mg</span><div class="nutrient-level"><span class="nutrient-level-bar"></span></div><span>—</span></div>
+                <div class="widget-row gap-row"><span>Omega-3, ALA</span><div class="nutrient-level"><span class="nutrient-level-bar"></span></div><span>—</span></div>
+            </div>
         </div>
 
         <div class="panel" data-route="chart">

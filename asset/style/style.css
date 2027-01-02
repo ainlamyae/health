@@ -1526,6 +1526,7 @@ td:has(.btn) {
 /* A nutrient's average against its ideal: a bar, and Low or Very low (nutrientLevel). */
 .nutrient-level {
     --level-tone: var(--chart-neutral);
+    --level-pct: 0;
 }
 
 .nutrient-level-mild {
