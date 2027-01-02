@@ -345,8 +345,8 @@ BMR, M, D, Δm′ and ETA are in the Estimation card, on the home page and in th
 | Δm′ | D / ρ | On the desired side of −Δm/7 |
 
 - **Macros:** Protein, Fiber, Fat and Carb tiles use the day's stored Physique figures and the bands above.
-- **Activity:** Cardio, NEAT and Strength split the day's entries by the Activity tab's Category; unscored.
-- **Sleep:** Duration is green from 85% of s_des, orange from 30%, red under that.
+- **Activity:** τ is the day's active minutes against the desired ones, AEE its burn against the desired burn; green from 85% of it.
+- **Sleep:** Length is green from 85% of s_des, orange from 30%, red under that.
 - **Sleep window:** the further of bed and wake from its desired time: green within the tolerance, orange up to twice it, then red.
 
 ## Sleep chart axis

@@ -35,6 +35,7 @@ The one name, unit and format each thing uses everywhere in Health.
 | m̄ | L_p-day average body mass | kg |
 | BMI | Body Mass Index | kg/m² |
 | TEI | Total Energy Intake (Calories In) | kcal |
+| τ | Active time, net of rest | min |
 | AEE | Activity Energy Expenditure (Calories Out) | kcal |
 | TEF | Thermic Effect of Food | kcal |
 | SD | Sleep Deprivation Effect | kcal |
