@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.13.0** | feat(home): show BMI on the Progress card |
+| (this commit) | **13.14.0** | feat(home): turn the Summary card into Estimation |
+| `d2bbfe5` | **13.13.0** | feat(home): show BMI on the Progress card |
 | `9a57d69` | **13.12.0** | feat(home): set TEI and TEF apart from the macros with a line |
 | `f36a6db` | **13.11.0** | feat(home): label the day's calories TEI |
 | `1a8955d` | 13.10.12 | fix(plan): name each figure by what its abbreviation stands for |

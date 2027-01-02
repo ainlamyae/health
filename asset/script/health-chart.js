@@ -57,7 +57,7 @@ function setMaskedText(id, text) {
   document.getElementById(id).textContent = withCommas(text);
 }
 
-// A Summary figure in its verdict's colour (verdictTone).
+// A status figure in its verdict's colour (verdictTone).
 function setStatusValue(id, text, good = null) {
   const el = document.getElementById(id);
   setMaskedText(id, text);
@@ -170,95 +170,30 @@ function renderMicronutrientGaps(box, data, emptyText) {
     .forEach(({ n, perDay }) => row(n.displayName, `${fmt(perDay)} / ${n.ideal} ${n.idealUnit}`, NUTRIENT_GAP_LEVELS[n.severity].tone, nutrientLevel(n)));
 }
 
-// The Summary card: today's energy balance, summing to the same dailyEnergyBalanceKcal the
+// The Estimation card: today's energy balance, summing to the same dailyEnergyBalanceKcal the
 // Calorie Balance chart plots. Returns today's Sleep Deprivation Effect, for the Sleep card.
 function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalToday, sleepHoursToday) {
   const todayIso = isoFromDate(new Date());
-  const heightCm = getSetting('HEIGHT_CM', null);
-  // m, m_avg, BMI and m_d from today's stored Derived cell (health-physique.js); worked
-  // out only for a day saved before that column existed.
-  const stored = storedMassAsOf(todayIso);
-  const bodyMassKg = stored?.m ?? latestBodyMassKg(entries);
+  // From today's stored Derived cell (health-physique.js); worked out only for a day saved
+  // before that column existed.
+  const bodyMassKg = storedMassAsOf(todayIso)?.m ?? latestBodyMassKg(entries);
   const planMassKg = planBodyMassKg(entries);
   const isCut = bodyMassHealthyIsDownward(entries);
-  const band = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
 
-  // The latest reading, then m̄ (what every plan figure reads), against the healthy mass; the
-  // reading's ± is the glycogen/water swing, within which it is water, not a miss.
-  const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
-  const mBar = stored?.m_avg ?? planMassKg;
-  const swingKg = glycogenSwingKg(bodyMassKg, heightCm, getSettingString('SEX', null));
-  const swingText = swingKg === null ? '' : ` ± ${Math.round(swingKg * 10) / 10}`;
-  // Δm (Changed Mass): the Body Mass chart's trend slope at the latest reading, in g/day.
-  let changedGPerDay = massChangeGPerDay(stored);
-  if (changedGPerDay === null) {
-    const trendMap = computeBodyMassTrend(bodyMassByDateMap(
-      entries.filter((e) => e.category === 'Body Mass' && e.amount !== null),
-    ));
-    const trendDates = [...trendMap.keys()].sort();
-    changedGPerDay = trendDates.length
-      ? computeBodyMassTrendSlopeGramsPerDay(trendMap).get(trendDates[trendDates.length - 1]) ?? null
-      : null;
-  }
-
-  [['m', bodyMassKg, swingText], ['mbar', mBar, '']].forEach(([id, kg, swing]) => setStatusValue(
-    `today-status-${id}-value`,
-    kg !== null ? `${kg} / ${healthyMassKg}${swing} kg` : '—',
-    kg !== null ? massVerdict(kg, isCut, band, changedGPerDay) : null,
-  ));
-
-  // BMI of m̄ against the healthy mass's BMI; needs only height.
-  const bmi = stored?.BMI ?? (mBar !== null && heightCm !== null ? computeBmi(mBar, heightCm) : null);
-  const healthyBmi = heightCm !== null ? computeBmi(healthyMassKg, heightCm) : null;
-  const hasBmi = bmi !== null && healthyBmi !== null;
-  setStatusValue(
-    'today-status-bmi-value',
-    hasBmi ? `${bmi} / ${healthyBmi} kg/m²` : '—',
-    hasBmi ? massVerdict(mBar, isCut, band, changedGPerDay) : null,
-  );
-
-  // Plan's weekly fat loss per day, signed like Δm (a loss is negative).
-  const desiredWeeklyLossKg = weeklyFatLossKgAt(planMassKg);
-  const desiredGPerDay = desiredWeeklyLossKg !== null ? Math.round((-desiredWeeklyLossKg / 7) * 1000) : null;
-  setStatusValue(
-    'today-status-changed-mass-value',
-    changedGPerDay !== null ? `${changedGPerDay}${desiredGPerDay !== null ? ` / ${desiredGPerDay}` : ''} g` : '—',
-    massChangeVerdict(changedGPerDay, isCut, band, todayIso, planMassKg),
-  );
-
-  // Intake against desired (intakeGrade). Unlogged reads 0,
-  // and neither it nor what follows from it (TEF, D) is judged.
+  // Unlogged intake counts as 0, and D is then not judged.
   const ateToday = caloriesToday !== null;
   const intakeKcal = caloriesToday ?? 0;
   const calDesired = getCalorieDesired(entries);
   const intakeTone = ateToday ? intakeVerdict(intakeKcal, calDesired.kcal, todayIso) : null;
-  setStatusValue(
-    'today-status-intake-value',
-    `${Math.round(intakeKcal)} / ${calDesired.kcal} kcal`,
-    intakeTone,
-  );
-
-  // Activity, a burn signed negative; none logged reads 0.
   const actDesiredKcal = Math.round(getActivityDesiredKcal(bodyMassKg));
   const activityKcalSoFar = activityKcalToday ?? 0;
-  setStatusValue(
-    'today-status-activity-value',
-    `${activityKcalSoFar > 0 ? '-' : ''}${activityKcalSoFar} / -${actDesiredKcal} kcal`,
-    verdictOnDay(shareVerdict(activityKcalSoFar, actDesiredKcal), todayIso),
-  );
 
-  // Digestion (TEF): measured if logged, else the non-TEF share of intake (tefVerdict).
+  // Digestion (TEF): measured if logged, else the non-TEF share of intake.
   const digKcal = tefKcalToday !== null
     ? Math.round(tefKcalToday)
     : Math.round(intakeKcal * (1 - tefDivisor()));
-  const digDesired = Math.round(calDesired.kcal * (1 - tefDivisor()));
-  setStatusValue(
-    'today-status-digestion-value',
-    `${-digKcal} / ${-digDesired} kcal`,
-    ateToday ? verdictOnDay(tefVerdict(digKcal, digDesired, isCut), todayIso) : null,
-  );
 
-  // Balance and Δm run on Plan's selected BMR basis (from today's stored Derived cell);
+  // Balance and Δm′ run on Plan's selected BMR basis (from today's stored Derived cell);
   // the plain BMR only gates whether there is one.
   const sleepDesired = desiredSleepHoursOn(todayIso);
   const todayBmrFigures = bmrFiguresForDate(todayIso);
@@ -283,13 +218,6 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   setMaskedText('today-status-maintenance-value', hasBmr
     ? `${-Math.round(bmrSelected + activityKcalSoFar)} / ${-Math.round(bmrSelected + actDesiredKcal)} kcal`
     : '—');
-
-  // Sleep Deprivation Effect, against 0 (a full night costs nothing).
-  setStatusValue(
-    'today-status-deprivation-value',
-    deprivationKcal !== null ? `${deprivationKcal} / 0 kcal` : '—',
-    deprivationKcal !== null ? sleepDeprivationVerdict(deprivationKcal) : null,
-  );
 
   const balanceDesiredKcal = desiredBalanceKcal(planMassKg);
   setStatusValue(

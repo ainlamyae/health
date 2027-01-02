@@ -380,7 +380,7 @@ function renderHealthBodyMassChart(entries) {
               return lines;
             },
             // The overlay lines' figures, one per line, all rates in g/day so they compare.
-            // The slope is the day's own balance, the Summary card's Δm arithmetic.
+            // The slope is the day's own balance, the Estimation card's Δm′ arithmetic.
             afterBody: (items) => {
               const i = items[0]?.dataIndex;
               if (i === undefined) return [];

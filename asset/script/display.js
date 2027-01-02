@@ -17,7 +17,7 @@ const HOME_CARDS = [
   // Its name before, kept so a saved order still finds it.
   { id: 'macronutrient', name: 'Consumption' },
   { id: 'activity', name: 'Activity' },
-  { id: 'status', name: 'Summary' },
+  { id: 'status', name: 'Estimation' },
   { id: 'gaps', name: 'Micronutrient Gaps', wide: true },
 ];
 

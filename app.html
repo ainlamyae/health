@@ -182,19 +182,11 @@
                 </div>
             </div>
             <div class="card" data-card="status">
-                <h3>Summary</h3>
-                <div class="widget-row" title="The latest body-mass reading, against the healthy body mass ± the glycogen swing"><span>m</span><span id="today-status-m-value">—</span></div>
-                <div class="widget-row" title="The L_p-day rolling average body mass, against the healthy body mass"><span>m̄</span><span id="today-status-mbar-value">—</span></div>
-                <div class="widget-row" title="Changed mass per day: the slope of the smoothed body-mass trend at the latest reading, as the Body Mass chart shows, against the plan's own daily rate"><span>Δm</span><span id="today-status-changed-mass-value">—</span></div>
-                <div class="widget-row widget-row-divider" title="BMI at the rolling average body mass, against BMI at the healthy body mass"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
-                <div class="widget-row"><span>TEI</span><span id="today-status-intake-value">—</span></div>
-                <div class="widget-row"><span>TEF</span><span id="today-status-digestion-value">—</span></div>
-                <div class="widget-row"><span>AEE</span><span id="today-status-activity-value">—</span></div>
-                <div class="widget-row widget-row-divider"><span>SD</span><span id="today-status-deprivation-value">—</span></div>
+                <h3>Estimation</h3>
                 <div class="widget-row widget-row-divider" id="today-status-bmr-row"><span id="today-status-bmr-label">BMR</span><span id="today-status-bmr-value">—</span></div>
                 <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
                 <div class="widget-row"><span>D</span><span id="today-status-balance-value">—</span></div>
-                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale (that is Δm above)"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
+                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
                 <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
             </div>
         </div>
@@ -1381,7 +1373,7 @@
                             <tr>
                                 <th>Period</th>
                                 <th title="Body mass (kg) — smoothed mass ending this period's last day, the mass this period's own equation BMR is evaluated at">m</th>
-                                <th title="Change in body mass over this period (this period's mass minus the previous one's) — negative means mass lost, same sign convention as the Summary card's own Δm">Δm</th>
+                                <th title="Change in body mass over this period (this period's mass minus the previous one's) — negative means mass lost, same sign convention as the Estimation card's own Δm">Δm</th>
                                 <th title="Δm × 7700 / period length — this period's mass change, as a daily fat-equivalent energy rate. MEASURED, independent of the equation">ΔM (kcal)</th>
                                 <th title="Average of the Daily table's own D over this period — what the CURRENT equation BMR implies happened, not independent of it">D</th>
                                 <th title="D minus ΔM — the gap between what the equation implies and what was actually measured. 0 means the equation already agrees with reality; the per-period figures here are what the final, recency-weighted Offset is built from">Offset</th>
