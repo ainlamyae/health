@@ -338,9 +338,9 @@ function paintRangeBar(bar, amount, band, tone, whole = 1) {
 }
 
 // One row of bars: a short name, the painted `bar`, and its figures in the colour of `tone`.
-function barRow({ name, title, bar, tone, value }) {
+function barRow({ name, title, bar, tone, value, divider }) {
   const row = document.createElement('div');
-  row.className = 'widget-row macro-row';
+  row.className = `widget-row macro-row${divider ? ' widget-row-divider' : ''}`;
   const [label, figures] = [[name, ''], [value, tone || '']]
     .map(([textContent, className]) => Object.assign(document.createElement('span'), { textContent: withCommas(textContent), className }));
   row.title = withCommas(title);
@@ -351,8 +351,8 @@ function barRow({ name, title, bar, tone, value }) {
 }
 
 // A bar of the amount (`text`) over its desired range. `full`: what fills it when that is 0;
-// `digits`: the decimals of what is left.
-function rangeBar({ name, title, text, band, tone, unit, full, digits = 0 }) {
+// `digits`: the decimals of what is left; `divider`: a line below the row.
+function rangeBar({ name, title, text, band, tone, unit, full, digits = 0, divider }) {
   const amount = Number(text.replaceAll(',', '')) || 0;
   const desired = formatProteinDesiredBand(band);
   const bar = Object.assign(document.createElement('span'), { className: 'macro-bar' });
@@ -361,7 +361,7 @@ function rangeBar({ name, title, text, band, tone, unit, full, digits = 0 }) {
   const goal = band.min === band.max ? 'target' : 'range';
   const left = amount < band.min ? `${up(band.min - amount)} ${unit} to the ${goal}`
     : amount > band.max ? `${up(amount - band.max)} ${unit} over the ${goal}` : `${goal === 'range' ? 'in' : 'on'} the ${goal}`;
-  return barRow({ name, bar, tone, title: `${title}: ${text} of ${desired} ${unit}, ${left}`, value: `${text} / ${desired} ${unit}` });
+  return barRow({ name, bar, tone, divider, title: `${title}: ${text} of ${desired} ${unit}, ${left}`, value: `${text} / ${desired} ${unit}` });
 }
 
 // What a day ate against its desired figures, in the breakdown's column order, for the home page's
@@ -375,11 +375,11 @@ function consumptionFigures(entries, date, { kcal, grams, tefKcal }) {
   const exactly = (n) => ({ min: n, max: n });
   const macro = (key, name, title) => ({ name, title, amount: grams[key] ?? null, ...macros[key], unit: 'g' });
   return [
-    { name: 'TEI', title: 'Total energy intake', amount: kcal, band: exactly(Math.round(kcalDesired)), tone: kcal === null ? null : intakeVerdict(kcal, kcalDesired, date), unit: 'kcal' },
+    { name: 'TEI', title: 'Total energy intake', amount: kcal, band: exactly(Math.round(kcalDesired)), tone: kcal === null ? null : intakeVerdict(kcal, kcalDesired, date), unit: 'kcal', divider: true },
     macro('protein', 'Pro', 'Protein'),
     macro('fiber', 'DF', 'Dietary fiber'),
     macro('fat', 'Fat', 'Fat'),
-    macro('carb', 'Crb', 'Carbohydrate'),
+    { ...macro('carb', 'Crb', 'Carbohydrate'), divider: true },
     { name: 'TEF', title: 'Thermic effect of food', amount: tefKcal, band: exactly(tefDesired), tone: verdictTone(verdictOnDay(tefVerdict(tefKcal, tefDesired, bodyMassHealthyIsDownward(entries, planMassKg)), date)), unit: 'kcal' },
   ];
 }

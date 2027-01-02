@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.11.0** | feat(home): label the day's calories TEI |
+| (this commit) | **13.12.0** | feat(home): set TEI and TEF apart from the macros with a line |
+| `f36a6db` | **13.11.0** | feat(home): label the day's calories TEI |
 | `1a8955d` | 13.10.12 | fix(plan): name each figure by what its abbreviation stands for |
 | `ed98fdc` | 13.10.11 | chore(cache): raise the file version to 81 |
 | `e2513e2` | 13.10.10 | docs: bring the README and the test list up to date |
