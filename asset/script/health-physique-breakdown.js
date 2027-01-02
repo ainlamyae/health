@@ -170,7 +170,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
       makeCell(loadText(line.load), loadHover(line)),
       makeCell(String(line.met)),
       makeCell(activityLineMinutes(line.seconds)),
-      makeCell(String(Math.round(line.calories))),
+      makeCell(outText(Math.round(line.calories))),
       activitySourceCell(line),
     ]),
   }));
@@ -181,7 +181,7 @@ function renderPhysiqueActivityBreakdown(perLine, minutes, calories) {
     makeCell(''),
     makeCell(''),
     makeCell(String(minutes)),
-    makeCell(String(calories)),
+    makeCell(outText(calories)),
     makeCell(''),
   ]);
 

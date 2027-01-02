@@ -130,7 +130,7 @@ const FOOD_TABLE_COLUMN_COUNT = 8;
 // TEF in whole kcal, the rest in grams to 0.1; absent reads "—", not a zero.
 function formatFoodMacro(macro, value) {
   if (value === undefined || value === null) return '—';
-  return formatThousands(value, macro === 'tef' ? 0 : 1);
+  return macro === 'tef' ? outText(formatThousands(value, 0)) : formatThousands(value, 1);
 }
 
 function foodMacroCells(values) {
@@ -253,7 +253,7 @@ function formatFoodInsightPrompt(rows, from, to, question) {
       // TEF only where measured, like the table's "—".
       ...g.items.map((r) => {
         const tef = estimateTefForFoodRow(r);
-        const tefPart = tef !== null ? `, ~${tef} kcal TEF (thermic effect of food)` : '';
+        const tefPart = tef !== null ? `, ${outText(tef)} kcal TEF (thermic effect of food, negative as it leaves the body)` : '';
         return `  - ${r.name} (${r.amountLabel}): ${r.calories} kcal, ${r.protein} g protein${tefPart}`;
       }),
     ].join('\n')).join('\n\n')

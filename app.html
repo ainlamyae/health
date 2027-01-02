@@ -183,7 +183,7 @@
                 <div class="card" data-card="status">
                     <h3>Estimation</h3>
                     <div class="widget-row widget-row-divider" id="today-status-bmr-row"><span id="today-status-bmr-label">BMR</span><span id="today-status-bmr-value">—</span></div>
-                    <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
+                    <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, − as both leave the body; the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
                     <div class="widget-row"><span>D</span><span id="today-status-balance-value">—</span></div>
                     <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
                     <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
@@ -754,7 +754,7 @@
                         <span class="formula-fixed" id="desired-activity-yield"></span>
                         <span class="formula-unit">mL O₂/kcal</span>
                     </div>
-                    <label class="formula-row" title="AEE = MET × m̄ × τ × κ / ε, at your average body mass">
+                    <label class="formula-row" title="AEE = −MET × m̄ × τ × κ / ε, at your average body mass; − as it leaves the body">
                         <span class="formula-sym">AEE</span>
                         <span class="formula-name">activity energy expenditure</span>
                         <input type="text" id="desired-activity-kcal" inputmode="decimal">
@@ -1828,7 +1828,7 @@
                                     <th title="The weight it was done at: + is weight, − is help from the machine, ~ is an estimate. It stays as it was when the activity's Load changes">Load</th>
                                     <th title="Metabolic Equivalent of Task — the intensity this exercise is priced at">MET</th>
                                     <th title="τ — active time in minutes, net of rest">τ</th>
-                                    <th title="Activity energy expenditure, kcal">AEE</th>
+                                    <th title="Activity energy expenditure, kcal; − as it leaves the body">AEE</th>
                                     <th title="✅ means the exercise was found in your own Activity sheet; AI means its MET was estimated, followed by 💾 to save it and ✏️ to fix it first; Default means it was priced at the default MET" aria-label="Source"></th>
                                 </tr>
                             </thead>
@@ -1863,7 +1863,7 @@
                             <tr class="physique-derived-group-end"><td>BMR_cal</td><td id="physique-bmr-cal"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_adp</td><td id="physique-bmr-adp"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Estimation card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="This day's energy balance: TEI − maintenance − AEE − TEF + SD; Desire is the plan's own desired deficit"><td>D</td><td id="physique-balance"></td><td id="physique-balance-desire"></td><td id="physique-balance-remain"></td><td>kcal</td><td></td></tr>
+                            <tr title="This day's energy balance: TEI + M + TEF + SD; Desire is the plan's own desired deficit"><td>D</td><td id="physique-balance"></td><td id="physique-balance-desire"></td><td id="physique-balance-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="The mass change Balance implies (D ÷ ~7700 kcal/kg) — not measured on the scale, that's Δm in the Day card; Desire is the plan's own weekly fat-loss rate in grams/day"><td>Δm′</td><td id="physique-mass-delta-prime"></td><td id="physique-mass-delta-prime-desire"></td><td id="physique-mass-delta-prime-remain"></td><td>g</td><td></td></tr>
                             <tr title="Time to healthy mass as it stood on this day, from its own rolling average and phase; today's is the Estimation card's"><td>ETA</td><td id="physique-eta" colspan="4"></td><td></td></tr>
                         </tbody>

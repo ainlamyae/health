@@ -1152,7 +1152,9 @@ function getFilteredPhysiqueEntries() {
   const filtered = allPhysiqueEntries.filter((p) => p.date && (!search
     || [p.date, p.consumption, p.breakdown, p.workout].some((field) => field.toLowerCase().includes(search))));
 
-  const { key, dir } = pSort;
+  const { key } = pSort;
+  // TEF and AEE read as −, so the biggest is the lowest.
+  const dir = ['tef', 'caloriesOut'].includes(key) ? -pSort.dir : pSort.dir;
   return filtered.sort((a, b) => {
     if (PHYSIQUE_NUMERIC_KEYS.includes(key)) return ((a[key] ?? 0) - (b[key] ?? 0)) * dir;
     return compareNames(String(a[key] || ''), String(b[key] || '')) * dir;
@@ -1275,11 +1277,11 @@ function drawPhysiqueList() {
       muted(makeCell(int(p.fiber))),
       muted(makeCell(int(p.fat))),
       muted(makeCell(int(p.carbohydrate))),
-      makeCell(num(p.tef), p.tef !== null
+      makeCell(outText(num(p.tef)), p.tef !== null
         ? undefined
         : 'Not calculated yet — select this day and click TEF below (needs 🧬 Micronutrients pulled for its ingredients)'),
       muted(makeCell(num(p.duration))),
-      makeCell(num(p.caloriesOut)),
+      makeCell(outText(num(p.caloriesOut))),
     );
 
     const actionsCell = document.createElement('td');

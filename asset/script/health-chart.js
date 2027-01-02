@@ -272,17 +272,20 @@ function barRow({ name, title, bar, tone, value, divider }) {
 }
 
 // A bar of the amount (`text`) over its desired range. `full`: what fills it when that is 0;
-// `digits`: the decimals of what is left; `divider`: a line below the row.
-function rangeBar({ name, title, text, band, tone, unit, full, digits = 0, divider }) {
+// `digits`: the decimals of what is left; `divider`: a line below the row; `out`: energy leaving the
+// body, so its figures read as −.
+function rangeBar({ name, title, text, band, tone, unit, full, digits = 0, divider, out = false }) {
   const amount = Number(text.replaceAll(',', '')) || 0;
-  const desired = formatProteinDesiredBand(band);
+  const signed = (figure) => (out ? outText(figure) : figure);
+  const shown = signed(text);
+  const desired = signed(formatProteinDesiredBand(band));
   const bar = Object.assign(document.createElement('span'), { className: 'macro-bar' });
   paintRangeBar(bar, amount, band, tone ?? 'under', full);
   const up = (n) => Math.ceil(Math.round(n * 10 ** digits * 100) / 100) / 10 ** digits;
   const goal = band.min === band.max ? 'target' : 'range';
   const left = amount < band.min ? `${up(band.min - amount)} ${unit} to the ${goal}`
     : amount > band.max ? `${up(amount - band.max)} ${unit} over the ${goal}` : `${goal === 'range' ? 'in' : 'on'} the ${goal}`;
-  return barRow({ name, bar, tone, divider, title: `${title}: ${text} of ${desired} ${unit}, ${left}`, value: `${text} / ${desired} ${unit}` });
+  return barRow({ name, bar, tone, divider, title: `${title}: ${shown} of ${desired} ${unit}, ${left}`, value: `${shown} / ${desired} ${unit}` });
 }
 
 // What a day ate against its desired figures, in the breakdown's column order, for the home page's
@@ -301,7 +304,7 @@ function consumptionFigures(entries, date, { kcal, grams, tefKcal }) {
     macro('fiber', 'DF', 'Dietary fiber'),
     macro('fat', 'Fat', 'Fat'),
     { ...macro('carb', 'Crb', 'Carbohydrate'), divider: true },
-    { name: 'TEF', title: 'Thermic effect of food', amount: tefKcal, band: exactly(tefDesired), tone: verdictTone(verdictOnDay(tefVerdict(tefKcal, tefDesired, bodyMassHealthyIsDownward(entries, planMassKg)), date)), unit: 'kcal' },
+    { name: 'TEF', title: 'Thermic effect of food', amount: tefKcal, band: exactly(tefDesired), tone: verdictTone(verdictOnDay(tefVerdict(tefKcal, tefDesired, bodyMassHealthyIsDownward(entries, planMassKg)), date)), unit: 'kcal', out: true },
   ];
 }
 
@@ -317,7 +320,7 @@ function activityFigures(date, massKg, { minutes, kcal }) {
   });
   return [
     figure('τ', 'Active minutes', minutes, desiredMin, 'min'),
-    figure('AEE', 'Activity energy expenditure', kcal, desiredKcal, 'kcal'),
+    { ...figure('AEE', 'Activity energy expenditure', kcal, desiredKcal, 'kcal'), out: true },
   ];
 }
 

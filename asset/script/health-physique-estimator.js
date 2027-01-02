@@ -730,6 +730,10 @@ function macroCell(value, decimals = 1) {
   return makeCell(value === undefined ? '—' : value.toFixed(decimals));
 }
 
+function tefCell(value) {
+  return makeCell(value === undefined ? '—' : outText(value.toFixed(0)));
+}
+
 function appendTableRow(tbody, className, cells) {
   const tr = document.createElement('tr');
   if (className) tr.className = className;
@@ -761,7 +765,7 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
       macroCell(row.fiber),
       macroCell(row.fat),
       macroCell(row.carbohydrate),
-      macroCell(row.tef, 0),
+      tefCell(row.tef),
       ...(lastCell ? [lastCell(row)] : []),
     ]);
 
@@ -789,7 +793,7 @@ function appendBreakdownRows(tbody, breakdown, total, lastCell = null) {
     totalCell(total.calories),
     totalCell(total.protein),
     ...['fiber', 'fat', 'carbohydrate'].map((key) => totalCell(total[key] ?? totals[key])),
-    total.tef ?? totals.tef ? macroCell(total.tef ?? totals.tef, 0) : makeCell(unmeasured),
+    total.tef ?? totals.tef ? tefCell(total.tef ?? totals.tef) : makeCell(unmeasured),
     ...(lastCell ? [makeCell('')] : []),
   ]);
   return lineRows;
@@ -808,7 +812,7 @@ function paintBreakdownDesire(tbodyId, figures) {
   bars.className = 'macro-bars breakdown-bars';
   figures.forEach((figure) => {
     const cell = total.cells[figure.column];
-    if (figure.band) bars.appendChild(rangeBar({ ...figure, text: cell.textContent }));
+    if (figure.band) bars.appendChild(rangeBar({ ...figure, text: cell.textContent.replace('-', '') }));
     setTone(cell, figure.tone);
   });
   card.appendChild(bars);

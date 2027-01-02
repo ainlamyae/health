@@ -306,6 +306,12 @@ const NUTRITION_TYPED_TOOLTIP = 'Typed by you.';
 const NUTRITION_ESTIMATE_TOOLTIP = 'Estimated from 🧬 Micronutrients — select this row and click Complete below if it hasn\'t been pulled yet.';
 const NUTRITION_TEF_ESTIMATE_TOOLTIP = 'Estimated: Protein (typed) plus Carb/Fat (typed or from 🧬 Micronutrients) at the Atwater/TEF-share rates set in Setting.';
 
+// A macro as its form box has it: TEF as −, energy leaving the body.
+function nutritionMacroText(key, value) {
+  if (value === null || value === undefined) return '';
+  return key === 'tef' ? outText(value) : value;
+}
+
 // One Fiber/Fat/Carb/TEF table cell, its hover saying typed or estimated.
 function nutritionMacroCell(value, isTyped, typedTooltip = NUTRITION_TYPED_TOOLTIP, estimateTooltip = NUTRITION_ESTIMATE_TOOLTIP) {
   if (value === null) return makeCell('—', 'Not typed — and nothing to estimate from yet.');
@@ -361,6 +367,7 @@ function getFilteredNutritionEntries() {
   const { key, dir } = nSort;
   // Each entry's sort value once, not at every comparison.
   const valueOf = key === 'eaten' ? nutritionEatenOf
+    : key === 'tef' ? (n) => -(resolvedNutritionMacros(n).tef ?? 0)
     : NUTRITION_MACRO_KEYS.includes(key) ? (n) => resolvedNutritionMacros(n)[key] ?? 0
       : ['calories', 'protein', 'proteinPercent'].includes(key) ? (n) => n[key] ?? 0
         : (n) => String(n[key] || '');
@@ -517,7 +524,7 @@ function drawNutritionList() {
       nutritionMacroCell(macros.fiber, macros.typed.fiber),
       nutritionMacroCell(macros.fat, macros.typed.fat),
       nutritionMacroCell(macros.carb, macros.typed.carb),
-      nutritionMacroCell(macros.tef, macros.typed.tef, NUTRITION_TYPED_TOOLTIP, NUTRITION_TEF_ESTIMATE_TOOLTIP),
+      nutritionMacroCell(macros.tef === null ? null : outText(macros.tef), macros.typed.tef, NUTRITION_TYPED_TOOLTIP, NUTRITION_TEF_ESTIMATE_TOOLTIP),
       makeCell(n.proteinPercent !== null ? `${n.proteinPercent}%` : '—', 'Tracked by the Protein Source Rotation chart when set — the % of your desired protein this ingredient should cover'),
       nutritionEatenCell(n),
     );
@@ -632,7 +639,7 @@ function openNutritionForm(entry, onSaved = null) {
   document.getElementById('nutrition-protein').value = (entry && entry.protein !== null) ? entry.protein : '';
   // Prefilled with what the table shows (typed or estimated), so Save keeps it as-is.
   const macros = entry ? resolvedNutritionMacros(entry) : { fiber: null, fat: null, carb: null, tef: null };
-  NUTRITION_MACRO_KEYS.forEach((key) => { document.getElementById(`nutrition-${key}`).value = macros[key] ?? ''; });
+  NUTRITION_MACRO_KEYS.forEach((key) => { document.getElementById(`nutrition-${key}`).value = nutritionMacroText(key, macros[key]); });
   const locked = entry ? nutritionLockedNames(entry) : new Set();
   NUTRITION_TOP_ROWS.forEach((row) => { document.getElementById(row.lockId).checked = locked.has(row.name); });
   document.getElementById('nutrition-protein-percent').value = (entry && entry.proteinPercent !== null) ? entry.proteinPercent : '';
@@ -998,7 +1005,7 @@ function estimateNutritionFormTef() {
     protein: box('nutrition-protein'), fiber: box('nutrition-fiber'), fat: box('nutrition-fat'),
     carb: box('nutrition-carb'), tef: null, micronutrients: '',
   });
-  document.getElementById('nutrition-tef').value = tef ?? '';
+  document.getElementById('nutrition-tef').value = nutritionMacroText('tef', tef);
 }
 
 // --- Scan: a photographed Nutrition Facts label fills the form ----------------
@@ -1223,7 +1230,8 @@ function readNutritionFormFields() {
       showFieldError('nutrition-form-error', `${NUTRITION_MACRO_LABELS[key]} must be a number.`);
       return { ok: false };
     }
-    macros[key] = value;
+    // TEF counts the same typed without its −.
+    macros[key] = key === 'tef' && value !== null ? Math.abs(value) : value;
   }
   const { fiber, fat, carb, tef } = macros;
 

@@ -319,7 +319,11 @@ let desiredActivityEdited = false;
 let desiredActivityKnown = 'min';
 
 const desiredActivityBox = (id) => document.getElementById(`desired-activity-${id}`);
-const desiredActivityNumber = (id) => typedNumber(desiredActivityBox(id));
+// AEE reads as −, energy leaving the body, and counts the same typed without it.
+const desiredActivityNumber = (id) => {
+  const typed = typedNumber(desiredActivityBox(id));
+  return id === 'kcal' && typed !== null ? Math.abs(typed) : typed;
+};
 
 function renderDesiredActivity() {
   if (desiredActivityEdited) return;
@@ -339,7 +343,7 @@ function syncDesiredActivityPair() {
   const perMin = desiredActivityNumber('met') * (bodyMassKg ?? 0) * desiredActivityNumber('o2') / ML_O2_PER_KCAL;
   desiredActivityBox('kcal').readOnly = bodyMassKg === null;
   const [known, other, figure] = desiredActivityKnown === 'kcal'
-    ? ['kcal', 'min', (kcal) => roundPlaces(kcal / perMin, 1)] : ['min', 'kcal', (minutes) => Math.round(minutes * perMin)];
+    ? ['kcal', 'min', (kcal) => roundPlaces(kcal / perMin, 1)] : ['min', 'kcal', (minutes) => outText(Math.round(minutes * perMin))];
   const typed = desiredActivityNumber(known);
   desiredActivityBox(other).value = typed !== null && perMin > 0 ? figure(typed) : '';
 }
