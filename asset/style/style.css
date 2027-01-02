@@ -198,8 +198,10 @@ html[data-routing] {
     z-index: 105;
 }
 
+/* Its frame has a scrollbar of its own. */
 html[data-plain-page] {
     overflow: hidden;
+    scrollbar-gutter: auto;
 }
 
 html[data-plain-page] body > :not(.plain-frame, .toast) {
@@ -228,6 +230,8 @@ th.sortable:focus-visible {
 html {
     font-size: 15px;
     scroll-behavior: smooth;
+    /* The scrollbar's room is kept on short pages too, so nothing shifts from page to page. */
+    scrollbar-gutter: stable;
     /* Anything scrolled to stops under the fixed breadcrumb. */
     scroll-padding-top: calc(var(--page-top) + 2.5rem);
     /* Stops iOS Safari enlarging text in wide blocks. */
@@ -3441,6 +3445,26 @@ html.section-pages .page-crumb:not(.form-crumb) {
 .page-crumb-icon img {
     width: 1.25rem;
     height: 1.25rem;
+}
+
+/* As far from the right edge as the logo is from the left, and fixed there: neither a long
+   breadcrumb that wraps nor a badge moves it. */
+.page-crumb .page-crumb-setting {
+    position: absolute;
+    top: var(--space-xs);
+    right: var(--space-xs);
+    align-items: center;
+    height: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.page-crumb:has(> .page-crumb-setting) {
+    padding-right: calc(1.25rem + 2 * var(--space-s));
+}
+
+.page-crumb .page-crumb-setting:hover {
+    text-decoration: none;
 }
 
 .page-crumb-current {

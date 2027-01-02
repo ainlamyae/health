@@ -21,9 +21,9 @@ const HOME_CARDS = [
   { id: 'gaps', name: 'Micronutrient Gaps', wide: true },
 ];
 
-const homePages = (onBar) => APP_SECTIONS.health.pages.filter((page) => (page.tile === false) === onBar)
-  // Setting always shows: it is the way back to this page.
-  .map((page) => ({ id: page.route, name: page.name, icon: page.icon, locked: page.route === 'settings' }));
+// Setting is the breadcrumb's icon (page-nav.js).
+const homePages = (onBar) => APP_SECTIONS.health.pages.filter((page) => page.route !== 'settings' && (page.tile === false) === onBar)
+  .map((page) => ({ id: page.route, name: page.name, icon: page.icon }));
 
 // Each list the page offers, in the app's own order.
 const DISPLAY_LISTS = { pages: homePages(false), cards: HOME_CARDS, bar: homePages(true) };
@@ -60,10 +60,11 @@ function applyIconRow() {
 }
 applyIconRow();
 
-// Home's pages and shortcuts in the user's order, each entry with `hidden` (sectionEntries).
+// Home's pages and shortcuts in the user's order, each entry with `hidden`, then Setting
+// (sectionEntries).
 function orderHomeEntries(entries) {
-  return [...displayList('pages'), ...displayList('bar')]
-    .map(({ id, hidden }) => ({ ...entries.find((entry) => entry.key === id), hidden }));
+  return [...[...displayList('pages'), ...displayList('bar')]
+    .map(({ id, hidden }) => ({ ...entries.find((entry) => entry.key === id), hidden })), entries.find(({ key }) => key === 'settings')];
 }
 
 // --- The home page's cards. Wide ones take a line; those between them share one in two
@@ -167,7 +168,6 @@ function fillDisplayList(name, items) {
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !item.hidden, disabled: Boolean(item.locked) });
     box.addEventListener('change', () => { item.hidden = !box.checked; displayEdited = true; });
     label.append(box, `${item.icon ? `${item.icon} ` : ''}${item.name}`);
-    if (item.locked) label.title = 'Always shown: it leads back here';
     row.append(
       label,
       displayButton('↑', `Move ${item.name} up`, i === 0, () => move(i, -1)),

@@ -9,7 +9,7 @@ function pageNavSections() {
     label: link.textContent.trim(),
     href: link.getAttribute('href'),
     panels: [...document.querySelectorAll(`#${link.dataset.section} > .panel[data-route]`)],
-    // A hidden nav entry (Setting) gets no tiles of its own; Health's Setting tile leads to it.
+    // A hidden nav entry (Setting) gets no tiles of its own; the breadcrumb's icon leads to it.
     inMenu: link.hidden,
   }));
 }
@@ -127,7 +127,7 @@ function addTileIcon(tile, icon) {
 
 function fillPageTiles(section, grid) {
   grid.replaceChildren();
-  sectionEntries(section).filter((entry) => entry.page.tile !== false && !entry.hidden).forEach((entry) => {
+  sectionEntries(section).filter((entry) => entry.page.tile !== false && entry.key !== 'settings' && !entry.hidden).forEach((entry) => {
     const tile = createTile(entry.panel ? 'page-tile' : 'page-tile quick-tile', entry.label, (el) => {
       if (entry.page.tint) el.dataset.kind = entry.page.tint;
     });
@@ -231,6 +231,19 @@ function crumbIcon() {
   return link;
 }
 
+// Setting's icon at the breadcrumb's right end, opposite the logo. It has no tile: its links are
+// this and the sidebar's.
+function crumbSettingLink() {
+  const home = navSection('health');
+  const entry = sectionEntries(home).find(({ key }) => key === 'settings');
+  const { icon, name } = entry.page;
+  const link = Object.assign(document.createElement('a'), { className: 'page-crumb-icon page-crumb-setting', textContent: icon });
+  setEntryLink(link, home, entry);
+  link.title = name;
+  link.setAttribute('aria-label', name);
+  return link;
+}
+
 function crumbHomeLink() {
   const home = document.createElement('a');
   home.href = routerRoot;
@@ -260,6 +273,7 @@ function buildPageCrumb(section) {
   if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), current);
   else crumb.append(back, crumbSeparator('page-crumb-back'), current);
   crumb.prepend(crumbIcon());
+  if (section.id !== 'setting') crumb.append(crumbSettingLink());
   group.insertBefore(crumb, group.firstChild);
 }
 

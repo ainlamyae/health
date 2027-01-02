@@ -943,7 +943,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const BEAT_PX = 190; // about how far apart they are; a line holds whole beats
   const BEAT_GAP_PX = 30; // cleared ahead of the dot
   const BEAT_TRAIL_PX = 130; // behind the dot, where the trace is gone
-  const BEAT_START_PX = 8; // after the breadcrumb's text
+  const BEAT_START_PX = 8; // after the breadcrumb's text, and before Setting's icon
   const BEAT_SHORTEST_PX = 60; // less room than this shows none
   const BEAT_MIDDLE_PX = 24; // .heartbeat's half height
   const BEAT_PLACE_MS = 500; // how often the breadcrumb is looked at
@@ -994,12 +994,15 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       const crumb = [...document.querySelectorAll('.page-crumb')].reverse().find((el) => el.checkVisibility());
       if (!crumb) return null;
       const box = crumb.getBoundingClientRect();
-      const parts = [...crumb.children].filter((el) => el !== line).map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+      const parts = [...crumb.children].filter((el) => el !== line && !el.matches('.page-crumb-setting')).map((el) => el.getBoundingClientRect()).filter((r) => r.width);
       if (!parts.length) return null;
       // A long breadcrumb wraps: its last line.
       const lowest = parts.reduce((a, b) => (b.top + b.height / 2 > a.bottom || (b.bottom > a.top && b.right > a.right) ? b : a));
       const left = Math.ceil(lowest.right - box.left + BEAT_START_PX);
-      const width = Math.floor(box.width) - left;
+      // Up to Setting's icon, when that is on the same line.
+      const setting = crumb.querySelector('.page-crumb-setting')?.getBoundingClientRect();
+      const end = setting && setting.top < lowest.bottom ? setting.left - box.left - BEAT_START_PX : box.width;
+      const width = Math.floor(end) - left;
       return width >= BEAT_SHORTEST_PX
         ? { crumb, left, width, top: Math.round(lowest.top + lowest.height / 2 - box.top - BEAT_MIDDLE_PX) } : null;
     }
