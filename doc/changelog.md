@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.23.9 | chore(cache): raise the file version to 85 |
+| (this commit) | 13.23.10 | fix(home): show the Sleep card's rows before sign-in |
+| `6c3238c` | 13.23.9 | chore(cache): raise the file version to 85 |
 | `b1c08cd` | 13.23.8 | docs(reference): define the signs shown on screen |
 | `314c2b4` | 13.23.7 | docs(guide): describe the signs, unsaved fields and Display's lists |
 | `ead8058` | 13.23.6 | test: cover unsaved fields, the signs and the new home layout |
