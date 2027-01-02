@@ -14,7 +14,6 @@ const DISPLAY_STORAGE_KEY = 'health_display';
 const HOME_CARDS = [
   { id: 'icons', name: 'Icons', wide: true },
   { id: 'progress', name: 'Progress', wide: true },
-  { id: 'mass', name: 'Body Mass', wide: true },
   { id: 'sleep', name: 'Sleep' },
   // Its name before, kept so a saved order still finds it.
   { id: 'macronutrient', name: 'Consumption' },
@@ -108,15 +107,6 @@ function layoutHomeCards() {
   });
   closeRun();
   grids.forEach((grid) => grid.remove());
-}
-
-// Body Mass stays as tall as Progress, whose height changes with the goal and its notes.
-function matchBodyMassCardHeight() {
-  const progress = document.querySelector('[data-card="progress"]');
-  new ResizeObserver(() => {
-    // Hidden, or on another page: the last height stays.
-    if (progress.offsetHeight) document.getElementById('health').style.setProperty('--progress-height', `${progress.offsetHeight}px`);
-  }).observe(progress, { box: 'border-box' });
 }
 
 // Shows the layout in `text`, and keeps it on the device for the next load.

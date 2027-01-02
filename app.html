@@ -84,6 +84,8 @@
 
         <div class="card body-mass-progress-meter" id="body-mass-progress-meter" data-card="progress">
             <h3><span id="progress-title">Progress</span><span id="progress-band-days"></span></h3>
+            <!-- The last year's readings, and each phase's healthy body mass dashed: a shape, without axes or figures. -->
+            <svg id="body-mass-spark" class="body-mass-spark" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Body mass"></svg>
             <!-- Maintenance and Recomposition (renderMassBand, health-chart-projection.js). -->
             <div id="mass-band" hidden>
                 <div class="mass-band-figures">
@@ -147,12 +149,6 @@
             </div>
 
             <p id="body-mass-projection-eta" class="body-mass-eta"></p>
-        </div>
-
-        <!-- The last year's readings, and each phase's healthy body mass dashed: a shape, without axes or figures. -->
-        <div class="card body-mass-card" data-card="mass">
-            <h3>Body Mass</h3>
-            <svg id="body-mass-spark" class="body-mass-spark" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Body mass"></svg>
         </div>
 
         <div class="cards today-glance-cards">

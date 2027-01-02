@@ -1761,18 +1761,12 @@ th.sortable:hover {
     align-items: stretch;
 }
 
-/* Home's Body Mass card (renderBodyMassSpark): the charts' own colours. */
-.body-mass-card {
-    display: flex;
-    flex-direction: column;
-    height: var(--progress-height, 142px);
-}
-
+/* The body mass over Progress's bars (renderBodyMassSpark): the charts' own colours. */
 .body-mass-spark {
     display: block;
-    flex: 1;
     width: 100%;
-    min-height: 0;
+    height: 100px;
+    margin: var(--space-s) 0;
 }
 
 .body-mass-spark path {
@@ -2295,6 +2289,12 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     font-variant-numeric: tabular-nums;
 }
 
+/* Only the card's title is bold. */
+#progress-band-days,
+.mass-band-figures strong {
+    font-weight: 400;
+}
+
 .mass-band-figures strong {
     color: var(--color-text);
 }
@@ -2380,7 +2380,7 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     background: var(--color-text);
 }
 
-/* Progress: full width under the icons. */
+/* Progress: full width, spaced by the section. */
 .panel-group > .body-mass-progress-meter {
     margin: 0;
 }

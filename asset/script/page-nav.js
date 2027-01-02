@@ -425,10 +425,7 @@ function buildSectionNav(sectionId) {
   section.panels.forEach(liftPageActions);
   section.panels.forEach(liftSelectionBar);
   buildPageTiles(section);
-  if (section.id === 'health') {
-    layoutHomeCards();
-    matchBodyMassCardHeight();
-  }
+  if (section.id === 'health') layoutHomeCards();
   buildHubBar(section);
   buildPageCrumb(section);
 }

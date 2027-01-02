@@ -22,8 +22,8 @@ const BODY_MASS_HEALTHY_COLOR = () => chartColor('--chart-cyan');
 // A gap longer than this between readings ends a run; the trend lines restart after it.
 const BODY_MASS_RUN_MAX_GAP_DAYS = 14;
 
-// Home's Body Mass card: the last year's readings by date as one line, a dot on the latest, and each
-// phase's healthy body mass dashed over its own days, in its goal's colour. No axes or figures; the svg stretches to the card.
+// The body mass on Home's Progress card: the last year's readings by date as one line, a dot on the latest, and each
+// phase's healthy body mass dashed over its own days, in its goal's colour. No axes or figures; the svg stretches to the card's width.
 const BODY_MASS_SPARK_PAD = 8;
 const BODY_MASS_SPARK_DAYS = 365;
 // The break before the next phase's dashes, in % of the card.
