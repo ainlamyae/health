@@ -209,7 +209,7 @@ function sleepWindowBar(slept, desired) {
   return barRow({ name: 'Window', title, bar, tone, value: [slept ? hourRange(slept) : '—', desired && hourRange(desired)].filter(Boolean).join(' / ') });
 }
 
-// A night's Window, Duration and Sleep Deprivation Effect, each over what is desired of it: the same
+// A night's Window, Length and Sleep Deprivation Effect, each over what is desired of it: the same
 // three on the Log form and the home page. `bed` and `wake` in minutes, null until both are logged.
 function renderSleepBars(box, date, { bed, wake, deprivationKcal }) {
   const slept = bed === null || wake === null ? null : { bed, wake, hours: sleepDurationHours(bed, wake) };
@@ -218,7 +218,7 @@ function renderSleepBars(box, date, { bed, wake, deprivationKcal }) {
     const kcal = slept ? deprivationKcal : null;
     box.replaceChildren(
       sleepWindowBar(slept, desiredSleepWindow(date)),
-      rangeBar({ name: 'Duration', title: 'Duration', text: String(slept?.hours ?? '—'), band: { min: hours, max: hours }, unit: 'hr', digits: 1,
+      rangeBar({ name: 'Length', title: 'Sleep length', text: String(slept?.hours ?? '—'), band: { min: hours, max: hours }, unit: 'hr', digits: 1,
         tone: slept ? verdictTone(shareVerdict(slept.hours, hours)) : null }),
       rangeBar({ name: 'SD', title: 'Sleep Deprivation Effect', text: String(kcal ?? '—'), band: { min: 0, max: 0 }, unit: 'kcal',
         full: SLEEP_DEPRIVATION_DOT_FULL_RED_KCAL, tone: kcal === null ? null : verdictTone(sleepDeprivationVerdict(kcal)) }),

@@ -181,7 +181,7 @@ function renderHealthSleepChart(entries) {
               const lines = [
                 `Bed: ${formatClockTime24(e.sleepBedMin)}`,
                 `Wake: ${formatClockTime24(e.sleepWakeMin)}`,
-                `Duration: ${e.amount} hr`,
+                `Length: ${e.amount} hr`,
               ];
               const { window: own, hours } = desired[item.dataIndex];
               lines.push(`Desired: ${own ? `${clockRange(own)}, ` : ''}${hours} hr`);
