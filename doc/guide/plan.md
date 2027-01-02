@@ -25,7 +25,7 @@ Plan is the plan's worksheet: it keeps your phases by start date, sets the desir
 | Basal metabolic rate | Mifflin-St Jeor (default), Katch-McArdle, BMR_cal (calibrated), BMR_adp (adapted) |
 | Goal | Fat loss (default), Maintenance, Lean gain, Recomposition |
 | Solve for | Calories (default), Healthy body mass, Activity, Weekly fat loss % (default while a % is pinned) |
-| Which stays fixed as you lose body mass | Pin desired deficit/fat loss (default), Pin desired daily intake, Pin desired fat-loss % |
+| Which stays fixed as you lose body mass | Pin desired deficit/fat loss (default), Pin total energy intake, Pin desired fat-loss % |
 | Which stays fixed on the desired activity | Pin desired activity time (default), Pin desired calorie burn |
 
 - **Only the goal's own choices show:**

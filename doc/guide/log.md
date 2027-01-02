@@ -31,12 +31,12 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 
 - **Today's row:** tinted green.
 - **Log form:** four cards, always shown on every day: Day, Sleep, Consumption and Workout.
-  - **Day:** Date and Body Mass.
+  - **Day:** Date and Body Mass, then what the mass comes to: m̄ (the rolling average ± the standard deviation of its readings), Δm (its measured change per day) and BMI, each against its desired figure (`70.9 ± 0.5 / 71 kg`) with its mark.
   - **Sleep:** Bed and Wake, then three bars that follow as you type, read against [Setting → Sleep](setting.md#sleep).
     - **Window:** bed to wake over the desired window (the green band). Green when both are on time, orange a little off, red further.
     - **Duration:** hours slept over the desired hours.
     - **SD:** the Sleep Deprivation Effect; it needs a body mass and a profile.
-  - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type. Beside each line: its Amount, Cal, Pro, DF, Fat, Crb, TEF and source.
+  - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type. Beside each line: its Amount, TEI, Pro, DF, Fat, Crb, TEF and source.
     - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
   - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, Load, MET, Dur, Cal and source.
     - **Load:** typed after the name, `30x Leg Press @110 lb`; 🧮 Calculate tidies it to `@+110lb`. Minus is help from the machine, `~` an estimate (`@~+90lb`), none is no load. Picking a suggested name on today's form adds its Load. Hover for its meaning.
@@ -47,13 +47,13 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **Narrow screens:** figures wider than the space left scroll sideways; the names stay.
 - **Range bars:** under each Total, on every device and every day, with nothing logged yet too: the Total over the calorie target, the protein, fiber, fat and carbohydrate bands, TEF, and the workout's minutes and calories (these need a body mass). The Total and its bar's figures are green when met, orange when partly met and red when missed; calories are purple when too low; carbohydrate is grey while under its band and red over it. Today, whatever is still short is blue.
 - **A past day** is judged by the [phase](plan.md) it was under, not today's.
-- **Summary:** the Summary card's rows worked out from the open form: m, m̄, Δm, BMI, TEI, TEF, AEE, SD, BMR, M, D, Δm′, ETA.
+- **Estimation:** the home page's card for this day, worked out from the open form: BMR, M, D, Δm′, ETA.
   - **Marks:** the bars of Sleep, Consumption and Workout end in the same ones.
   - **Columns:** Name, Amount, Desire, Remain (Desire − Amount, blank once met), Unit and a mark: ✅ met, ⚠️ partly met or too low, ⏳ today and still short, ❌ missed.
   - **Δm′:** both Amount and Desire are D's in grams (÷ 7700 kcal/kg), so the row always reads as D does.
-  - **No food logged:** TEI and TEF read 0, and D and Δm′ what the body burned so far, as on the Summary card; none has a colour or mark.
-  - **ETA:** as it stood on that day: counted from its date, its rolling average m̄ and its phase. Today's is the Summary card's.
-- **Micronutrient Gaps:** after the Summary, the nutrients this day falls short of, updated by Calculate; with nothing eaten, every minimum but what your supplements cover. The same rows as the home page's card, for one day.
+  - **No food logged:** D and Δm′ read what the body burned so far, as on the home page; neither has a colour or mark.
+  - **ETA:** as it stood on that day: counted from its date, its rolling average m̄ and its phase. Today's is the home page's.
+- **Micronutrient Gaps:** after Estimation, the nutrients this day falls short of, updated by Calculate; with nothing eaten, every minimum but what your supplements cover. The same rows as the home page's card, for one day.
 - **🧬 Micronutrient:** a day's real nutrient totals: Nutrient, Amount, Supp / day, Ideal / day, then the unit once.
 
 ## Actions
@@ -99,7 +99,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 - **Duration:** active time only; rest and transitions are left out.
 - **Meals:** rows of the same tab with no date; Log leaves them out.
 - **Stored figures:** a changed profile or BMR setting rewrites every day's figures in one request.
-- **Short of desire:** saving today while Δm′ is short says by how many grams in the Saved toast, and briefly tints its Summary row.
+- **Short of desire:** saving today while Δm′ is short says by how many grams in the Saved toast, and briefly tints its Estimation row.
 - **Confetti:** saving today's body mass drops confetti when m̄, the rolling average, is closer to the healthy body mass than it was yesterday; one reading alone doesn't count.
 - **Formulas:** see [Health formulas](../reference/health-formula.md).
 

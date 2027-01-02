@@ -11,7 +11,7 @@ The [DRI page](https://ainlamyae.github.io/health/setting/dri/) works out how mu
 | σ, h, a | Sex, height, age (1–120 years) | Yes, saved |
 | m̄ | Average body mass, from your log | Yes, for this page only; not logged |
 | LBM | Lean body mass, by the method chosen in Plan | Yes, saved; clear the box for the calculated one |
-| TEI | Desired daily intake, from the plan on [Plan](plan.md) | Yes, saved for this page's bands; the plan itself doesn't change |
+| TEI | Total energy intake, from the plan on [Plan](plan.md) | Yes, saved for this page's bands; the plan itself doesn't change |
 | p, b, k, q | The protein, fiber, fat and carbohydrate rules | Yes, saved |
 | r | The share of its minimum below which a nutrient is Low (orange), 80% to start with. 100: any shortfall; 0: never | Yes, saved |
 

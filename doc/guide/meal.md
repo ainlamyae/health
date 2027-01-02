@@ -12,7 +12,7 @@ Meal is a library of prepared food: each card is a set of foods to add to a day 
 ## What it shows
 
 - **Date:** the date 📝 adds to; today unless you pick another.
-- **A card per meal:** each food's Amount, Cal, Pro, DF, Fat, Crb and TEF, then a Total row, as in Log's Consumption card.
+- **A card per meal:** each food's Amount, TEI, Pro, DF, Fat, Crb and TEF, then a Total row, as in Log's Consumption card.
 - **Micronutrient:** on a meal's own page, under Consumption: how rich its foods are in each vitamin, mineral and other nutrient, richest first, with the [Micronutrient](log.md) page's bar (full at all a day needs) and the amount in the whole meal.
   - **Food alone:** your daily supplements aren't in it, and nothing is marked low, since a meal isn't a day.
   - **Hover or tap a name** for the amount from each food. Foods with no 🧬 Micronutrients pulled are named under the table.
