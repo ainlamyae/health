@@ -112,8 +112,7 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
 }
 
 function updatePhysiqueDayFigures(sleepHours) {
-  const el = document.getElementById('physique-sleep-deprivation');
-  if (!el) return null;
+  if (!document.getElementById('physique-balance')) return null;
 
   // The derivation Save stores (physiqueDerivedFigures), off the typed fields.
   const intake = physiqueFieldNumber('calories-in');
@@ -128,10 +127,9 @@ function updatePhysiqueDayFigures(sleepHours) {
   // A meal has no date, so no BMR.
   const bmr = isMeal ? {} : physiqueBmrForSave(day.date, day.bodyMass);
   // No Bed/Wake yet: SD = 0, so D and Δm′ still show.
-  // With nothing eaten, TEI, TEF, D and Δm′ count it as 0, as the Summary card does, and aren't judged.
+  // With nothing eaten, D and Δm′ count it as 0, as the Estimation card does, and aren't judged.
   const ate = day.caloriesIn !== null;
   const energy = physiqueEnergyBalance({ ...day, caloriesIn: day.caloriesIn ?? 0 }, sleepHours, bmr, { sleepOptional: true });
-  el.textContent = energy ? `${energy.deprivationKcal}` : sleepHours === null ? '0' : '';
 
   // Blank for null/undefined.
   const show = (id, value) => setMaskedText(id, value !== null && value !== undefined ? `${value}` : '');
@@ -143,12 +141,8 @@ function updatePhysiqueDayFigures(sleepHours) {
     });
   }
 
-  // TEF and AEE are expenditures, so shown negative like the Summary card's rows.
-  show('physique-tei', day.caloriesIn ?? 0);
   // Needs only intake, not the sleep times D does.
   const tefKcal = !ate ? null : energy ? energy.tef : day.tef ?? physiqueTefKcal(day.caloriesIn);
-  show('physique-tef-derived', tefKcal ? -tefKcal : 0);
-  show('physique-aee', `${day.caloriesOut > 0 ? '-' : ''}${day.caloriesOut}`);
 
   // D (Balance) and Δm′, the mass change it implies in g/day.
   const balance = energy ? energy.balance : null;
@@ -159,15 +153,11 @@ function updatePhysiqueDayFigures(sleepHours) {
   // The Mass figures Save will store (the saved ones while Body Mass is unchanged).
   const mass = isMeal ? {} : physiqueMassForSave(day.date, day.bodyMass);
   const showsMassDelta = mass.m_d !== undefined && !massChangeStoredInGrams(mass);
-  show('physique-mass-reading', day.bodyMass);
-  show('physique-mass-mean', mass.m_avg);
   // Stored in kg, shown in grams.
   const massChangeG = showsMassDelta ? Math.round(mass.m_d * GRAMS_PER_KG) : null;
-  show('physique-mass-delta', massChangeG);
-  show('physique-mass-bmi', mass.BMI);
 
   // Only the Plan's picked BMR row shows, named by its own key with its definition
-  // on hover, as the Summary card's BMR row is; negative, as an expenditure.
+  // on hover, as the Estimation card's BMR row is; negative, as an expenditure.
   const shownBmrKey = selectedBmrKey(bmr);
   BMR_JSON_ORDER.forEach((key) => {
     const id = `physique-bmr-${key.replace('BMR_', '')}`;
@@ -200,10 +190,9 @@ function updatePhysiqueDayFigures(sleepHours) {
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const healthEntries = physiqueAsHealthEntries();
   const planMassKg = phaseMassKg(healthEntries, day.date);
-  // As it stood on the form's day; today's is the Summary card's.
+  // As it stood on the form's day; today's is the Estimation card's.
   show('physique-eta', etaText(healthEntries, day.date));
   const calDesired = getCalorieDesired(healthEntries, planMassKg);
-  const digDesired = physiqueTefKcal(calDesired.kcal);
   // At the latest reading on or before the day when it has none of its own.
   const actMassKg = day.bodyMass ?? physiqueBodyMassAsOf(day.date);
   const actDesiredKcal = actMassKg !== null ? Math.round(getActivityDesiredKcal(actMassKg)) : null;
@@ -211,16 +200,13 @@ function updatePhysiqueDayFigures(sleepHours) {
   const desiredChangeG = weeklyFatLossKg !== null ? Math.round((-weeklyFatLossKg / 7) * GRAMS_PER_KG) : null;
   const bmiDesired = heightCm !== null ? computeBmi(healthyMassKg, heightCm) : null;
 
-  // The healthy mass ± glycogen swing, as the Progress meter shows it.
-  const swingKg = glycogenSwingKg(day.bodyMass, heightCm, getSettingString('SEX', null));
-  show('physique-mass-reading-desire', swingKg === null ? healthyMassKg : `${healthyMassKg} ± ${Math.round(swingKg * 10) / 10}`);
-  show('physique-mass-mean-desire', healthyMassKg);
-  show('physique-mass-delta-desire', desiredChangeG);
-  show('physique-mass-bmi-desire', bmiDesired);
-  show('physique-tei-desire', calDesired.kcal);
-  show('physique-tef-desire', -digDesired);
-  show('physique-aee-desire', actDesiredKcal !== null ? -actDesiredKcal : null);
-  show('physique-sleep-deprivation-desire', 0);
+  // The Day card's rows: amount / desired unit; m̄ with its readings' spread, as the Progress card has it.
+  const sdKg = isMeal || mass.m_avg === undefined ? null : bodyMassSdKg(massReadingsUpTo(day.date, day.bodyMass));
+  [
+    ['mass-mean', sdKg === null ? mass.m_avg : `${mass.m_avg} ± ${sdKg}`, healthyMassKg, 'kg'],
+    ['mass-delta', massChangeG, desiredChangeG, 'g'],
+    ['mass-bmi', mass.BMI, bmiDesired, 'kg/m²'],
+  ].forEach(([id, amount, desire, unit]) => show(`physique-${id}`, (amount ?? null) === null ? '—' : `${amount}${desire === null ? '' : ` / ${desire}`} ${unit}`));
   const mDesired = bmrShown !== undefined && actDesiredKcal !== null ? -Math.round(bmrShown + actDesiredKcal) : null;
   show('physique-maintenance-desire', mDesired);
   const balanceDesired = desiredBalanceKcal(planMassKg);
@@ -234,17 +220,8 @@ function updatePhysiqueDayFigures(sleepHours) {
   const downward = bodyMassHealthyIsDownward(healthEntries, planMassKg);
   const massDir = downward ? -1 : 1;
   const rateDir = (desire) => Math.sign(desire || 0) || massDir;
-  const sdKcal = energy ? energy.deprivationKcal : sleepHours === null ? 0 : null;
   const known = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
   [
-    ['mass-reading', day.bodyMass, healthyMassKg, 1, massDir],
-    ['mass-mean', mass.m_avg, healthyMassKg, 1, massDir],
-    ['mass-delta', massChangeG, desiredChangeG, 0, rateDir(desiredChangeG)],
-    ['mass-bmi', mass.BMI, bmiDesired, 1, massDir],
-    ['tei', day.caloriesIn ?? 0, calDesired.kcal, 0, 1],
-    ['tef-derived', tefKcal ? -tefKcal : 0, -digDesired, 0, -1],
-    ['aee', -day.caloriesOut, actDesiredKcal !== null ? -actDesiredKcal : null, 0, -1],
-    ['sleep-deprivation', sdKcal, 0, 0, -1],
     ['maintenance', maintenanceKcal, mDesired, 0, -1],
     ['balance', balance, balanceDesired, 0, rateDir(balanceDesired)],
     ['mass-delta-prime', deltaMassPrimeG, desiredGPerDay, 0, rateDir(desiredGPerDay)],
@@ -254,27 +231,21 @@ function updatePhysiqueDayFigures(sleepHours) {
     show(`physique-${id}-remain`, remains ? Math.round((desire - amount) * scale) / scale : null);
   });
 
-  // Amount green/red by the Summary and Consumption cards' rules (health-chart.js).
+  // Amount green/red by the Estimation and Consumption cards' rules (health-chart.js).
   const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
   const teiGood = day.caloriesIn !== null ? intakeVerdict(day.caloriesIn, calDesired.kcal, day.date) : null;
   const balanceGood = ate && energy ? balanceOnDay(balanceVerdict(balance, balanceDesired, downward), teiGood, day.date) : null;
-  const tefGood = verdictOnDay(tefVerdict(tefKcal, digDesired, downward), day.date);
   const aeeGood = actDesiredKcal !== null ? verdictOnDay(shareVerdict(day.caloriesOut, actDesiredKcal), day.date) : null;
   // BMR: the calibrated BMR above the mean of Mifflin-St Jeor and Katch-McArdle.
   const bmrGood = [bmr.BMR_cal, bmr.BMR_mif, bmr.BMR_kat].every(Number.isFinite)
     ? bmr.BMR_cal > (bmr.BMR_mif + bmr.BMR_kat) / 2 : null;
   [
-    ['mass-reading', massVerdict(day.bodyMass, downward, massBand, massChangeG)],
     ['mass-mean', massVerdict(mass.m_avg, downward, massBand, massChangeG)],
     ['mass-delta', showsMassDelta ? massChangeVerdict(massChangeG, downward, massBand, day.date, planMassKg) : null],
     // BMI is of m_avg, so it reads as m_avg does.
     ['mass-bmi', mass.BMI !== undefined && bmiDesired !== null ? massVerdict(mass.m_avg, downward, massBand, massChangeG) : null],
-    ['tei', teiGood],
-    // M at least its desire (AEE's test).
-    ['tef-derived', tefGood],
-    ['aee', aeeGood],
-    ['sleep-deprivation', sdKcal !== null ? sleepDeprivationVerdict(sdKcal) : null],
     ...BMR_JSON_ORDER.map((key) => [`bmr-${key.replace('BMR_', '')}`, bmrGood]),
+    // M at least its desire (AEE's test).
     ['maintenance', bmrShown !== undefined ? aeeGood : null],
     ['balance', balanceGood],
     // Δm′ is D in grams, so it reads as D does.
@@ -283,8 +254,10 @@ function updatePhysiqueDayFigures(sleepHours) {
     const cell = document.getElementById(`physique-${id}`);
     const tone = verdictTone(good);
     setTone(cell, tone);
-    // The row's last cell.
-    cell.parentElement.lastElementChild.textContent = verdictMark(tone);
+    // In the Day card's rows by style.css, in the table its last cell.
+    const row = cell.parentElement;
+    if (row.matches('.macro-row')) row.dataset.mark = verdictMark(tone);
+    else row.lastElementChild.textContent = verdictMark(tone);
   });
 
   // The same verdicts on the two cards' Totals and bars.
@@ -491,8 +464,8 @@ function massFiguresOf(bmr) {
   return Object.fromEntries(MASS_JSON_ORDER.filter((k) => bmr[k] !== undefined).map((k) => [k, bmr[k]]));
 }
 
-function computePhysiqueMassFigures(date, bodyMassKg = undefined) {
-  if (!date) return {};
+// The readings up to `date`, with `bodyMassKg` (else the saved one) as its own.
+function massReadingsUpTo(date, bodyMassKg = undefined) {
   const readings = physiqueDatedAscending()
     .filter((p) => p.date < date && p.bodyMass !== null)
     .map((p) => ({ category: 'Body Mass', date: p.date, amount: p.bodyMass }));
@@ -500,6 +473,12 @@ function computePhysiqueMassFigures(date, bodyMassKg = undefined) {
     ? bodyMassKg
     : savedPhysiqueDay(date)?.bodyMass ?? null;
   if (own !== null && own !== undefined) readings.push({ category: 'Body Mass', date, amount: own });
+  return readings;
+}
+
+function computePhysiqueMassFigures(date, bodyMassKg = undefined) {
+  if (!date) return {};
+  const readings = massReadingsUpTo(date, bodyMassKg);
   if (!readings.length) return {};
 
   const figures = { m: readings[readings.length - 1].amount };
@@ -747,7 +726,7 @@ function physiqueTefKcal(intakeKcal) {
   return Math.round(intakeKcal * (1 - tefDivisor()));
 }
 
-// A day's energy balance (the Summary card's dailyEnergyBalanceKcal). Null without
+// A day's energy balance (the Estimation card's dailyEnergyBalanceKcal). Null without
 // BMR, TEI or sleep; sleepOptional counts no Bed/Wake as SD = 0.
 function physiqueEnergyBalance(day, sleepHours, bmrFigures, { sleepOptional = false } = {}) {
   const maintenance = pickBmrForBasis(bmrFigures);

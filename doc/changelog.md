@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.15.0** | feat(home): place Activity beside Sleep, above Estimation |
+| (this commit) | **13.16.0** | feat(log): show the average, its change and BMI in the Day card |
+| `453fa87` | **13.15.0** | feat(home): place Activity beside Sleep, above Estimation |
 | `8df86de` | **13.14.0** | feat(home): turn the Summary card into Estimation |
 | `d2bbfe5` | **13.13.0** | feat(home): show BMI on the Progress card |
 | `9a57d69` | **13.12.0** | feat(home): set TEI and TEF apart from the macros with a line |

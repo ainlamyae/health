@@ -1702,6 +1702,12 @@
                         </label>
                     </div>
                 </section>
+                <!-- What the body mass comes to (updatePhysiqueDayFigures): the Sleep card's rows, without a bar. -->
+                <div id="physique-mass-rows" class="macro-bars">
+                    <div class="widget-row macro-row" title="The L_p-day rolling average body mass ± the standard deviation of its readings, against the healthy body mass in Plan"><span>m̄</span><span></span><span id="physique-mass-mean">—</span></div>
+                    <div class="widget-row macro-row" title="The smoothed body-mass trend's change per day, against the plan's own daily rate"><span>Δm</span><span></span><span id="physique-mass-delta">—</span></div>
+                    <div class="widget-row macro-row" title="BMI at the rolling average body mass, against BMI at the healthy body mass"><span>BMI</span><span></span><span id="physique-mass-bmi">—</span></div>
+                </div>
                 <label hidden>Breakdown
                     <textarea id="physique-breakdown" rows="4"></textarea>
                 </label>
@@ -1842,31 +1848,23 @@
                 <button type="button" id="physique-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
 
-            <!-- Summary card labels, from this form's fields. -->
+            <!-- The home page's Estimation card, from this form's fields. -->
             <div id="physique-derived" class="card">
-                <h3>Summary</h3>
+                <h3>Estimation</h3>
                 <div class="table-responsive table-compact">
                     <table id="physique-derived-table">
                         <thead>
                             <tr><th>Name</th><th>Amount</th><th>Desire</th><th>Remain</th><th>Unit</th><th title="✅ meets the desired figure, ❌ misses it" aria-label="Status"></th></tr>
                         </thead>
                         <tbody>
-                            <tr title="This day's body-mass reading; Desire is the healthy body mass ± the glycogen swing"><td>m</td><td id="physique-mass-reading"></td><td id="physique-mass-reading-desire"></td><td id="physique-mass-reading-remain"></td><td>kg</td><td></td></tr>
-                            <tr title="The L_p-day rolling average body-mass; Desire is the healthy body mass in Plan"><td>m̄</td><td id="physique-mass-mean"></td><td id="physique-mass-mean-desire"></td><td id="physique-mass-mean-remain"></td><td>kg</td><td></td></tr>
-                            <tr title="The smoothed body-mass trend's change per day; Desire is the plan's own weekly fat-loss rate as a daily rate"><td>Δm</td><td id="physique-mass-delta"></td><td id="physique-mass-delta-desire"></td><td id="physique-mass-delta-remain"></td><td>g</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="BMI at the rolling average body-mass; Desire is BMI at the healthy body mass"><td>BMI</td><td id="physique-mass-bmi"></td><td id="physique-mass-bmi-desire"></td><td id="physique-mass-bmi-remain"></td><td>kg/m²</td><td></td></tr>
-                            <tr title="Total Energy Intake — Calories In as typed so far; Desire is the desired intake (Setting/Plan)"><td>TEI</td><td id="physique-tei"></td><td id="physique-tei-desire"></td><td id="physique-tei-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="Thermic Effect of Food — TEF as typed, else estimated off Calories In; Desire is TEF at the desired intake"><td>TEF</td><td id="physique-tef-derived"></td><td id="physique-tef-desire"></td><td id="physique-tef-derived-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="Active Energy Expenditure — Calories Out from the Workout breakdown; Desire is the desired activity (Setting)"><td>AEE</td><td id="physique-aee"></td><td id="physique-aee-desire"></td><td id="physique-aee-remain"></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="Sleep Deprivation Effect — how much a short night is costing (or adding to) this day's balance, off Bed and Wake; Desire is 0 — a full night costs nothing"><td>SD</td><td id="physique-sleep-deprivation"></td><td id="physique-sleep-deprivation-desire"></td><td id="physique-sleep-deprivation-remain"></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_mif</td><td id="physique-bmr-mif"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_kat</td><td id="physique-bmr-kat"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_cal</td><td id="physique-bmr-cal"></td><td></td><td></td><td>kcal</td><td></td></tr>
                             <tr class="physique-derived-group-end"><td>BMR_adp</td><td id="physique-bmr-adp"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Summary card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
+                            <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Estimation card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
                             <tr title="This day's energy balance: TEI − maintenance − AEE − TEF + SD; Desire is the plan's own desired deficit"><td>D</td><td id="physique-balance"></td><td id="physique-balance-desire"></td><td id="physique-balance-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="The mass change Balance implies (D ÷ ~7700 kcal/kg) — not measured on the scale, that's Δm above; Desire is the plan's own weekly fat-loss rate in grams/day"><td>Δm′</td><td id="physique-mass-delta-prime"></td><td id="physique-mass-delta-prime-desire"></td><td id="physique-mass-delta-prime-remain"></td><td>g</td><td></td></tr>
-                            <tr title="Time to healthy mass as it stood on this day, from its own rolling average and phase; today's is the Summary card's"><td>ETA</td><td id="physique-eta" colspan="4"></td><td></td></tr>
+                            <tr title="The mass change Balance implies (D ÷ ~7700 kcal/kg) — not measured on the scale, that's Δm in the Day card; Desire is the plan's own weekly fat-loss rate in grams/day"><td>Δm′</td><td id="physique-mass-delta-prime"></td><td id="physique-mass-delta-prime-desire"></td><td id="physique-mass-delta-prime-remain"></td><td>g</td><td></td></tr>
+                            <tr title="Time to healthy mass as it stood on this day, from its own rolling average and phase; today's is the Estimation card's"><td>ETA</td><td id="physique-eta" colspan="4"></td><td></td></tr>
                         </tbody>
                     </table>
                 </div>

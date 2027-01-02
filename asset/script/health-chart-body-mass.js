@@ -206,7 +206,7 @@ function renderHealthBodyMassChart(entries) {
   const swingKg = lastTrendDate !== undefined ? glycogenSwingKg(byDate.get(lastTrendDate), heightCm, sex) : null;
 
   // Needs a full profile for BMR. Walked to the last plotted date, not the last reading,
-  // so it agrees with the Summary card's Δm on days without a fresh reading.
+  // so it agrees with the Log form's Δm on days without a fresh reading.
   let calorieTrendMap = new Map();
   let calorieDayBalanceGPerDay = new Map();
   if (haveProfile && byDate.size >= 1) {

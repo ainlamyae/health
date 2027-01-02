@@ -238,7 +238,7 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   return deprivationKcal;
 }
 
-// ETA: the plan's forecast (calcProjection), as on the Progress card. A day's Summary passes its
+// ETA: the plan's forecast (calcProjection), as on the Progress card. The Log form passes its
 // date, for the forecast as it stood then, from that day's own m̄.
 function etaText(entries, asOf = localIso()) {
   const planMassKg = asOf === localIso() ? planBodyMassKg(entries)
