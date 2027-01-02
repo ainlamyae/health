@@ -9,8 +9,10 @@ const DISPLAY_KEY = 'DISPLAY_JSON';
 // The device's copy, so the next load starts in the right layout instead of jumping to it.
 const DISPLAY_STORAGE_KEY = 'health_display';
 
-// The home page's cards, by data-card in app.html. `wide`: always the page's full width.
+// The home page's cards, by data-card in app.html; Icons is the page tiles' (buildPageTiles,
+// page-nav.js). `wide`: always the page's full width.
 const HOME_CARDS = [
+  { id: 'icons', name: 'Icons', wide: true },
   { id: 'progress', name: 'Progress', wide: true },
   { id: 'mass', name: 'Body Mass', wide: true },
   { id: 'sleep', name: 'Sleep' },
@@ -72,8 +74,9 @@ function orderHomeEntries(entries) {
 const HOME_SIDE_CARDS = ['activity', 'status'];
 function layoutHomeCards() {
   const group = document.getElementById('health');
-  const list = displayList('cards');
-  const cards = new Map(list.map(({ id }) => [id, group.querySelector(`[data-card="${id}"]`)]));
+  const cards = new Map(HOME_CARDS.map(({ id }) => [id, group.querySelector(`[data-card="${id}"]`)]));
+  // Icons has no card until the home page first shows (buildSectionNav), which lays them out again.
+  const list = displayList('cards').filter(({ id }) => cards.get(id));
   const before = group.querySelector(':scope > .panel');
   const grids = [...group.querySelectorAll('.today-glance-cards')];
   let run = [];

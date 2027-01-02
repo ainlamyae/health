@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **13.18.0** | feat(nav): move Setting to the breadcrumb's right end |
+| (this commit) | **13.19.0** | feat(display): order the icons among the home page's cards |
+| `11cc011` | **13.18.0** | feat(nav): move Setting to the breadcrumb's right end |
 | `168a483` | 13.17.10 | fix(serve): keep the browser from storing local files |
 | `494755b` | 13.17.9 | chore(cache): raise the file version to 84 |
 | `c20086e` | 13.17.8 | style(chart): round the bars and the donut slices |

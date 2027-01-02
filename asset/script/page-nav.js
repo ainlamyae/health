@@ -150,6 +150,7 @@ function buildPageTiles(section) {
   // One untitled card, above the section's own.
   const card = document.createElement('div');
   card.className = 'card';
+  if (section.id === 'health') card.dataset.card = 'icons'; // its place is the user's (display.js)
   card.append(grid);
   // In Setting's own page, so its other pages don't show it.
   const solo = soloPanel(section.id);
