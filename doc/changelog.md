@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.17.3 | test: cover the Activity bars and the new labels |
+| (this commit) | 13.17.4 | docs(guide): describe the Activity bars and the new labels |
+| `463137d` | 13.17.3 | test: cover the Activity bars and the new labels |
 | `96f16ab` | 13.17.2 | fix(sleep): call the hours slept Length, as Plan does |
 | `8815701` | 13.17.1 | fix(log): head the Workout's minutes and burn τ and AEE |
 | `4dbb0f0` | **13.17.0** | feat(home): show the day's activity against its desired figures |

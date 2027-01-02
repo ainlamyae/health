@@ -51,7 +51,7 @@ Setting holds every key Health uses on the Setting tab, grouped by where its val
 - **Working Week:** the days you work. A night counts for the day you wake up on, so Friday's into Saturday is a day off's.
 - **Local Days Off:** type your city and pick a suggestion, or 📍 finds it from your browser's location. Its province's public days off take the Days Off times. New Year's Day, Canada Day, Christmas Day and Boxing Day (Ontario) on a weekend also give the next free weekday. The city is the sheet's `WIDGET_DEFAULT_CITY`, which [Ledger](https://github.com/ainlamyae/ledger)'s weather and clock use too; with none saved it is Waterloo, ON.
 - **Tolerance:** minutes from the desired bed or wake time that are still green (30); up to twice that is orange, further is red.
-- **Desired hours:** the day's own, for Duration, SD and the Sleep chart; [Plan](plan.md) uses the week's average. With nothing saved they are 8.
+- **Desired hours:** the day's own, for Length, SD and the Sleep chart; [Plan](plan.md) uses the week's average. With nothing saved they are 8.
 - **Saved on its own:** all of it but the city is one row, `SLEEP_JSON`, apart from the plan and its phases. It holds for every day, so saving new times recalculates SD for the logged days too.
 
 ## Actions

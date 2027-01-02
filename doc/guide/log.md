@@ -26,7 +26,7 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
 | TEI | Total Energy Intake (kcal) |
 | Pro, DF, Fat, Crb | Protein, dietary fiber, fat, carbohydrate (g) |
 | TEF | Thermic effect of food (kcal) |
-| Dur | Active minutes |
+| τ | Active minutes |
 | AEE | Activity Energy Expenditure (kcal) |
 
 - **Today's row:** tinted green.
@@ -34,11 +34,11 @@ Log is the daily record, kept in the sheet's Physique tab: one row per day holdi
   - **Day:** Date and Body Mass, then what the mass comes to: m̄ (the rolling average ± the standard deviation of its readings), Δm (its measured change per day) and BMI, each against its desired figure (`70.9 ± 0.5 / 71 kg`) with its mark.
   - **Sleep:** Bed and Wake, then three bars that follow as you type, read against [Setting → Sleep](setting.md#sleep).
     - **Window:** bed to wake over the desired window (the green band). Green when both are on time, orange a little off, red further.
-    - **Duration:** hours slept over the desired hours.
+    - **Length:** hours slept over the desired hours.
     - **SD:** the Sleep Deprivation Effect; it needs a body mass and a profile.
   - **Consumption:** one food per line, with ingredient names suggested from Pantry as you type. Beside each line: its Amount, TEI, Pro, DF, Fat, Crb, TEF and source.
     - **Source:** ✅ for a Pantry match; otherwise `USDA` or `AI estimate (offline)`, with 💾 to save it to Pantry and ✏️ to fix it first.
-  - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, Load, MET, Dur, Cal and source.
+  - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`). Beside each line: its Amount, Load, MET, τ, AEE and source.
     - **Load:** typed after the name, `30x Leg Press @110 lb`; 🧮 Calculate tidies it to `@+110lb`. Minus is help from the machine, `~` an estimate (`@~+90lb`), none is no load. Picking a suggested name on today's form adds its Load. Hover for its meaning.
     - **Source:** ✅ for an Activity match; **AI** for an AI-estimated MET (💾 save, ✏️ fix first); **Default** for MET 3.5.
 - **Line by line:** the text box is on the left and each line's figures are level with it on the right, with one empty line to add the next.

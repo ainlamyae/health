@@ -28,8 +28,8 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`; with no food logged, D has no colour.
 - **Row hovers:** each row's tooltip spells out its short label.
 - **Consumption:** the same bars as on the day's [Log](log.md) form, one to one: **TEI** (total energy intake), **Pro** (protein), **DF** (dietary fiber), **Fat**, **Crb** (carbohydrate) and **TEF** (thermic effect of food), each against its desired figure or range (`53 / 112~154 g`), which is marked on the bar. Every bar ends a quarter past its maximum. Hover or tap a row for what is still to go.
-- **Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
-- **Sleep:** the Log form's three bars: **Window** (bed–wake over the desired one, in hours: `3-10.5 / 0.5-9.5` is 3:00-10:30 over 0:30-9:30; hover for the clock times), **Duration** and **SD**, against [Setting → Sleep](setting.md#sleep).
+- **Activity:** the Log form's two Workout bars: **τ** (active minutes) and **AEE** (activity energy expenditure), each against its desired figure (`71 / 63 min`). AEE needs a body mass. [Chart](chart.md) has the minutes by type.
+- **Sleep:** the Log form's three bars: **Window** (bed–wake over the desired one, in hours: `3-10.5 / 0.5-9.5` is 3:00-10:30 over 0:30-9:30; hover for the clock times), **Length** and **SD**, against [Setting → Sleep](setting.md#sleep).
 - **Progress:** titled with today's goal, `Progress (Maintenance)`; two bars from the first body-mass reading, one on Maintenance and Lean gain.
   - **Body-mass bar:** kg lost or gained, whichever happened, and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ (`80 kg`) at the end of the fill, and a hollow diamond (◇) marks the latest reading. A reading past an end of the bar isn't drawn.
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
@@ -60,7 +60,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **TEI:** green within 30% of the desired figure (Plan's **low**), red further over, blue further under, as the day isn't over; on a past day's Log that is purple.
   - **D:** the colour of TEI when that isn't green. Else, on a cut, green at or under the desired figure; on a bulk, at or over it. Missing it by no more than the intake tolerance (± 150 kcal) is still green.
   - **TEF:** green at or over the desired figure, whatever the goal: food that costs more to digest is no miss. Under it, red on a cut; on Maintenance and Recomposition only past the intake tolerance.
-  - **AEE and Sleep Duration:** as their charts: green from 85% of the desired figure, orange from 30%, red under that.
+  - **AEE and Sleep Length:** as their charts: green from 85% of the desired figure, orange from 30%, red under that.
 - **Macro bands:**
   - **On the card:** blue under the floor, as the day isn't over; green in the band. Over the ceiling, Pro, DF and Fat stay green and Crb turns red.
   - **On a day's [Log](log.md) form:** the same today. On a past day Pro, DF and Fat are red under the floor, and Crb is muted.
