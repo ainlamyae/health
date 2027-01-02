@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.17.8 | style(chart): round the bars and the donut slices |
+| (this commit) | 13.17.9 | chore(cache): raise the file version to 84 |
+| `c20086e` | 13.17.8 | style(chart): round the bars and the donut slices |
 | `3ed67a4` | 13.17.7 | style(chart): remove the grid lines and flatten the dates |
 | `bda62a2` | 13.17.6 | chore(cache): raise the file version to 83 |
 | `b4413b6` | 13.17.5 | docs(reference): define τ and the day's activity figures |
