@@ -261,14 +261,14 @@ const GROUPS = {
     // Each bar: its name, "total / desire unit", its colour and its Total's.
     const dayBars = (id) => `(() => { const card = $('#physique-${id}-breakdown'), heads = [...card.querySelectorAll('thead th')].map((h) => h.textContent), total = card.querySelector('.calc-breakdown-total'); return [...card.querySelectorAll('.macro-row')].map((r) => [r.children[0].textContent, r.children[2].textContent, r.children[2].className, total.cells[heads.indexOf(r.children[0].textContent)].className]); })()`;
     const eaten = await t.eval(dayBars('calc'));
-    t.check('the bars have the day\'s ranges, in the colour of the Total', eaten.map((b) => b[0]).join() === 'Cal,Pro,DF,Fat,Crb,TEF' && eaten.every(([, text, tone, above]) => /^[\d,]+ \/ [\d,]+(~[\d,]+)? (kcal|g)$/.test(text) && tone && tone === above) && eaten[1][1].includes(await t.eval(`formatProteinDesiredBand(getProteinDesiredBandG(physiqueAsHealthEntries()))`)) || console.log(eaten));
-    // Each bar's mark is the Summary's for its colour; the home page has none.
+    t.check('the bars have the day\'s ranges, in the colour of the Total', eaten.map((b) => b[0]).join() === 'TEI,Pro,DF,Fat,Crb,TEF' && eaten.every(([, text, tone, above]) => /^[\d,]+ \/ [\d,]+(~[\d,]+)? (kcal|g)$/.test(text) && tone && tone === above) && eaten[1][1].includes(await t.eval(`formatProteinDesiredBand(getProteinDesiredBandG(physiqueAsHealthEntries()))`)) || console.log(eaten));
+    // Each bar's mark is the Estimation card's for its colour; the home page has none.
     const marks = await t.eval(`(() => { const rows = [...document.querySelectorAll('#physique-form .macro-row')]; const want = { income: '✅', caution: '⚠️', 'too-low': '⚠️', 'still-short': '⏳', expense: '❌' };
-      const sum = (id) => $('#' + id).parentElement.lastElementChild.textContent, of = (card, name) => [...document.querySelectorAll('#' + card + ' .macro-row')].find((r) => r.children[0].textContent === name).dataset.mark;
+      const of = (card, name) => [...document.querySelectorAll('#' + card + ' .macro-row')].find((r) => r.children[0].textContent === name).dataset.mark;
       return { count: rows.length, right: rows.every((r) => r.dataset.mark === (want[r.children[2].className] ?? '') && getComputedStyle(r, '::after').content === JSON.stringify(r.dataset.mark)), some: rows.filter((r) => r.dataset.mark).length,
-        same: of('physique-calc-breakdown', 'Cal') === sum('physique-tei') && of('physique-calc-breakdown', 'TEF') === sum('physique-tef-derived') && of('physique-activity-breakdown', 'Cal') === sum('physique-aee') && of('physique-sleep-card', 'SD') === sum('physique-sleep-deprivation'),
+        same: of('physique-activity-breakdown', 'Cal') === $('#physique-maintenance').parentElement.lastElementChild.textContent,
         home: ['none', 'normal'].includes(getComputedStyle(document.querySelector('#today-sleep .macro-row') ?? document.body, '::after').content) }; })()`);
-    t.check('each of the 11 bars ends in the Summary\'s mark, on the Log form only', marks.count === 11 && marks.right && marks.some > 8 && marks.same && marks.home || console.log(marks));
+    t.check('each of the 11 bars and the Day card\'s 3 rows ends in the Estimation\'s mark, on the Log form only', marks.count === 14 && marks.right && marks.some > 8 && marks.same && marks.home || console.log(marks));
     t.check('and the Workout has its own', (await t.eval(dayBars('activity'))).map(([name, , tone, above]) => name + (tone && tone === above)).join() === 'Durtrue,Caltrue');
     // Each line of the box against its row: text, first figure, whether they are level, and yellow on both sides.
     const level = (id) => t.eval(`(() => { const card = $('#physique-${id}').closest('.card'), lines = [...card.querySelector('.line-mirror').children], rows = [...card.querySelectorAll('tbody tr')]; const at = (e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }; const near = (a, b) => at(a).every((n, i) => Math.abs(n - at(b)[i]) < 1);
@@ -314,11 +314,12 @@ const GROUPS = {
       const now = await pick(); date.value = isoFromDate(daysAfter(new Date(), -3)); const past = await pick();
       press.weight = kept; date.value = today; box.value = '30x Leg Press'; box.dispatchEvent(new Event('input', { bubbles: true })); return [now, past].join('|');
     })()`).then((r) => r === '30x Leg Press @+110lb|30x Leg Press' || console.log(r)));
-    t.check('the Summary leaves the macros to it, and Δm is in grams', await t.eval(`(() => { const rows = [...$('#physique-derived-table tbody').rows].map((r) => [r.cells[0].textContent, r.cells[4]?.textContent]); return !rows.some(([n]) => ['Pro', 'DF', 'Fat', 'Crb'].includes(n)) && rows.find(([n]) => n === 'Δm')[1] === 'g'; })()`));
+    t.check('m̄, Δm and BMI are in the Day card', await t.eval(`[...document.querySelectorAll('#physique-day-card .macro-row')].map((r) => r.children[0].textContent).join()`) === 'm̄,Δm,BMI');
+    t.check('the Estimation card has the home page\'s rows', await t.eval(`[...$('#physique-derived-table tbody').rows].filter((r) => r.checkVisibility()).map((r) => r.cells[0].textContent.replace(/_.*/, '')).join()`) === 'BMR,M,D,Δm′,ETA');
     t.check('a past day has its bars too', await t.eval(`(() => { const date = physiqueField('date'), kept = date.value; date.value = isoFromDate(daysAfter(new Date(), -3)); renderPhysiqueBreakdown(parsePhysiqueBreakdown(physiqueField('breakdown').value), 500, 50); const has = !!$('#physique-calc-breakdown .macro-bar'); date.value = kept; renderPhysiqueBreakdown(parsePhysiqueBreakdown(physiqueField('breakdown').value), physiqueFieldNumber('calories-in'), physiqueFieldNumber('protein-in')); return has; })()`));
     t.check('a macro is met from its floor up, carbohydrate only inside its band', await t.eval(`(() => { const e = physiqueAsHealthEntries(); const at = (k) => Object.values(macroBands(e, Object.fromEntries(Object.entries(macroBands(e, {})).map(([key, { band }]) => [key, k(band)])))).map((m) => m.tone).join(); const kept = getCarbDesiredBandG; getCarbDesiredBandG = () => ({ min: 100, max: 200 }); try { return [at((b) => b.min - 1), at((b) => b.min), at((b) => b.max + 50)].join('|'); } finally { getCarbDesiredBandG = kept; } })()`) === 'expense,expense,expense,neutral|income,income,income,income|income,income,income,expense');
-    t.check('ETA closes the Summary, after Δm′', await t.eval(`(() => { const rows = [...$('#physique-derived-table tbody').rows]; return rows.at(-2).cells[0].textContent === 'Δm′' && rows.at(-1).cells[0].textContent === 'ETA' && rows.at(-1).cells[1].textContent === etaText(physiqueAsHealthEntries()); })()`));
-    t.check('its Micronutrient Gaps follow the Summary', await t.eval(`$('#physique-derived').nextElementSibling.contains($('#physique-micro-gaps')) && shown('#physique-micro-gaps') && ${gaps}.includes('Calcium')`));
+    t.check('ETA closes the Estimation card, after Δm′', await t.eval(`(() => { const rows = [...$('#physique-derived-table tbody').rows]; return rows.at(-2).cells[0].textContent === 'Δm′' && rows.at(-1).cells[0].textContent === 'ETA' && rows.at(-1).cells[1].textContent === etaText(physiqueAsHealthEntries()); })()`));
+    t.check('its Micronutrient Gaps follow the Estimation card', await t.eval(`$('#physique-derived').nextElementSibling.contains($('#physique-micro-gaps')) && shown('#physique-micro-gaps') && ${gaps}.includes('Calcium')`));
     await t.shot('log');
     await t.eval(`($('#physique-micro-gaps').scrollIntoView({ block: 'center' }), true)`); await sleep(300);
     await t.shot('log-gaps');
@@ -411,10 +412,13 @@ const GROUPS = {
     await t.click('#micronutrients-range button:last-child'); await t.shot('micronutrients');
     t.check('its ranges work', await t.eval(`$('#micronutrients-range button:last-child').matches('.btn-primary') && $('#micronutrients-body').rows.length > 5`));
     await t.open(''); await t.loaded();
-    t.check('the home page shows it', await t.eval(`$('#today-status-m-value').textContent.includes('82.4') && $('#today-status-bmr-value')?.textContent !== '—'`));
-    const massRows = await t.eval(`['m', 'mbar', 'changed-mass', 'bmi'].map((id) => { const el = $('#today-status-' + id + '-value'); return el.previousElementSibling.textContent + ' ' + el.textContent; }).join(' | ')`);
+    t.check('the home page shows it', await t.eval(`$('#today-status-bmr-value').textContent !== '—'`));
     await t.eval(`(openPhysiqueForm(todaysPhysiqueDay()), true)`); await sleep(500);
-    const summaryRows = await t.eval(`[...$('#physique-derived-table tbody').rows].slice(0, 4).map((r) => { const [name, amount, desire, , unit] = [...r.cells].map((c) => c.textContent); return name + ' ' + (amount && desire ? amount + ' / ' + desire + ' ' + unit : '—'); }).join(' | ')`);
+    // Three earlier days of 71.5 and today's 70.8, as typed.
+    const dayRows = await t.eval(`(() => { const box = physiqueField('body-mass'), was = box.value, kept = physiqueDatedAscending;
+      physiqueDatedAscending = () => [3, 2, 1].map((n) => ({ date: isoFromDate(daysAfter(new Date(), -n)), bodyMass: 71.5 })); box.value = '70.8';
+      try { updatePhysiqueSleepDeprivation(null); return [...document.querySelectorAll('#physique-mass-rows .macro-row')].map((r) => r.children[0].textContent + ' ' + r.children[2].textContent).join(' | '); }
+      finally { physiqueDatedAscending = kept; box.value = was; updatePhysiqueSleepDeprivation(null); } })()`);
     const bars = await t.eval(`(() => { const at = (text, band, tone) => { const row = rangeBar({ name: 'Pro', title: 'Protein', text, band, tone, unit: 'g' }), bar = row.children[1]; return [bar.dataset.tone, bar.style.getPropertyValue('--fill'), row.title.split(', ').at(-1)].join(); };
       const range = { min: 100, max: 200 }, exact = { min: 200, max: 200 };
       return [at('0', range, null), at('50', range, 'still-short'), at('150', range, 'income'), at('400', range, 'income'), at('210', range, 'expense'), at('200', exact, 'income'), at('50', exact, 'still-short')].join('|'); })()`);
@@ -427,7 +431,8 @@ const GROUPS = {
     t.check('and D and Δm′ are the burn so far, unjudged too', await t.eval(`(() => { openPhysiqueForm(null, { date: isoFromDate(daysAfter(new Date(), 1)) }); const kcal = (id) => Number($('#physique-' + id).textContent.replaceAll(',', '')); const cell = (id) => $('#physique-' + id); return kcal('balance') < 0 && kcal('balance') === kcal('maintenance') && kcal('mass-delta-prime') < 0 && ['balance', 'mass-delta-prime'].every((id) => !/income|expense|caution/.test(cell(id).className) && !cell(id).parentElement.lastElementChild.textContent) || console.log(kcal('balance'), kcal('maintenance')); })()`));
     t.check('and its Micronutrient Gaps list what is still missing', await t.eval(`(() => { const rows = [...document.querySelectorAll('#physique-micro-gaps .gap-row')].map((r) => r.textContent); return rows.length > 5 && rows.some((r) => /^Calcium ?0 \\//.test(r)) && !rows.some((r) => /^Biotin/.test(r)) || console.log(rows); })()`));
     await t.open(''); await t.loaded();
-    t.check('the Summary card opens with the Summary\'s own m, m̄, Δm and BMI', massRows === summaryRows && /^m 82\.4 \/ /.test(massRows) || console.log(massRows, '//', summaryRows));
+    t.check('the Log\'s Day card has m̄ ± its spread, Δm in grams and BMI', /^m̄ 71\.5 ± 0\.4 \/ [\d.]+ kg \| Δm -\d+( \/ -?\d+)? g \| BMI [\d.]+ \/ [\d.]+ kg\/m²$/.test(dayRows) || console.log(dayRows));
+    t.check('the home page\'s Estimation card has the energy balance only', await t.eval(`[...document.querySelectorAll('[data-card="status"] .widget-row > span:first-child')].map((e) => e.textContent.replace(/_.*/, '')).join()`) === 'BMR,M,D,Δm′,ETA');
     await t.open(''); await t.loaded(); await t.shot('home-status');
     // Two days before the window of 7, three of 71.5 in it, and today's 70.8.
     t.check('its ± is the standard deviation, today included', await t.eval(`(() => {
@@ -1500,7 +1505,7 @@ const GROUPS = {
     t.check('days before the change keep their targets', JSON.stringify(now[0].slice(0, 30)) === JSON.stringify(was[0].slice(0, 30)) && now[1].slice(0, 30).every(([balance, , { word }], i) => balance === was[1][i][0] && word === was[1][i][2].word) || console.log(now[1][0], was[1][0]));
     t.check('the start day has the new phase\'s', now[1][30][0] === 0 && now[1][30][2].isTarget && !now[1][29][2].isTarget || console.log(now[1][30]));
     t.check('Caloric Intake\'s legend names no single phase', await t.eval(`(() => { $('#health-intake-chart').scrollIntoView(); return true; })()`) && await t.until(`/Desired Intake/.test($('#health-intake-chart').closest('.card, .chart-card, section, div').parentElement.innerText)`).then(() => true));
-    const summary = async (date) => { await t.open(`log/${date}/`); await t.loaded(); await t.until(`shown('#physique-derived')`); await sleep(400); return t.eval(`$('#physique-derived').innerText`); };
+    const summary = async (date) => { await t.open(`log/${date}/`); await t.loaded(); await t.until(`shown('#physique-derived')`); await sleep(400); return t.eval(`$('#physique-mass-rows').innerText + '\\n' + $('#physique-derived').innerText`); };
     const [oldDay, newDay] = [await summary(d20), await summary(d5)];
     const etaOf = (date) => t.eval(`(openPhysiqueForm(allPhysiqueEntries.find((p) => p.date === '${date}') ?? null, { date: '${date}' }), $('#physique-eta').textContent)`);
     const [oldEta, todayEta] = [await etaOf(d20), await etaOf(today)];
@@ -1846,7 +1851,6 @@ const GROUPS = {
     const nothing = `['calc', 'activity'].map((id) => { const box = $('#physique-' + id + '-breakdown'); const total = box.querySelector('.calc-breakdown-total'); return [box.checkVisibility(), box.querySelectorAll('tbody tr').length, [...total.cells].map((c) => c.textContent).join(' ').trim(), box.querySelectorAll('.macro-bar').length].join(); }).join('|')`;
     t.check('both cards show with nothing logged, at 0 against the ranges known without a body mass', await t.eval(nothing) === 'true,2,Total  0 0 0 0 0 0,6|true,2,Total    0 0,1' || console.log(await t.eval(nothing)));
     t.check('and drawing them writes nothing into the form', await t.eval(`['breakdown', 'calories-in', 'protein-in', 'tef'].every((id) => physiqueField(id).value === '')`));
-    t.check('with no food, the Summary has TEI and TEF at 0, unjudged', await t.eval(`['tei', 'tef-derived'].map((id) => { const c = $('#physique-' + id); return [c.textContent, /income|expense|caution/.test(c.className), c.parentElement.cells[2].textContent === c.parentElement.cells[3].textContent, c.parentElement.lastElementChild.textContent].join(); }).join('|')`) === '0,false,true,|0,false,true,');
     const grown = [await lines('consumption', 1), await lines('workout', 1)];
     for (const id of ['consumption', 'workout']) for (const n of [1, 3, 20, 2, 0]) {
       await t.eval(`(physiqueField('${id}').value = Array(${n}).fill('100g rice').join('\\n'), true)`); grown.push(await lines(id, n + 1));
