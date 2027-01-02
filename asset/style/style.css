@@ -1767,10 +1767,20 @@ th.sortable:hover {
     margin-top: var(--space-s);
 }
 
-/* Summary alone, the other three stacked beside it, as tall. */
+/* Summary alone, the other three stacked beside it, as tall. Each column is half the line, however
+   long its figures are. */
 .today-glance-cards {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
+}
+
+/* Figures too long for the column take the bars' room first, then wrap. */
+.today-glance-cards .macro-bars {
+    grid-template-columns: auto minmax(1rem, 1fr) auto;
+}
+
+.today-glance-cards .macro-row > span:last-child {
+    white-space: normal;
 }
 
 /* The body mass over Progress's bars (renderBodyMassSpark): the charts' own colours. */
@@ -1815,7 +1825,7 @@ th.sortable:hover {
 
 /* What Display leaves alone on its line. */
 .today-glance-cards.is-single {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 /* Spare height goes between the stacked cards, not inside them. */
@@ -2905,18 +2915,24 @@ html.section-pages[data-page="hub"] .page-tiles {
     }
 }
 
-@media (max-width: 420px) {
-    .cards {
+/* Half this width can't fit the Sleep card's Window: one column, by each card's own order (display.js). */
+@media (max-width: 560px) {
+    .today-glance-cards {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* One column, by each card's own order (display.js). */
     .today-glance-stack {
         display: contents;
     }
 
     .today-glance-cards .card {
         order: var(--card-order);
+    }
+}
+
+@media (max-width: 420px) {
+    .cards {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     /* Half this width can't fit a date picker: one field per line. */
