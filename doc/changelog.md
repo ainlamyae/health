@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.23.19 | test: cover the Range rows and the heartbeat line |
+| (this commit) | 13.23.20 | chore(cache): raise the file version to 87 |
+| `d36c034` | 13.23.19 | test: cover the Range rows and the heartbeat line |
 | `f29295b` | 13.23.18 | style(meal): remove the number from the meal cards |
 | `62990bc` | 13.23.17 | fix(motion): keep a short heartbeat line from failing |
 | `7505204` | 13.23.16 | fix(log): fit the day's figures on a phone without scrolling |

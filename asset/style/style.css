@@ -2264,11 +2264,6 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     display: contents;
 }
 
-/* Range rows, cards and card grids: one gap below only. */
-.pagination.panel-range,
-.body-mass-projection-wrap.page-rotation-card,
-#instruction-groups-card,
-.panel-header + .card {
 /* Every Range row is one line: close together, and on a phone the buttons take only the room that
    is left. */
 .pagination.panel-range {
@@ -2293,6 +2288,11 @@ input[type="time"]::-webkit-datetime-edit-fields-wrapper {
     }
 }
 
+/* Range rows, cards and card grids: one gap below only. */
+.pagination.panel-range,
+.body-mass-projection-wrap.page-rotation-card,
+#instruction-groups-card,
+.panel-header + .card {
     margin: 0 0 var(--space-s);
 }
 
