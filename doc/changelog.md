@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.17.9 | chore(cache): raise the file version to 84 |
+| (this commit) | 13.17.10 | fix(serve): keep the browser from storing local files |
+| `494755b` | 13.17.9 | chore(cache): raise the file version to 84 |
 | `c20086e` | 13.17.8 | style(chart): round the bars and the donut slices |
 | `3ed67a4` | 13.17.7 | style(chart): remove the grid lines and flatten the dates |
 | `bda62a2` | 13.17.6 | chore(cache): raise the file version to 83 |
