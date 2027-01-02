@@ -414,6 +414,10 @@ function readFormulaInputs() {
     }
   }
 
+  if (withFormulaOverrides(preview, () => maintenanceLossBelowHealthy(formulaLossKg(), bodyMassKg))) {
+    invalid.push('Δm (weekly change, 0 or above while m̄ is under m_des)');
+  }
+
   // A box this mode computes isn't missing when blank.
   const computed = computedIdsForMode(mode);
   const einIsTyped = !computed.includes('formula-ein');

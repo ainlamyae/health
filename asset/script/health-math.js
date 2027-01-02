@@ -748,9 +748,20 @@ function leanGainWeeklyPct() {
 // Recomposition's band centre: m̄ when the goal was saved (Plan writes it).
 const RECOMPOSITION_MASS_KEY = 'RECOMPOSITION_MASS_KG';
 
-// The balance goals' weekly kg as typed in Plan (+ a loss, − a gain), used as it is. Unset, the
-// correction below.
+// The balance goals' weekly kg as typed in Plan (+ a loss, − a gain). Unset, the correction below.
 const BALANCE_RATE_KEY = 'BALANCE_WEEKLY_KG';
+
+// Maintenance never loses from under the healthy mass: that would cut intake away from the target.
+function maintenanceLossBelowHealthy(weeklyKg, bodyMassKg) {
+  return bodyMassGoal() === 'maintenance' && weeklyKg > 0 && bodyMassKg !== null
+    && bodyMassKg < getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+}
+
+// The typed rate in force at a body mass, or null for the goal's own correction.
+function typedBalanceRateKg(bodyMassKg) {
+  const typedKg = getSetting(BALANCE_RATE_KEY, null);
+  return typedKg === null || maintenanceLossBelowHealthy(typedKg, bodyMassKg) ? null : typedKg;
+}
 
 // The balance goals' own correction at the band's edge, kcal/day; above the intake tolerance, so
 // a steady bias inside it still settles inside the band.
@@ -775,7 +786,7 @@ function maintenanceBand(bodyMassKg) {
 
 // The weekly kg AT a body mass (positive a loss, negative a gain), by goal:
 //   Fat loss       WEEKLY_FAT_LOSS_KG, or the pinned % of that mass
-//   balance goals  BALANCE_WEEKLY_KG, or MAINTENANCE_CORRECTION_KCAL_MAX × clamp((m − centre) / swing, ±1)
+//   balance goals  BALANCE_WEEKLY_KG (typedBalanceRateKg), or MAINTENANCE_CORRECTION_KCAL_MAX × clamp((m − centre) / swing, ±1)
 //   Lean gain      −LEAN_GAIN_WEEKLY_PCT of that mass
 function weeklyFatLossKgAt(bodyMassKg) {
   const goal = bodyMassGoal();
@@ -784,7 +795,7 @@ function weeklyFatLossKgAt(bodyMassKg) {
     const pct = pinnedWeeklyFatLossPct();
     return pct !== null && bodyMassKg !== null ? weeklyFatLossKgFromPct(pct, bodyMassKg) : getSetting('WEEKLY_FAT_LOSS_KG', null);
   }
-  const typedKg = getSetting(BALANCE_RATE_KEY, null);
+  const typedKg = typedBalanceRateKg(bodyMassKg);
   if (typedKg !== null) return typedKg;
   const band = bodyMassKg === null ? null : maintenanceBand(bodyMassKg);
   if (band === null) return 0;

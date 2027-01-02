@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.23.2 | fix(energy): show AEE and TEF as negative across the app |
+| (this commit) | 13.23.3 | fix(plan): never cut intake below the healthy mass on Maintenance |
+| `e6480c3` | 13.23.2 | fix(energy): show AEE and TEF as negative across the app |
 | `7e103fe` | 13.23.1 | fix(plan): sign the changes and the energy figures |
 | `827907e` | **13.23.0** | feat(micronutrient): pick a single day in the Range card |
 | `2c5aae5` | **13.22.0** | feat(form): mark unsaved fields in yellow |

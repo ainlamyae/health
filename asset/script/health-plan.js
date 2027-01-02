@@ -122,7 +122,9 @@ function loadRateFields() {
   const field = FORMULA_FIELDS.find(({ key }) => key === 'WEEKLY_FAT_LOSS_KG');
   // A balance goal's Δm is blank until one is typed; its own correction then shows in gray.
   const box = document.getElementById(field.inputId);
-  box.value = isBalancePlanGoal() ? signedText(flipSign(getSetting(BALANCE_RATE_KEY, null))) : formulaFieldValue(field);
+  const massKg = formulaBodyMassKg();
+  box.value = isBalancePlanGoal()
+    ? withFormulaOverrides(planGoalOverrides(massKg), () => signedText(flipSign(typedBalanceRateKg(massKg)))) : formulaFieldValue(field);
   box.placeholder = '';
   const pctBox = document.getElementById('formula-weekly-loss-pct');
   pctBox.placeholder = '';
