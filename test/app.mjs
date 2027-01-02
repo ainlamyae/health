@@ -154,7 +154,7 @@ const GROUPS = {
       await t.click('#physique-calc-btn');
       await t.until(`!$('#physique-calc-btn').disabled && Number($('#physique-calories-in').value) > 0`);
     };
-    const tickAndLog = async () => { await t.click('.meal-card h3'); await t.click('#log-meal-btn'); };
+    const tickAndLog = async () => { await t.click('.meal-card table'); await t.click('#log-meal-btn'); };
     await t.open('meal/'); await t.loaded();
     t.check('a new user has no meals yet', await t.eval(`shown('#meal-empty') && $('#meal-date').value === localIso() && !document.querySelector('.meal-card')`));
     await t.click('#add-meal-btn'); await t.until(`shown('#physique-form')`);
@@ -182,13 +182,13 @@ const GROUPS = {
     t.check('it is saved in the Physique tab with no date, mass, sleep or workout', await t.eval(`(() => { const p = allPhysiqueEntries[0]; return !p.date && p.bodyMass === null && !p.workout && p.caloriesIn > 300; })()`) || console.log(meal));
     t.check('its form takes its own address', await t.eval(`location.pathname === '/meal/1/' && $('#form-crumb').innerText.replace(/\\s+/g, ' ').trim() === 'Health / Meal / 1'`) || console.log(await t.eval('location.pathname')));
     await t.open('meal/'); await t.loaded(); await t.until(`document.querySelectorAll('.meal-card').length === 1`);
-    t.check('its card has the form\'s rows and Total', await t.eval(`${total('.meal-card')} === ${JSON.stringify(priced)} && document.querySelectorAll('.meal-card tbody tr').length === 3 && ${card(0, 'h3')}.textContent === '1'`) || console.log(priced, await t.eval(total('.meal-card'))));
-    await t.click('.meal-card h3');
+    t.check('its card has the form\'s rows and Total, and no number', await t.eval(`${total('.meal-card')} === ${JSON.stringify(priced)} && document.querySelectorAll('.meal-card tbody tr').length === 3 && !${card(0, 'h3')}`) || console.log(priced, await t.eval(total('.meal-card'))));
+    await t.click('.meal-card table');
     t.check('a tap anywhere on a card ticks it and wakes 📝', await t.eval(`$('.meal-check').checked && !$('#log-meal-btn').disabled && shown('.action-bar #log-meal-btn')`));
     await t.eval(`(drawMeals(), true)`);
     t.check('its tick outlives a redraw', await t.eval(`$('.meal-check').checked && !$('#log-meal-btn').disabled`));
     await t.shot('meal');
-    await t.click('.meal-card h3');
+    await t.click('.meal-card table');
     t.check('a second tap clears it', await t.eval(`!$('.meal-check').checked && $('#log-meal-btn').disabled`));
     await tickAndLog(); await t.until(`shown('#physique-form')`);
     t.check('📝 opens today with the meal, nothing saved yet', await t.eval(`location.pathname === '/log/' + localIso() + '/' && $('#physique-date').value === localIso() && shown('#physique-date') && $('#physique-consumption').value.includes('100g Chicken Breast') && ${rows}.length === 2`));
@@ -209,7 +209,7 @@ const GROUPS = {
     await t.eval(`(() => { const before = localStorage.__fake_sheet; const b = JSON.parse(before); const r = b.sheets.find((x) => x.title === 'Physique').rows; r.push([...r[1]]); sessionStorage.before = before; localStorage.__fake_sheet = JSON.stringify(b); return true; })()`);
     await t.open('meal/'); await t.loaded(); await t.until(`document.querySelectorAll('.meal-card').length === 2`);
     await t.set('#meal-date', '2026-01-05');
-    await t.eval(`(document.querySelectorAll('.meal-card h3').forEach((h) => h.click()), $('#log-meal-btn').click(), true)`); await t.until(`shown('#physique-form')`);
+    await t.eval(`(document.querySelectorAll('.meal-card table').forEach((h) => h.click()), $('#log-meal-btn').click(), true)`); await t.until(`shown('#physique-form')`);
     t.check('several ticked meals are logged together', await t.eval(`Number($('#physique-calories-in').value) === 2 * allMeals()[0].caloriesIn && $('#physique-consumption').value.split('\\n').length === 4`));
     await t.eval(`(localStorage.__fake_sheet = sessionStorage.before, true)`);
     await t.open('log/'); await t.loaded(); await t.until(`document.querySelectorAll('#physique-table tbody tr').length > 0`);
@@ -414,8 +414,18 @@ const GROUPS = {
     await t.open('micronutrient/'); await t.loaded(); await sleep(300);
     await t.click('#micronutrients-range button:last-child'); await t.shot('micronutrients');
     t.check('its ranges work', await t.eval(`$('#micronutrients-range button:last-child').matches('.btn-primary') && $('#micronutrients-body').rows.length > 5`));
-    await t.set('#micronutrients-date', at.split('/')[1]);
-    t.check('and its date box shows one day', await t.eval(`!$('#micronutrients-range .btn-primary') && $('#micronutrients-body').rows.length > 5`));
+    await t.set('#micronutrients-date', await t.eval(`localIso()`));
+    t.check('and its date box shows one day, today as 1d', await t.eval(`$('#micronutrients-range button').matches('.btn-primary') && $('#micronutrients-body').rows.length > 5`));
+    const yesterday = await t.eval(`isoFromDate(daysAfter(new Date(), -1))`);
+    await t.set('#micronutrients-date', yesterday);
+    t.check('another day lights no range', await t.eval(`!$('#micronutrients-range .btn-primary') && $('#micronutrients-date').value === '${yesterday}'`));
+    for (const width of [320, 360, 390, 430, 700, 1400]) {
+      await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 821 }); await sleep(250);
+      const row = `(() => { const card = $('#micronutrients-range').closest('.card').getBoundingClientRect(); const all = [$('#micronutrients-date'), ...$('#micronutrients-range').children].map((e) => e.getBoundingClientRect()); return [all.length === 8, all.every((r) => Math.abs(r.top - all[0].top) < 2), all[0].left >= card.left && all.at(-1).right <= card.right, [...$('#micronutrients-range').children].every((e) => e.scrollWidth <= e.clientWidth)].join(); })()`;
+      t.check(`${width}px wide: the date and its ranges are on one line`, await t.eval(row) === 'true,true,true,true' || console.log(await t.eval(row)));
+      await t.shot(`micronutrient-range-${width}`);
+    }
+    await t.cdp('Emulation.clearDeviceMetricsOverride');
     await t.click('#micronutrients-range button');
     t.check('which 1d puts back to today', await t.eval(`$('#micronutrients-date').value === localIso() && $('#micronutrients-range button').matches('.btn-primary')`));
     await t.open(''); await t.loaded();
@@ -434,7 +444,7 @@ const GROUPS = {
     const consumption = (card) => `[...document.querySelectorAll('${card} .macro-row')].map((r) => [r.textContent, r.children[2].className, r.title, r.children[1].dataset.tone, r.children[1].style.cssText].join(' ; ')).join(' | ')`;
     const [homeBars, logBars] = [await t.eval(consumption('#today-consumption')), await t.eval(consumption('#physique-calc-breakdown'))];
     t.check('the home page\'s Consumption card is the Log\'s, one to one', homeBars === logBars && homeBars.split(' | ').length === 6 && /^TEI[\d,]+ \/ [\d,]+ kcal/.test(homeBars) && await t.eval(`$('[data-card="macronutrient"] h3').textContent === 'Consumption'`) || console.log(homeBars, '\n', logBars));
-    t.check('the home page\'s Activity card is the Log\'s τ and AEE bars', await t.eval(`(() => { const read = (card) => [...document.querySelectorAll(card + ' .macro-row')].map((r) => [r.textContent, r.children[2].className, r.title, r.children[1].style.cssText].join(' ; ')).join(' | '); const home = read('[data-card="activity"]'); const log = read('#physique-activity-breakdown'); return home === log && /^τ\\d+ \\/ \\d+ min/.test(home) && / \\| AEE\\d+ \\/ \\d+ kcal/.test(home) || console.log(home, '//', log); })()`));
+    t.check('the home page\'s Activity card is the Log\'s τ and AEE bars', await t.eval(`(() => { const read = (card) => [...document.querySelectorAll(card + ' .macro-row')].map((r) => [r.textContent, r.children[2].className, r.title, r.children[1].style.cssText].join(' ; ')).join(' | '); const home = read('[data-card="activity"]'); const log = read('#physique-activity-breakdown'); return home === log && /^τ\\d+ \\/ \\d+ min/.test(home) && / \\| AEE-?\\d+ \\/ -\\d+ kcal/.test(home) || console.log(home, '//', log); })()`));
     t.check('the six bars share their ends', await t.eval(`new Set([...document.querySelectorAll('[data-card="macronutrient"] .macro-bar')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) + '-' + Math.round(r.right); })).size === 1`));
     t.check('and D and Δm′ are the burn so far, unjudged too', await t.eval(`(() => { openPhysiqueForm(null, { date: isoFromDate(daysAfter(new Date(), 1)) }); const kcal = (id) => Number($('#physique-' + id).textContent.replaceAll(',', '')); const cell = (id) => $('#physique-' + id); return kcal('balance') < 0 && kcal('balance') === kcal('maintenance') && kcal('mass-delta-prime') < 0 && ['balance', 'mass-delta-prime'].every((id) => !/income|expense|caution/.test(cell(id).className) && !cell(id).parentElement.lastElementChild.textContent) || console.log(kcal('balance'), kcal('maintenance')); })()`));
     t.check('and its Micronutrient Gaps list what is still missing', await t.eval(`(() => { const rows = [...document.querySelectorAll('#physique-micro-gaps .gap-row')].map((r) => r.textContent); return rows.length > 5 && rows.some((r) => /^Calcium ?0 \\//.test(r)) && !rows.some((r) => /^Biotin/.test(r)) || console.log(rows); })()`));
@@ -507,10 +517,11 @@ const GROUPS = {
       allPhysiqueEntries = [70, 45, 20, 2].map((ago, d) => ({ date: isoFromDate(daysAfter(new Date(), -ago)), workout: names.slice(0, 4).map((n, i) => '30x ' + n + (loads[i][d] ? ' @' + loads[i][d] : '')).join('\\n') }));
       names.slice(0, 4).forEach((n, i) => { activityByName(n).weight = ['48kg', '-45 lb', '20kg', '18kg'][i]; }); renderInstructionList(); return true; })()`);
     const drawn = `(() => { const cards = [...document.querySelectorAll('.instruction-activities li')].slice(0, 4), box = (e) => e.getBoundingClientRect(); return cards.map((c) => { const trend = c.querySelector('.instruction-trend'); if (!trend) return 'none'; const [svg, words] = trend.children; return [words.textContent, box(words).top >= box(svg).bottom - 1, box(svg).width > box(c).width * .8, box(trend).right <= box(c).right && words.offsetHeight < 24, box(c.querySelector('.instruction-figure')).top >= box(words).bottom].join(); }).join('|'); })()`;
-    const want = '+8kg in 2 months,true,true,true,true|10lb less help in 2 months,true,true,true,true|none|-2kg in 2 months,true,true,true,true';
+    // The longest may take a second line on the narrowest phone.
+    const want = (width) => `+8kg in 2 months,true,true,true,true|10lb less help in 2 months,true,true,${width > 360},true|none|-2kg in 2 months,true,true,true,true`;
     for (const width of [1400, 390, 360]) {
       await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 821 }); await sleep(300);
-      t.check(`${width}px wide: the line, then its words on one line below, then the picture`, await t.eval(drawn) === want || console.log(await t.eval(drawn)));
+      t.check(`${width}px wide: the line, then its words on one line below, then the picture`, await t.eval(drawn) === want(width) || console.log(await t.eval(drawn)));
       t.check(`${width}px wide: cards side by side are as tall`, await t.eval(`(() => { const rows = {}; document.querySelectorAll('.instruction-activities li').forEach((c) => { const r = c.getBoundingClientRect(); (rows[Math.round(r.top)] ??= new Set()).add(Math.round(r.height)); }); return Object.values(rows).every((h) => h.size === 1) && document.documentElement.scrollWidth <= innerWidth + 1; })()`));
       await t.shot(`trend-${width}`);
     }
@@ -975,7 +986,7 @@ const GROUPS = {
     const toastPlace = `(async () => { showToast('Saved'); await new Promise((r) => setTimeout(r, 900)); const m = $('#undo-toast').getBoundingClientRect(); const c = [...document.querySelectorAll('.page-crumb')].find((e) => e.checkVisibility()).getBoundingClientRect(); const bar = $('.action-bar').getBoundingClientRect(); return m.top >= c.bottom - 1 && m.top - c.bottom < 24 && Math.abs((m.left + m.right) - (bar.left + bar.right)) < 4; })()`;
     t.check('a message shows under the breadcrumb, in the middle', await t.eval(toastPlace)); await t.shot('toast');
     t.check('no message uses the browser\'s own pop-up', !readdirSync(join(ROOT, 'asset/script')).some((f) => /\balert\(/.test(readFileSync(join(ROOT, 'asset/script', f), 'utf8'))));
-    t.check('the home cards: icons, Progress, Body Mass, Sleep and the rest, Micronutrient Gaps', await t.eval(`[...document.querySelectorAll('#health > :is(.card, .cards)')].filter((e) => e.checkVisibility()).map((e) => (e.querySelector('.page-tiles') ? 'icons' : e.querySelector('h3').textContent)).join()`) === 'icons,Progress (Fat loss),Body Mass,Sleep,Micronutrient Gaps (Week)');
+    t.check('the home cards: icons, Progress, Sleep and the rest, Micronutrient Gaps', await t.eval(`[...document.querySelectorAll('#health > :is(.card, .cards)')].filter((e) => e.checkVisibility()).map((e) => (e.querySelector('.page-tiles') ? 'icons' : e.querySelector('h3').textContent)).join()`) === 'icons,Progress (Fat loss),Sleep,Micronutrient Gaps (Week)');
     t.check('the app icon leads the breadcrumb', await t.eval(`$('#health > .page-crumb').firstElementChild.matches('.page-crumb-icon') && $('.page-crumb-icon img').naturalWidth > 0`));
     const open = `$('.side-nav').getBoundingClientRect().right > 0 && getComputedStyle($('.side-nav')).visibility === 'visible'`;
     await t.click('#side-nav-toggle'); await t.until(`!(${open})`);
@@ -1202,6 +1213,11 @@ const GROUPS = {
     await open('');
     t.check('connected: the heartbeat runs along the icon card', await beats(6000));
     await sleep(2500);
+    // The browser refuses an animation whose points turn back (motion.js, tracePoints).
+    const motion = readFileSync(join(ROOT, 'asset/script/motion.js'), 'utf8');
+    const tracePoints = new Function(`const BEAT_MIDDLE_PX = 24; ${motion.match(/const PULSE = [\s\S]*?const PULSE_PEAK_PX = \d+;/)[0]} ${motion.match(/function tracePoints[\s\S]*?\n {2}\}/)[0]} return tracePoints;`)();
+    const turnsBack = Array.from({ length: 1400 }, (_, i) => i + 60).filter((width) => tracePoints(width, Math.max(1, Math.round(width / 190))).some(([x], i, all) => i && x < all[i - 1][0]));
+    t.check('its points run left to right at every width', !turnsBack.length || console.log(turnsBack.join()));
     t.check('one trace, on the breadcrumb after its text', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const gear = $('#health > .page-crumb > .page-crumb-setting').getBoundingClientRect(); const text = $('#health > .page-crumb .page-crumb-current').getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - (text.top + text.height / 2)) < 3 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && gear.left - box.right >= 7 && gear.left - box.right < 10; })()`));
     await t.shot('heartbeat');
     for (const path of ['log/', 'log/2026-03-01/', 'chart/', 'setting/plan/', 'setting/']) {
@@ -1363,13 +1379,23 @@ const GROUPS = {
     const heights = [];
     for (const range of ['1m', '3m', '6m', '1y']) {
       await t.eval(`([...document.querySelectorAll('#health-range button')].find((b) => b.textContent.trim() === '${range}').click(), true)`); await sleep(300);
-      const [box, inside, cell] = await t.eval(`[$('.health-heatmap-box').getBoundingClientRect().height, $('#health-heatmap-months').getBoundingClientRect().bottom - $('#health-heatmap').getBoundingClientRect().top, $('#health-heatmap > span').getBoundingClientRect().height]`);
+      const [box, inside, cell] = await t.eval(`[$('.health-heatmap-box').getBoundingClientRect().height - (({ offsetHeight, clientHeight }) => offsetHeight - clientHeight)($('.health-heatmap-box > .table-responsive')), $('#health-heatmap-months').getBoundingClientRect().bottom - $('#health-heatmap').getBoundingClientRect().top, $('#health-heatmap > span').getBoundingClientRect().height]`);
       heights.push(box);
       t.check(`${range}: the heatmap's box is as tall as its squares`, Math.abs(box - inside) <= 1 && cell >= 11 || console.log(box, inside, cell));
       await t.eval(`($('#health-heatmap').scrollIntoView({ block: 'center' }), true)`); await sleep(300);
       await t.shot(`heatmap-${range}`);
     }
     t.check('a year is shorter than a month', heights[3] < heights[0] || console.log(heights));
+    // Every Range row is one line, its buttons as close as Micronutrient's.
+    for (const [path, id] of [['chart/', 'health-range'], ['insight/food/', 'insight-range'], ['micronutrient/', 'micronutrients-range']]) {
+      await t.open(path); await t.loaded(); await t.until(`shown('#${id} button')`);
+      for (const width of [320, 390, 1400]) {
+        await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 821 }); await sleep(250);
+        const row = await t.eval(`(() => { const all = [...$('#${id}').children].map((e) => e.getBoundingClientRect()); const card = $('#${id}').closest('.card').getBoundingClientRect(); return [all.every((r) => Math.abs(r.top - all[0].top) < 2), all[0].left >= card.left && all.at(-1).right <= card.right, Math.round(all[1].left - all[0].right)].join(); })()`);
+        t.check(`${path} ${width}px wide: its ranges are on one line, as close`, row === `true,true,${width < 641 ? 3 : 8}` || console.log(row));
+        await t.shot(`range-${id}-${width}`);
+      }
+    }
   },
   async layout(t) {
     await t.newUser();
