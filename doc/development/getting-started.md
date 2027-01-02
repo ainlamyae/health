@@ -59,7 +59,8 @@ There is no template sheet to prepare: **Create my Health sheet** builds one fro
 | `display` | Setting → Display: order, hidden pages and cards, theme; the home cards; Setting → Activity |
 | `level` | Nutrients short of their ideal: the bars and colours in the tables and on the home card |
 | `verdict` | Green, orange or red on the Estimation card and a day's form; a day with nothing logged; text contrast |
-| `progress` | The Progress card under each goal: its words, Maintenance and Recomposition's bar, BMI, the days in the band, one text size |
+| `progress` | The Progress card under each goal: its words, Maintenance and Recomposition's bar, BMI, the days in the band, one text size and one bold title |
+| `unsaved` | Every field of every page and form: yellow once changed, plain when typed back and after 💾 |
 | `profile` | Setting, and what about you Plan and DRI save |
 | `phase` | The phase history: Plan's table, each day on its own phase, what each Insight mode sends |
 | `merge` | Setting's JSON rows; the Setting, Plan and DRI pages, with Plan's paired boxes; emoji buttons at work |

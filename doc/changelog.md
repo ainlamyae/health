@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.23.5 | fix(home): keep the cards inside a narrow screen |
+| (this commit) | 13.23.6 | test: cover unsaved fields, the signs and the new home layout |
+| `04b2c9f` | 13.23.5 | fix(home): keep the cards inside a narrow screen |
 | `acd5f3d` | 13.23.4 | style(font): use Apple's font, and Inter elsewhere |
 | `9571d6b` | 13.23.3 | fix(plan): never cut intake below the healthy mass on Maintenance |
 | `e6480c3` | 13.23.2 | fix(energy): show AEE and TEF as negative across the app |

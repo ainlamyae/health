@@ -130,15 +130,15 @@ const GROUPS = {
     t.check('signed out, the key zooms in and out', Math.max(...sizes) > 1.4 * Math.min(...sizes));
     const paperGlow = `getComputedStyle($('.page-tile[data-quick="paper"] .page-tile-icon')).animationName`;
     t.check('and Paper glows with it', await t.eval(paperGlow) === 'paper-glow');
-    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log,Setting');
+    t.check('a tile leads to every page and the paper', await t.eval(`[...document.querySelectorAll('.page-tile-title')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`) === 'Paper,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log');
     t.check('Today is in the bottom bar and the sidebar, and Workout is no page any more', await t.eval(`['.hub-actions', '#side-nav'].every((at) => $(at + ' [data-quick="today"]') && !/Workout/.test($(at).textContent))`));
     t.check('the footer links reach real pages', await t.eval(`Promise.all([...document.querySelectorAll('.site-footer a[href$="/"]')].map((e) => fetch(e.href))).then((r) => r.length >= 2 && r.every((x) => x.ok))`));
     t.check('the footer reads name, version, then links', await t.eval(`/^© \\d{4} ALI — Health v[\\d.]+ — Paper — Privacy$/.test($('.site-footer').innerText.replace(/\\s+/g, ' ').trim())`));
     t.check('the footer shows the version', await t.eval(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#footer-version').textContent)`));
     t.check('only Health is on the page', await t.eval(`!/finance|transaction/i.test(document.body.innerText)`));
     await t.shot('signedout');
-    t.check('Setting is green', await t.eval(`getComputedStyle($('.page-tile[data-quick="settings"]')).getPropertyValue('--tile-tint') === '#34c759'`));
-    t.check('Setting opens from its tile and the sidebar', await t.eval(`['.page-tile', '#side-nav a'].every((q) => new URL($(q + '[data-quick="settings"]').href).pathname === '/setting/')`));
+    t.check('Setting is at the right of the breadcrumb, opposite the logo', await t.eval(`(() => { const [logo, gear] = [...document.querySelectorAll('#health > .page-crumb > .page-crumb-icon')]; const c = gear.parentNode.getBoundingClientRect(), a = logo.getBoundingClientRect(), b = gear.getBoundingClientRect(); return !$('.page-tile[data-quick="settings"]') && gear.textContent === '⚙️' && gear.title === 'Setting' && Math.abs((a.left - c.left) - (c.right - b.right)) < 1 && Math.abs((a.top + a.bottom) - (b.top + b.bottom)) < 4; })()`));
+    t.check('Setting opens from it and the sidebar', await t.eval(`['.page-crumb-setting', '#side-nav a'].every((q) => new URL($(q + '[data-quick="settings"]').href).pathname === '/setting/')`));
     await t.click('.page-tile[data-route="log"]');
     t.check('a tile opens its page in place', await t.eval(`location.pathname === '/log/' && shown('#physique-table') && document.title === 'Log — Health'`));
     await t.eval('(history.back(), true)');
@@ -261,7 +261,7 @@ const GROUPS = {
     // Each bar: its name, "total / desire unit", its colour and its Total's.
     const dayBars = (id) => `(() => { const card = $('#physique-${id}-breakdown'), heads = [...card.querySelectorAll('thead th')].map((h) => h.textContent), total = card.querySelector('.calc-breakdown-total'); return [...card.querySelectorAll('.macro-row')].map((r) => [r.children[0].textContent, r.children[2].textContent, r.children[2].className, total.cells[heads.indexOf(r.children[0].textContent)].className]); })()`;
     const eaten = await t.eval(dayBars('calc'));
-    t.check('the bars have the day\'s ranges, in the colour of the Total', eaten.map((b) => b[0]).join() === 'TEI,Pro,DF,Fat,Crb,TEF' && eaten.every(([, text, tone, above]) => /^[\d,]+ \/ [\d,]+(~[\d,]+)? (kcal|g)$/.test(text) && tone && tone === above) && eaten[1][1].includes(await t.eval(`formatProteinDesiredBand(getProteinDesiredBandG(physiqueAsHealthEntries()))`)) || console.log(eaten));
+    t.check('the bars have the day\'s ranges, in the colour of the Total', eaten.map((b) => b[0]).join() === 'TEI,Pro,DF,Fat,Crb,TEF' && eaten.every(([, text, tone, above]) => /^-?[\d,]+ \/ -?[\d,]+(~[\d,]+)? (kcal|g)$/.test(text) && tone && tone === above) && eaten[1][1].includes(await t.eval(`formatProteinDesiredBand(getProteinDesiredBandG(physiqueAsHealthEntries()))`)) || console.log(eaten));
     // Each bar's mark is the Estimation card's for its colour; the home page has none.
     const marks = await t.eval(`(() => { const rows = [...document.querySelectorAll('#physique-form .macro-row')]; const want = { income: '✅', caution: '⚠️', 'too-low': '⚠️', 'still-short': '⏳', expense: '❌' };
       const of = (card, name) => [...document.querySelectorAll('#' + card + ' .macro-row')].find((r) => r.children[0].textContent === name).dataset.mark;
@@ -273,6 +273,9 @@ const GROUPS = {
     // Each line of the box against its row: text, first figure, whether they are level, and yellow on both sides.
     const level = (id) => t.eval(`(() => { const card = $('#physique-${id}').closest('.card'), lines = [...card.querySelector('.line-mirror').children], rows = [...card.querySelectorAll('tbody tr')]; const at = (e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }; const near = (a, b) => at(a).every((n, i) => Math.abs(n - at(b)[i]) < 1);
       const label = card.querySelector('.line-total'); return { lines: lines.map((l, i) => [l.textContent, rows[i].cells[1].textContent, near(l, rows[i].cells[1]), l.matches('.line-pending') && rows[i].matches('.line-pending')].join('|')), total: near(label, rows.at(-1).cells[1]), stale: label.matches('.line-pending') && rows.at(-1).matches('.line-pending'), count: rows.length === lines.length + 1, fits: $('#physique-${id}').scrollHeight <= $('#physique-${id}').clientHeight + 1, lineHeights: lines.map((l) => l.offsetHeight / 22) }; })()`);
+    const fresh = await level('consumption');
+    t.check('calculated and not saved: every line has its figures, and is yellow with the Total', fresh.lines.join() === '50g Almond|50g|true|true,100g Chicken Breast|100g|true|true,||true|false' && fresh.stale || console.log(fresh));
+    await t.eval(`(markPhysiqueSaved(null), true)`);
     const priced = await level('consumption');
     t.check('each line is level with its row, highest calories first', priced.lines.join() === '50g Almond|50g|true|false,100g Chicken Breast|100g|true|false,||true|false' && priced.total && priced.count && !priced.stale || console.log(priced));
     await t.shot('log-lines');
@@ -373,7 +376,7 @@ const GROUPS = {
     const lit = `[...document.querySelectorAll('#side-nav a.active')].map((a) => a.textContent).join()`;
     await t.open('insight/plan/'); await t.loaded(); await sleep(300);
     t.check('its title is its name alone', await t.eval(`document.title === 'Plan — Insight — Health' && $('#health > .page-crumb .page-crumb-current').textContent === 'Plan'`));
-    t.check('a view lights its own line, under its full breadcrumb', await t.eval(`${lit} === 'Plan' && $('#health > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Insight / Plan')`));
+    t.check('a view lights its own line, under its full breadcrumb', await t.eval(`${lit} === 'Plan' && $('#health > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Insight / Plan ⚙️')`));
     await t.click('#side-nav a[data-route="insight"]'); await sleep(900);
     t.check('and Insight itself from a view', await t.eval(`location.pathname === '/insight/' && ${lit} === 'Insight'`) || console.log(await t.eval(`location.pathname + ' ' + ${lit}`)));
     t.check('its six modes are icons', await t.eval(`[...document.querySelectorAll('#insight-mode-actions .page-tile')].filter((e) => e.checkVisibility() && e.matches('.icon-tile')).map((e) => [...e.querySelectorAll('.page-tile-icon, .page-tile-title')].map((x) => x.textContent).join(' ')).join()`) === '🎛️ Plan,🧘 Wellness,🥗 Food,🧬 Micronutrient,💪 Activity,📈 Pattern');
@@ -391,7 +394,7 @@ const GROUPS = {
     await t.open('log/'); await t.loaded(); await sleep(300);
     t.check('Physique\'s bottom bar has no 🧬', await t.eval(`shown('#add-physique-btn') && !/🧬/.test($('.action-bar').textContent)`));
     await t.click('#side-nav a[data-route="micronutrient"]'); await sleep(900);
-    const microPage = `location.pathname === '/micronutrient/' && document.title === 'Micronutrient — Health' && $('#health > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Micronutrient') && $('#micronutrients-body').rows.length > 5`;
+    const microPage = `location.pathname === '/micronutrient/' && document.title === 'Micronutrient — Health' && $('#health > .page-crumb').innerText.replace(/\\s+/g, ' ').trim().endsWith('Health / Micronutrient ⚙️') && $('#micronutrients-body').rows.length > 5`;
     t.check('Micronutrient is a page of its own', await t.eval(microPage));
     await t.click('.action-bar .page-action-close'); await sleep(900);
     t.check('its ❌ goes home', await t.eval(`location.pathname === '/' && shown('.page-tile')`));
@@ -411,6 +414,10 @@ const GROUPS = {
     await t.open('micronutrient/'); await t.loaded(); await sleep(300);
     await t.click('#micronutrients-range button:last-child'); await t.shot('micronutrients');
     t.check('its ranges work', await t.eval(`$('#micronutrients-range button:last-child').matches('.btn-primary') && $('#micronutrients-body').rows.length > 5`));
+    await t.set('#micronutrients-date', at.split('/')[1]);
+    t.check('and its date box shows one day', await t.eval(`!$('#micronutrients-range .btn-primary') && $('#micronutrients-body').rows.length > 5`));
+    await t.click('#micronutrients-range button');
+    t.check('which 1d puts back to today', await t.eval(`$('#micronutrients-date').value === localIso() && $('#micronutrients-range button').matches('.btn-primary')`));
     await t.open(''); await t.loaded();
     t.check('the home page shows it', await t.eval(`$('#today-status-bmr-value').textContent !== '—'`));
     await t.eval(`(openPhysiqueForm(todaysPhysiqueDay()), true)`); await sleep(500);
@@ -622,12 +629,12 @@ const GROUPS = {
     t.check('its sources are listed once, in References', await t.eval(`!shown('#reference-sources') && ![...document.querySelectorAll('#dri-calculator h3')].some((h) => h.textContent === 'Sources' && h.offsetParent)`));
     const before = await t.eval(`Number($('#formula-ein').value)`);
     await t.click('input[name="formula-solve-for"][value="EIN"]');
-    await t.set('#formula-weekly-loss', '0.1');
+    await t.set('#formula-weekly-loss', '-0.1');
     t.check('the plan recalculates: a slower loss, more to eat', await t.eval(`Number($('#formula-ein').value) > ${before}`));
     const reference = (name, end = 'amount') => t.eval(`Number($('#reference-body tr[data-nutrient="${name}"] input[data-end="${end}"]').value)`);
     t.check('DRI takes the plan\'s person, lean mass and intake', await t.eval(`document.querySelectorAll('#reference-body tr[data-nutrient]').length > 40 && $('#reference-tei').value === $('#formula-ein').value && $('#reference-body-mass').value === $('#formula-body-mass-smooth').value && Number($('#reference-lbm').value) > 40`));
     const [fat, protein, iron] = [await reference('Total lipid (fat)'), await reference('Protein'), await reference('Iron, Fe')];
-    await t.set('#formula-weekly-loss', '0.5');
+    await t.set('#formula-weekly-loss', '-0.5');
     t.check('its bands follow the plan', await reference('Total lipid (fat)') < fat && await t.eval(`$('#reference-tei').value === $('#formula-ein').value`));
     await t.set('#reference-body-mass', '95');
     t.check('a body mass typed in DRI reaches the plan', await t.eval(`$('#formula-body-mass-smooth').value === '95'`) && await reference('Protein') > protein);
@@ -910,12 +917,12 @@ const GROUPS = {
     const effect = await t.eval(`Number($('#sleep-effect').textContent)`);
     await t.click('#sleep-save-btn'); await t.until(`currentSettings.PLAN_SLEEP_HOURS === 6 || currentSettings.PLAN_SLEEP_HOURS === '6'`);
     await t.open('setting/plan/'); await t.loaded(); await sleep(400);
-    t.check('s, γ and SD saved there are Plan\'s', effect > 0 && await t.eval(`[$('#formula-plan-sleep-hours').value, $('#formula-sleep-deprivation-pct').value, $('#formula-deprivation-effect').value].join()`) === `6,4,${effect}` || console.log(effect, await t.eval(`$('#formula-deprivation-effect').value`)));
+    t.check('s, γ and SD saved there are Plan\'s', effect > 0 && await t.eval(`[$('#formula-plan-sleep-hours').value, $('#formula-sleep-deprivation-pct').value, $('#formula-deprivation-effect').value.replace('+', '')].join()`) === `6,4,${effect}` || console.log(effect, await t.eval(`$('#formula-deprivation-effect').value`)));
     await t.open('setting/activity/'); await t.loaded(); await t.until(`$('#desired-activity-kcal').value`);
-    await t.set('#desired-activity-kcal', '240');
+    await t.set('#desired-activity-kcal', '-240');
     const minutes = await t.eval(`$('#desired-activity-min').value`);
     await t.set('#desired-activity-met', '4');
-    t.check('a typed AEE sets τ, and keeps it as MET changes', Number(minutes) > 0 && await t.eval(`$('#desired-activity-kcal').value === '240' && Number($('#desired-activity-min').value) < ${minutes}`));
+    t.check('a typed AEE sets τ, and keeps it as MET changes', Number(minutes) > 0 && await t.eval(`$('#desired-activity-kcal').value === '-240' && Number($('#desired-activity-min').value) < ${minutes}`));
     const tau = await t.eval(`$('#desired-activity-min').value`);
     await t.shot('setting-activity');
     await t.click('#desired-activity-save-btn'); await t.until(`activityByName('Walk').met === 4 && Number(currentSettings.ACTIVITY_DESIRED_MIN) === ${tau}`); await sleep(500);
@@ -1195,7 +1202,7 @@ const GROUPS = {
     await open('');
     t.check('connected: the heartbeat runs along the icon card', await beats(6000));
     await sleep(2500);
-    t.check('one trace, on the breadcrumb after its text', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const card = $('.page-tiles').parentElement.getBoundingClientRect(); const text = $('#health > .page-crumb .page-crumb-current').getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - (text.top + text.height / 2)) < 3 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && Math.abs(box.right - card.right) < 2; })()`));
+    t.check('one trace, on the breadcrumb after its text', await t.eval(`(() => { const all = document.querySelectorAll('.heartbeat'); const box = all[0].getBoundingClientRect(); const gear = $('#health > .page-crumb > .page-crumb-setting').getBoundingClientRect(); const text = $('#health > .page-crumb .page-crumb-current').getBoundingClientRect(); return all.length === 1 && Math.abs(box.top + box.height / 2 - (text.top + text.height / 2)) < 3 && box.left > $('#health > .page-crumb .page-crumb-current').getBoundingClientRect().right && gear.left - box.right >= 7 && gear.left - box.right < 10; })()`));
     await t.shot('heartbeat');
     for (const path of ['log/', 'log/2026-03-01/', 'chart/', 'setting/plan/', 'setting/']) {
       await open(path);
@@ -1477,28 +1484,34 @@ const GROUPS = {
     const form = `['phase-start', 'healthy', 'activity-min', 'plan-sleep-hours', 'tef-pct', 'weekly-loss'].map((id) => $('#formula-' + id).value).join()`;
     const save = async () => { await t.eval(`($('#undo-toast-message').textContent = '', true)`); await t.click('#formula-save-btn'); await t.until(`$('#undo-toast-message').textContent && !$('#formula-save-btn').disabled`); return t.eval(`$('#undo-toast-message').textContent`); };
     const edit = (n) => t.eval(`(document.querySelectorAll('#phase-history-body tr')[${n}].querySelector('button').click(), true)`);
-    t.check('Plan opens on the saved phase, not on logged averages', await t.eval(form) === `${d40},72,60,7.5,10,0.6` || console.log(await t.eval(form)));
+    t.check('Plan opens on the saved phase, not on logged averages', await t.eval(form) === `${d40},72,60,7.5,10,-0.6` || console.log(await t.eval(form)));
     t.check('the only phase can\'t be deleted', await t.eval(`$('#phase-history-body button:last-child').disabled`));
     await t.click('#phase-add-btn');
     await t.set('#formula-phase-start', d40);
     t.check('two phases can\'t start on one day', /already starts/.test(await save()) && (await planJson()).goals.length === 1);
     await t.click('input[name="formula-goal-mode"][value="maintenance"]');
     t.check('Maintenance leaves the speed to you', await t.eval(`['weekly-loss-pct', 'weekly-loss'].every((id) => { const e = $('#formula-' + id); return shown('#formula-' + id) && !e.readOnly && !e.value && e.placeholder; }) && !shown('#formula-adapt-per-week')`));
-    await t.set('#formula-weekly-loss', '-0.2');
-    t.check('and uses exactly what is typed', await t.eval(`$('#formula-deficit').value === '-220' && +$('#formula-weekly-loss-pct').value < 0`));
-    await t.set('#formula-weekly-loss-pct', '0.5');
-    t.check('as a percentage too', await t.eval(`$('#formula-weekly-loss').value === String(weeklyFatLossKgFromPct(0.5, formulaBodyMassKg()))`));
+    await t.set('#formula-weekly-loss', '0.2');
+    t.check('and uses exactly what is typed, + a gain', await t.eval(`$('#formula-deficit').value === '+220' && +$('#formula-weekly-loss-pct').value > 0`));
+    await t.set('#formula-weekly-loss-pct', '-0.5');
+    t.check('as a percentage too', await t.eval(`$('#formula-weekly-loss').value === String(weeklyFatLossKgFromPct(-0.5, formulaBodyMassKg()))`));
+    await t.eval(`(window.healthyBefore = $('#formula-healthy').value, true)`);
+    await t.set('#formula-healthy', String(await t.eval(`formulaBodyMassKg() + 1`)));
+    t.check('but no loss under the healthy mass', await t.eval(`$('#formula-save-btn').disabled`));
+    await t.set('#formula-weekly-loss', '');
+    t.check('where blank is a surplus', await t.eval(`!$('#formula-save-btn').disabled && +$('#formula-deficit').value > 0 && +$('#formula-ein').value > 0`));
+    await t.set('#formula-healthy', await t.eval(`window.healthyBefore`));
     await t.set('#formula-weekly-loss', '0'); await t.set('#formula-phase-start', d10); await t.set('#formula-healthy', '80'); await t.set('#formula-activity-min', '30');
     await save();
     t.check('a new phase joins the history, newest first', await t.eval(table) === `${d10.slice(2)} Maintenance,${d40.slice(2)} Fat loss` && (await planJson()).goals[1].balance_weekly_kg === 0 || console.log(await t.eval(table)));
     await edit(1); await sleep(200);
-    t.check('✏️ loads the old phase as it was saved', await t.eval(form) === `${d40},72,60,7.5,10,0.6` || console.log(await t.eval(form)));
+    t.check('✏️ loads the old phase as it was saved', await t.eval(form) === `${d40},72,60,7.5,10,-0.6` || console.log(await t.eval(form)));
     await t.shot('phase-history');
-    await t.set('#formula-weekly-loss', '0.7'); await save();
+    await t.set('#formula-weekly-loss', '-0.7'); await save();
     const [older, newer] = (await planJson()).goals;
     t.check('💾 changes that phase only', older.weekly_fat_loss_kg === 0.7 && older.activity_min === 60 && newer.goal === 'maintenance' && newer.activity_min === 30 && newer.body_mass_healthy_kg === 80);
     t.check('while the app stays on today\'s', await t.eval(`bodyMassGoal() === 'maintenance' && getSetting('BODY_MASS_HEALTHY_KG') === 80`));
-    await edit(1); await t.set('#formula-weekly-loss', '0.6'); await save();
+    await edit(1); await t.set('#formula-weekly-loss', '-0.6'); await save();
 
     // Each day on its own phase.
     await t.open('chart/'); await t.loaded(); await sleep(400);
@@ -1670,10 +1683,10 @@ const GROUPS = {
     // Plan reopens as it was saved.
     const solve = `$('input[name="formula-solve-for"]:checked').value`;
     await t.open('setting/plan/'); await t.loaded(); await sleep(300);
-    t.check('a pinned % opens Plan on Weekly fat loss %', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '1' && $('input[name="formula-pin-mode"]:checked').value === 'pct'`));
+    t.check('a pinned % opens Plan on Weekly fat loss %', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '-1' && $('input[name="formula-pin-mode"]:checked').value === 'pct'`));
     await t.click('#formula-save-btn'); await t.until(`/^Saved/.test($('#undo-toast-message').textContent) && !$('#formula-save-btn').disabled`);
     await t.open('setting/plan/'); await t.loaded(); await sleep(200);
-    t.check('the % itself comes back unchanged', await t.eval(`$('#formula-weekly-loss-pct').value === '1' && getSetting('WEEKLY_FAT_LOSS_PCT', null) === 1`));
+    t.check('the % itself comes back unchanged', await t.eval(`$('#formula-weekly-loss-pct').value === '-1' && getSetting('WEEKLY_FAT_LOSS_PCT', null) === 1`));
     t.check('Solve for has no Weekly fat loss, and one saved before opens on Calories', await t.eval(`!$('input[name="formula-solve-for"][value="DELTA_M"]') && (() => { const kept = currentSettings; currentSettings = { ...kept, PLAN_SOLVE_FOR: 'DELTA_M', WEEKLY_FAT_LOSS_PCT: '' }; const mode = savedSolveFor(); currentSettings = kept; return mode; })() === 'EIN'`));
     t.check('BMR_avg is gone, and one saved before runs on the equation', await t.eval(`!$('input[value="bmr_avg"]') && !$('#formula-bmr-avg') && (() => { const kept = currentSettings; currentSettings = { ...kept, BMR_BASIS: 'bmr_avg' }; const basis = bmrBasis(); currentSettings = kept; return basis; })() === 'bmr'`));
     t.check('Lean body mass and Basal metabolic rate come before Goal', await t.eval(`[...document.querySelectorAll('.formula-choices legend')].slice(0, 3).map((e) => e.textContent).join() === 'Lean body mass,Basal metabolic rate,Goal'`));
@@ -1687,15 +1700,15 @@ const GROUPS = {
     const legends = `[...document.querySelectorAll('.formula-choices legend')].filter((e) => e.checkVisibility()).length`;
     const solves = `[...document.querySelectorAll('input[name="formula-solve-for"]')].filter((e) => e.checkVisibility()).map((e) => e.value).join()`;
     const plan = `[...['weekly-loss-pct', 'weekly-loss', 'deficit', 'ein'].map((id) => $('#formula-' + id).value)].join()`;
-    for (const [goal, word] of [['lean-gain', 'surplus'], ['maintenance', 'deficit'], ['recomposition', 'deficit'], ['fat-loss', 'deficit']]) {
+    for (const goal of ['lean-gain', 'maintenance', 'recomposition', 'fat-loss']) {
       const fat = goal === 'fat-loss';
       await t.click(`input[name="formula-goal-mode"][value="${goal}"]`); await sleep(100);
-      t.check(`${goal} shows only its own choices`, await t.eval(`${legends} === ${fat ? 6 : 5} && ${solves} === '${fat ? 'EIN,HEALTHY_MASS,TAU,FIXED_PCT' : 'EIN,TAU'}' && shown('#formula-days') === ${fat} && $('#formula-deficit').closest('label').textContent.includes('${word}')`));
+      t.check(`${goal} shows only its own choices`, await t.eval(`${legends} === ${fat ? 6 : 5} && ${solves} === '${fat ? 'EIN,HEALTHY_MASS,TAU,FIXED_PCT' : 'EIN,TAU'}' && shown('#formula-days') === ${fat}`));
       const picked = await t.eval(plan);
-      if (goal === 'lean-gain') t.check('Lean gain is 0.25% a week as a surplus', await t.eval(`$('#formula-weekly-loss-pct').value === '0.25' && +$('#formula-deficit').value > 150 && +$('#formula-ein').value > +$('#formula-maintenance').value && !$('#formula-weekly-loss-pct').matches('.formula-pct-over')`));
+      if (goal === 'lean-gain') t.check('Lean gain is 0.25% a week as a surplus', await t.eval(`$('#formula-weekly-loss-pct').value === '+0.25' && +$('#formula-deficit').value > 150 && +$('#formula-ein').value > -$('#formula-maintenance').value && !$('#formula-weekly-loss-pct').matches('.formula-pct-over')`));
       if (goal === 'recomposition') t.check('Recomposition starts at maintenance', await t.eval(`$('#formula-deficit').value === '0'`));
       const protein = `[getSetting('PROTEIN_DESIRED_G_MIN', null), getSetting('PROTEIN_DESIRED_G_MAX', null)].join()`;
-      if (fat) t.check('Fat loss comes back as it was', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '1' && +$('#formula-deficit').value > 500`));
+      if (fat) t.check('Fat loss comes back as it was', await t.eval(`${solve} === 'FIXED_PCT' && $('#formula-weekly-loss-pct').value === '-1' && +$('#formula-deficit').value < -500`));
       await t.eval(`($('#undo-toast-message').textContent = '', true)`);
       await t.click('#formula-save-btn'); await t.until(`$('#undo-toast-message').textContent && !$('#formula-save-btn').disabled`);
       const said = await t.eval(`$('#undo-toast-message').textContent`);
@@ -1714,8 +1727,8 @@ const GROUPS = {
         await t.eval(`($('#formula-protein-gain-min').scrollIntoView({ block: 'center', behavior: 'instant' }), true)`); await t.shot('dri-lean-gain');
         await t.open('setting/plan/'); await t.loaded(); await sleep(200);
         // τ ↔ AEE: type either.
-        const activity = () => t.eval(`[$('#formula-activity-min').value, $('#formula-activity-kcal').value, Math.round(+$('#formula-met').value * $('#formula-body-mass-smooth').value * $('#formula-activity-min').value * $('#formula-met-o2').value / 200)].map(Number)`);
-        await t.set('#formula-activity-kcal', '400'); await sleep(100);
+        const activity = () => t.eval(`[$('#formula-activity-min').value, -$('#formula-activity-kcal').value, Math.round(+$('#formula-met').value * $('#formula-body-mass-smooth').value * $('#formula-activity-min').value * $('#formula-met-o2').value / 200)].map(Number)`);
+        await t.set('#formula-activity-kcal', '-400'); await sleep(100);
         const [typed, aee, burn] = await activity();
         t.check('typed activity calories give the minutes', typed > 0 && aee === 400 && burn === 400 || console.log(typed, aee, burn));
         const met = await t.eval(`$('#formula-met').value`);
@@ -1728,16 +1741,16 @@ const GROUPS = {
         // f ↔ TEF: type either.
         const tefBoxes = () => t.eval(`['formula-tef-pct', 'formula-tef', 'formula-ein'].map((id) => +$('#' + id).value)`);
         const [savedShare] = await tefBoxes();
-        await t.set('#formula-tef', '300'); await sleep(100);
+        await t.set('#formula-tef', '-300'); await sleep(100);
         const [share, digest, intake] = await tefBoxes();
-        t.check('typed digestion calories give their share of the intake', digest === 300 && Math.abs(intake * share / 100 - 300) <= 0.5 || console.log(share, digest, intake));
+        t.check('typed digestion calories give their share of the intake', digest === -300 && Math.abs(intake * share / 100 - 300) <= 0.5 || console.log(share, digest, intake));
         await t.set('#formula-activity-min', '120'); await sleep(100);
         const [lower, same, more] = await tefBoxes();
-        t.check('and hold when the plan changes', same === 300 && more > intake && lower < share || console.log(lower, same, more));
+        t.check('and hold when the plan changes', same === -300 && more > intake && lower < share || console.log(lower, same, more));
         await t.set('#formula-tef-pct', String(savedShare)); await t.set('#formula-activity-min', '60'); await sleep(100);
         await t.click('input[name="formula-solve-for"][value="TAU"]'); await t.set('#formula-ein', '3000'); await sleep(100);
         t.check('solving for activity computes both boxes', await t.eval(`$('#formula-activity-kcal').readOnly && $('#formula-activity-min').readOnly`));
-        t.check('Activity solves for the surplus, not a fat loss', await t.eval(`+$('#formula-activity-min').value > 0 && $('#formula-weekly-loss-pct').value === '0.25' && Math.abs(3000 * (1 - $('#formula-tef-pct').value / 100) - $('#formula-maintenance').value - $('#formula-deficit').value) < 5`) || console.log(await t.eval(plan), await t.eval(`$('#formula-activity-min').value`)));
+        t.check('Activity solves for the surplus, not a fat loss', await t.eval(`+$('#formula-activity-min').value > 0 && $('#formula-weekly-loss-pct').value === '+0.25' && Math.abs(3000 * (1 - $('#formula-tef-pct').value / 100) + +$('#formula-maintenance').value - $('#formula-deficit').value) < 5`) || console.log(await t.eval(plan), await t.eval(`$('#formula-activity-min').value`)));
         await t.open('setting/plan/'); await t.loaded(); await sleep(200);
       }
     }
@@ -1893,9 +1906,9 @@ const GROUPS = {
     const box = (id) => `$('[data-card="${id}"]').getBoundingClientRect()`;
     const bar = `[...document.querySelectorAll('.hub-actions [data-quick]')].map((e) => e.dataset.quick).join()`;
     const own = [await t.eval(tiles), await t.eval(cards), await t.eval(bar)];
-    t.check('the app\'s own layout', own.join(' ') === 'Paper,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log,Setting progress,mass,sleep,macronutrient,activity,status,gaps today' || console.log(own));
+    t.check('the app\'s own layout', own.join(' ') === 'Paper,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log icons,progress,sleep,macronutrient,activity,status,gaps today' || console.log(own));
 
-    // Home's Body Mass card.
+    // The body mass on Home's Progress card.
     const spark = (kg, step = 7) => t.eval(`(() => { renderBodyMassSpark(${JSON.stringify(kg)}.map((amount, i) => ({ date: isoFromDate(daysAfter(new Date(), -(${JSON.stringify(kg)}.length - 1 - i) * ${step})), category: 'Body Mass', amount }))); const svg = $('#body-mass-spark'); return [svg.querySelectorAll('path').length, svg.textContent.trim() === '' && !/NaN|Infinity/.test(svg.innerHTML), svg.getBoundingClientRect().height > 40].join(); })()`);
     t.check('Body Mass: the healthy line alone before any reading, then a dot, then the line', [await spark([]), await spark([80]), await spark([82, 81, 81.5, 80, 79, 78.2])].join(' ') === '1,true,true 2,true,true 3,true,true');
     // 200 days apart: today's, 200 days ago's, and one too old to count.
@@ -1920,20 +1933,17 @@ const GROUPS = {
     await sleep(200); await t.shot('body-mass-phases');
     await spark([82, 81, 81.5, 80, 79, 78.2], 60);
     t.check('no home card has a popup text of its own', await t.eval(`!$('#health [data-card][title]')`));
-    t.check('Body Mass is right under Progress, as tall, and above Estimation', await t.eval(`${box('mass')}.top > ${box('progress')}.bottom && ${box('mass')}.top - ${box('progress')}.bottom < 20 && Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1 && ${box('status')}.top > ${box('mass')}.bottom`));
+    t.check('Progress is one card: its title, the body mass, then the bars, above Estimation', await t.eval(`(() => { const card = $('[data-card="progress"]'); const at = (s) => card.querySelector(s).getBoundingClientRect(); const chart = at('#body-mass-spark'); return !$('[data-card="mass"]') && /^Progress \\(.+\\)$/.test($('#progress-title').textContent) && at('h3').bottom <= chart.top && [...card.querySelectorAll('.body-mass-progress-meter-track, .mass-band-track')].filter((e) => e.checkVisibility()).every((e) => e.getBoundingClientRect().top >= chart.bottom) && ${box('status')}.top > ${box('progress')}.bottom; })()`));
+    t.check('with two bars under Fat loss', await t.eval(`bodyMassGoal() === 'fat-loss' && [...document.querySelectorAll('[data-card="progress"] :is(.body-mass-progress-meter-track, .mass-band-track)')].filter((e) => e.checkVisibility()).length === 2`));
     t.check('Activity is right of Sleep and above Estimation, Consumption beside them', await t.eval(`${box('sleep')}.right < ${box('activity')}.left && ${box('sleep')}.top === ${box('activity')}.top && ${box('status')}.left === ${box('activity')}.left && ${box('status')}.top > ${box('activity')}.bottom && ${box('macronutrient')}.top > ${box('sleep')}.bottom && ${box('gaps')}.top > ${box('status')}.bottom`));
-    await t.eval(`($('#body-mass-projection-eta').innerHTML = 'a<br>b<br>c', true)`);
-    await t.until(`Math.abs(${box('mass')}.height - ${box('progress')}.height) < 1`);
-    t.check('and it follows Progress when that grows', await t.eval(`${box('progress')}.height > 180`));
-    await t.eval(`($('#body-mass-projection-eta').textContent = '', true)`);
     await sleep(200); await t.shot('home-cards');
 
-    await t.click('.page-tile[data-quick="settings"]'); await t.until(`location.pathname === '/setting/' && document.readyState === 'complete'`); await t.loaded();
+    await t.click('.page-crumb-setting'); await t.until(`location.pathname === '/setting/' && document.readyState === 'complete'`); await t.loaded();
     await t.click('#setting .page-tile[data-route="display"]'); await t.until(`shown('#display-pages li')`); await sleep(500);
     const row = (list, id) => `#display-${list} li[data-id="${id}"]`;
-    t.check('Setting can\'t be hidden, and the ends don\'t move past', await t.eval(`$('${row('pages', 'settings')} input').disabled && $('#display-pages li:first-child button').disabled && $('#display-pages li:last-child button:last-child').disabled`));
+    t.check('the ends don\'t move past', await t.eval(`!$('${row('pages', 'settings')}') && $('#display-pages li:first-child button').disabled && $('#display-pages li:last-child button:last-child').disabled`));
     await t.click(`${row('pages', 'insight')} button`);
-    t.check('↑ moves a line and keeps the focus on it', await t.eval(`[...$('#display-pages').children].map((e) => e.dataset.id).join() === 'paper,chart,insight,micronutrient,activity,pantry,meal,log,settings' && document.activeElement.closest('li').dataset.id === 'insight'`));
+    t.check('↑ moves a line and keeps the focus on it', await t.eval(`[...$('#display-pages').children].map((e) => e.dataset.id).join() === 'paper,chart,insight,micronutrient,activity,pantry,meal,log' && document.activeElement.closest('li').dataset.id === 'insight'`));
     await t.click(`${row('pages', 'paper')} input`); await t.click(`${row('cards', 'sleep')} input`); await t.click(`${row('bar', 'today')} input`);
     await t.click(`${row('cards', 'gaps')} button`); await t.shot('setting-display');
     await t.click('#display-save-btn'); await t.until(`$('#undo-toast-message').textContent === 'Saved' && !$('#display-save-btn').dataset.busy`);
@@ -1941,7 +1951,7 @@ const GROUPS = {
     const json = await t.eval(`(() => { const rows = ${saved}; return rows.length === 1 && JSON.parse(rows[0][1]); })()`);
     t.check('one JSON row holds all of it', json && json.pages.hidden.join() === 'paper' && json.cards.hidden.join() === 'sleep' && json.bar.hidden.join() === 'today' || console.log(json));
     t.check('the sidebar follows at once', await t.eval(`!$('#side-nav [data-quick="paper"]') && !!$('#side-nav [data-quick="today"]')`));
-    const mine = ['Chart,Insight,Micronutrient,Activity,Pantry,Meal,Log,Setting', 'progress,mass,macronutrient,activity,gaps,status', ''].join(' ');
+    const mine = ['Chart,Insight,Micronutrient,Activity,Pantry,Meal,Log', 'icons,progress,macronutrient,activity,gaps,status', ''].join(' ');
     const home = async () => [await t.eval(tiles), await t.eval(cards), await t.eval(bar)].join(' ');
     await t.open('');
     t.check('home opens in it, before the sheet is read', await home() === mine || console.log(await home()));
@@ -1962,7 +1972,7 @@ const GROUPS = {
     await t.eval(`(window.planBodyMassKg = () => 79, window.sameDocument = true)`); await t.click('#side-nav a[data-section="setting"][data-route="plan"]'); await t.until(`shown('#formula-activity-min')`); await sleep(900);
     const inPlan = await t.eval(`['#formula-activity-min', '#formula-met', '#formula-met-o2'].map((q) => $(q).value).join() + ',200,' + $('#formula-activity-kcal').value.replace(',', '')`);
     await t.eval(`(history.back(), true)`); await t.until(`shown('#desired-activity-card')`); await sleep(900);
-    t.check('its first card has the desired activity as Plan has it', await t.eval(`${desired} === '${inPlan}' && sameDocument && $('#desired-activity-min').value === '62.6' && Number($('#desired-activity-kcal').value) > 0`) || console.log(inPlan, await t.eval(desired)));
+    t.check('its first card has the desired activity as Plan has it', await t.eval(`${desired} === '${inPlan}' && sameDocument && $('#desired-activity-min').value === '62.6' && Number($('#desired-activity-kcal').value) < 0`) || console.log(inPlan, await t.eval(desired)));
     await t.eval(`(async () => { const walk = activityByName('Walk'); openActivityForm(walk); $('#activity-met').value = '4'; const { values } = readActivityFormFields(); await saveActivityFormFields(values); closeActivityForm(); await initActivities(true); return true; })()`);
     t.check('and follows the Walk row at once', await t.eval(`$('#desired-activity-met').value === '4'`));
     await t.shot('setting-activity-desired');
@@ -2017,7 +2027,7 @@ const GROUPS = {
       }
       return bad;
     })()`) === 0);
-    t.check('a broken row, or a page it doesn\'t know, falls back', await t.eval(`(() => { applyDisplay('{oops'); const a = ${tiles}; applyDisplay(JSON.stringify({ pages: { order: ['nope', 'settings', 'chart'], hidden: ['settings', 'nope'] }, cards: 5 })); const b = ${tiles}; return a + ' ' + b; })()`) === `${own[0]} Paper,Setting,Chart,Micronutrient,Insight,Activity,Pantry,Meal,Log` && await t.eval(`displayList('pages').length === 9 && !displayList('pages').some((p) => p.hidden)`));
+    t.check('a broken row, or a page it doesn\'t know, falls back', await t.eval(`(() => { applyDisplay('{oops'); const a = ${tiles}; applyDisplay(JSON.stringify({ pages: { order: ['nope', 'settings', 'log', 'chart'], hidden: ['settings', 'nope'] }, cards: 5 })); const b = ${tiles}; return a + ' ' + b; })()`) === `${own[0]} Paper,Log,Chart,Micronutrient,Insight,Activity,Pantry,Meal` && await t.eval(`displayList('pages').length === 8 && !displayList('pages').some((p) => p.hidden)`));
 
     // Icons a row: [how many, every name on one line and inside its tile].
     const iconRow = async (width) => {
@@ -2049,7 +2059,7 @@ const GROUPS = {
     t.check('Display fits a phone', await t.eval(`document.documentElement.scrollWidth <= 390`));
     await t.open(''); await t.loaded(); t.check('and home is the app\'s own again', await home() === own.join(' '));
     await sleep(1200); // its cards have come in
-    t.check('a phone\'s one column reads in the picked order', await t.eval(`(() => { applyDisplay(JSON.stringify({ cards: { order: ['sleep', 'status', 'activity', 'macronutrient', 'progress', 'mass', 'gaps'] }, bar: { hidden: ['today'] } })); return [...document.querySelectorAll('#health [data-card]')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((e) => e.dataset.card).join(); })()`) === 'sleep,status,activity,macronutrient,progress,mass,gaps');
+    t.check('a phone\'s one column reads in the picked order', await t.eval(`(() => { applyDisplay(JSON.stringify({ cards: { order: ['sleep', 'status', 'activity', 'macronutrient', 'progress', 'gaps'] }, bar: { hidden: ['today'] } })); return [...document.querySelectorAll('#health [data-card]')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((e) => e.dataset.card).join(); })()`) === 'icons,sleep,status,activity,macronutrient,progress,gaps');
     await t.shot('home-phone-order');
     await t.eval(`(signOut(), true)`); await sleep(500);
     t.check('signing out forgets it, and 🔑 still shows', await t.eval(`!localStorage.getItem('health_display') && shown('#signin-btn')`) && await home() === own.join(' '));
@@ -2104,6 +2114,7 @@ const GROUPS = {
       t.check(`${goal}: the solid part runs between those readings`, near(got.range[0], pct(70.2)) && near(got.range[1], pct(71.2)) && !got.below && !got.above && got.inside && got.apart || console.log(got));
     }
     await bar('recomposition', [70.2, 71, 70.5]);
+    t.check('only its title is bold', await t.eval(`[...document.querySelectorAll('#body-mass-progress-meter *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && Number(getComputedStyle(e).fontWeight) > 400).map((e) => e.id).join()`) === 'progress-title');
     t.check('every text of the card is one size, that of the other cards', await t.eval(`(() => { const size = (e) => getComputedStyle(e).fontSize; const texts = [...document.querySelectorAll('#body-mass-progress-meter *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())); const sizes = new Set([...texts, document.querySelector('#today-sleep .macro-row > span')].map(size)); return (texts.length > 8 && sizes.size === 1) || [...sizes].join(); })()`).then((got) => got === true || console.log(got)));
     t.check('maintenance: one bar, recomposition its weeks under it', !(await bar('maintenance', [70, 70.5]), await t.eval(`shown('#time-progress-meter')`)) && (await bar('recomposition', [70, 70.5]), await t.eval(`shown('#time-progress-meter')`)));
     await bar('recomposition', [70.2, 71, 70.4, 71.2, 70.6, 70.5]); await t.shot('progress-recomposition');
@@ -2134,6 +2145,80 @@ const GROUPS = {
     await says('fat loss: a gain is not called lost', 'fat-loss', [80, 81, 82], /^2 kg gained \| 12 kg left/);
     await says('fat loss: before any reading', 'fat-loss', null, /^— lost \| — left \| — elapsed \| — ahead$/);
     t.check('no script errors', !t.errors.length || console.log(t.errors));
+  },
+  // Every saved field of every page and form: yellow once changed, plain when typed back and after 💾.
+  async unsaved(t) {
+    await t.newUser();
+    const yellow = (root) => t.eval(`[...document.querySelectorAll('${root} .field-pending')].filter((e) => e.checkVisibility()).map((e) => e.id || e.textContent.trim()).join()`);
+    const settle = () => sleep(60);
+    // Changes each field alone and puts it back; the ones that didn't turn yellow, or stayed so.
+    const sweep = (root) => t.eval(`(async () => {
+      const bad = []; const wait = () => new Promise((r) => setTimeout(r, 25)); const count = () => document.querySelectorAll('${root} .field-pending').length;
+      const keys = rootFields('${root.slice(1)}').filter((f) => f.checkVisibility() && !f.readOnly && !f.disabled && f.type !== 'radio' && !f.closest('.display-list') && !savedFields.get('${root.slice(1)}').exempt(f) && !f.matches('.formula-field-computed')).map(fieldKey);
+      const find = (key) => rootFields('${root.slice(1)}').find((f) => fieldKey(f) === key);
+      const put = (f, v) => { if (isTickBox(f)) { f.click(); return; } f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); };
+      if (count()) bad.push('yellow at the start: ' + count());
+      for (const key of keys) {
+        const f = find(key); const was = f.value;
+        const next = f.tagName === 'SELECT' ? [...f.options].map((o) => o.value).find((v) => v !== was) : f.type === 'time' ? '03:07' : f.type === 'date' ? '2026-01-05' : was && Number.isFinite(Number(was)) ? String(Number(was) + 1) : was ? was + 'x' : '7';
+        put(f, next); await wait();
+        const now = find(key); if (now && !(isTickBox(now) ? now.closest('label') ?? now : now).matches('.field-pending')) bad.push(key + ' not yellow');
+        if (now) put(now, was); await wait();
+        if (count()) { bad.push(key + ' leaves ' + [...document.querySelectorAll('${root} .field-pending')].map((e) => e.id || e.textContent.trim()).join('+')); }
+      }
+      return [keys.length, ...bad].join(' | ');
+    })()`);
+    const swept = async (name, root, min) => { const found = await sweep(root); t.check(`${name}: each of its fields is yellow while changed, and only then`, /^\d+$/.test(found) && Number(found) >= min || console.log(found)); };
+    const save = async (button, root) => { await t.click(button); await t.until(`!$('${button}').dataset.busy && !$('${button}').disabled && !document.querySelector('${root} .field-pending')`); };
+    const colour = (s) => t.eval(`getComputedStyle($('${s}')).backgroundColor`);
+
+    await t.open('setting/ai/'); await t.loaded(); await t.until(`shown('#setting-ai')`); await swept('AI', '#setting-ai', 5);
+    await t.set('#setting-ai input[data-key="USDA_FDC_API_KEY"]', 'k1'); await settle();
+    await sleep(400);
+    t.check('it is the yellow of the Log lines', await colour('#setting-ai input[data-key="USDA_FDC_API_KEY"]') === await t.eval(`(() => { const e = document.body.appendChild(document.createElement('i')); e.className = 'line-pending'; const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })()`)); await t.shot('unsaved-ai');
+    await save('#settings-save-btn', '#setting-ai'); t.check('AI: 💾 clears it', await yellow('#setting-ai') === '');
+
+    await t.open('setting/sleep/'); await t.loaded(); await t.until(`shown('#setting-sleep')`); await swept('Sleep', '#setting-sleep', 15);
+    await t.set('#sleep-work-bed', '22:30'); await t.click('#sleep-work-days input'); await settle(); await t.shot('unsaved-sleep');
+    await save('#sleep-save-btn', '#setting-sleep'); t.check('Sleep: 💾 clears it', await yellow('#setting-sleep') === '' && await t.eval(`$('#sleep-work-bed').value === '22:30'`));
+
+    await t.open('setting/activity/'); await t.loaded(); await t.until(`shown('#desired-activity-min')`); await swept('Desired activity', '#desired-activity-card', 3);
+    await t.set('#desired-activity-min', '77'); await settle(); await t.shot('unsaved-activity');
+    await save('#desired-activity-save-btn', '#desired-activity-card'); t.check('Desired activity: 💾 clears it', await yellow('#desired-activity-card') === '');
+
+    await t.open('setting/display/'); await t.loaded(); await t.until(`shown('#display-pages li')`); await swept('Display', '#setting-display', 1);
+    await t.click('#display-pages li:nth-child(2) button'); await t.click('#display-cards li:last-child input'); await t.click('input[name="display-theme"][value="light"]'); await settle();
+    t.check('Display: the moved lines, the ticked one and the new theme', (await t.eval(`[...document.querySelectorAll('#setting-display .field-pending')].map((e) => e.dataset.id ?? e.textContent.trim()).join()`)) === 'Light,chart,paper,gaps' || console.log(await t.eval(`[...document.querySelectorAll('#setting-display .field-pending')].map((e) => e.dataset.id ?? e.textContent.trim()).join()`)));
+    await t.shot('unsaved-display');
+    await t.click('#display-pages li:nth-child(2) button'); await t.click('#display-cards li:last-child input'); await settle(); t.check('put back, only the theme is', await yellow('#setting-display') === 'Light');
+    await save('#display-save-btn', '#setting-display');
+
+    await t.open('setting/plan/'); await t.loaded(); await sleep(400); await swept('Plan', '#health-plan-panel', 15);
+    await t.set('#formula-body-mass', '91'); await settle(); t.check('Plan: a body mass only tried out is not', await yellow('#health-plan-panel') === '' || console.log(await yellow('#health-plan-panel')));
+    await t.set('#formula-tef-pct', '11'); await t.click('input[name="formula-lbm-formula"][value="navy"]'); await settle(); await t.shot('unsaved-plan');
+    t.check('Plan: a figure with its other unit, and a pick', /formula-tef-pct/.test(await yellow('#health-plan-panel')) && await t.eval(`$('input[name="formula-lbm-formula"][value="navy"]').closest('.field-pending') !== null`));
+    await save('#formula-save-btn', '#health-plan-panel'); t.check('Plan: 💾 clears it', await t.eval(`$('#formula-tef-pct').value === '11'`));
+
+    await t.open('setting/dri/'); await t.loaded(); await sleep(300);
+    await t.set('#reference-sex', 'male'); await t.set('#reference-age', '40'); await t.set('#reference-height', '180'); await t.set('#reference-body-mass', '80');
+    await save('#reference-save-btn', '#reference-intakes-panel'); await swept('DRI', '#reference-intakes-panel', 50);
+    await t.set('#reference-body tr[data-nutrient="Calcium, Ca"] input', '1300'); await settle(); t.check('DRI: an amount in the table', await t.eval(`$('#reference-body tr[data-nutrient="Calcium, Ca"] input').matches('.field-pending') && document.querySelectorAll('#reference-body .field-pending').length === 1`)); await t.shot('unsaved-dri');
+    await save('#reference-save-btn', '#reference-intakes-panel');
+
+    await t.open('activity/add/'); await t.loaded(); await t.until(`shown('#activity-name')`); await swept('Activity form', '#activity-form', 13);
+    await t.open('pantry/add/'); await t.loaded(); await t.until(`shown('#nutrition-name')`); await swept('Pantry form', '#nutrition-form', 16);
+    await t.set('#nutrition-name', 'Test Oat'); await t.set('#nutrition-amount', '100g'); await t.set('#nutrition-calories', '380'); await t.set('#nutrition-protein', '13'); await settle(); await t.shot('unsaved-pantry');
+    t.check('Pantry form: what was typed', /nutrition-name,nutrition-amount,nutrition-calories,nutrition-protein/.test(await yellow('#nutrition-form')) || console.log(await yellow('#nutrition-form')));
+    await save('#nutrition-form button[type="submit"]', '#nutrition-form');
+    await t.open('setting/ai_json/'); await t.loaded(); await t.until(`shown('#setting-value')`); await swept('Setting form', '#setting-form', 3);
+
+    await t.open('log/add/'); await t.loaded(); await t.until(`shown('#physique-body-mass')`); await swept('Log form', '#physique-form', 4);
+    await t.set('#physique-body-mass', '80'); await t.set('#physique-consumption', '100g Test Oat'); await settle(); await t.click('#physique-calc-btn'); await t.until(`!$('#physique-calc-btn').disabled && Number($('#physique-calories-in').value) > 0`); await settle();
+    t.check('Log form: what Calculate filled in is yellow too, and so are the lines', await t.eval(`['#physique-calories-in', '#physique-protein-in', '#physique-body-mass'].every((s) => $(s).matches('.field-pending')) && document.querySelectorAll('#physique-form .line-pending').length > 0`)); await t.shot('unsaved-log');
+    await t.click('#physique-form button[type="submit"]'); await t.until(`!$('#physique-form button[type="submit"]').dataset.busy && !document.querySelector('#physique-form :is(.field-pending, .line-pending)')`);
+    t.check('Log form: 💾 clears them all', await t.eval(`${sheet('Physique')}.length > 0`));
+    // 404 is how an address without a file opens, here and on GitHub Pages.
+    const errors = t.errors.filter((e) => !/404/.test(e)); t.check('no errors', !errors.length || console.log(errors));
   },
   async menu(t) {
     await t.newUser();
