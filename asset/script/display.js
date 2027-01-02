@@ -67,7 +67,8 @@ function orderHomeEntries(entries) {
 }
 
 // --- The home page's cards. Wide ones take a line; those between them share one in two
-// columns: Summary (as tall as the rest together) beside the others, else turn about.
+// columns: Activity and Estimation beside the others, else turn about.
+const HOME_SIDE_CARDS = ['activity', 'status'];
 function layoutHomeCards() {
   const group = document.getElementById('health');
   const list = displayList('cards');
@@ -79,9 +80,10 @@ function layoutHomeCards() {
     if (!run.length) return;
     const grid = document.createElement('div');
     grid.className = 'cards today-glance-cards';
-    const others = run.filter(({ id }) => id !== 'status');
-    const columns = others.length < run.length
-      ? (run[0].id === 'status' ? [run.slice(0, 1), others] : [others, run.filter(({ id }) => id === 'status')])
+    const isSide = ({ id }) => HOME_SIDE_CARDS.includes(id);
+    const [side, others] = [run.filter(isSide), run.filter((item) => !isSide(item))];
+    const columns = side.length && others.length
+      ? (isSide(run[0]) ? [side, others] : [others, side])
       : [run.filter((_, i) => i % 2 === 0), run.filter((_, i) => i % 2 === 1)];
     const filled = columns.filter((column) => column.length);
     grid.classList.toggle('is-single', filled.length === 1);
