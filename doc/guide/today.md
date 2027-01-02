@@ -53,7 +53,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 - **Δm vs Δm′:** Δm is measured on the scale; Δm′ is worked out from the day's calories. The prime keeps them apart.
 - **TEF:** the day's measured TEF if its macros are known, else the TEF share of intake set in Plan.
-- **D:** TEI − BMR − AEE − TEF + SD, the same balance the Calorie Balance chart plots for each day.
+- **D:** TEI + BMR + AEE + TEF + SD, with BMR, AEE and TEF as −, the same balance the Calorie Balance chart plots for each day.
 - **SD colour:** green at 0, through amber to red as the short night costs more.
 - **Green or red by goal:**
   - **m, BMI and Δm on Fat loss:** judged by pace until the healthy mass is reached: green when losing at a safe pace, orange when flat (under 30% of the planned pace, either way) or above 1.1% of body mass a week, red when gaining.
