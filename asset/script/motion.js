@@ -956,7 +956,8 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   // The trace's corners over a line `width` px long, each beat's pulse in its middle.
   function tracePoints(width, beats) {
     const beat = width / beats;
-    const scale = Math.min(1, beat / (PULSE_PX + 4)); // squeezed into a short line
+    // Squeezed into a short line: the peak is in the middle, and the longer side after it has to fit.
+    const scale = Math.min(1, beat / (2 * (PULSE_PX - PULSE_PEAK_PX) + 4));
     const points = [[0, 0]];
     for (let i = 0; i < beats; i++) {
       const at = (i + .5) * beat - PULSE_PEAK_PX * scale;

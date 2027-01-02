@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](../RE
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 13.23.16 | fix(log): fit the day's figures on a phone without scrolling |
+| (this commit) | 13.23.17 | fix(motion): keep a short heartbeat line from failing |
+| `7505204` | 13.23.16 | fix(log): fit the day's figures on a phone without scrolling |
 | `d495bf5` | 13.23.15 | style(range): keep every Range row on one line |
 | `3031f49` | 13.23.14 | chore(cache): raise the file version to 86 |
 | `785f0de` | 13.23.13 | docs(guide): write D with the signs shown on screen |
