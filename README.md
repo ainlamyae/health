@@ -20,7 +20,7 @@ In the home page's own order, each page's sub-pages after it:
 
 | Page | What it holds |
 |---|---|
-| **Health** | Last night's sleep, today's calories, macros and TEF on bars with their desired ranges, activity, the day's summary, progress toward the healthy body mass or how long you have held it, and micronutrient gaps ([details](doc/guide/today.md)) |
+| **Health** | Last night's sleep, today's total energy intake (TEI), macros and TEF on bars with their desired ranges, activity, an estimate of the day's energy balance, progress toward the healthy body mass or how long you have held it with your BMI, and micronutrient gaps ([details](doc/guide/today.md)) |
 | **Paper** | The model behind the app, with the app's own calculators as its appendices ([details](doc/guide/paper.md)) |
 | **Chart** | Every logged day against the phase it was under: body mass, pace, calories, macros, activity, sleep and rotation |
 | **Micronutrient** | The vitamins, minerals and other nutrients you ate over a range of days, against your daily amounts |
@@ -28,7 +28,7 @@ In the home page's own order, each page's sub-pages after it:
 | **Activity** | Your exercise plan, as an icon per group and a picture card per exercise with its trend over the last 3 months, with a rest timer that ends in three beeps, with vibration on Android, and asks before a tap stops it, and gym music in random order that plays on from page to page, with its controls and the countdown on the phone's lock screen ([details](doc/guide/activity.md)) |
 | **Pantry** | Your ingredient catalogue, with macros and micronutrients, filled from USDA or a label photo |
 | **Meal** | Your prepared meals, one card each, added to any day, and how rich each is in vitamins and minerals ([details](doc/guide/meal.md)) |
-| **Log** | The daily record: one row per day for body mass, sleep, food and workout; each food or exercise you type has its figures beside it, yellow until Calculate prices it, and bars set the day against its own targets, each marked ✅ met, ⚠️ partly, ⏳ still to go or ❌ missed ([details](doc/guide/log.md)) |
+| **Log** | The daily record: one row per day for body mass, with its rolling average, daily change and BMI, sleep, food and workout; each food or exercise you type has its figures beside it, yellow until Calculate prices it, and bars set the day against its own targets, each marked ✅ met, ⚠️ partly, ⏳ still to go or ❌ missed ([details](doc/guide/log.md)) |
 | **Today** | Today's log: body mass, sleep, food and workout |
 | **Setting** | Six pages: Plan, DRI, Activity, Sleep, Display and AI ([details](doc/guide/setting.md)) |
 | **Plan** | The plan in phases, each kept with the date it starts and its goal (fat loss, maintenance, lean gain, recomposition), and the arithmetic behind each figure ([details](doc/guide/plan.md)) |
